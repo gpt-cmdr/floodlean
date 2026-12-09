@@ -20,3 +20,10 @@ FloodLeanBenchmark1d2d.Ritter.fan_front                                FloodLean
 FloodLeanBenchmark1d2d.Ritter.fan_riemann_invariant                    FloodLeanBenchmark1d2d.Ritter.DamParams.Valid   FloodLeanBenchmark1d2d.Ritter.damParams_witness
 FloodLeanBenchmark1d2d.Ritter.fan_volume_beyond                        FloodLeanBenchmark1d2d.Ritter.DamParams.Valid   FloodLeanBenchmark1d2d.Ritter.damParams_witness
 FloodLeanBenchmark1d2d.Ritter.fan_volume_front                         FloodLeanBenchmark1d2d.Ritter.DamParams.Valid   FloodLeanBenchmark1d2d.Ritter.damParams_witness
+
+# A1F-011: Stoker wet-bed dam break (Benchmark1D2D A1F-011_stoker_wet_bed_dambreak)
+FloodLeanBenchmark1d2d.Stoker.shock_rankine_hugoniot                   FloodLeanBenchmark1d2d.Stoker.RiemannParams.Valid   FloodLeanBenchmark1d2d.Stoker.riemannParams_witness
+FloodLeanBenchmark1d2d.Stoker.shock_lax                                FloodLeanBenchmark1d2d.Stoker.RiemannParams.Valid   FloodLeanBenchmark1d2d.Stoker.riemannParams_witness
+FloodLeanBenchmark1d2d.Stoker.starResidual_strictAntiOn                FloodLeanBenchmark1d2d.Stoker.RiemannParams.Valid   FloodLeanBenchmark1d2d.Stoker.riemannParams_witness
+FloodLeanBenchmark1d2d.Stoker.star_exists_unique                       FloodLeanBenchmark1d2d.Stoker.RiemannParams.Valid   FloodLeanBenchmark1d2d.Stoker.riemannParams_witness
+FloodLeanBenchmark1d2d.Stoker.rarefaction_meets_star                   FloodLeanBenchmark1d2d.Stoker.RiemannParams.Valid   FloodLeanBenchmark1d2d.Stoker.riemannParams_witness
