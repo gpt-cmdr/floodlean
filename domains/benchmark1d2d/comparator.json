@@ -49,7 +49,16 @@
     "FloodLeanBenchmark1d2d.MacDonald.depth_bounds",
     "FloodLeanBenchmark1d2d.MacDonald.friction_mismatch_fails",
     "FloodLeanBenchmark1d2d.MacDonald.m1_subcritical",
-    "FloodLeanBenchmark1d2d.MacDonald.m1_downstream_depth"
+    "FloodLeanBenchmark1d2d.MacDonald.m1_downstream_depth",
+    "FloodLeanBenchmark1d2d.CircularPipe.theta_yMono",
+    "FloodLeanBenchmark1d2d.CircularPipe.flow_strictMonoOn",
+    "FloodLeanBenchmark1d2d.CircularPipe.normal_depth_unique",
+    "FloodLeanBenchmark1d2d.CircularPipe.a1d001_normal_depths",
+    "FloodLeanBenchmark1d2d.Storage.storage_continuity",
+    "FloodLeanBenchmark1d2d.Storage.storage_initial",
+    "FloodLeanBenchmark1d2d.Storage.storage_empty",
+    "FloodLeanBenchmark1d2d.Storage.storage_strictAntiOn",
+    "FloodLeanBenchmark1d2d.Storage.a1d003_numbers"
   ],
   "permitted_axioms": [
     "propext",

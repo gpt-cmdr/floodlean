@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "thm-benchmark1d2d-a1d003-storage",
+  "kind": "thm",
+  "title": "A1D-003: storage drain-down through a power-law outlet, exact solution",
+  "summary": "5 Lean 4.36.0 theorems for the Benchmark1D2D A1D-003 reference: the closed form solves A dh/dt = -C h^b exactly before the drain time, starts at h0, is zero afterwards and decreases strictly; the case's drain time is 400 sqrt 2 s and its 300 s depth and outflow match the README.",
+  "owner": "benchmark1d2d-domain",
+  "created": "2026-12-09",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/benchmark1d2d",
+    "claim_level": "L1",
+    "module": "FloodLeanBenchmark1d2d.Proof.A1D003_Storage",
+    "declarations": [
+      "FloodLeanBenchmark1d2d.Storage.storage_continuity",
+      "FloodLeanBenchmark1d2d.Storage.storage_initial",
+      "FloodLeanBenchmark1d2d.Storage.storage_empty",
+      "FloodLeanBenchmark1d2d.Storage.storage_strictAntiOn",
+      "FloodLeanBenchmark1d2d.Storage.a1d003_numbers"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/benchmark1d2d/README.md",
+    "domains/benchmark1d2d/falsify/drainage_decimal.py",
+    "domains/benchmark1d2d/ci/falsify_drainage.log",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Spec/A1D003_Storage.lean",
+    "domains/benchmark1d2d/Challenge/A1D003_Storage.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Proof/A1D003_Storage.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Witness/A1D003_Storage.lean",
+    "domains/benchmark1d2d/comparator.json",
+    "domains/benchmark1d2d/ci/gate_unsandboxed_paranoid_20261209.log"
+  ],
+  "code": [
+    {
+      "repo": "scott-jeffers/benchmark1d2d",
+      "path": "references/drainage.py",
+      "commit": "e52d59cf283d7afc8de4db999fc0e4b9dbc02421"
+    }
+  ],
+  "caveat": "Textbook storage routing, formalized, not new. Existence of the solution formula, not uniqueness of the ODE solution (h^b is not Lipschitz at 0). Stage 2 blind back-translation audit by a different reviewer/model family is still owed. Gate passed unsandboxed only."
+}

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "thm-benchmark1d2d-a1d001-circular-pipe",
+  "kind": "thm",
+  "title": "A1D-001: normal depth in a partly full circular pipe is unique up to 0.933 D",
+  "summary": "4 Lean 4.36.0 theorems for the Benchmark1D2D A1D-001 reference: the Manning flow of a partly full circular pipe strictly increases with depth on [0, (2+sqrt 3)D/4], so the normal depth there is unique; the case's three flows each have exactly one normal depth in that range, with brackets.",
+  "owner": "benchmark1d2d-domain",
+  "created": "2026-12-09",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/benchmark1d2d",
+    "claim_level": "L1",
+    "module": "FloodLeanBenchmark1d2d.Proof.A1D001_CircularPipe",
+    "declarations": [
+      "FloodLeanBenchmark1d2d.CircularPipe.theta_yMono",
+      "FloodLeanBenchmark1d2d.CircularPipe.flow_strictMonoOn",
+      "FloodLeanBenchmark1d2d.CircularPipe.normal_depth_unique",
+      "FloodLeanBenchmark1d2d.CircularPipe.a1d001_normal_depths"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/benchmark1d2d/README.md",
+    "domains/benchmark1d2d/falsify/drainage_decimal.py",
+    "domains/benchmark1d2d/ci/falsify_drainage.log",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Spec/A1D001_CircularPipe.lean",
+    "domains/benchmark1d2d/Challenge/A1D001_CircularPipe.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Proof/A1D001_CircularPipe.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Witness/A1D001_CircularPipe.lean",
+    "domains/benchmark1d2d/comparator.json",
+    "domains/benchmark1d2d/ci/gate_unsandboxed_paranoid_20261209.log"
+  ],
+  "code": [
+    {
+      "repo": "scott-jeffers/benchmark1d2d",
+      "path": "references/drainage.py",
+      "commit": "e52d59cf283d7afc8de4db999fc0e4b9dbc02421"
+    }
+  ],
+  "caveat": "Textbook hydraulics (Chow 1959), formalized, not new. Monotonicity is proved to 0.933 D, not to the 0.9381 D bisection bracket; the case depths are bracketed, not computed to the README's 3 decimals. Stage 2 blind back-translation audit by a different reviewer/model family is still owed. Gate passed unsandboxed only."
+}

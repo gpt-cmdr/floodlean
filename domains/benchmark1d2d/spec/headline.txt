@@ -50,3 +50,14 @@ FloodLeanBenchmark1d2d.MacDonald.macdonald_momentum                    FloodLean
 FloodLeanBenchmark1d2d.MacDonald.macdonald_gvf                         FloodLeanBenchmark1d2d.MacDonald.Params.Valid   FloodLeanBenchmark1d2d.MacDonald.params_witness
 FloodLeanBenchmark1d2d.MacDonald.depth_bounds                          FloodLeanBenchmark1d2d.MacDonald.Params.Valid   FloodLeanBenchmark1d2d.MacDonald.params_witness
 FloodLeanBenchmark1d2d.MacDonald.friction_mismatch_fails               FloodLeanBenchmark1d2d.MacDonald.Params.Valid   FloodLeanBenchmark1d2d.MacDonald.params_witness
+
+# A1D-001: normal depth in a partly full circular pipe (Benchmark1D2D A1D-001_circular_pipe_normal_depth)
+FloodLeanBenchmark1d2d.CircularPipe.theta_yMono                        FloodLeanBenchmark1d2d.CircularPipe.PipeParams.Valid   FloodLeanBenchmark1d2d.CircularPipe.pipeParams_witness
+FloodLeanBenchmark1d2d.CircularPipe.flow_strictMonoOn                  FloodLeanBenchmark1d2d.CircularPipe.PipeParams.Valid   FloodLeanBenchmark1d2d.CircularPipe.pipeParams_witness
+FloodLeanBenchmark1d2d.CircularPipe.normal_depth_unique                FloodLeanBenchmark1d2d.CircularPipe.PipeParams.Valid   FloodLeanBenchmark1d2d.CircularPipe.pipeParams_witness
+
+# A1D-003: storage draining through a power-law outlet (Benchmark1D2D A1D-003_storage_power_law_outlet)
+FloodLeanBenchmark1d2d.Storage.storage_continuity                      FloodLeanBenchmark1d2d.Storage.TankParams.Valid   FloodLeanBenchmark1d2d.Storage.tankParams_witness
+FloodLeanBenchmark1d2d.Storage.storage_initial                         FloodLeanBenchmark1d2d.Storage.TankParams.Valid   FloodLeanBenchmark1d2d.Storage.tankParams_witness
+FloodLeanBenchmark1d2d.Storage.storage_empty                           FloodLeanBenchmark1d2d.Storage.TankParams.Valid   FloodLeanBenchmark1d2d.Storage.tankParams_witness
+FloodLeanBenchmark1d2d.Storage.storage_strictAntiOn                    FloodLeanBenchmark1d2d.Storage.TankParams.Valid   FloodLeanBenchmark1d2d.Storage.tankParams_witness
