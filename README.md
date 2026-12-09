@@ -72,7 +72,7 @@ All findings, proofs, upstream PRs, and manuscripts follow the owner-locked **St
 | Domain | Status | Scope & Highlights |
 | :--- | :--- | :--- |
 | [`domains/swmm/`](domains/swmm/README.md) | **29 theorems** (`13` T12 + `16` T13), `L1` + `L2` | EPA SWMM / OpenSWMM side-orifice `0.25·D` crown-transition blend (`T12`, [`HydroCouple/openswmm.engine#244`](https://github.com/HydroCouple/openswmm.engine/pull/244)) and `SLOT` + `VARIABLE_STEP` surcharged timestep bypass & two-branch limiter (`T13`, [`HydroCouple/openswmm.engine#245`](https://github.com/HydroCouple/openswmm.engine/pull/245)). 100% self-contained Lean `v4.36.0` package (`FloodLeanSwmm`). |
-| [`domains/benchmark1d2d/`](domains/benchmark1d2d/README.md) | **9 theorems** (`A1F-020`), `L1` | Scott Jeffers's `Benchmark1D2D` verified reference sidecar track: `A1F-020` Bélanger hydraulic jump formalized; `A1F-010` Ritter dam break next. |
+| [`domains/benchmark1d2d/`](domains/benchmark1d2d/README.md) | **18 theorems** (`A1F-020`, `A1F-010`), `L1` | Scott Jeffers's `Benchmark1D2D` verified reference sidecar track: `A1F-020` Bélanger hydraulic jump and `A1F-010` Ritter dam break formalized; `A1F-011` Stoker next. |
 | [`domains/sfincs/`](domains/sfincs/README.md) | Planned domain stub | SFINCS structure rating continuity & conservation (`RatingCertificate`, dike breach & box culvert transitions). |
 | [`domains/taudem/`](domains/taudem/README.md) | Planned domain stub | TauDEM / terrain-routing numerical invariants (`D-Infinity` precision & flow-direction consistency). |
 | [`domains/hecras/`](domains/hecras/README.md) | Planned domain stub | Subgrid 2D semi-implicit solver & hydraulic-table invariants (Casulli/Stieltjes/hypsometric bridges). |

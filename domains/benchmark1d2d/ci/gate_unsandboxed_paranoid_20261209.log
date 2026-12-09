@@ -3,9 +3,9 @@
 
 == 1b/7 frozen files (Spec, Challenge, headline list) match spec/SHA256SUMS.txt
 DOMAIN=domains/benchmark1d2d
-FORMAL_TREE_SHA256=fe82a89324103a998f5fab0f6385cc8729b56b830e5d70c76b527a6379e86a4f
-COMPARATOR_THEOREMS_SHA256=b8ff41b5a5dff6cde6cd4f3abd58db32e54d608abd4c05a5cea8dc886198f75a
-COMPARATOR_THEOREMS=FloodLeanBenchmark1d2d.Belanger.upstream_froude FloodLeanBenchmark1d2d.Belanger.sequent_deeper FloodLeanBenchmark1d2d.Belanger.momentum_conserved FloodLeanBenchmark1d2d.Belanger.head_loss_formula FloodLeanBenchmark1d2d.Belanger.dissipates_energy FloodLeanBenchmark1d2d.Belanger.downstream_subcritical FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique FloodLeanBenchmark1d2d.Belanger.sequentRatio_gt_one_iff FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth
+FORMAL_TREE_SHA256=c42716e15b04505ea686e2259ed7147f5fd1fbf1fafd062d278bf4a5b16d089d
+COMPARATOR_THEOREMS_SHA256=04df2569169abf7ba9ca3ee4295630c7de4154c42252c1c062f4fddc613ba77b
+COMPARATOR_THEOREMS=FloodLeanBenchmark1d2d.Belanger.upstream_froude FloodLeanBenchmark1d2d.Belanger.sequent_deeper FloodLeanBenchmark1d2d.Belanger.momentum_conserved FloodLeanBenchmark1d2d.Belanger.head_loss_formula FloodLeanBenchmark1d2d.Belanger.dissipates_energy FloodLeanBenchmark1d2d.Belanger.downstream_subcritical FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique FloodLeanBenchmark1d2d.Belanger.sequentRatio_gt_one_iff FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth FloodLeanBenchmark1d2d.Ritter.fan_mass FloodLeanBenchmark1d2d.Ritter.fan_momentum FloodLeanBenchmark1d2d.Ritter.ritter_eq_fan FloodLeanBenchmark1d2d.Ritter.fan_tail FloodLeanBenchmark1d2d.Ritter.fan_front FloodLeanBenchmark1d2d.Ritter.fan_riemann_invariant FloodLeanBenchmark1d2d.Ritter.fan_volume_beyond FloodLeanBenchmark1d2d.Ritter.fan_volume_front FloodLeanBenchmark1d2d.Ritter.a1f010_fronts
 GATE_SH_VERSION=2
 
 == 2/7 banned constructs (fast fail, before any build)
@@ -13,20 +13,20 @@ GATE_SH_VERSION=2
 == 3/7 every headline theorem is frozen in comparator.json
 
 == 4/7 build, warnings are errors
-Build completed successfully (6376 jobs).
+Build completed successfully (7024 jobs).
 
 == 5/7 axiom allowlist + non-vacuity witnesses
-audited 75 declarations in FloodLeanBenchmark1d2d, 7 headline theorems, 0 failures
+audited 169 declarations in FloodLeanBenchmark1d2d, 15 headline theorems, 0 failures
 
 == 6/7 kernel replay of project .olean files
-replayed 3 modules
+replayed 6 modules
 
 == 7/7 frozen statements (lake comparator)
 [sandbox] mode=unsandboxed
 WARNING: Sandbox disabled, this run is not trustworthy.
 Resolving dependencies
 Building Challenge
-⚠ [6372/6376] Replayed Challenge.A1F020_Belanger
+⚠ [6371/6391] Replayed Challenge.A1F020_Belanger
 warning: Challenge/A1F020_Belanger.lean:13:8: declaration uses `sorry`
 warning: Challenge/A1F020_Belanger.lean:17:8: declaration uses `sorry`
 warning: Challenge/A1F020_Belanger.lean:21:8: declaration uses `sorry`
@@ -36,29 +36,39 @@ warning: Challenge/A1F020_Belanger.lean:34:8: declaration uses `sorry`
 warning: Challenge/A1F020_Belanger.lean:38:8: declaration uses `sorry`
 warning: Challenge/A1F020_Belanger.lean:44:8: declaration uses `sorry`
 warning: Challenge/A1F020_Belanger.lean:49:8: declaration uses `sorry`
-Build completed successfully (6376 jobs).
-Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanBenchmark1d2d.Belanger.upstream_froude, FloodLeanBenchmark1d2d.Belanger.sequent_deeper, FloodLeanBenchmark1d2d.Belanger.momentum_conserved, FloodLeanBenchmark1d2d.Belanger.head_loss_formula, FloodLeanBenchmark1d2d.Belanger.dissipates_energy, FloodLeanBenchmark1d2d.Belanger.downstream_subcritical, FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique, FloodLeanBenchmark1d2d.Belanger.sequentRatio_gt_one_iff, FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+⚠ [6922/6926] Replayed Challenge.A1F010_Ritter
+warning: Challenge/A1F010_Ritter.lean:14:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:20:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:26:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:31:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:36:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:41:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:46:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:53:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:60:8: declaration uses `sorry`
+Build completed successfully (6926 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanBenchmark1d2d.Belanger.upstream_froude, FloodLeanBenchmark1d2d.Belanger.sequent_deeper, FloodLeanBenchmark1d2d.Belanger.momentum_conserved, FloodLeanBenchmark1d2d.Belanger.head_loss_formula, FloodLeanBenchmark1d2d.Belanger.dissipates_energy, FloodLeanBenchmark1d2d.Belanger.downstream_subcritical, FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique, FloodLeanBenchmark1d2d.Belanger.sequentRatio_gt_one_iff, FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth, FloodLeanBenchmark1d2d.Ritter.fan_mass, FloodLeanBenchmark1d2d.Ritter.fan_momentum, FloodLeanBenchmark1d2d.Ritter.ritter_eq_fan, FloodLeanBenchmark1d2d.Ritter.fan_tail, FloodLeanBenchmark1d2d.Ritter.fan_front, FloodLeanBenchmark1d2d.Ritter.fan_riemann_invariant, FloodLeanBenchmark1d2d.Ritter.fan_volume_beyond, FloodLeanBenchmark1d2d.Ritter.fan_volume_front, FloodLeanBenchmark1d2d.Ritter.a1f010_fronts, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
 Building Solution
-Build completed successfully (6378 jobs).
-Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanBenchmark1d2d.Belanger.upstream_froude, FloodLeanBenchmark1d2d.Belanger.sequent_deeper, FloodLeanBenchmark1d2d.Belanger.momentum_conserved, FloodLeanBenchmark1d2d.Belanger.head_loss_formula, FloodLeanBenchmark1d2d.Belanger.dissipates_energy, FloodLeanBenchmark1d2d.Belanger.downstream_subcritical, FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique, FloodLeanBenchmark1d2d.Belanger.sequentRatio_gt_one_iff, FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Build completed successfully (7026 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanBenchmark1d2d.Belanger.upstream_froude, FloodLeanBenchmark1d2d.Belanger.sequent_deeper, FloodLeanBenchmark1d2d.Belanger.momentum_conserved, FloodLeanBenchmark1d2d.Belanger.head_loss_formula, FloodLeanBenchmark1d2d.Belanger.dissipates_energy, FloodLeanBenchmark1d2d.Belanger.downstream_subcritical, FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique, FloodLeanBenchmark1d2d.Belanger.sequentRatio_gt_one_iff, FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth, FloodLeanBenchmark1d2d.Ritter.fan_mass, FloodLeanBenchmark1d2d.Ritter.fan_momentum, FloodLeanBenchmark1d2d.Ritter.ritter_eq_fan, FloodLeanBenchmark1d2d.Ritter.fan_tail, FloodLeanBenchmark1d2d.Ritter.fan_front, FloodLeanBenchmark1d2d.Ritter.fan_riemann_invariant, FloodLeanBenchmark1d2d.Ritter.fan_volume_beyond, FloodLeanBenchmark1d2d.Ritter.fan_volume_front, FloodLeanBenchmark1d2d.Ritter.a1f010_fronts, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
 Running Lean paranoid kernel on solution
 Lean paranoid kernel accepts the solution
 Running lean4lean kernel on solution
-checked 12203 declarations
+checked 36493 declarations
 lean4lean kernel accepts the solution
 Running nanoda kernel on solution
 nanoda kernel accepts the solution
 Running con-leche kernel on solution
 con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
-con-leche: accepted 12202 declarations (--verified)
+con-leche: accepted 36492 declarations (--verified)
 con-leche kernel accepts the solution
 Running con-ron kernel on solution
 con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
-con-ron: accepted 12202 declarations (--verified)
+con-ron: accepted 36492 declarations (--verified)
 con-ron kernel accepts the solution
 Running Lean default kernel on solution
 Lean default kernel accepts the solution
 Your solution is okay!
-FORMAL_TREE_SHA256_FINAL=fe82a89324103a998f5fab0f6385cc8729b56b830e5d70c76b527a6379e86a4f
+FORMAL_TREE_SHA256_FINAL=c42716e15b04505ea686e2259ed7147f5fd1fbf1fafd062d278bf4a5b16d089d
 
 GATE PASS

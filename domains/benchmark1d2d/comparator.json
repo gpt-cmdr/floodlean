@@ -10,7 +10,16 @@
     "FloodLeanBenchmark1d2d.Belanger.downstream_subcritical",
     "FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique",
     "FloodLeanBenchmark1d2d.Belanger.sequentRatio_gt_one_iff",
-    "FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth"
+    "FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth",
+    "FloodLeanBenchmark1d2d.Ritter.fan_mass",
+    "FloodLeanBenchmark1d2d.Ritter.fan_momentum",
+    "FloodLeanBenchmark1d2d.Ritter.ritter_eq_fan",
+    "FloodLeanBenchmark1d2d.Ritter.fan_tail",
+    "FloodLeanBenchmark1d2d.Ritter.fan_front",
+    "FloodLeanBenchmark1d2d.Ritter.fan_riemann_invariant",
+    "FloodLeanBenchmark1d2d.Ritter.fan_volume_beyond",
+    "FloodLeanBenchmark1d2d.Ritter.fan_volume_front",
+    "FloodLeanBenchmark1d2d.Ritter.a1f010_fronts"
   ],
   "permitted_axioms": [
     "propext",
