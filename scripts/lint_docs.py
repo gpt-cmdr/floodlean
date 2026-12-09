@@ -33,6 +33,9 @@ _PTX_CHECK = r"\b(?:verif\w*|proof\w*|prov\w*|semantics)"
 # Public terminology tokens assembled without repeating retired phrases verbatim.
 _RETIRED_CERT_WORD = "cert" + "ified"
 _RETIRED_REG_PHRASE = "regulatory" + r"\s+" + "solvers"
+_RETIRED_ALLOWLIST = (
+    _rx(r"\b" + "Cert" + "ified" + r"\s+Programs\s+and\s+Proofs\b"),
+)
 
 FORBIDDEN = (
     ("first AMG formalization in Lean (prior art exists)", (
@@ -101,9 +104,12 @@ def _plain(line, is_html):
 def scan_line(line, is_html=False):
     """(forbidden claim labels, flag labels) for one line of text."""
     text = _plain(line, is_html)
+    scrubbed = text
+    for allow_rx in _RETIRED_ALLOWLIST:
+        scrubbed = allow_rx.sub("", scrubbed)
     forbidden = [label for label, patterns in FORBIDDEN
-                 if any(not _FORBIDDING.search(text[:m.start()])
-                        for p in patterns for m in p.finditer(text))]
+                 if any(not _FORBIDDING.search(scrubbed[:m.start()])
+                        for p in patterns for m in p.finditer(scrubbed))]
     flags = []
     for label, pattern, negatable in FLAGS:
         if label not in flags and any(not (negatable and _NEGATED.search(text[:m.start()]))

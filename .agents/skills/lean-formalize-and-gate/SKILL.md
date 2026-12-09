@@ -38,7 +38,7 @@ domains/<name>/
 
 Declare the exact rung on every theorem and table:
 
-- **`L1` (`Model-Proved`):** Exact real-arithmetic Lean `v4.36.0` theorem passing `gate/gate.sh --paranoid`.
+- **`L1` (`Model-Proved`):** Exact real-arithmetic Lean `v4.36.0` theorem passing `GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm`.
 - **`L2` (`Oracle-Tested`):** `L1` + compiled-engine differential/unit tests matching the frozen spec.
 - **`L3` (`Trace-Replayed`):** `L2` + exact rational execution traces replayed through `lean --run`.
 - **`L4` (`Float-Verified`):** `L1` + machine-checked IEEE-754 floating-point error bounds. When targeting `L4`, leverage Lean `v4.36.0` `Init.Data.Float.Model` and/or `FloatLib` (`arXiv:2609.19352`) rather than hand-waving rounding error.
@@ -46,10 +46,10 @@ Declare the exact rung on every theorem and table:
 ## 3. Running the 7-Step Gate & Tier A SLSA Attestation
 
 1. **Freeze hashes:** Update `domains/<name>/spec/SHA256SUMS.txt` (LF-normalized) and `domains/<name>/comparator.json` with every frozen theorem name.
-2. **Tier B (local fast witness — always pass the path `domains/<name>`, e.g. `domains/swmm`, never bare `swmm`):**
+2. **Tier B (local fast witness — always set `GATE_PARANOID=1` for direct `gate.sh` calls and pass `domains/<name>`, e.g. `domains/swmm`, never bare `swmm`):**
    ```bash
-   bash gate/gate.sh --domain domains/swmm
-   # or via native Linux bubblewrap wrapper / Docker:
+   GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm
+   # or via native Linux bubblewrap wrapper / Docker (paranoid enabled by default):
    bash gate/runners/local_bwrap.sh --domain domains/swmm
    bash gate/runners/docker.sh --domain domains/swmm
    ```

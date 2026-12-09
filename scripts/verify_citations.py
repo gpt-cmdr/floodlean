@@ -8,6 +8,10 @@ Standalone Python 3 standard-library script (zero internal path dependencies).
 Results are cached in <root>/registry/citations/<bibkey>.json when cache_dir is used.
 The .bib files are never edited. Existence of a reference says nothing about whether
 it supports the claim it is cited for.
+
+Note on scope: entries lacking a DOI or arXiv ID report ``no-identifier`` ([NO-ID])
+and are not fetched live; therefore ``0 [FAIL]`` means zero broken or mismatched
+identifiers, not that every URL-only or manual citation resolved.
 """
 
 from __future__ import annotations
@@ -493,6 +497,8 @@ def main(argv=None):
             print("%-12s %-13s %s (%s)%s" % (
                 badge, verdict, key, rel, "".join("\n    " + n for n in notes)))
     print("%d entries: %s" % (len(rows), ", ".join("%s=%d" % kv for kv in sorted(counts.items()))))
+    if counts.get("no-identifier", 0):
+        print("NOTE: %d entry/entries had no DOI or arXiv ID (reported as no-identifier and not fetched live)." % counts["no-identifier"])
     return 1 if problems else 0
 
 

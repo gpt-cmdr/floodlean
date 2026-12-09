@@ -8,11 +8,11 @@ FloodLean v2.0 stands on decades of computational-engineering V&V standards, int
 
 FloodLean is designed around **complementary multi-model mixtures** paired with **cross-family adversarial separation** and **deterministic machine verifiers**:
 
-- **Google Gemini (`Neon`):** Default reference engine for high-throughput implementation, Lean 4 theorem proving, large C/C++/Rust/Python builds, differential probe harnesses, and systems integration.
-- **Anthropic Claude (`Fable`, `Sonnet`, `Opus`):** Default reference family for fresh-context adversarial refereeing (`Fable`), Stage 0 prior-art triage, literature synthesis, and clear scientific writing (`Sonnet` / `Opus`).
+- **Google Gemini:** Default reference model family for high-throughput implementation, Lean 4 theorem proving, large C/C++/Rust/Python builds, differential probe harnesses, and systems integration.
+- **Anthropic Claude:** Default reference model family for fresh-context adversarial refereeing, Stage 0 prior-art triage, literature synthesis, and clear scientific writing.
 - **Deterministic Machine Arbiters (Non-LLM):** Lean `v4.36.0` multi-kernel checking (`leanchecker`, `nanoda`, `lean4lean`, `lake comparator --paranoid`) inside `bubblewrap` + GitHub Actions SLSA attestations, compiler/GPU sanitizers, compiled-engine differential tests, and live Crossref/DataCite/arXiv APIs.
 
-**Operationalizing "A Country of Geniuses in a Data Center":** Rather than treating a single LLM as an oracle, FloodLean operationalizes Dario Amodei's vision of specialized AI experts working in concert for open engineering science by splitting labor across complementary model families (`Builder Family A != Referee Family B`) and grounding every claim in non-negotiable deterministic kernels. Contributors can swap providers freely in `.floodlean.site.toml` as long as family independence and machine-checked gates stay intact.
+**Operationalizing "a country of geniuses in a datacenter":** Drawing inspiration from Dario Amodei's essay *Machines of Loving Grace* ("a country of geniuses in a datacenter"), FloodLean adopts its own open-science reading of that idea: rather than treating a single LLM as an oracle, it splits labor across complementary model families (`Builder Family A != Referee Family B`) and grounds every claim in non-negotiable deterministic kernels. Contributors can swap providers freely in `.floodlean.site.toml` as long as family independence and machine-checked gates stay intact.
 
 ---
 
@@ -36,18 +36,18 @@ FloodLean is designed around **complementary multi-model mixtures** paired with 
   - **Flocq** — foundational machine-checked formalization of IEEE-754 floating-point arithmetic.
   - **Alive2** — bounded translation validation and automated counterexample-first bug hunting for compiler transformations.
   - **`FloatLib`** (`arXiv:2609.19352`) — Lean 4 floating-point reasoning building blocks relevant to `L4` (`Float-Verified`) error bounds.
-  - **Browne et al.** (`arXiv:2610.24548`) — formal-verification methodology and provenance insights informing trustworthy proof-pipeline design.
+  - **Browne et al.** (*Proving LLM-Generated GPU Kernels Correct and Safe: Floating-Point Verification in Lean and VerCors*, `arXiv:2610.24548`) — Lean and VerCors floating-point kernel verification methodology informing trustworthy proof-pipeline design.
 
 ---
 
-## 4. Domain Collaborators & Open-Source Inspiration
+## 4. Acknowledgments and Open-Source Inspiration
 
-FloodLean's architecture, terminology, and 3-Track decoupling were shaped directly by open-source domain leaders and collaborators:
+Naming a person or project here acknowledges public work and inspiration; it does not imply their review, endorsement, or collaboration.
 
-- **Caleb Buahin (`@cbuahin`, [`HydroCouple/openswmm.engine`](https://github.com/HydroCouple/openswmm.engine)):** Originated the `0.25*D` side-orifice fade-out blend design, enforced strict legacy-C / v6-C++ differential parity discipline, and set high upstream PR review standards that directly shaped FloodLean's `domains/swmm` proofs and `empirical-diff-probe` skill.
-- **Scott Jeffers (`@scott-jeffers`, `Benchmark1D2D`):** Developed open 1D/2D hydraulic verification and validation taxonomy, championed explicit `L1`/`L2` separation and evidence profiles (over simplistic leaderboards), and provided the architectural critique that catalyzed public, portable `floodlean`.
-- **Bob Dickinson (`@dickinsonre`, `swmm5-xsect-lean`):** Pioneered independent Lean 4 formalization of EPA SWMM cross-section geometry and contributed decades of SWMM hydraulics forensics informing Stage 0 prior-art checks and numerical edge-case hunts.
-- **Qiusheng Wu (`@giswqs`, [`opengeos/terrio`](https://github.com/opengeos/terrio)):** Exemplified open geospatial Rust/Python community practices, pure-Rust / `wasm32` / `terrio-bench` performance hygiene, and catalyzed FloodLean's **Track 1 decoupling rule** so routine engineering and performance PRs are never slowed down by Lean or paper gates.
+- **Caleb Buahin (`@cbuahin`, [`HydroCouple/openswmm.engine`](https://github.com/HydroCouple/openswmm.engine)):** Publicly confirmed the SWMM side-orifice crown-transition defect on [`USEPA/Stormwater-Management-Model#248`](https://github.com/USEPA/Stormwater-Management-Model/issues/248), proposed the `0.25*D` fade-out blend formula there, and submitted a detailed public review on [`HydroCouple/openswmm.engine#244`](https://github.com/HydroCouple/openswmm.engine/pull/244) highlighting legacy-C / v6-C++ parity and edge-case coverage, which directly informed FloodLean's `domains/swmm` proofs and `empirical-diff-probe` checklist.
+- **Scott Jeffers (`@scott-jeffers`, [`scott-jeffers/benchmark1d2d`](https://github.com/scott-jeffers/benchmark1d2d)):** Publishes open 1D/2D hydraulic verification and validation benchmarks and structured evidence reporting that inspired FloodLean's `domains/benchmark1d2d/` pilot stub and explicit `L1`/`L2` evidence separation.
+- **Bob Dickinson (`@dickinsonre`, [`dickinsonre/swmm5-xsect-lean`](https://github.com/dickinsonre/swmm5-xsect-lean)):** Published an independent Lean 4 formalization of EPA SWMM cross-section geometry; FloodLean cites this public repository in Stage 0 prior-art checks as concurrent open-source formalization work on SWMM hydraulics.
+- **Qiusheng Wu (`@giswqs`, [`opengeos/terrio`](https://github.com/opengeos/terrio)):** Maintains open geospatial Rust/Python tooling (`terrio`, `wasm32`, and benchmark suites) whose lightweight engineering workflow inspired FloodLean's **Track 1 decoupling rule** so routine engineering and performance PRs are not burdened with Lean or paper gates.
 
 ---
 

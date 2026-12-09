@@ -47,7 +47,7 @@ All contributions follow [`docs/PIPELINE_DECISION_MATRIX.md`](docs/PIPELINE_DECI
 
 1. **Stage 0–1 (Discovery & Falsification):** Provide a minimal reproducer or exact-rational falsifier before writing Lean proofs.
 2. **Stage 2 (Spec Freeze):** Author `Spec/`, `Challenge/`, and mandatory `Witness/` non-vacuity proofs. Obtain an independent Blind Back-Translation Audit from a reviewer/model family different from the spec author.
-3. **Stage 3 (Proof — `L1`):** Prove every frozen theorem in `Proof/` with zero `sorry`, zero banned constructs, standard 3 axioms (`propext`, `Quot.sound`, `Classical.choice`), and pass `gate/gate.sh --domain domains/<name>`.
+3. **Stage 3 (Proof — `L1`):** Prove every frozen theorem in `Proof/` with zero `sorry`, zero banned constructs, standard 3 axioms (`propext`, `Quot.sound`, `Classical.choice`), and pass `GATE_PARANOID=1 bash gate/gate.sh --domain domains/<name>`.
 4. **Stage 4 (Engine Parity — `L2`/`L3`):** Test against the compiled upstream engine across all active code paths, record all runs (including unfavorable rows) in `ledger.json`, and run adversarial review on every touched file.
 5. **Stage 5–7 (Claims, Attestation & Submission):** Keep `python scripts/validate_registry.py --strict-docs`, `python scripts/leak_scan.py`, and `python -m pytest tests/test_pipeline.py` green. Public releases require a **Tier A** GitHub Actions run (`verify-domain.yml`) with SLSA provenance attestation.
 

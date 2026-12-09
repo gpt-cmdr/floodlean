@@ -11,7 +11,7 @@ FloodLean separates every engineering or scientific task into **Layer 1 (Portabl
 - **Layer 1 (`floodlean`, public MIT + CC-BY-4.0 + DCO):**
   - Cross-tool agent entrypoints (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) and the **6-skill portable kit** (`.agents/skills/`).
   - Isolated per-domain Lean `v4.36.0` packages (`domains/<name>/`) with independent `FORMAL_TREE_SHA256` hashes so updating one domain never invalidates another domain's receipts.
-  - Hardened `GATE_SH_VERSION=2` runner kit (`bash gate/gate.sh --domain domains/swmm`, `gate/AxiomAudit.lean`, `gate/runners/{local_bwrap,docker,slurm}` — always pass the `domains/<name>` path, never bare `<name>`).
+  - Hardened `GATE_SH_VERSION=2` runner kit (`GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm`, `gate/AxiomAudit.lean`, `gate/runners/{local_bwrap,docker,slurm}` — always pass the `domains/<name>` path, never bare `<name>`).
   - Lightweight pre-PR & publication QA/QC scripts (`scripts/pre_pr_check.py`, `scripts/leak_scan.py`, `scripts/verify_citations.py`, `scripts/check_claim_map.py`, `scripts/validate_registry.py`, `scripts/build_claims.py`).
 - **Layer 2 (gitignored `.floodlean.site.toml`):**
   - Local compute backend, HPC queue settings, and contributor-chosen model overrides. Never committed to any public repository.
@@ -58,7 +58,7 @@ Within **ASME V&V 20-2009 (R2021)** and **NASA-STD-7009B**, formal theorems are 
 | Tier | Execution Environment | Trust Anchor | Permitted Public Label |
 | :--- | :--- | :--- | :--- |
 | **Tier A (Public External Trust Anchor)** | Clean-room **GitHub Actions** (`ubuntu-24.04`) running `GATE_SH_VERSION=2` inside `bubblewrap` (`--paranoid`: 5 independent kernel implementations, 6 checks) + **SLSA Build Provenance** (`actions/attest-build-provenance@v2` / Sigstore OIDC) + Zenodo/Release DOI. | Independently re-executable and cryptographically verifiable by any external referee without trusting private hardware. | **`KERNEL-VERIFIED (EXACT ARITHMETIC)`** (`TIER A — PUBLIC ATTESTED`) |
-| **Tier B (Local Fast Witness)** | Local air-gapped Linux `bubblewrap --paranoid` or Docker container (`rebuilt=1`, `network=down`). | Fast local iteration witness only; never sole basis for public journal claims. | **`KERNEL-VERIFIED (TIER B — LOCAL SANDBOX)`** |
+| **Tier B (Local Fast Witness)** | Local air-gapped Linux `bubblewrap` (`GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm`, `local_bwrap.sh`, or Docker container; `rebuilt=1`, `network=down`). | Fast local iteration witness only; never sole basis for public journal claims. | **`KERNEL-VERIFIED (TIER B — LOCAL SANDBOX)`** |
 
 ---
 
@@ -70,8 +70,8 @@ An LLM auditing its own output suffers from shared blind spots and persuasive ch
 Builder Family A  !=  Referee Family B  !=  Deterministic Kernel
 ```
 
-- **Default reference pairing:** Google Gemini (`Neon`) builds/proves/integrates; Anthropic Claude (`Fable`) conducts a **fresh-context** adversarial audit (zero shared builder chat history); Anthropic Claude (`Sonnet`/`Opus`) handles Stage 0 prior-art triage and scientific prose; Lean 4 kernels + sanitizers + live Crossref/arXiv APIs act as deterministic arbiters.
-- **Machine-checked review receipt:** Every Track 2/3 merge or submission validates a review-receipt JSON (`builder_family != reviewer_family`, `open_blockers == 0`, `open_majors == 0`, `verdict == "ACCEPT"`) via `python scripts/pre_pr_check.py --review-receipt <path>`.
+- **Default reference pairing:** Google Gemini builds/proves/integrates; Anthropic Claude conducts a **fresh-context** adversarial audit (zero shared builder chat history), Stage 0 prior-art triage, and scientific prose review; Lean 4 kernels + sanitizers + live Crossref/arXiv APIs act as deterministic arbiters.
+- **Machine-checked review receipt:** Every Track 2/3 merge or submission validates a review-receipt JSON (normalized `builder_family != reviewer_family`, `fresh_context == true`, explicit accepted `verdict`, `reviewed_commit` matching `HEAD`, `open_blockers == 0`, `open_majors == 0`) via `python scripts/pre_pr_check.py --review-receipt <path>`.
 - **Human accountability:** Under NASA-STD-7009B and publisher policies, LLM refereeing is pre-submission internal QA — never independent peer review and never a substitute for human co-author / PE / PhD sign-off.
 
 ---
@@ -85,7 +85,11 @@ Builder Family A  !=  Referee Family B  !=  Deterministic Kernel
 | **Prevent vacuous Lean specs** | Over-constrained hypotheses can accidentally imply `False`, making any theorem trivially provable without modeling the engine. | **Mandatory `Witness/*.lean` + Blind Back-Translation:** Every theorem proves its hypothesis bundle is inhabited and is diffed back to C/C++/Rust/Fortran by an independent model family. |
 | **Audit ALL touched code paths** | Reviewing only a C patch while skipping its C++ port or test harness allowed parity bugs to slip into draft PRs. | **Full-Diff Audit Rule:** Any touched file skipped in `adversarial-referee` is an automatic `BLOCKER`. |
 | **Isolate domain hashes** | Sharing one Lean workspace across unrelated engines caused a SWMM proof edit to invalidate HEC-RAS/Benchmark1D2D receipts. | **Per-Domain Packages (`domains/<name>/`):** Each domain has its own `lakefile.toml`, `comparator.json`, and `FORMAL_TREE_SHA256`. |
-| **Bind every manuscript number** | Stale line numbers, unverified DOIs, and unlogged benchmark claims crept in during manuscript edits. | **`check_claim_map.py` + `verify_citations.py --live` + `SHA256SUMS.txt`:** Deterministic CI checks catch line drift, broken DOIs, and retired overclaim wording automatically. |
-| **Zero-leak public hygiene** | Internal hostnames, local drive paths, or retired endorsement terms leaked into draft docs and logs. | **`scripts/leak_scan.py` + `scripts/pre_pr_check.py`:** Hard CI and local pre-PR blockers enforce `0` hits across the entire repository. |
+| **Bind every manuscript number** | Stale line numbers, unverified DOIs, and unlogged benchmark claims crept in during manuscript edits. | **`check_claim_map.py` + `verify_citations.py --live` + `SHA256SUMS.txt`:** Deterministic checks bounds-check line references, verify GitHub heading anchors, flag broken DOIs/arXiv IDs, and block retired overclaim wording automatically. |
+| **Zero-leak public hygiene** | Internal hostnames, local drive paths, or retired endorsement terms leaked into draft docs and logs. | **`scripts/leak_scan.py` + `scripts/pre_pr_check.py`:** Hard CI and local pre-PR blockers enforce `0` hits across scanned text files. |
+
+> **Tooling scope notes:**
+> - `scripts/leak_scan.py` scans UTF-8 text files (skipping `.git/`, `.lake/`, `build/`, `dist/`, `__pycache__/`, and binary files containing NUL bytes in the first 4 KiB such as rendered PDFs); retired endorsement terms are checked on `.md`/`.yml`/`.yaml` files with a narrow allow-list for the conference proper name *"Certified Programs and Proofs"*, so binary PDFs should be inspected separately via text extraction before distribution.
+> - `scripts/verify_citations.py --live` reports BibTeX entries without a DOI or arXiv ID as `no-identifier` (`[NO-ID]`) without fetching them live, so `0 [FAIL]` means zero broken or mismatched identifiers — URL-only or manual references still require human inspection.
 
 For the complete stage-by-stage operational table (Stages 0–7), see [`docs/PIPELINE_DECISION_MATRIX.md`](docs/PIPELINE_DECISION_MATRIX.md).

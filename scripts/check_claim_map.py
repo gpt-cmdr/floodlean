@@ -15,9 +15,8 @@ import os
 import re
 import sys
 
-LINE_REF_RE = re.compile(r"\bL(\d+)(?:\s*[-–]\s*L?(\d+))?\b")
-ANCHOR_REF_RE = re.compile(r"(?:manuscript\.md)?#([a-z0-9][a-z0-9-]*)")
 HEADING_RE = re.compile(r"^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$")
+RUNG_CONTEXT_RE = re.compile(r"(?:claim\s+(?:level|ladder)|rung)", re.I)
 
 # Constructed from fragments so this script never embeds retired tokens verbatim.
 RETIRED_RULES = (
@@ -25,13 +24,46 @@ RETIRED_RULES = (
     ("retired-regulatory-phrase", re.compile(r"\b" + "regulatory" + r"\s+" + "solvers" + r"\b", re.I)),
 )
 
+# Narrow allow-list for proper conference names (e.g. ACM SIGPLAN CPP).
+RETIRED_ALLOWLIST = (
+    re.compile(r"\b" + "Cert" + "ified" + r"\s+Programs\s+and\s+Proofs\b", re.I),
+)
+
+
+def _build_line_ref_re(manuscript_basename: str) -> re.Pattern[str]:
+    names = ["manuscript.md"]
+    if manuscript_basename and manuscript_basename not in names:
+        names.append(manuscript_basename)
+    file_alt = "|".join(re.escape(n) for n in names)
+    return re.compile(
+        r"(?:(?:\b(?:" + file_alt + r"):)|(?:#))L(\d+)(?:\s*-\s*L?(\d+))?\b"
+        r"|\bL(\d+)-L(\d+)\b"
+    )
+
+
+def _build_anchor_link_re(manuscript_basename: str) -> re.Pattern[str]:
+    names = ["manuscript.md"]
+    if manuscript_basename and manuscript_basename not in names:
+        names.append(manuscript_basename)
+    file_alt = "|".join(re.escape(n) for n in names)
+    return re.compile(
+        r"(?:\]\((?:(?:" + file_alt + r"))?#([a-z0-9][a-z0-9_-]*)\))"
+        r"|(?:\b(?:" + file_alt + r")#([a-z0-9][a-z0-9_-]*))"
+    )
+
 
 def heading_to_slug(text: str) -> str:
-    """GitHub-style Markdown heading slug."""
+    """GitHub-exact (GFM) Markdown heading slug.
+
+    Lowercase, strip inline Markdown formatting and punctuation other than
+    hyphens/underscores/spaces, and replace each space individually with '-'
+    without collapsing consecutive hyphens (so 'A — B' and 'A / B' yield 'a--b').
+    """
     cleaned = re.sub(r"`([^`]*)`", r"\1", text)
     cleaned = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", cleaned)
-    cleaned = re.sub(r"[^a-zA-Z0-9\s-]", "", cleaned).strip().lower()
-    return re.sub(r"[\s]+", "-", cleaned)
+    cleaned = cleaned.strip().lower()
+    cleaned = re.sub(r"[^a-z0-9 _-]", "", cleaned)
+    return cleaned.replace(" ", "-")
 
 
 def extract_anchors(manuscript_text: str) -> set[str]:
@@ -80,19 +112,35 @@ def check_claim_map(claim_map_path: str, manuscript_path: str) -> list[str]:
     if not re.search(r"what\s+lean\s+does\s+not\s+prove", manuscript_text, re.I):
         errors.append("manuscript missing mandatory 'What Lean Does NOT Prove' section: %s" % manuscript_path)
 
-    # Check retired status words in both files
+    # Check retired status words in both files (with narrow proper-name allow-list)
     for label_file, content in ((claim_map_path, claim_text), (manuscript_path, manuscript_text)):
         for lineno, line in enumerate(content.splitlines(), 1):
+            scrubbed = line
+            for allow_rx in RETIRED_ALLOWLIST:
+                scrubbed = allow_rx.sub("", scrubbed)
             for rule_name, rx in RETIRED_RULES:
-                if rx.search(line):
+                if rx.search(scrubbed):
                     errors.append("%s:%d: forbidden retired terminology (%s)" % (label_file, lineno, rule_name))
 
     # Validate every line reference and heading anchor in CLAIM_MAP.md
+    ms_basename = os.path.basename(manuscript_path)
+    line_ref_re = _build_line_ref_re(ms_basename)
+    anchor_link_re = _build_anchor_link_re(ms_basename)
+
     refs_checked = 0
     for lineno, line in enumerate(claim_text.splitlines(), 1):
-        for match in LINE_REF_RE.finditer(line):
-            start = int(match.group(1))
-            end = int(match.group(2)) if match.group(2) else start
+        for match in line_ref_re.finditer(line):
+            if match.group(1) is not None:
+                start = int(match.group(1))
+                end = int(match.group(2)) if match.group(2) else start
+            else:
+                # Ignore L1-L4 when explicitly describing the claim ladder / rungs
+                if match.group(3) == "1" and match.group(4) == "4":
+                    ctx = line[max(0, match.start() - 35):match.end() + 20]
+                    if RUNG_CONTEXT_RE.search(ctx):
+                        continue
+                start = int(match.group(3))
+                end = int(match.group(4))
             refs_checked += 1
             if start < 1 or end < 1:
                 errors.append("%s:%d: invalid line reference %s (must be >= 1)" % (
@@ -104,16 +152,16 @@ def check_claim_map(claim_map_path: str, manuscript_path: str) -> list[str]:
                 errors.append("%s:%d: line reference %s exceeds manuscript length (%d lines)" % (
                     claim_map_path, lineno, match.group(0), total_lines))
 
-        # Check explicit Markdown anchors pointing to manuscript sections
-        for match in re.finditer(r"(?:\(|`)(?:manuscript\.md)?#([a-z0-9][a-z0-9-]*)(?:\)|`)", line):
-            slug = match.group(1)
+        # Check explicit Markdown anchor links and manuscript.md#slug references
+        for match in anchor_link_re.finditer(line):
+            slug = match.group(1) or match.group(2)
             refs_checked += 1
             if slug not in anchors:
                 errors.append("%s:%d: anchor #%s not found in %s" % (
-                    claim_map_path, lineno, slug, os.path.basename(manuscript_path)))
+                    claim_map_path, lineno, slug, ms_basename))
 
     if refs_checked == 0:
-        errors.append("%s: no manuscript line references (e.g. L10-L20) or #anchors found" % claim_map_path)
+        errors.append("%s: no manuscript references found (expected L<a>-L<b>, manuscript.md:L<n>, #L<n>, or [link](#anchor))" % claim_map_path)
 
     return errors
 

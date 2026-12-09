@@ -13,7 +13,7 @@ Start here:
 - **Canonical agent operating contract:** [`AGENTS.md`](AGENTS.md) (mirrored by [`CLAUDE.md`](CLAUDE.md) and [`GEMINI.md`](GEMINI.md))
 - **6-skill portable kit:** [`.agents/skills/`](.agents/skills/)
 - **Architecture & lessons learned:** [`METHODOLOGY.md`](METHODOLOGY.md) and [`docs/PIPELINE_DECISION_MATRIX.md`](docs/PIPELINE_DECISION_MATRIX.md)
-- **Intellectual lineage, standards & collaborator credits:** [`ATTRIBUTION.md`](ATTRIBUTION.md)
+- **Intellectual lineage, standards & acknowledgments:** [`ATTRIBUTION.md`](ATTRIBUTION.md)
 
 ---
 
@@ -33,8 +33,8 @@ FloodLean v2.0 decouples routine software engineering from formal proofs and aca
 
 FloodLean pairs complementary model families with deterministic machine checkers:
 
-- **Google Gemini (`Neon`):** Default builder, Lean 4 prover, heavy build/benchmark harness author, and systems integrator.
-- **Anthropic Claude (`Fable`, `Sonnet`, `Opus`):** Default fresh-context adversarial referee (`Fable`) and Stage 0 prior-art triage / scientific writing specialist (`Sonnet` / `Opus`).
+- **Google Gemini:** Default builder, Lean 4 prover, heavy build/benchmark harness author, and systems integrator.
+- **Anthropic Claude:** Default fresh-context adversarial referee and Stage 0 prior-art triage / scientific writing specialist.
 - **Deterministic Machine Arbiters:** Lean `v4.36.0` multi-kernel `bubblewrap --paranoid` (5 independent kernel implementations, 6 checks) + GitHub Actions SLSA attestations, compiler/GPU sanitizers, compiled-engine differential probes, and live Crossref/DataCite/arXiv APIs.
 - **Provider Overrides:** Swap in any preferred provider (e.g., Codex/OpenAI, open-weights, or reversed roles) via gitignored `.floodlean.site.toml` while preserving **`Builder Family A != Referee Family B != Deterministic Kernel`**.
 
@@ -42,10 +42,10 @@ FloodLean pairs complementary model families with deterministic machine checkers
 
 ## Canonical 6-Skill Portable Kit (`.agents/skills/`)
 
-Drop `.agents/skills/` + `AGENTS.md` + `scripts/pre_pr_check.py` into any computational-science repository:
+Drop `.agents/skills/` + `AGENTS.md` + `scripts/{pre_pr_check,leak_scan,verify_citations,check_claim_map}.py` into any computational-science repository:
 
 1. **[`stage0-triage`](.agents/skills/stage0-triage/SKILL.md)** — 3-Track Router, live Crossref/arXiv prior-art check (`[F]`/`[S]`/`[U]`), falsifier hunt, and early kill rules.
-2. **[`lean-formalize-and-gate`](.agents/skills/lean-formalize-and-gate/SKILL.md)** — `L1` exact-arithmetic `Spec/`/`Challenge/`/`Witness/`/`Proof/`, `comparator.json`, `SHA256SUMS.txt`, `gate/gate.sh --paranoid`, Tier A SLSA CI, and `L4` float guidance.
+2. **[`lean-formalize-and-gate`](.agents/skills/lean-formalize-and-gate/SKILL.md)** — `L1` exact-arithmetic `Spec/`/`Challenge/`/`Witness/`/`Proof/`, `comparator.json`, `SHA256SUMS.txt`, `GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm`, Tier A SLSA CI, and `L4` float guidance.
 3. **[`empirical-diff-probe`](.agents/skills/empirical-diff-probe/SKILL.md)** — `L2` failing-first real-engine probes, build-timestamp hygiene, matched-tolerance same-host benchmarks, sanitizers/PTX audits, and SHA-256 raw log manifests.
 4. **[`adversarial-referee`](.agents/skills/adversarial-referee/SKILL.md)** — Fresh-context cross-family review rubric, independent recomputation, `BLOCKER`/`MAJOR`/`MINOR` ledger, and review-receipt JSON.
 5. **[`paper-claim-map-and-pdf`](.agents/skills/paper-claim-map-and-pdf/SKILL.md)** — Line-anchored `CLAIM_MAP.md`, live DOI verification, `AI_DISCLOSURE.md` (Elsevier/AGU/ASCE/ITP 2027), pre-submission co-author consent banners, PDFs, and `REVIEW_GUIDE.md`.

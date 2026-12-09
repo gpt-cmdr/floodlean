@@ -13,7 +13,7 @@ Use this skill before merging any **Track 2** PR or submitting any **Track 3** m
    ```text
    Builder Family A  !=  Referee Family B  !=  Deterministic Kernel
    ```
-   - *Default reference pairing:* **Anthropic Claude (`Fable`)** auditing work built by **Google Gemini (`Neon`)** (or reversed / substituted with any independent model family in `.floodlean.site.toml`).
+   - *Default reference pairing:* **Anthropic Claude** auditing work built by **Google Gemini** (or reversed / substituted with any independent model family in `.floodlean.site.toml`).
 2. **Fresh context:** Launch the referee with **zero shared chain-of-thought or persuasive builder chat history**. Supply only the repository diff, frozen Lean specs, raw logs, manuscript, and review rubric.
 3. **Audit EVERY touched file:** Never skip ported files, C++/Python bindings, test harnesses, or generated tables. Any untouched-in-review modified file is an automatic `BLOCKER`.
 
@@ -50,9 +50,9 @@ Emit a machine-checkable receipt verified by `python scripts/pre_pr_check.py --r
   "schema": 1,
   "reviewed_commit": "<git-sha>",
   "builder_family": "google-gemini",
-  "builder_model": "gemini-neon",
+  "builder_model": "<builder-model-id>",
   "reviewer_family": "anthropic-claude",
-  "reviewer_model": "claude-fable",
+  "reviewer_model": "<reviewer-model-id>",
   "fresh_context": true,
   "verdict": "ACCEPT",
   "open_blockers": 0,

@@ -6,23 +6,28 @@ Usage:
                                  [--paper DIR ...] [--review-receipt JSON] [--skip-dco]
 
 Checks run:
-  1. scripts/leak_scan.py (0 hits)
-  2. DCO 'Signed-off-by:' trailer check on commits ahead of origin/main (or --base)
+  1. scripts/leak_scan.py (0 hits across scanned text files)
+  2. DCO 'Signed-off-by:' trailer check on non-merge commits ahead of origin/main (or --base)
   3. scripts/check_claim_map.py (for --paper dirs or discovered papers/*/CLAIM_MAP.md)
   4. scripts/verify_citations.py (--offline by default; --live when --live-dois passed)
-  5. Optional adversarial review-receipt JSON validation (builder_family != reviewer_family,
+  5. Optional adversarial review-receipt JSON validation (normalized cross-family check,
+     fresh_context == true, explicit accepted verdict, reviewed_commit vs HEAD,
      open_blockers == 0, open_majors == 0)
+  6. Optional scripts/validate_registry.py --strict-docs (when registry/items and
+     validate_registry.py are present; skipped cleanly in standalone 4-script copies)
 """
 
 from __future__ import annotations
 
 import argparse
 import glob
+import io
 import json
 import os
 import re
 import subprocess
 import sys
+from contextlib import redirect_stdout
 
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_ROOT = os.path.dirname(SCRIPTS_DIR)
@@ -34,12 +39,61 @@ import leak_scan        # noqa: E402
 import verify_citations # noqa: E402
 
 DCO_RE = re.compile(r"^Signed-off-by:\s+.+\s+<.+@.+>$", re.M)
+COMMIT_SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
+ACCEPTED_VERDICTS = frozenset({
+    "ACCEPT",
+    "ACCEPT-FOR-PUSH",
+    "ACCEPT-AS-TECHNICAL-NOTE-DRAFT",
+})
+
+_EXACT_FAMILY_ALIASES = (
+    ("anthropic", ("anthropic", "claude", "sonnet", "opus", "haiku")),
+    ("google", ("google", "gemini", "gemma")),
+    ("openai", ("openai", "gpt", "codex", "chatgpt", "o1", "o3", "o4")),
+    ("meta", ("meta", "llama")),
+    ("mistral", ("mistral", "mixtral", "codestral")),
+    ("deepseek", ("deepseek",)),
+    ("xai", ("xai", "grok")),
+    ("qwen", ("qwen", "alibaba")),
+)
+_PREFIX_FAMILY_ALIASES = (
+    ("anthropic", ("anthropic", "claude")),
+    ("google", ("google", "gemini", "gemma")),
+    ("openai", ("openai", "gpt", "codex")),
+    ("meta", ("llama",)),
+    ("mistral", ("mistral", "mixtral")),
+    ("deepseek", ("deepseek",)),
+    ("qwen", ("qwen",)),
+)
 
 
-def check_dco(root: str, base_ref: str | None = None) -> tuple[bool, str]:
-    """Check every commit in <base>..HEAD carries a DCO Signed-off-by trailer."""
+def canonical_model_family(value: str) -> str:
+    """Normalize a model/provider family label to a canonical vendor token."""
+    raw = value.strip().lower()
+    if not raw:
+        return ""
+    tokens = [t for t in re.split(r"[^a-z0-9]+", raw) if t]
+    if not tokens:
+        return raw
+    token_set = set(tokens)
+    for canonical, aliases in _EXACT_FAMILY_ALIASES:
+        if any(alias in token_set for alias in aliases):
+            return canonical
+    for canonical, prefixes in _PREFIX_FAMILY_ALIASES:
+        if any(any(tok.startswith(pref) for pref in prefixes) for tok in tokens):
+            return canonical
+    return "-".join(tokens)
+
+
+def check_dco(root: str, base_ref: str | None = None) -> tuple[str, str]:
+    """Check every non-merge commit in <base>..HEAD carries a DCO Signed-off-by trailer.
+
+    Returns (status, message) where status is 'PASS', 'SKIP', or 'FAIL'.
+    """
     if not os.path.exists(os.path.join(root, ".git")):
-        return True, "not a git checkout (skipped)"
+        if base_ref:
+            return "FAIL", "explicit --base %r requested, but %s is not a git checkout" % (base_ref, root)
+        return "SKIP", "not a git checkout"
 
     candidates = [base_ref] if base_ref else ["origin/main", "main"]
     resolved_base = None
@@ -53,18 +107,20 @@ def check_dco(root: str, base_ref: str | None = None) -> tuple[bool, str]:
             break
 
     if not resolved_base:
-        return True, "no base ref found (skipped)"
+        if base_ref:
+            return "FAIL", "explicit --base ref %r could not be resolved" % base_ref
+        return "SKIP", "no base ref found (tried origin/main, main)"
 
     rev_list = subprocess.run(
-        ["git", "-C", root, "rev-list", "%s..HEAD" % resolved_base],
+        ["git", "-C", root, "rev-list", "--no-merges", "%s..HEAD" % resolved_base],
         capture_output=True, text=True,
     )
     if rev_list.returncode != 0:
-        return False, "git rev-list failed: %s" % rev_list.stderr.strip()
+        return "FAIL", "git rev-list failed: %s" % rev_list.stderr.strip()
 
     commits = [c.strip() for c in rev_list.stdout.splitlines() if c.strip()]
     if not commits:
-        return True, "0 commits ahead of %s (clean)" % resolved_base
+        return "PASS", "0 non-merge commits ahead of %s (clean)" % resolved_base
 
     missing = []
     for sha in commits:
@@ -75,11 +131,15 @@ def check_dco(root: str, base_ref: str | None = None) -> tuple[bool, str]:
         if not DCO_RE.search(msg):
             missing.append(sha[:10])
     if missing:
-        return False, "missing 'Signed-off-by:' on commit(s): %s" % ", ".join(missing)
-    return True, "%d commit(s) ahead of %s carry DCO Signed-off-by" % (len(commits), resolved_base)
+        return "FAIL", "missing 'Signed-off-by:' on commit(s): %s" % ", ".join(missing)
+    return "PASS", "%d non-merge commit(s) ahead of %s carry DCO Signed-off-by" % (len(commits), resolved_base)
 
 
-def validate_review_receipt(path: str) -> tuple[bool, list[str]]:
+def validate_review_receipt(
+    path: str,
+    root: str | None = None,
+    base_ref: str | None = None,
+) -> tuple[bool, list[str]]:
     """Validate cross-family adversarial review-receipt JSON."""
     errors: list[str] = []
     if not os.path.isfile(path):
@@ -99,8 +159,14 @@ def validate_review_receipt(path: str) -> tuple[bool, list[str]]:
         errors.append("missing non-empty 'builder_family'")
     if not reviewer:
         errors.append("missing non-empty 'reviewer_family'")
-    if builder and reviewer and builder.lower() == reviewer.lower():
-        errors.append("cross-family violation: builder_family (%r) == reviewer_family (%r)" % (builder, reviewer))
+    if builder and reviewer:
+        b_fam = canonical_model_family(builder)
+        r_fam = canonical_model_family(reviewer)
+        if b_fam == r_fam:
+            errors.append(
+                "cross-family violation: builder_family (%r -> %r) == reviewer_family (%r -> %r)"
+                % (builder, b_fam, reviewer, r_fam)
+            )
 
     blockers = data.get("open_blockers")
     majors = data.get("open_majors")
@@ -109,11 +175,64 @@ def validate_review_receipt(path: str) -> tuple[bool, list[str]]:
     if type(majors) is not int or majors != 0:
         errors.append("open_majors must be 0 (got %r)" % (majors,))
 
-    if "fresh_context" in data and data["fresh_context"] is not True:
+    if "fresh_context" not in data:
+        errors.append("missing required 'fresh_context' (must be true)")
+    elif data["fresh_context"] is not True:
         errors.append("fresh_context must be true (got %r)" % (data["fresh_context"],))
 
-    if "verdict" in data and str(data["verdict"]).strip().upper() != "ACCEPT":
-        errors.append("verdict must be 'ACCEPT' (got %r)" % (data["verdict"],))
+    raw_verdict = data.get("verdict")
+    if not isinstance(raw_verdict, str) or not raw_verdict.strip():
+        errors.append(
+            "missing required 'verdict' (must be one of %s)" % ", ".join(sorted(ACCEPTED_VERDICTS))
+        )
+    else:
+        verdict_norm = raw_verdict.strip().upper()
+        if verdict_norm not in ACCEPTED_VERDICTS:
+            errors.append(
+                "verdict must be an accepted value (%s), got %r"
+                % (", ".join(sorted(ACCEPTED_VERDICTS)), raw_verdict)
+            )
+
+    raw_commit = data.get("reviewed_commit")
+    if not isinstance(raw_commit, str) or not COMMIT_SHA_RE.fullmatch(raw_commit.strip()):
+        errors.append("missing or invalid 'reviewed_commit' (expected 7-40 hex commit SHA)")
+    elif root is not None and os.path.exists(os.path.join(root, ".git")):
+        rc_lower = raw_commit.strip().lower()
+        head_proc = subprocess.run(
+            ["git", "-C", root, "rev-parse", "--verify", "--quiet", "HEAD"],
+            capture_output=True, text=True,
+        )
+        if head_proc.returncode != 0 or not head_proc.stdout.strip():
+            errors.append("cannot verify reviewed_commit: git HEAD could not be resolved")
+        else:
+            head_sha = head_proc.stdout.strip().lower()
+            if not head_sha.startswith(rc_lower):
+                if base_ref:
+                    base_proc = subprocess.run(
+                        ["git", "-C", root, "rev-parse", "--verify", "--quiet", base_ref],
+                        capture_output=True, text=True,
+                    )
+                    if base_proc.returncode != 0:
+                        errors.append(
+                            "stale reviewed_commit %r does not match HEAD (%s) and --base %r could not be resolved"
+                            % (raw_commit.strip(), head_sha[:12], base_ref)
+                        )
+                    else:
+                        rl = subprocess.run(
+                            ["git", "-C", root, "rev-list", "%s..HEAD" % base_ref],
+                            capture_output=True, text=True,
+                        )
+                        pr_shas = [s.strip().lower() for s in rl.stdout.splitlines() if s.strip()]
+                        if not any(s.startswith(rc_lower) for s in pr_shas):
+                            errors.append(
+                                "stale reviewed_commit %r is not HEAD (%s) and not in %s..HEAD"
+                                % (raw_commit.strip(), head_sha[:12], base_ref)
+                            )
+                else:
+                    errors.append(
+                        "stale reviewed_commit %r does not match HEAD (%s)"
+                        % (raw_commit.strip(), head_sha[:12])
+                    )
 
     return (len(errors) == 0), errors
 
@@ -155,9 +274,11 @@ def main(argv=None) -> int:
     if args.skip_dco:
         print("[SKIP] 2. dco: skipped by --skip-dco")
     else:
-        dco_ok, dco_msg = check_dco(root, args.base)
-        if dco_ok:
+        dco_status, dco_msg = check_dco(root, args.base)
+        if dco_status == "PASS":
             print("[PASS] 2. dco: %s" % dco_msg)
+        elif dco_status == "SKIP":
+            print("[SKIP] 2. dco: %s" % dco_msg)
         else:
             failures += 1
             print("[FAIL] 2. dco: %s" % dco_msg, file=sys.stderr)
@@ -204,10 +325,15 @@ def main(argv=None) -> int:
             print("[FAIL] 4. citations (%s): %d problem(s) across %d entries" % (
                 mode_label, problems, len(rows)), file=sys.stderr)
             for key, rel, verdict, notes in rows:
-                if verdict not in ("verified", "no-identifier", "offline-ok"):
+                is_retracted = any(
+                    n.startswith(("RETRACTION:", "WITHDRAWAL:", "REMOVAL:")) for n in notes
+                )
+                if verdict not in ("verified", "no-identifier", "offline-ok") or is_retracted:
                     print("       %s %s (%s): %s" % (verdict, key, rel, "; ".join(notes)), file=sys.stderr)
         else:
-            print("[PASS] 4. citations (%s): %d entries clean" % (mode_label, len(rows)))
+            no_id = sum(1 for _, _, v, _ in rows if v == "no-identifier")
+            suffix = " (%d no-identifier, not fetched live)" % no_id if no_id else ""
+            print("[PASS] 4. citations (%s): %d entries clean%s" % (mode_label, len(rows), suffix))
 
     # 5. Optional review-receipt check
     if not args.review_receipt:
@@ -216,7 +342,7 @@ def main(argv=None) -> int:
         receipt_path = args.review_receipt
         if not os.path.isabs(receipt_path) and not os.path.isfile(receipt_path):
             receipt_path = os.path.join(root, receipt_path)
-        ok, errs = validate_review_receipt(receipt_path)
+        ok, errs = validate_review_receipt(receipt_path, root=root, base_ref=args.base)
         if ok:
             print("[PASS] 5. review_receipt: cross-family ACCEPT (0 blockers, 0 majors)")
         else:
@@ -224,6 +350,27 @@ def main(argv=None) -> int:
             print("[FAIL] 5. review_receipt: %d error(s)" % len(errs), file=sys.stderr)
             for err in errs:
                 print("       %s" % err, file=sys.stderr)
+
+    # 6. Optional registry check (runs when registry/items and validate_registry.py exist)
+    reg_items_dir = os.path.join(root, "registry", "items")
+    if not os.path.isdir(reg_items_dir):
+        print("[SKIP] 6. registry: no registry/items directory found")
+    else:
+        try:
+            import validate_registry  # noqa: E402
+        except ImportError:
+            print("[SKIP] 6. registry: validate_registry.py not installed (standalone mode)")
+        else:
+            reg_out = io.StringIO()
+            with redirect_stdout(reg_out):
+                reg_rc = validate_registry.main(["--root", root, "--strict-docs", "--quiet"])
+            summary_line = reg_out.getvalue().strip().splitlines()
+            detail = summary_line[-1] if summary_line else "completed"
+            if reg_rc == 0:
+                print("[PASS] 6. registry: %s" % detail)
+            else:
+                failures += 1
+                print("[FAIL] 6. registry: %s" % detail, file=sys.stderr)
 
     print("SUMMARY: %s (%d failed check(s))" % ("FAIL" if failures else "PASS", failures))
     return 1 if failures else 0

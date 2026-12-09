@@ -30,7 +30,7 @@ Validate deterministically with:
 python scripts/check_claim_map.py papers/<slug>
 ```
 
-`check_claim_map.py` fails if any `L<n>` or `L<a>-L<b>` reference exceeds the manuscript's line count, if any `#heading-anchor` is missing, if retired overclaim words appear, or if the mandatory **"What Lean Does NOT Prove"** section is absent.
+`check_claim_map.py` fails if any `L<a>-L<b>`, `manuscript.md:L<n>`, or `#L<n>` reference exceeds the manuscript's line count, if any `](#heading-anchor)` / `manuscript.md#heading-anchor` link is missing, if retired overclaim words appear, or if the mandatory **"What Lean Does NOT Prove"** section is absent.
 
 ## 3. Live Citation & DOI Verification
 
@@ -41,7 +41,7 @@ python scripts/verify_citations.py --live papers/<slug>/references.bib
 ```
 
 - Zero duplicate BibTeX keys.
-- Zero `[FAIL]` (unresolved, title similarity `< 0.90`, first-author mismatch, year drift `> 1`, or retraction/withdrawal flags).
+- Zero `[FAIL]` (unresolved, title similarity `< 0.90`, first-author mismatch, year drift `> 1`, or retraction/withdrawal flags). Note that entries without a DOI or arXiv ID report `no-identifier` (`[NO-ID]`) and are not fetched live — verify URL-only or manual references separately.
 - Confirm venue-specific caution checks (e.g., never confuse *J. Hydrologic Engineering* `HE` DOIs with *J. Hydraulic Engineering* `HY`; confirm exact journal abstract/word limits in a human browser before submission).
 
 ## 4. Auto-Generated `AI_DISCLOSURE.md` (Elsevier / AGU / ASCE / ITP 2027 Compliant)
@@ -49,7 +49,7 @@ python scripts/verify_citations.py --live papers/<slug>/references.bib
 Generate `papers/<slug>/AI_DISCLOSURE.md` (and include the venue-required declaration section in `manuscript.md` immediately before References for Elsevier, in Methods for AGU/ITP, and on submission for ASCE):
 
 - **No AI co-authors:** Explicitly state that human authors hold full scientific and legal accountability.
-- **Exact tool & role split:** Name exact tools, models, versions, developers, and role separation (e.g., Google Gemini `Neon` for Lean proving/code harness; Anthropic Claude `Fable`/`Sonnet`/`Opus` for adversarial audit, literature triage, and editorial review; Lean `v4.36.0` deterministic kernel replay).
+- **Exact tool & role split:** Name exact tools, models, versions, developers, and role separation (e.g., Google Gemini for Lean proving/code harness; Anthropic Claude for adversarial audit, literature triage, and editorial review; Lean `v4.36.0` deterministic kernel replay).
 - **Archival DOI requirement:** For AGU/Elsevier/ACM, link a permanent **Zenodo / Release DOI** (a bare GitHub URL is not archival).
 - **Peer-review boundary:** Note that internal LLM refereeing is pre-submission QA only; never use GenAI during external peer review of others' manuscripts.
 

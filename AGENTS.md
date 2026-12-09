@@ -44,9 +44,9 @@ FloodLean is engineered around **role-specialized, cross-family separation** bac
 
 | Role | Default Reference Pairing | Core Responsibility |
 | :--- | :--- | :--- |
-| **Builder / Prover / Integrator** | **Google Gemini (`Neon`)** | High-throughput implementation, Lean 4 theorem proving, heavy C/C++/Rust/Python builds, differential test harnesses, and systems integration. |
-| **Adversarial Referee** | **Anthropic Claude (`Fable`)** | Fresh-context, zero-shared-history adversarial code, math, and manuscript refereeing (`BLOCKER`/`MAJOR`/`MINOR`, independent recomputation, `ACCEPT`/`REVISE`/`REJECT`). |
-| **Prior-Art Triage & Scientific Writing** | **Anthropic Claude (`Sonnet` / `Opus`)** | Stage 0 literature/prior-art synthesis, falsifier scoping, clear technical prose, and venue-policy checks. |
+| **Builder / Prover / Integrator** | **Google Gemini** | High-throughput implementation, Lean 4 theorem proving, heavy C/C++/Rust/Python builds, differential test harnesses, and systems integration. |
+| **Adversarial Referee** | **Anthropic Claude** | Fresh-context, zero-shared-history adversarial code, math, and manuscript refereeing (`BLOCKER`/`MAJOR`/`MINOR`, independent recomputation, `ACCEPT`/`REVISE`/`REJECT`). |
+| **Prior-Art Triage & Scientific Writing** | **Anthropic Claude** | Stage 0 literature/prior-art synthesis, falsifier scoping, clear technical prose, and venue-policy checks. |
 | **Deterministic Machine Gates** | **Non-LLM Kernels & APIs** | Lean `v4.36.0` multi-kernel `bubblewrap --paranoid` + GitHub Actions SLSA attestations, compiler/GPU sanitizers, compiled-engine differential probes, live Crossref/DataCite/arXiv APIs. |
 
 **Provider Overrides:** Contributors may substitute any model families or open-weights providers (e.g., OpenAI Codex, local models, or reversed Gemini/Claude roles) in a gitignored `.floodlean.site.toml`, provided **strict family independence is preserved**:
@@ -66,7 +66,7 @@ Load the matching skill from `.agents/skills/<name>/SKILL.md` before executing i
 | Skill | Path | Use When |
 | :--- | :--- | :--- |
 | **`stage0-triage`** | [`.agents/skills/stage0-triage/SKILL.md`](.agents/skills/stage0-triage/SKILL.md) | Starting any task: route Track 1/2/3, run live Crossref/arXiv prior-art check, hunt falsifiers, kill non-papers early. |
-| **`lean-formalize-and-gate`** | [`.agents/skills/lean-formalize-and-gate/SKILL.md`](.agents/skills/lean-formalize-and-gate/SKILL.md) | Writing `Spec/`/`Challenge/`/`Witness/`/`Proof/`, `comparator.json`, `SHA256SUMS.txt`, running `bash gate/gate.sh --domain domains/swmm` (`--paranoid`) and Tier A SLSA CI. |
+| **`lean-formalize-and-gate`** | [`.agents/skills/lean-formalize-and-gate/SKILL.md`](.agents/skills/lean-formalize-and-gate/SKILL.md) | Writing `Spec/`/`Challenge/`/`Witness/`/`Proof/`, `comparator.json`, `SHA256SUMS.txt`, running `GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm` and Tier A SLSA CI. |
 | **`empirical-diff-probe`** | [`.agents/skills/empirical-diff-probe/SKILL.md`](.agents/skills/empirical-diff-probe/SKILL.md) | Building `L2` failing-first real-engine probes, matched-tolerance benchmarks, sanitizer/PTX audits, and SHA-256 raw log manifests. |
 | **`adversarial-referee`** | [`.agents/skills/adversarial-referee/SKILL.md`](.agents/skills/adversarial-referee/SKILL.md) | Running a fresh-context cross-family audit with independent recomputation, severity ledger, and review-receipt JSON. |
 | **`paper-claim-map-and-pdf`** | [`.agents/skills/paper-claim-map-and-pdf/SKILL.md`](.agents/skills/paper-claim-map-and-pdf/SKILL.md) | Producing `CLAIM_MAP.md`, live DOI receipts, `AI_DISCLOSURE.md`, pre-submission draft headers, PDFs, and `REVIEW_GUIDE.md`. |
@@ -82,8 +82,8 @@ Before opening any pull request or requesting adversarial review, run the single
 python scripts/pre_pr_check.py
 # With live Crossref/arXiv DOI check, paper validation, and adversarial receipt check:
 python scripts/pre_pr_check.py --live-dois --paper papers/<slug> --review-receipt <receipt.json>
-# Run the 7-step Lean verification gate directly on a domain path (always pass domains/<name>, not bare <name>):
-bash gate/gate.sh --domain domains/swmm
+# Run the 7-step Lean verification gate directly on a domain path with paranoid multi-kernel replay (always pass domains/<name>, not bare <name>):
+GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm
 ```
 
 Keep per-domain Lean packages (`domains/<name>/`) isolated: never edit another domain's files when working on a single domain, so unrelated `FORMAL_TREE_SHA256` receipts remain intact. For full architectural details and provenance lineage, see [`METHODOLOGY.md`](METHODOLOGY.md), [`ATTRIBUTION.md`](ATTRIBUTION.md), and [`QUICKSTART_FOR_AGENTS.md`](QUICKSTART_FOR_AGENTS.md).
