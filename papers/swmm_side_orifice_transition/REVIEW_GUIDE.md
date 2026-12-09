@@ -26,8 +26,10 @@
 The proof pack is public and self-verifying. Three commands replay it:
 
 ```bash
-# 1. Get the public repository (MIT + DCO)
+# 1. Get the public repository (MIT + DCO), then check out the review PR branch.
+#    papers/swmm_side_orifice_transition/ exists only on the PR branch until it merges, not on main.
 git clone https://github.com/gpt-cmdr/floodlean && cd floodlean
+gh pr checkout <PR_NUMBER>                     # or: git fetch origin docs/paper2-side-orifice-review && git checkout docs/paper2-side-orifice-review
 
 # 2. Replay the 7-step gate on the SWMM domain (needs Docker, or a Linux host with elan + bubblewrap)
 bash gate/runners/docker.sh --domain domains/swmm          # or: bash gate/gate.sh --domain domains/swmm
@@ -86,7 +88,7 @@ Not checked: ...
 ## Four questions for `@cbuahin`
 
 1. **Co-authorship, acknowledgment, and venue.** The `0.25 * D` linear fade-out blend is your proposal on `USEPA#248`, and you are reviewing `openswmm.engine#244`. Would you prefer to be a **co-author**, to be **acknowledged**, or for your name to **not appear**? And which venue do you prefer for a first submission: an *Environmental Modelling & Software* Technical Note, a *Journal of Hydraulic Engineering* Technical Note, or an **arXiv preprint first**? Nothing will go out until you have decided.
-2. **Armco flap-gate loss in the weir regime.** Computing the Armco loss from regime-independent quantities (your suggestion on `#244`) makes it a constant-K loss, which moves flap-gated *weir-regime* flow by `+3.6%` to `+7.9%` against SWMM 5 values (table in Section 6.3 of the manuscript; `+5.71%, +7.94%, +5.85%, +3.62%` at `h1 = 0.5, 1.0, 1.5, 1.9 ft` for a `2 ft` circular, `Cd = 0.65` case). The crown becomes continuous, and the full-orifice regime is unchanged away from the crown. Do you accept moving those weir-regime values, or would you rather preserve the SWMM 5 weir values and accept a different treatment near the crown?
+2. **Armco flap-gate loss in the weir regime.** You suggested computing the loss from the pre-loss flow and the head above the crest (`h1 - hcrest`). The `#244` revision keeps the regime-independent idea but replaces head-above-crest with a constant-K loss, because head-above-crest gives a submerged dead zone (`h1 = 3.0`, `h2 = 2.9`, `D = 2`). That substitution, not your suggestion, is what cuts weir-regime head loss by `7x` to `139x` across the Table 2 rows and moves flap-gated weir-regime flow by up to ~8% against SWMM 5 values, tending to zero at shallow heads (table in Section 6.3 of the manuscript; `+5.71%, +7.94%, +5.85%, +3.62%` at `h1 = 0.5, 1.0, 1.5, 1.9 ft` for a `2 ft` circular, `Cd = 0.65` case; up to `+8.1%` for bottom orifices). The crown becomes continuous, and the full-orifice regime is unchanged away from the crown. You already wrote on `#244` that you are not worried about moving results away from 5.2.4 and that correctness comes first; the exact size is stated here so the trade-off is accepted knowingly. Do you accept moving those weir-regime values, or would you rather preserve the SWMM 5 weir values and accept a different treatment near the crown? We are happy to switch if you prefer SWMM 5 weir-regime values.
 3. **Scope of the note.** Should the `openswmm.engine` v6 C++ and `SEMI_IMPLICIT` results (including the `y_open < 0.0111 ft` corner) be **expanded into this Technical Note**, or should the note **stay focused on EPA SWMM 5.2.4 plus `#244`**, with the v6 work left to the PR and its documentation?
 4. **Corrections.** Please flag anything in the **historical attribution** (who found, reported, and proposed what, and when) or in the **benchmark framing** (for example, the distinction between the `-15.8%` step observed in the `#248` deck and the `-18.9%` instantaneous jump at `r = 0.97`) that you would phrase differently. Inline suggestions are ideal.
 
@@ -98,4 +100,5 @@ Not checked: ...
 - The SWMM 5.2.4 empirical harness behind Section 5 (`L2`) is **not yet in this package**; those numbers are author-reported until it is added. `CLAIM_MAP.md` marks each such row.
 - The Section 6.3 items on `#244` describe a revision that is being prepared in response to your review, not the head currently on the PR. They are for your judgment before that revision is posted.
 - The Tier A run cited is for commit `8531916`. The `domains/swmm` tree hash is identical on current `main`; verify with the `treehash` function in `gate/gate.sh`.
-- This draft was prepared with AI assistance (SWMM source forensics, Lean proof drafting, harness scripting, editing); the declaration is in the manuscript.
+- This draft was prepared with AI assistance (SWMM source forensics, Lean proof drafting, harness scripting, editing); the declaration is in the manuscript. It does not yet name the exact public model families and versions, and there is no `AI_DISCLOSURE.md` or raw-log `SHA256SUMS.txt` yet; both are listed as outstanding in the manuscript's pre-submission checklist.
+- Option B above needs the PR branch checked out, because `papers/swmm_side_orifice_transition/` is not on `main` until the PR merges.
