@@ -67,7 +67,7 @@
       "id": "hc-pr244",
       "repo": "hydrocouple",
       "ref": "refs/pull/244/head",
-      "sha": "d680f1c80471018db8ca781a299189ec7a4f269d",
+      "sha": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
       "build": "openswmm",
       "note": "Side-orifice crown-transition fix: Caleb Buahin's 0.25*D blend from USEPA#248 (FloodLean domains/swmm T12)."
     },
@@ -140,8 +140,9 @@
         "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
         "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
         "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
-        "hc-pr244": "d680f1c80471018db8ca781a299189ec7a4f269d",
-        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a"
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
       }
     },
     {
@@ -170,8 +171,9 @@
         "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
         "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
         "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
-        "hc-pr244": "d680f1c80471018db8ca781a299189ec7a4f269d",
-        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a"
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
       }
     },
     {
@@ -197,8 +199,9 @@
         "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
         "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
         "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
-        "hc-pr244": "d680f1c80471018db8ca781a299189ec7a4f269d",
-        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a"
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
       }
     },
     {
@@ -224,8 +227,9 @@
         "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
         "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
         "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
-        "hc-pr244": "d680f1c80471018db8ca781a299189ec7a4f269d",
-        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a"
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
       },
       "source_regex": {
         "epa": {
@@ -273,8 +277,9 @@
         "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
         "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
         "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
-        "hc-pr244": "d680f1c80471018db8ca781a299189ec7a4f269d",
-        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a"
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
       }
     },
     {
@@ -303,8 +308,9 @@
         "epa-release": "7952ca837988b1c32f791812eccc9fd64547e093",
         "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
         "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
-        "hc-pr244": "d680f1c80471018db8ca781a299189ec7a4f269d",
-        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a"
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
       },
       "source_regex": {
         "epa": {
@@ -358,8 +364,9 @@
         "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
         "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
         "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
-        "hc-pr244": "d680f1c80471018db8ca781a299189ec7a4f269d",
-        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a"
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
       },
       "decks": [
         "watch/swmm/decks/os_f7_initflow_0.inp",
@@ -399,9 +406,10 @@
         "epa-release": "7952ca837988b1c32f791812eccc9fd64547e093",
         "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
         "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
-        "hc-pr244": "d680f1c80471018db8ca781a299189ec7a4f269d",
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
         "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
-        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a"
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
       }
     },
     {
@@ -446,8 +454,9 @@
         "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
         "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
         "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
-        "hc-pr244": "d680f1c80471018db8ca781a299189ec7a4f269d",
-        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a"
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
       }
     },
     {
@@ -480,8 +489,9 @@
         "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
         "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
         "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
-        "hc-pr244": "d680f1c80471018db8ca781a299189ec7a4f269d",
-        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a"
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
       },
       "probe": true
     },
@@ -507,8 +517,9 @@
         "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
         "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
         "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
-        "hc-pr244": "d680f1c80471018db8ca781a299189ec7a4f269d",
-        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a"
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
       },
       "note": "Dickinson's Lean theorems for this finding are about the formulas and hold for any table data; the engine check runs his engine/rt_1.5.inp deck and reads the reported Full Area.",
       "probe": true
@@ -543,8 +554,9 @@
         "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
         "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
         "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
-        "hc-pr244": "d680f1c80471018db8ca781a299189ec7a4f269d",
-        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a"
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
       }
     }
   ],

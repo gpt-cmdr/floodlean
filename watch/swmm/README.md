@@ -60,7 +60,8 @@ Dickinson's 78 theorems are about the exact table values in EPA SWMM 5.2.4's `xs
 
 - OS-F1, F2, F3, F4, F7, F7b and DX-2 show on every released engine, v6 included.
 - HydroCouple `swmm6_rel` has fixed OS-F6 (CON-18), DX-1 (regenerated masonry tables) and OS-B1.
-- PR #244 removes OS-F5 on both binaries. See the baseline for PR #245.
+- PR #244 removes OS-F5 on both binaries.
+- PR #245 removes OS-F2: with `VARIABLE_STEP 0.75` and a 30 or 60 s max step, non-convergence falls from 88–98 % to 0.1 %, and routing continuity from +64 % / −8,062 % to −1.96 %, matching the small fixed-step reference (−1.93 %). OS-F1 and OS-F3 stay present, as expected: they describe fixed-step and `MAX_TRIALS` behaviour, which the limiter does not change.
 - The OWA engine matches EPA on every check.
 
 ## Statuses
