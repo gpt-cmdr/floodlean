@@ -27,3 +27,11 @@ FloodLeanBenchmark1d2d.Stoker.shock_lax                                FloodLean
 FloodLeanBenchmark1d2d.Stoker.starResidual_strictAntiOn                FloodLeanBenchmark1d2d.Stoker.RiemannParams.Valid   FloodLeanBenchmark1d2d.Stoker.riemannParams_witness
 FloodLeanBenchmark1d2d.Stoker.star_exists_unique                       FloodLeanBenchmark1d2d.Stoker.RiemannParams.Valid   FloodLeanBenchmark1d2d.Stoker.riemannParams_witness
 FloodLeanBenchmark1d2d.Stoker.rarefaction_meets_star                   FloodLeanBenchmark1d2d.Stoker.RiemannParams.Valid   FloodLeanBenchmark1d2d.Stoker.riemannParams_witness
+
+# A1F-040..043: SWASHES bump (Benchmark1D2D A1F-040..043_swashes_*)
+FloodLeanBenchmark1d2d.Swashes.critical_exists_unique                  FloodLeanBenchmark1d2d.Swashes.FlowParams.Valid   FloodLeanBenchmark1d2d.Swashes.flowParams_witness
+FloodLeanBenchmark1d2d.Swashes.head_min                                FloodLeanBenchmark1d2d.Swashes.FlowParams.Valid   FloodLeanBenchmark1d2d.Swashes.flowParams_witness
+FloodLeanBenchmark1d2d.Swashes.head_strictAntiOn_super                 FloodLeanBenchmark1d2d.Swashes.FlowParams.Valid   FloodLeanBenchmark1d2d.Swashes.flowParams_witness
+FloodLeanBenchmark1d2d.Swashes.head_strictMonoOn_sub                   FloodLeanBenchmark1d2d.Swashes.FlowParams.Valid   FloodLeanBenchmark1d2d.Swashes.flowParams_witness
+FloodLeanBenchmark1d2d.Swashes.two_branches                            FloodLeanBenchmark1d2d.Swashes.FlowParams.Valid   FloodLeanBenchmark1d2d.Swashes.flowParams_witness
+FloodLeanBenchmark1d2d.Swashes.no_depth_below_min                      FloodLeanBenchmark1d2d.Swashes.FlowParams.Valid   FloodLeanBenchmark1d2d.Swashes.flowParams_witness

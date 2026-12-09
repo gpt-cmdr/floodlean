@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "thm-benchmark1d2d-a1f04x-swashes",
+  "kind": "thm",
+  "title": "A1F-040..043: SWASHES bump, Bernoulli branches and the case facts",
+  "summary": "10 Lean 4.36.0 theorems for the Benchmark1D2D SWASHES bump cases: unique critical depth, minimum head 3hc/2, monotone super- and subcritical branches with exactly one depth each, A1F-040 subcritical throughout with crest depth 1.707-1.708 m, A1F-041 critical at the crest, A1F-043 shoreline at 10 +- sqrt 2.",
+  "owner": "benchmark1d2d-domain",
+  "created": "2026-12-09",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/benchmark1d2d",
+    "claim_level": "L1",
+    "module": "FloodLeanBenchmark1d2d.Proof.A1F04x_Swashes",
+    "declarations": [
+      "FloodLeanBenchmark1d2d.Swashes.critical_exists_unique",
+      "FloodLeanBenchmark1d2d.Swashes.head_min",
+      "FloodLeanBenchmark1d2d.Swashes.head_strictAntiOn_super",
+      "FloodLeanBenchmark1d2d.Swashes.head_strictMonoOn_sub",
+      "FloodLeanBenchmark1d2d.Swashes.two_branches",
+      "FloodLeanBenchmark1d2d.Swashes.no_depth_below_min",
+      "FloodLeanBenchmark1d2d.Swashes.a1f040_subcritical_throughout",
+      "FloodLeanBenchmark1d2d.Swashes.a1f040_crest_depth",
+      "FloodLeanBenchmark1d2d.Swashes.a1f041_critical_at_crest",
+      "FloodLeanBenchmark1d2d.Swashes.lake_shoreline"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/benchmark1d2d/README.md",
+    "domains/benchmark1d2d/falsify/swashes_fraction.py",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Spec/A1F04x_Swashes.lean",
+    "domains/benchmark1d2d/Challenge/A1F04x_Swashes.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Proof/A1F04x_Swashes.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Witness/A1F04x_Swashes.lean",
+    "domains/benchmark1d2d/comparator.json",
+    "domains/benchmark1d2d/ci/gate_unsandboxed_paranoid_20261209.log"
+  ],
+  "code": [
+    {
+      "repo": "scott-jeffers/benchmark1d2d",
+      "path": "references/swashes.py",
+      "commit": "463f5e848a9e56ed784e9c6f440b126248e784f7"
+    }
+  ],
+  "caveat": "Textbook mathematics (Bernoulli specific energy; SWASHES), formalized, not new. Steady frictionless flow; the A1F-042 shock position is a numerical root and is not bounded. Stage 2 blind back-translation audit by a different reviewer/model family is still owed. Gate passed unsandboxed only."
+}

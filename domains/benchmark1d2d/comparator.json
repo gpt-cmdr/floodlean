@@ -25,7 +25,17 @@
     "FloodLeanBenchmark1d2d.Stoker.starResidual_strictAntiOn",
     "FloodLeanBenchmark1d2d.Stoker.star_exists_unique",
     "FloodLeanBenchmark1d2d.Stoker.rarefaction_meets_star",
-    "FloodLeanBenchmark1d2d.Stoker.a1f011_star_depth"
+    "FloodLeanBenchmark1d2d.Stoker.a1f011_star_depth",
+    "FloodLeanBenchmark1d2d.Swashes.critical_exists_unique",
+    "FloodLeanBenchmark1d2d.Swashes.head_min",
+    "FloodLeanBenchmark1d2d.Swashes.head_strictAntiOn_super",
+    "FloodLeanBenchmark1d2d.Swashes.head_strictMonoOn_sub",
+    "FloodLeanBenchmark1d2d.Swashes.two_branches",
+    "FloodLeanBenchmark1d2d.Swashes.no_depth_below_min",
+    "FloodLeanBenchmark1d2d.Swashes.a1f040_subcritical_throughout",
+    "FloodLeanBenchmark1d2d.Swashes.a1f040_crest_depth",
+    "FloodLeanBenchmark1d2d.Swashes.a1f041_critical_at_crest",
+    "FloodLeanBenchmark1d2d.Swashes.lake_shoreline"
   ],
   "permitted_axioms": [
     "propext",
