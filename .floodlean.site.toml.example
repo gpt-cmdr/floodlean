@@ -1,0 +1,46 @@
+# FloodLean Layer-2 Local Site Profile (template)
+# Copy this file to `.floodlean.site.toml` (gitignored) and customize for your machine or cluster.
+# Never commit `.floodlean.site.toml` or any internal hostnames, IPs, credentials, or local paths.
+
+[site]
+# Friendly local profile label (never emitted into public attestations)
+name = "local-dev"
+# Runner backend: "local-bwrap" | "docker" | "slurm" | "gha"
+runner_backend = "docker"
+# Optional local scratch directory for out-of-tree clean builds
+scratch_dir = "/tmp/floodlean-scratch"
+# Optional custom git executable or wrapper (default: "git")
+git_bin = "git"
+
+[lean]
+toolchain = "leanprover/lean4:v4.36.0"
+# Set true to run all 5 independent kernel implementations (6 checks) locally
+paranoid = true
+# Set true when an offline/local Mathlib olean cache is mounted
+skip_cache = false
+
+[runners.docker]
+image = "floodlean-gate:v4.36.0"
+# Optional host cache volume for Mathlib packages
+mathlib_cache_volume = "floodlean-mathlib-v4.36.0"
+
+[runners.slurm]
+# Populate only if runner_backend = "slurm"
+partition = "compute"
+account = "your-slurm-account"
+cpus_per_task = 4
+mem = "16G"
+time_limit = "00:30:00"
+apptainer_image = "/path/to/floodlean-v4.36.0.sif"
+mathlib_sqsh = "/path/to/mathlib-v4.36.0.sqsh"
+
+[review.roles]
+# Map Stage 2/4/5 adversarial review roles to distinct model families so no model
+# reviews its own work. Use provider/model identifiers configured in your local toolchain.
+spec_author = "family-a"
+blind_back_translator = "family-b"
+code_implementer = "family-a"
+adversarial_code_reviewer = "family-b"
+math_referee = "family-b"
+repro_citation_referee = "family-c"
+area_chair = "family-b"

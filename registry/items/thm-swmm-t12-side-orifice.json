@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "thm-swmm-t12-side-orifice",
+  "kind": "thm",
+  "title": "T12: SWMM side-orifice 0.25*D linear crown-transition blend continuity and monotonicity",
+  "summary": "13 Lean 4.36.0 theorems analyzing continuity, strict upstream-head monotonicity, tailwater antitonicity, dimensional scale invariance, and stored dqdh positivity for the 0.25*D linear crown-transition blend for EPA SWMM / OpenSWMM side orifices.",
+  "owner": "swmm-domain",
+  "created": "2026-12-08",
+  "visibility": "public",
+  "lean": {
+    "domain": "domains/swmm",
+    "claim_level": "L2",
+    "module": "FloodLeanSwmm.Proof.T12_SwmmSideOrifice",
+    "declarations": [
+      "FloodLeanSwmm.SwmmSideOrifice.unpatched_crown_drop",
+      "FloodLeanSwmm.SwmmSideOrifice.unpatched_crown_jump_up",
+      "FloodLeanSwmm.SwmmSideOrifice.blend_free_flow_exact",
+      "FloodLeanSwmm.SwmmSideOrifice.blend_submerged_exact",
+      "FloodLeanSwmm.SwmmSideOrifice.blend_continuous_in_x",
+      "FloodLeanSwmm.SwmmSideOrifice.blend_deriv_x_pos",
+      "FloodLeanSwmm.SwmmSideOrifice.blend_strictMonoOn_x",
+      "FloodLeanSwmm.SwmmSideOrifice.blend_deriv_r_nonpos",
+      "FloodLeanSwmm.SwmmSideOrifice.blend_continuous_in_r",
+      "FloodLeanSwmm.SwmmSideOrifice.blend_antitoneOn_r",
+      "FloodLeanSwmm.SwmmSideOrifice.blend_dimensional_scale_invariance",
+      "FloodLeanSwmm.SwmmSideOrifice.smoothstep_deriv_x_pos",
+      "FloodLeanSwmm.SwmmSideOrifice.smoothstep_c1_at_top"
+    ]
+  },
+  "novelty": {
+    "class": "applied",
+    "record": null
+  },
+  "evidence": [
+    "domains/swmm/README.md",
+    "domains/swmm/FloodLeanSwmm/Spec/T12_SwmmSideOrifice.lean",
+    "domains/swmm/Challenge/T12_SwmmSideOrifice.lean",
+    "domains/swmm/FloodLeanSwmm/Proof/T12_SwmmSideOrifice.lean",
+    "domains/swmm/FloodLeanSwmm/Witness/T12_SwmmSideOrifice.lean",
+    "domains/swmm/comparator.json"
+  ],
+  "external_refs": [
+    {
+      "kind": "issue",
+      "repo": "USEPA/Stormwater-Management-Model",
+      "number": 248,
+      "url": "https://github.com/USEPA/Stormwater-Management-Model/issues/248",
+      "role": "upstream-issue",
+      "title": "Side-orifice crown discontinuity between weir and orifice regimes"
+    },
+    {
+      "kind": "pr",
+      "repo": "HydroCouple/openswmm.engine",
+      "number": 244,
+      "url": "https://github.com/HydroCouple/openswmm.engine/pull/244",
+      "role": "fix",
+      "title": "Linear 0.25*D crown-transition blend for side orifices"
+    }
+  ],
+  "caveat": "Applies to side orifices without a flap gate, fixed positive setting, forward flow (or reverse by symmetry), in exact real arithmetic outside FUDGE cut-offs. The shipped linear blend is C^0 only; Q_smooth is a cubic variant not in the C patch."
+}

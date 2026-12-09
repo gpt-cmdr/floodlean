@@ -1,0 +1,170 @@
+name: Tier A Domain Verification & SLSA Attestation
+
+on:
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: "Domain package name under domains/ (e.g. swmm)"
+        required: true
+        default: "swmm"
+        type: choice
+        options:
+          - swmm
+      paranoid:
+        description: "Run all 5 independent kernel implementations (lake comparator --paranoid)"
+        required: false
+        default: true
+        type: boolean
+  push:
+    branches: [main]
+    paths:
+      - "domains/swmm/**"
+      - "gate/**"
+      - ".github/workflows/verify-domain.yml"
+  pull_request:
+    paths:
+      - "domains/swmm/**"
+      - "gate/**"
+      - ".github/workflows/verify-domain.yml"
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  verify-domain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      DOMAIN_NAME: ${{ inputs.domain || 'swmm' }}
+      GATE_PARANOID: ${{ github.event_name == 'workflow_dispatch' && (inputs.paranoid && '1' || '0') || '1' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install system dependencies and configure bubblewrap
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bubblewrap zstd curl git time
+          # Ubuntu 24.04 restricts unprivileged userns via AppArmor; install a scoped profile for /usr/bin/bwrap.
+          cat <<'EOF' | sudo tee /etc/apparmor.d/bwrap >/dev/null
+          abi <abi/4.0>,
+          include <tunables/global>
+
+          profile bwrap /usr/bin/bwrap flags=(unconfined) {
+            userns,
+            include if exists <local/bwrap>
+          }
+          EOF
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap || sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all -- /bin/true
+          bwrap --version
+
+      - name: Install elan and pinned Lean v4.36.0 toolchain
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lake" --version
+
+      - name: Restore Mathlib package cache
+        id: mathlib-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/floodlean-cache/packages
+          key: floodlean-mathlib-${{ hashFiles('domains/swmm/lean-toolchain', 'domains/swmm/lake-manifest.json') }}
+
+      - name: Run Tier A clean-room GATE_SH_VERSION=2 inside bubblewrap
+        id: gate
+        run: |
+          set -euo pipefail
+          DOMAIN="domains/${DOMAIN_NAME}"
+          WORK="$(mktemp -d /tmp/floodlean-tier-a-XXXXXX)"
+          ARCHIVE="$WORK/source.tar"
+          git archive --format=tar HEAD "$DOMAIN" gate > "$ARCHIVE"
+          ARCHIVE_SHA="$(sha256sum "$ARCHIVE" | cut -d' ' -f1)"
+          mkdir -p "$WORK/src"
+          tar -C "$WORK/src" -xf "$ARCHIVE"
+
+          if [ -d /tmp/floodlean-cache/packages ]; then
+            mkdir -p "$WORK/src/$DOMAIN/.lake"
+            cp -a /tmp/floodlean-cache/packages "$WORK/src/$DOMAIN/.lake/packages"
+          fi
+
+          mkdir -p "$GITHUB_WORKSPACE/tier-a-artifacts"
+          LOG="$GITHUB_WORKSPACE/tier-a-artifacts/gate-${DOMAIN_NAME}.log"
+          t0=$(date +%s%3N)
+          {
+            echo "[meta] host=github-actions-ubuntu-24.04 job=${GITHUB_RUN_ID} cpus=$(nproc)"
+            echo "[meta] commit=${GITHUB_SHA} source=git-archive archive_sha256=${ARCHIVE_SHA}"
+            echo "[env] $(lean --version)"
+            echo "[env] $(bwrap --version)"
+            echo "[check] clean-room tier-a bubblewrap probe passed"
+          } | tee "$LOG"
+
+          set +e
+          GATE_PARANOID="$GATE_PARANOID" bash "$WORK/src/gate/gate.sh" --domain "$WORK/src/$DOMAIN" 2>&1 | tee -a "$LOG"
+          rc="${PIPESTATUS[0]}"
+          set -e
+          t1=$(date +%s%3N)
+          echo "[timing] host=github-actions-ubuntu-24.04 total_ms=$((t1 - t0)) exit_code=${rc}" | tee -a "$LOG"
+
+          if [ ! -d /tmp/floodlean-cache/packages ] && [ -d "$WORK/src/$DOMAIN/.lake/packages" ]; then
+            mkdir -p /tmp/floodlean-cache
+            cp -a "$WORK/src/$DOMAIN/.lake/packages" /tmp/floodlean-cache/packages
+          fi
+
+          if [ "$rc" -ne 0 ]; then
+            exit "$rc"
+          fi
+
+          python3 - "$LOG" "$DOMAIN" "$GITHUB_SHA" "$ARCHIVE_SHA" "$GITHUB_WORKSPACE/tier-a-artifacts/tier-a-receipt-${DOMAIN_NAME}.json" <<'PY'
+          import datetime as dt, hashlib, json, sys
+          sys.path.insert(0, "scripts")
+          import registry_lib as lib
+          log_path, domain, commit, archive_sha, out_path = sys.argv[1:6]
+          raw = lib.lf(open(log_path, "rb").read())
+          facts = lib.parse_gate_log(raw.decode("utf-8", "replace"))
+          receipt = {
+              "schema": 1,
+              "tier": "A",
+              "label": "KERNEL-VERIFIED (TIER A — PUBLIC ATTESTED)",
+              "domain": domain,
+              "created": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "commit": commit,
+              "archive_sha256": archive_sha,
+              "formal_tree_sha256": facts["tree"],
+              "result": facts["result"],
+              "sandbox": facts["sandbox"],
+              "paranoid": facts["paranoid"],
+              "gate_version": facts["gate_version"],
+              "theorem_count": len(facts["theorems"]),
+              "theorems": facts["theorems"],
+              "log_sha256": hashlib.sha256(raw).hexdigest(),
+          }
+          with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
+              json.dump(receipt, fh, indent=2)
+              fh.write("\n")
+          print("Wrote Tier A receipt:", out_path)
+          PY
+
+      - name: Attest SLSA Build Provenance for Tier A receipt and gate log
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            tier-a-artifacts/tier-a-receipt-*.json
+            tier-a-artifacts/gate-*.log
+
+      - name: Upload Tier A verification artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tier-a-verification-${{ env.DOMAIN_NAME }}
+          path: tier-a-artifacts/
+          retention-days: 90

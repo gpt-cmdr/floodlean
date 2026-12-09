@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+#SBATCH --job-name=floodlean-gate
+#SBATCH --account=YOUR_SLURM_ACCOUNT
+#SBATCH --partition=YOUR_PARTITION
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=16G
+#SBATCH --time=00:30:00
+#SBATCH --output=logs/floodlean-%x-%j.out
+#SBATCH --error=logs/floodlean-%x-%j.err
+
+# Portable FloodLean Slurm + Apptainer template (Layer 2 site configuration).
+# Copy this file to your local site directory and customize via .floodlean.site.toml
+# or environment overrides. Never commit site-specific hostnames, partitions, or paths.
+#
+# Usage:
+#   DOMAIN=domains/swmm REPO_SRC=/path/to/floodlean \
+#     LEAN_SIF=/path/to/floodlean-v4.36.0.sif \
+#     MATHLIB_SQSH=/path/to/mathlib-v4.36.0.sqsh \
+#     sbatch slurm.sbatch
+set -euo pipefail
+
+DOMAIN="${DOMAIN:-domains/swmm}"
+REPO_SRC="${REPO_SRC:?Set REPO_SRC to the FloodLean repository checkout}"
+LEAN_SIF="${LEAN_SIF:?Set LEAN_SIF to the Lean v4.36.0 Apptainer image (.sif)}"
+MATHLIB_SQSH="${MATHLIB_SQSH:-}"
+GATE_PARANOID="${GATE_PARANOID:-1}"
+GATE_UNSANDBOXED="${GATE_UNSANDBOXED:-auto}"
+GATE_REQUIRE_BWRAP="${GATE_REQUIRE_BWRAP:-0}"
+
+[ -d "${REPO_SRC}/${DOMAIN}" ] || { echo "ERROR: domain not found: ${REPO_SRC}/${DOMAIN}" >&2; exit 2; }
+[ -f "${LEAN_SIF}" ] || { echo "ERROR: LEAN_SIF not found: ${LEAN_SIF}" >&2; exit 2; }
+
+JOB_SCRATCH="/scratch/${SLURM_JOB_ID:-$$}"
+if [ ! -d "${JOB_SCRATCH}" ] || [ ! -w "${JOB_SCRATCH}" ]; then
+  JOB_SCRATCH="${TMPDIR:-/tmp}"
+fi
+WORK="${JOB_SCRATCH}/floodlean-job-${SLURM_JOB_ID:-$$}"
+mkdir -p "${WORK}/repo" "${WORK}/home/.cache" "${WORK}/tmp"
+trap 'rm -rf "${WORK}"' EXIT
+
+tar -C "${REPO_SRC}" --exclude='.lake' --exclude='build' -cf - "${DOMAIN}" gate | tar -C "${WORK}/repo" -xf -
+mkdir -p "${WORK}/repo/${DOMAIN}/.lake/packages"
+
+BIND_ARGS=(
+  --home "${WORK}/home:/work/home"
+  --bind "${WORK}:/work"
+)
+SKIP_CACHE=0
+if [ -n "${MATHLIB_SQSH}" ] && [ -f "${MATHLIB_SQSH}" ]; then
+  BIND_ARGS+=(--bind "${MATHLIB_SQSH}:/work/repo/${DOMAIN}/.lake/packages:image-src=/packages")
+  SKIP_CACHE=1
+fi
+
+echo "[meta] host=slurm-node job=${SLURM_JOB_ID:-none} cpus=${SLURM_CPUS_PER_TASK:-unknown} mem=${SLURM_MEM_PER_NODE:-unknown}MB"
+
+apptainer exec --containall \
+  "${BIND_ARGS[@]}" \
+  --pwd /work/repo \
+  --env "TMPDIR=/work/tmp,XDG_CACHE_HOME=/work/home/.cache,DOMAIN=${DOMAIN},GATE_SKIP_CACHE=${SKIP_CACHE},GATE_PARANOID=${GATE_PARANOID},GATE_UNSANDBOXED=${GATE_UNSANDBOXED},GATE_REQUIRE_BWRAP=${GATE_REQUIRE_BWRAP}" \
+  "${LEAN_SIF}" \
+  bash -lc '
+    set -euo pipefail
+    if [ "${GATE_UNSANDBOXED}" != "1" ]; then
+      if bwrap --ro-bind /usr /usr --ro-bind /lib /lib --ro-bind /bin /bin --dev /dev --proc /proc /bin/true >/dev/null 2>&1; then
+        export GATE_UNSANDBOXED=0
+      else
+        if [ "${GATE_REQUIRE_BWRAP:-0}" = "1" ]; then
+          echo "ERROR: GATE_REQUIRE_BWRAP=1 but bubblewrap cannot run inside this container" >&2
+          exit 1
+        fi
+        export GATE_UNSANDBOXED=1
+      fi
+    fi
+    bash gate/gate.sh --domain "${DOMAIN}"
+  '

@@ -1,0 +1,17 @@
+# Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/swmm.
+# Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
+# Hypothesis-free theorems are frozen in ../comparator.json.
+
+# T12: EPA SWMM side-orifice crown transition blend (USEPA/Stormwater-Management-Model#248)
+FloodLeanSwmm.SwmmSideOrifice.blend_dimensional_scale_invariance                 FloodLeanSwmm.SwmmSideOrifice.SideOrificeParams.Valid   FloodLeanSwmm.SwmmSideOrifice.sideOrificeParams_witness
+
+# T13: EPA SWMM SLOT + VARIABLE_STEP surcharged bypass & two-branch limiter (USEPA/Stormwater-Management-Model#247)
+FloodLeanSwmm.SwmmSlotVarstep.slot_wave_speed_pos                                FloodLeanSwmm.SwmmSlotVarstep.SlotPipeParams.Valid      FloodLeanSwmm.SwmmSlotVarstep.slotPipeParams_witness
+FloodLeanSwmm.SwmmSlotVarstep.slot_courant_bound                                 FloodLeanSwmm.SwmmSlotVarstep.SlotPipeParams.Valid      FloodLeanSwmm.SwmmSlotVarstep.slotPipeParams_witness
+FloodLeanSwmm.SwmmSlotVarstep.network_picard_mode_reduction                      FloodLeanSwmm.Core.EdgeData                             FloodLeanSwmm.Core.edgeData_witness
+FloodLeanSwmm.SwmmSlotVarstep.edgeEnergy_le_two_diag                             FloodLeanSwmm.Core.EdgeData                             FloodLeanSwmm.Core.edgeData_witness
+FloodLeanSwmm.SwmmSlotVarstep.local_step_sufficient                              FloodLeanSwmm.Core.EdgeData                             FloodLeanSwmm.Core.edgeData_witness
+FloodLeanSwmm.SwmmSlotVarstep.one_pass_surcharged_clamp_restores_contraction     FloodLeanSwmm.SwmmSlotVarstep.SurchargedNetworkValid    FloodLeanSwmm.SwmmSlotVarstep.surchargedNetwork_witness
+FloodLeanSwmm.SwmmSlotVarstep.two_branch_pressure_step_safe                      FloodLeanSwmm.SwmmSlotVarstep.TwoBranchNodeValid        FloodLeanSwmm.SwmmSlotVarstep.twoBranchNode_witness
+FloodLeanSwmm.SwmmSlotVarstep.two_branch_pressure_step_mono_and_le_sqrt          FloodLeanSwmm.SwmmSlotVarstep.TwoBranchNodeValid        FloodLeanSwmm.SwmmSlotVarstep.twoBranchNode_witness
+FloodLeanSwmm.SwmmSlotVarstep.two_branch_network_spectral_bound                  FloodLeanSwmm.SwmmSlotVarstep.TwoBranchNetworkValid     FloodLeanSwmm.SwmmSlotVarstep.twoBranchNetwork_witness

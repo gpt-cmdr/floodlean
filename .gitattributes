@@ -1,0 +1,14 @@
+# Normalize text files to LF so SHA-256 domain hashes match identically on Windows and Linux.
+* text=auto
+*.lean text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.txt text eol=lf
+*.bib text eol=lf
+*.example text eol=lf
+Dockerfile text eol=lf

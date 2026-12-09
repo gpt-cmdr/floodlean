@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "thm-swmm-t13-slot-varstep",
+  "kind": "thm",
+  "title": "T13: SWMM SLOT + VARIABLE_STEP surcharged bypass and two-branch 1-pass limiter",
+  "summary": "16 Lean 4.36.0 theorems analyzing EPA SWMM / OpenSWMM SLOT + VARIABLE_STEP surcharged timestep bypass, exact coupled link-then-node Picard spectral stability threshold (mu < 18 at omega = 1/2), and the friction-/regulator-aware two-branch nodal limiter (alpha <= 3/4, mu <= 9).",
+  "owner": "swmm-domain",
+  "created": "2026-12-08",
+  "visibility": "public",
+  "lean": {
+    "domain": "domains/swmm",
+    "claim_level": "L2",
+    "module": "FloodLeanSwmm.Proof.T13_SwmmSlotVarstep",
+    "declarations": [
+      "FloodLeanSwmm.SwmmSlotVarstep.slot_wave_speed_pos",
+      "FloodLeanSwmm.SwmmSlotVarstep.slot_courant_bound",
+      "FloodLeanSwmm.SwmmSlotVarstep.unpatched_varstep_returns_maxStep_when_all_surcharged",
+      "FloodLeanSwmm.SwmmSlotVarstep.unpatched_varstep_bypass_unbounded",
+      "FloodLeanSwmm.SwmmSlotVarstep.picard_operator_charpoly_and_spectrum",
+      "FloodLeanSwmm.SwmmSlotVarstep.network_picard_mode_reduction",
+      "FloodLeanSwmm.SwmmSlotVarstep.slot_picard_stability_threshold",
+      "FloodLeanSwmm.SwmmSlotVarstep.slot_picard_omega_half_radius",
+      "FloodLeanSwmm.SwmmSlotVarstep.damped_scalar_contraction_iff",
+      "FloodLeanSwmm.SwmmSlotVarstep.edgeEnergy_le_two_diag",
+      "FloodLeanSwmm.SwmmSlotVarstep.local_step_sufficient",
+      "FloodLeanSwmm.SwmmSlotVarstep.one_pass_surcharged_clamp_restores_contraction",
+      "FloodLeanSwmm.SwmmSlotVarstep.two_branch_pressure_step_safe",
+      "FloodLeanSwmm.SwmmSlotVarstep.two_branch_pressure_step_mono_and_le_sqrt",
+      "FloodLeanSwmm.SwmmSlotVarstep.two_branch_network_spectral_bound",
+      "FloodLeanSwmm.SwmmSlotVarstep.free_surface_untouched"
+    ]
+  },
+  "novelty": {
+    "class": "applied",
+    "record": null
+  },
+  "evidence": [
+    "domains/swmm/README.md",
+    "domains/swmm/FloodLeanSwmm/Spec/GraphEnergy.lean",
+    "domains/swmm/FloodLeanSwmm/Spec/T13_SwmmSlotVarstep.lean",
+    "domains/swmm/Challenge/T13_SwmmSlotVarstep.lean",
+    "domains/swmm/FloodLeanSwmm/Proof/T13_SwmmSlotVarstep.lean",
+    "domains/swmm/FloodLeanSwmm/Witness/T13_SwmmSlotVarstep.lean",
+    "domains/swmm/comparator.json"
+  ],
+  "external_refs": [
+    {
+      "kind": "issue",
+      "repo": "USEPA/Stormwater-Management-Model",
+      "number": 247,
+      "url": "https://github.com/USEPA/Stormwater-Management-Model/issues/247",
+      "role": "upstream-issue",
+      "title": "SLOT + VARIABLE_STEP surcharged timestep bypass"
+    },
+    {
+      "kind": "pr",
+      "repo": "HydroCouple/openswmm.engine",
+      "number": 245,
+      "url": "https://github.com/HydroCouple/openswmm.engine/pull/245",
+      "role": "fix",
+      "title": "Two-branch 1-pass surcharged pressure-step limiter under SLOT"
+    }
+  ],
+  "caveat": "Applies to the frozen-coefficient linearized link-then-node relaxed Picard pass (omega = 1/2) on surcharged nodes S (excluding unrelaxed pumps, which have threshold mu = 6) and list models of getVariableStep/getPressureStep. Does not formalize nonlinear dynwave.c dynamics, unrelaxed pass 0, finite MaxTrials, iterate-dependent B/M, or MinRouteStep overrides."
+}
