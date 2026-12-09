@@ -23,11 +23,18 @@ PUBLIC_DOC_SUFFIXES = (".md", ".yml", ".yaml")
 def _build_rules():
     c = "clb"
     return (
-        ("internal-host", re.compile(r"\b(?:" + c + r"|" + c.upper() + r")(?:0[1-9]|1[0-3])\b")),
+        ("internal-host", re.compile(r"\b(?:" + c + r"|" + c.upper() + r")-?(?:0[1-9]|[1-9]\d)\b")),
         ("internal-host-slug", re.compile(r"\b" + c + r"(?:12-fim-hpc|13-slurm)\b", re.I)),
         ("internal-vm-ct", re.compile(r"\b(?:VM" + "102" + r"|CT\s*" + "210" + r"|CT\s*" + "213" + r")\b")),
         ("internal-certifier", re.compile(r"\blean-" + "certifier" + r"\b", re.I)),
-        ("private-local-drive", re.compile(r"(?:[GH]:\\|C:\\Users\\" + "bill" + r")", re.I)),
+        ("private-local-drive", re.compile(r"(?:[GH]:\\|C:\\Users\\" + "bill" + r"|C:\\Users\\)", re.I)),
+        ("private-portal-or-repo", re.compile(
+            r"(?:" + "lean\\." + "rascommander\\." + "info"
+            + r"|" + "AGI" + ":" + "AGI"
+            + r"|" + "CLB-" + "Repos"
+            + r")",
+            re.I,
+        )),
         ("private-account", re.compile(
             r"\b(?:" + "claude-" + "ajith"
             + r"|" + "claude-" + "mallory"
@@ -59,7 +66,8 @@ def scan_repo(root):
             full = os.path.join(folder, name)
             rel = os.path.relpath(full, root).replace(os.sep, "/")
             try:
-                raw = open(full, "rb").read()
+                with open(full, "rb") as fh:
+                    raw = fh.read()
             except OSError:
                 continue
             if b"\x00" in raw[:4096]:

@@ -79,8 +79,7 @@ jobs:
           out = json.dumps(selected)
           print("Selected domains:", out)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
-              fh.write(f"domains={out}
-")
+              fh.write(f"domains={out}\n")
           PY
 
   verify-domain:
@@ -203,11 +202,9 @@ jobs:
               "theorems": facts["theorems"],
               "log_sha256": hashlib.sha256(raw).hexdigest(),
           }
-          with open(out_path, "w", encoding="utf-8", newline="
-") as fh:
+          with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
               json.dump(receipt, fh, indent=2)
-              fh.write("
-")
+              fh.write("\n")
           print("Wrote Tier A receipt:", out_path)
           PY
 

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Check BibTeX entries against Crossref, DataCite and arXiv.
+"""Check BibTeX entries for duplicate keys, identifier syntax, and live Crossref/DataCite/arXiv resolution.
 
-  verify_citations.py [FILE.bib ...]          query what is not cached
-  verify_citations.py --offline [FILE.bib]    cache only (CI); no network
+  verify_citations.py --offline [FILE.bib ...]   syntax, duplicate keys, DOI/arXiv format, cache check (no network)
+  verify_citations.py --live [FILE.bib ...]      live Crossref, DataCite & arXiv verification with [F] / [FAIL] report
 
-Results are cached in registry/citations/<bibkey>.json. The .bib files are
-never edited. Existence of a reference says nothing about whether it supports
-the claim it is cited for.
+Standalone Python 3 standard-library script (zero internal path dependencies).
+Results are cached in <root>/registry/citations/<bibkey>.json when cache_dir is used.
+The .bib files are never edited. Existence of a reference says nothing about whether
+it supports the claim it is cited for.
 """
 
 from __future__ import annotations
@@ -26,20 +27,31 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-import registry_lib as lib
-from validate_registry import DEFAULT_ROOT
-
-USER_AGENT = "floodlean-citation-verifier/1.0 (python-urllib)"
+DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCHEMA = 1
+USER_AGENT = "floodlean-citation-verifier/2.0 (python-urllib)"
 TITLE_THRESHOLD = 0.90
 ARXIV_BATCH = 50
-UPDATE_FLAGS = ("retraction", "withdrawal", "removal", "expression_of_concern",
-                "correction", "corrigendum", "erratum")
+UPDATE_FLAGS = (
+    "retraction", "withdrawal", "removal", "expression_of_concern",
+    "correction", "corrigendum", "erratum",
+)
 DEFAULT_GLOBS = (
     "papers/**/*.bib",
     "docs/**/*.bib",
     "domains/**/*.bib",
 )
 PAPER_GLOBS = ("papers/**/*.bib",)
+DOI_RE = re.compile(r"10\.\d{4,9}/\S+")
+ARXIV_ID_RE = re.compile(r"(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\d{7})(?:v\d+)?", re.I)
+
+
+def safe_bibkey(key: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", key).strip("_") or "empty"
+
+
+def format_ts(moment: dt.datetime) -> str:
+    return moment.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def discover_bib_files(root, globs=DEFAULT_GLOBS):
@@ -150,6 +162,25 @@ def claimed_of(entry):
     }
 
 
+def validate_entry_syntax(entry):
+    """Offline syntax & identifier format checks (no network)."""
+    notes = []
+    claimed = claimed_of(entry)
+    if not claimed["title"]:
+        notes.append("missing title field")
+    if entry.get("doi"):
+        raw_doi = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "",
+                         entry["doi"].strip(), flags=re.I).replace("\\", "")
+        if not DOI_RE.fullmatch(raw_doi):
+            notes.append("malformed DOI: %r" % entry["doi"])
+    ident = identifier_of(entry)
+    if ident and ident["type"] == "doi" and not DOI_RE.fullmatch(ident["value"]):
+        notes.append("malformed DOI: %r" % ident["value"])
+    if ident and ident["type"] == "arxiv" and not ARXIV_ID_RE.fullmatch(ident["value"]):
+        notes.append("malformed arXiv ID: %r" % ident["value"])
+    return notes
+
+
 def http_fetch(url):
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
@@ -176,7 +207,7 @@ def _get(fetch, url):
 
 
 def resolve_doi(fetch, doi):
-    if not re.fullmatch(r"10\.\d{4,9}/\S+", doi):
+    if not DOI_RE.fullmatch(doi):
         return None
     quoted = urllib.parse.quote(doi, safe="/()")
     body = _get(fetch, "https://api.crossref.org/works/" + quoted)
@@ -195,16 +226,20 @@ def resolve_doi(fetch, doi):
         first_author = first_personal or (
             (authors[0].get("family") or authors[0].get("name", "")) if authors else ""
         )
-        years = sorted({message[k]["date-parts"][0][0]
-                        for k in ("issued", "published-print", "published-online", "published")
-                        if (message.get(k) or {}).get("date-parts", [[None]])[0][0]})
+        years = sorted({
+            message[k]["date-parts"][0][0]
+            for k in ("issued", "published-print", "published-online", "published")
+            if (message.get(k) or {}).get("date-parts", [[None]])[0][0]
+        })
         flags = []
         for update in message.get("updated-by") or []:
             kind = str(update.get("type", "")).lower().replace("-", "_")
             if kind in UPDATE_FLAGS:
                 flags.append({"type": kind, "detail": "see DOI %s" % update.get("DOI", "?")})
-        return {"source": "crossref", "titles": titles, "years": years, "flags": flags,
-                "first_author": first_author}
+        return {
+            "source": "crossref", "titles": titles, "years": years,
+            "flags": flags, "first_author": first_author,
+        }
     body = _get(fetch, "https://api.datacite.org/dois/" + quoted)
     if body is None:
         return None
@@ -214,8 +249,13 @@ def resolve_doi(fetch, doi):
     if creators:
         author = creators[0].get("familyName") or creators[0].get("name", "").split(",")[0]
     year = attributes.get("publicationYear")
-    return {"source": "datacite", "titles": [t.get("title", "") for t in attributes.get("titles", [])],
-            "years": [int(year)] if year else [], "first_author": author, "flags": []}
+    return {
+        "source": "datacite",
+        "titles": [t.get("title", "") for t in attributes.get("titles", [])],
+        "years": [int(year)] if year else [],
+        "first_author": author,
+        "flags": [],
+    }
 
 
 def resolve_arxiv(fetch, ids, delay=3.0):
@@ -269,13 +309,15 @@ def judge(claimed, found):
 
 
 def cache_path(cache_dir, key):
-    return os.path.join(cache_dir, lib.safe_bibkey(key) + ".json")
+    return os.path.join(cache_dir, safe_bibkey(key) + ".json")
 
 
 def read_cache(cache_dir, key):
+    if not cache_dir:
+        return None
     try:
         with open(cache_path(cache_dir, key), "rb") as handle:
-            return lib.load_json_bytes(handle.read())
+            return json.loads(handle.read().decode("utf-8"))
     except (OSError, ValueError):
         return None
 
@@ -287,20 +329,28 @@ def cache_matches(record, entry):
 
 
 def verify(bib_files, cache_dir, root, offline=False, refresh=False, fetch=http_fetch,
-           delay=0.25, now=None, keys=None):
+           delay=0.25, now=None, keys=None, require_cache=False):
+    """Returns (rows, problems). rows: (bibkey, file, verdict, notes)."""
     now = now or dt.datetime.now(dt.timezone.utc)
     entries = []
+    file_dups = set()
     for path in bib_files:
         with open(path, "r", encoding="utf-8", errors="replace") as handle:
             rel = os.path.relpath(path, root).replace(os.sep, "/")
-            entries.extend((rel, e) for e in parse_bibtex(handle.read())
-                           if not keys or e["key"] in keys)
+            seen_in_file = set()
+            for entry in parse_bibtex(handle.read()):
+                if keys and entry["key"] not in keys:
+                    continue
+                if entry["key"] in seen_in_file:
+                    file_dups.add((rel, entry["key"]))
+                seen_in_file.add(entry["key"])
+                entries.append((rel, entry))
 
     seen, conflicts = {}, set()
     for rel, entry in entries:
         print_of = (identifier_of(entry), claimed_of(entry)["title"])
-        if seen.setdefault(lib.safe_bibkey(entry["key"]), print_of) != print_of:
-            conflicts.add(lib.safe_bibkey(entry["key"]))
+        if seen.setdefault(safe_bibkey(entry["key"]), print_of) != print_of:
+            conflicts.add(safe_bibkey(entry["key"]))
 
     todo = {}
     for rel, entry in entries:
@@ -309,15 +359,19 @@ def verify(bib_files, cache_dir, root, offline=False, refresh=False, fetch=http_
             todo[key] = entry
     errors = {}
     if not offline and todo:
-        os.makedirs(cache_dir, exist_ok=True)
-        arxiv_ids = sorted({identifier_of(e)["value"] for e in todo.values()
-                            if (identifier_of(e) or {}).get("type") == "arxiv"})
+        if cache_dir:
+            os.makedirs(cache_dir, exist_ok=True)
+        arxiv_ids = sorted({
+            identifier_of(e)["value"] for e in todo.values()
+            if (identifier_of(e) or {}).get("type") == "arxiv"
+        })
         arxiv, arxiv_error = {}, None
         if arxiv_ids:
             try:
                 arxiv = resolve_arxiv(fetch, arxiv_ids)
             except (TransportError, ValueError, ET.ParseError) as exc:
                 arxiv_error = str(exc)
+        live_records = {}
         for key, entry in sorted(todo.items()):
             identifier, claimed, found = identifier_of(entry), claimed_of(entry), None
             try:
@@ -336,39 +390,63 @@ def verify(bib_files, cache_dir, root, offline=False, refresh=False, fetch=http_
                 errors[key] = "lookup failed, not cached: %s" % exc
                 continue
             record = {
-                "schema": lib.SCHEMA, "bibkey": key, "checked": lib.format_ts(now),
+                "schema": SCHEMA, "bibkey": key, "checked": format_ts(now),
                 "identifier": identifier, "claimed": claimed,
                 "found": None if found is None else {
                     "source": found["source"], "title": (found["titles"] or [""])[0],
-                    "first_author": found["first_author"], "years": found["years"]},
+                    "first_author": found["first_author"], "years": found["years"],
+                },
                 "verdict": verdict, "mismatches": mismatches,
                 "flags": [] if found is None else found["flags"],
                 "bib_files": sorted({r for r, e in entries if e["key"] == key}),
                 "title_similarity": similarity,
             }
-            with open(cache_path(cache_dir, key), "w", encoding="utf-8", newline="\n") as handle:
-                handle.write(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
+            live_records[key] = record
+            if cache_dir:
+                with open(cache_path(cache_dir, key), "w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
+    else:
+        live_records = {}
 
     rows, problems = [], 0
     for rel, entry in entries:
         key = entry["key"]
-        record = read_cache(cache_dir, key)
-        if lib.safe_bibkey(key) in conflicts:
+        record = live_records.get(key) or read_cache(cache_dir, key)
+        syntax_notes = validate_entry_syntax(entry)
+        if (rel, key) in file_dups:
+            verdict, notes = "duplicate", ["duplicate BibTeX key in %s" % rel]
+        elif safe_bibkey(key) in conflicts:
             verdict, notes = "mismatch", ["this key names different works in different .bib files"]
         elif key in errors:
             verdict, notes = "error", [errors[key]]
-        elif not cache_matches(record, entry):
-            verdict, notes = "not-cached", ["no cached result for this entry as written"]
-        else:
+        elif syntax_notes and offline:
+            verdict, notes = "syntax-error", syntax_notes
+        elif cache_matches(record, entry):
             verdict = record["verdict"]
-            notes = list(record["mismatches"]) + ["%s: %s" % (f["type"].upper(), f["detail"])
-                                                  for f in record["flags"]]
+            notes = list(record["mismatches"]) + [
+                "%s: %s" % (f["type"].upper(), f["detail"]) for f in record["flags"]
+            ]
+        elif offline and not require_cache:
+            verdict, notes = "offline-ok", []
+        else:
+            verdict, notes = "not-cached", ["no cached result for this entry as written"]
         retracted = record is not None and any(
-            f["type"] in ("retraction", "withdrawal", "removal") for f in record.get("flags", []))
-        if verdict not in ("verified", "no-identifier") or retracted:
+            f["type"] in ("retraction", "withdrawal", "removal") for f in record.get("flags", [])
+        )
+        if verdict not in ("verified", "no-identifier", "offline-ok") or retracted:
             problems += 1
         rows.append((key, rel, verdict, notes))
     return rows, problems
+
+
+def _badge(verdict: str) -> str:
+    if verdict == "verified":
+        return "[F]"
+    if verdict == "offline-ok":
+        return "[OFFLINE-OK]"
+    if verdict == "no-identifier":
+        return "[NO-ID]"
+    return "[FAIL]"
 
 
 def main(argv=None):
@@ -376,28 +454,44 @@ def main(argv=None):
     parser.add_argument("bib", nargs="*", help="default: papers, docs and domains bibliographies")
     parser.add_argument("--root", default=DEFAULT_ROOT)
     parser.add_argument("--cache-dir", help="default: <root>/registry/citations")
-    parser.add_argument("--offline", action="store_true", help="cache only; no network")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--offline", action="store_true",
+                      help="syntax, duplicate-key, DOI/arXiv format, and cache check only (no network)")
+    mode.add_argument("--live", action="store_true",
+                      help="query Crossref, DataCite, and arXiv live and emit [F] / [FAIL] report")
+    parser.add_argument("--require-cache", action="store_true",
+                        help="in --offline mode, fail entries that lack a cached live receipt")
     parser.add_argument("--refresh", action="store_true", help="re-query cached entries")
     parser.add_argument("--keys", help="comma-separated bib keys")
     parser.add_argument("--papers-only", action="store_true", help="scan only papers/**/*.bib")
+    parser.add_argument("--allow-empty", action="store_true",
+                        help="exit 0 cleanly when no .bib files are found")
     args = parser.parse_args(argv)
 
     files = args.bib or discover_bib_files(args.root, PAPER_GLOBS if args.papers_only else DEFAULT_GLOBS)
     if not files:
+        if args.allow_empty:
+            print("OK: 0 .bib files found (skipped)")
+            return 0
         parser.error("no .bib files")
     cache_dir = args.cache_dir or os.path.join(args.root, "registry", "citations")
+    offline = args.offline and not args.live
     try:
-        rows, problems = verify(files, cache_dir, args.root, offline=args.offline,
-                                refresh=args.refresh,
-                                keys=set(args.keys.split(",")) if args.keys else None)
+        rows, problems = verify(
+            files, cache_dir, args.root, offline=offline, refresh=args.refresh,
+            keys=set(args.keys.split(",")) if args.keys else None,
+            require_cache=args.require_cache,
+        )
     except OSError as exc:
         print("ERROR %s" % exc, file=sys.stderr)
         return 2
     counts = {}
     for key, rel, verdict, notes in rows:
         counts[verdict] = counts.get(verdict, 0) + 1
-        if verdict != "verified" or notes:
-            print("%-13s %s (%s)%s" % (verdict, key, rel, "".join("\n    " + n for n in notes)))
+        badge = _badge(verdict)
+        if args.live or verdict not in ("verified", "offline-ok") or notes:
+            print("%-12s %-13s %s (%s)%s" % (
+                badge, verdict, key, rel, "".join("\n    " + n for n in notes)))
     print("%d entries: %s" % (len(rows), ", ".join("%s=%d" % kv for kv in sorted(counts.items()))))
     return 1 if problems else 0
 
