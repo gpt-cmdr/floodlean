@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanBenchmark1d2d.Belanger.upstream_froude",
+    "FloodLeanBenchmark1d2d.Belanger.sequent_deeper",
+    "FloodLeanBenchmark1d2d.Belanger.momentum_conserved",
+    "FloodLeanBenchmark1d2d.Belanger.head_loss_formula",
+    "FloodLeanBenchmark1d2d.Belanger.dissipates_energy",
+    "FloodLeanBenchmark1d2d.Belanger.downstream_subcritical",
+    "FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique",
+    "FloodLeanBenchmark1d2d.Belanger.sequentRatio_gt_one_iff",
+    "FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

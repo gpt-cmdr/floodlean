@@ -1,0 +1,12 @@
+# Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/benchmark1d2d.
+# Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
+# Hypothesis-free theorems are frozen in ../comparator.json.
+
+# A1F-020: Bélanger stationary hydraulic jump (Benchmark1D2D A1F-020_hydraulic_jump_belanger)
+FloodLeanBenchmark1d2d.Belanger.upstream_froude                        FloodLeanBenchmark1d2d.Belanger.JumpParams.Valid   FloodLeanBenchmark1d2d.Belanger.jumpParams_witness
+FloodLeanBenchmark1d2d.Belanger.sequent_deeper                         FloodLeanBenchmark1d2d.Belanger.JumpParams.Valid   FloodLeanBenchmark1d2d.Belanger.jumpParams_witness
+FloodLeanBenchmark1d2d.Belanger.momentum_conserved                     FloodLeanBenchmark1d2d.Belanger.JumpParams.Valid   FloodLeanBenchmark1d2d.Belanger.jumpParams_witness
+FloodLeanBenchmark1d2d.Belanger.head_loss_formula                      FloodLeanBenchmark1d2d.Belanger.JumpParams.Valid   FloodLeanBenchmark1d2d.Belanger.jumpParams_witness
+FloodLeanBenchmark1d2d.Belanger.dissipates_energy                      FloodLeanBenchmark1d2d.Belanger.JumpParams.Valid   FloodLeanBenchmark1d2d.Belanger.jumpParams_witness
+FloodLeanBenchmark1d2d.Belanger.downstream_subcritical                 FloodLeanBenchmark1d2d.Belanger.JumpParams.Valid   FloodLeanBenchmark1d2d.Belanger.jumpParams_witness
+FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique             FloodLeanBenchmark1d2d.Belanger.JumpParams.Valid   FloodLeanBenchmark1d2d.Belanger.jumpParams_witness
