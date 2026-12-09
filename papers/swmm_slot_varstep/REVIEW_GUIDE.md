@@ -30,7 +30,7 @@ The `T13` Lean 4 proof pack is public and self-verifying. Three commands replay 
 # 1. Get the public repository (MIT + DCO), then check out the review PR branch.
 #    papers/swmm_slot_varstep/ exists only on the PR branch until it merges, not on main.
 git clone https://github.com/gpt-cmdr/floodlean && cd floodlean
-gh pr checkout <PR_NUMBER>           # or: git fetch origin docs/paper3-slot-varstep-review && git checkout docs/paper3-slot-varstep-review
+gh pr checkout 4           # or: git fetch origin docs/paper3-slot-varstep-review && git checkout docs/paper3-slot-varstep-review
 
 # 2. Replay the 7-step paranoid gate on the SWMM domain (Linux with elan + bubblewrap, or Docker)
 GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm     # or: bash gate/runners/docker.sh --domain domains/swmm
