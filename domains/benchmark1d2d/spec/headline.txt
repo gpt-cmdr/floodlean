@@ -35,3 +35,12 @@ FloodLeanBenchmark1d2d.Swashes.head_strictAntiOn_super                 FloodLean
 FloodLeanBenchmark1d2d.Swashes.head_strictMonoOn_sub                   FloodLeanBenchmark1d2d.Swashes.FlowParams.Valid   FloodLeanBenchmark1d2d.Swashes.flowParams_witness
 FloodLeanBenchmark1d2d.Swashes.two_branches                            FloodLeanBenchmark1d2d.Swashes.FlowParams.Valid   FloodLeanBenchmark1d2d.Swashes.flowParams_witness
 FloodLeanBenchmark1d2d.Swashes.no_depth_below_min                      FloodLeanBenchmark1d2d.Swashes.FlowParams.Valid   FloodLeanBenchmark1d2d.Swashes.flowParams_witness
+
+# A2A-001: Thacker parabolic bowl (Benchmark1D2D A2A-001_thacker_parabolic_bowl)
+FloodLeanBenchmark1d2d.Thacker.thacker_mass                            FloodLeanBenchmark1d2d.Thacker.BowlParams.Valid   FloodLeanBenchmark1d2d.Thacker.bowlParams_witness
+FloodLeanBenchmark1d2d.Thacker.thacker_momentum_x                      FloodLeanBenchmark1d2d.Thacker.BowlParams.Valid   FloodLeanBenchmark1d2d.Thacker.bowlParams_witness
+FloodLeanBenchmark1d2d.Thacker.thacker_momentum_y                      FloodLeanBenchmark1d2d.Thacker.BowlParams.Valid   FloodLeanBenchmark1d2d.Thacker.bowlParams_witness
+FloodLeanBenchmark1d2d.Thacker.thacker_wet_iff                         FloodLeanBenchmark1d2d.Thacker.BowlParams.Valid   FloodLeanBenchmark1d2d.Thacker.bowlParams_witness
+FloodLeanBenchmark1d2d.Thacker.thacker_periodic                        FloodLeanBenchmark1d2d.Thacker.BowlParams.Valid   FloodLeanBenchmark1d2d.Thacker.bowlParams_witness
+FloodLeanBenchmark1d2d.Thacker.thackerV1_momentum                      FloodLeanBenchmark1d2d.Thacker.BowlParams.Valid   FloodLeanBenchmark1d2d.Thacker.bowlParams_witness
+FloodLeanBenchmark1d2d.Thacker.thackerV1_mass_fails                    FloodLeanBenchmark1d2d.Thacker.BowlParams.Valid   FloodLeanBenchmark1d2d.Thacker.bowlParams_witness

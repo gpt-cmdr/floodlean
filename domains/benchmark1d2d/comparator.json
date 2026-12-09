@@ -35,7 +35,15 @@
     "FloodLeanBenchmark1d2d.Swashes.a1f040_subcritical_throughout",
     "FloodLeanBenchmark1d2d.Swashes.a1f040_crest_depth",
     "FloodLeanBenchmark1d2d.Swashes.a1f041_critical_at_crest",
-    "FloodLeanBenchmark1d2d.Swashes.lake_shoreline"
+    "FloodLeanBenchmark1d2d.Swashes.lake_shoreline",
+    "FloodLeanBenchmark1d2d.Thacker.thacker_mass",
+    "FloodLeanBenchmark1d2d.Thacker.thacker_momentum_x",
+    "FloodLeanBenchmark1d2d.Thacker.thacker_momentum_y",
+    "FloodLeanBenchmark1d2d.Thacker.thacker_wet_iff",
+    "FloodLeanBenchmark1d2d.Thacker.thacker_periodic",
+    "FloodLeanBenchmark1d2d.Thacker.thackerV1_momentum",
+    "FloodLeanBenchmark1d2d.Thacker.thackerV1_mass_fails",
+    "FloodLeanBenchmark1d2d.Thacker.a2a001_omega"
   ],
   "permitted_axioms": [
     "propext",
