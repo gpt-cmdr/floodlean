@@ -43,7 +43,13 @@
     "FloodLeanBenchmark1d2d.Thacker.thacker_periodic",
     "FloodLeanBenchmark1d2d.Thacker.thackerV1_momentum",
     "FloodLeanBenchmark1d2d.Thacker.thackerV1_mass_fails",
-    "FloodLeanBenchmark1d2d.Thacker.a2a001_omega"
+    "FloodLeanBenchmark1d2d.Thacker.a2a001_omega",
+    "FloodLeanBenchmark1d2d.MacDonald.macdonald_momentum",
+    "FloodLeanBenchmark1d2d.MacDonald.macdonald_gvf",
+    "FloodLeanBenchmark1d2d.MacDonald.depth_bounds",
+    "FloodLeanBenchmark1d2d.MacDonald.friction_mismatch_fails",
+    "FloodLeanBenchmark1d2d.MacDonald.m1_subcritical",
+    "FloodLeanBenchmark1d2d.MacDonald.m1_downstream_depth"
   ],
   "permitted_axioms": [
     "propext",

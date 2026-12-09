@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "thm-benchmark1d2d-a1f001-macdonald",
+  "kind": "thm",
+  "title": "A1F-001: MacDonald M1 backwater, exact steady Saint-Venant solution over a manufactured bed with Manning friction",
+  "summary": "6 Lean 4.36.0 theorems for the Benchmark1D2D A1F-001 reference (case 1.1.0): steady momentum and the GVF equation hold exactly with the integrated manufactured bed, depth bounds, any other Manning n breaks the equation everywhere; the case is subcritical with Fr^2 < 1/100 and its downstream depth rounds to the params.json value.",
+  "owner": "benchmark1d2d-domain",
+  "created": "2026-12-09",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/benchmark1d2d",
+    "claim_level": "L1",
+    "module": "FloodLeanBenchmark1d2d.Proof.A1F001_MacDonald",
+    "declarations": [
+      "FloodLeanBenchmark1d2d.MacDonald.macdonald_momentum",
+      "FloodLeanBenchmark1d2d.MacDonald.macdonald_gvf",
+      "FloodLeanBenchmark1d2d.MacDonald.depth_bounds",
+      "FloodLeanBenchmark1d2d.MacDonald.friction_mismatch_fails",
+      "FloodLeanBenchmark1d2d.MacDonald.m1_subcritical",
+      "FloodLeanBenchmark1d2d.MacDonald.m1_downstream_depth"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/benchmark1d2d/README.md",
+    "domains/benchmark1d2d/falsify/macdonald_fraction.py",
+    "domains/benchmark1d2d/ci/falsify_macdonald.log",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Spec/A1F001_MacDonald.lean",
+    "domains/benchmark1d2d/Challenge/A1F001_MacDonald.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Proof/A1F001_MacDonald.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Witness/A1F001_MacDonald.lean",
+    "domains/benchmark1d2d/comparator.json",
+    "domains/benchmark1d2d/ci/gate_unsandboxed_paranoid_20261209.log"
+  ],
+  "code": [
+    {
+      "repo": "scott-jeffers/benchmark1d2d",
+      "path": "references/macdonald.py",
+      "commit": "e52d59cf283d7afc8de4db999fc0e4b9dbc02421"
+    }
+  ],
+  "caveat": "Textbook construction (MacDonald et al. 1997), formalized, not new. The bed is the exact integral of the manufactured slope; the reference's trapezoid-rule bed is not bounded. Wide-channel friction (R = h) as the case states. Stage 2 blind back-translation audit by a different reviewer/model family is still owed. Gate passed unsandboxed only."
+}

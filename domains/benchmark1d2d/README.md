@@ -1,6 +1,6 @@
 # FloodLean Domain: `domains/benchmark1d2d` (`FloodLeanBenchmark1d2d`)
 
-**Status:** Active pilot. Eight cases formalized: `A1F-020`, `A1F-010`, `A1F-011`, the SWASHES bump set `A1F-040` to `A1F-043`, and the first 2D case, `A2A-001`. This is the verified-reference sidecar for Scott Jeffers's [Benchmark1D2D](https://github.com/scott-jeffers/benchmark1d2d) open V&V suite.
+**Status:** Active pilot. Nine cases formalized: `A1F-020`, `A1F-010`, `A1F-011`, the SWASHES bump set `A1F-040` to `A1F-043`, the first 2D case, `A2A-001`, and the first case with friction, `A1F-001`. This is the verified-reference sidecar for Scott Jeffers's [Benchmark1D2D](https://github.com/scott-jeffers/benchmark1d2d) open V&V suite.
 
 ## Mission
 
@@ -37,6 +37,7 @@ The `A1F-020` case README states `h2/h1 = 3.05`. The ratio is `(sqrt 51 − 1)/2
 - `falsify/stoker_fraction.py`: the Stage 1 falsifier for A1F-011. It runs 3,000 exact-rational shock-condition and Lax checks, and rejects a no-pressure momentum condition. Another 300 cases at 60-digit precision check the residual's sign and monotonicity and the rarefaction–star join, plus the A1F-011 bracket.
 - `comparator.json`, `spec/headline.txt`, `spec/SHA256SUMS.txt`: the frozen manifest.
 - `ci/`: gate logs, including a negative test in which a weakened frozen bound is rejected by `lake comparator`.
+| **`A1F-001` MacDonald M1 backwater** ([case](https://github.com/scott-jeffers/benchmark1d2d/tree/master/test_catalog/track_a/1d_free_surface/A1F-001_macdonald_m1_backwater), [`references/macdonald.py`](https://github.com/scott-jeffers/benchmark1d2d/blob/master/references/macdonald.py)) | **6** | **`L1` Model-Proved** | For any `g, L, B, href, amp > 0`, `k, n ≥ 0` and any `Q`, with the depth `h = href (1 + amp exp(−k (x/L − 1/2)²))`, wide-channel Manning friction `Sf = n² Q² / (B² h^(10/3))` and the bed `zb` defined as the exact integral of the manufactured slope `−(1 − Fr²) h' − Sf`: (M1) steady momentum `d/dx (Q²/(B h) + g B h²/2) = −g B h (zb' + Sf)` holds exactly at every `x`; (M2) equivalently `(1 − Fr²) h' = S0 − Sf`; (M3) `href < h ≤ (1 + amp) href`; (M4) with `Q ≠ 0`, any other friction coefficient `n' ≥ 0` breaks the equation at every `x`, which proves the case README's warning that a mismatched `n` voids exactness. For the case: (M5) `href³ = 4/g` and `Fr² < 1/100` everywhere, so the flow is subcritical; (M6) the downstream depth `h(1000)` is in (0.7483235, 0.7483236) m, so it rounds to the 0.748324 m of `inputs/params.json`. |
 
 ## Verification record
 
@@ -52,9 +53,10 @@ The `A1F-020` case README states `h2/h1 = 3.05`. The ratio is `(sqrt 51 − 1)/2
 | **Ritter: weak solution and uniqueness** | No | R1–R2 are pointwise PDE identities inside the fan. That the piecewise solution is the entropy solution of the Riemann problem, and that it is unique, is not proved. Nor is the global mass balance across the kinks at the tail and front, beyond R7–R8. |
 | **Stoker: the full wave pattern** | No | K1–K5 fix each piece and each junction. That rarefaction, star state and shock together form the unique entropy solution of the Riemann problem is the classical result, and it is not proved here. K6 bounds `h*` but not `u*` or `S` numerically. |
 | **Thacker: the dry region and volume** | No | H1–H3 hold for the wet formula `zs − zb` everywhere. The case's `max(0, ·)` cut-off, the shoreline as a moving boundary of a weak solution, and constant total volume are not proved (H4 locates the shoreline). |
+| **MacDonald: the trapezoid bed** | No | The theorems use the exact integral for `zb`. `references/macdonald.py` integrates the same slope by the trapezoid rule, so its bed differs from the exact one by a discretization error that is not bounded here. |
 | **Ritter: wet/dry thresholds** | No | The front is the exact `h = 0` point. How a solver detects it (depth thresholds, the case's 5 % volume rule) is the case's scoring, not a theorem. |
 | **IEEE-754 floating point** | No | Exact real arithmetic. `references/belanger.py` evaluates the same formulas in double precision. |
-| **Friction, slope, non-rectangular sections, air entrainment** | No | Horizontal, frictionless, rectangular channel per unit width only. |
+| **Friction, slope, non-rectangular sections, air entrainment** | No | Horizontal, frictionless, rectangular channel per unit width only, except A1F-001, which has a sloping manufactured bed and wide-channel Manning friction (hydraulic radius = depth). |
 | **Physical validation or regulatory acceptance** | No | Code-verification evidence only (ASME V&V 20-2009 (R2021) / NASA-STD-7009B). |
 
 ## Verification commands
@@ -65,6 +67,7 @@ python -I domains/benchmark1d2d/falsify/ritter_fraction.py        # Stage 1 fals
 python -I domains/benchmark1d2d/falsify/stoker_fraction.py        # Stage 1 falsifier, A1F-011
 python -I domains/benchmark1d2d/falsify/swashes_fraction.py       # Stage 1 falsifier, A1F-040..043
 python -I domains/benchmark1d2d/falsify/thacker_decimal.py        # Stage 1 falsifier, A2A-001
+python -I domains/benchmark1d2d/falsify/macdonald_fraction.py     # Stage 1 falsifier, A1F-001
 bash gate/runners/local_bwrap.sh --domain domains/benchmark1d2d    # Tier B, needs bubblewrap
 bash gate/runners/docker.sh --domain domains/benchmark1d2d         # Docker
 # Tier A: run .github/workflows/verify-domain.yml with domain=benchmark1d2d
@@ -72,4 +75,4 @@ bash gate/runners/docker.sh --domain domains/benchmark1d2d         # Docker
 
 ## Credits
 
-Case, reference implementation and scoring: Benchmark1D2D (Scott Jeffers). Formalization: Claude (Anthropic) on behalf of Scott Jeffers. Citations: Bélanger (1828); Chanson (2009), *J. Hydraul. Eng.* 135(3), 159–163, doi:10.1061/(ASCE)0733-9429(2009)135:3(159); Ritter (1892), *Zeitschrift des Vereines Deutscher Ingenieure* 36(33), 947–954; Stoker (1957), *Water Waves*, Interscience; Delestre et al. (2013), SWASHES, *Int. J. Numer. Meth. Fluids* 72(3), 269–300, doi:10.1002/fld.3741; Thacker (1981), *J. Fluid Mech.* 107, 499–508, doi:10.1017/S0022112081001882.
+Case, reference implementation and scoring: Benchmark1D2D (Scott Jeffers). Formalization: Claude (Anthropic) on behalf of Scott Jeffers. Citations: Bélanger (1828); Chanson (2009), *J. Hydraul. Eng.* 135(3), 159–163, doi:10.1061/(ASCE)0733-9429(2009)135:3(159); Ritter (1892), *Zeitschrift des Vereines Deutscher Ingenieure* 36(33), 947–954; Stoker (1957), *Water Waves*, Interscience; Delestre et al. (2013), SWASHES, *Int. J. Numer. Meth. Fluids* 72(3), 269–300, doi:10.1002/fld.3741; Thacker (1981), *J. Fluid Mech.* 107, 499–508, doi:10.1017/S0022112081001882; MacDonald, Baines, Nichols and Samuels (1997), *J. Hydraul. Eng.* 123(11), 1041–1045, doi:10.1061/(ASCE)0733-9429(1997)123:11(1041).
