@@ -58,7 +58,13 @@
     "FloodLeanBenchmark1d2d.Storage.storage_initial",
     "FloodLeanBenchmark1d2d.Storage.storage_empty",
     "FloodLeanBenchmark1d2d.Storage.storage_strictAntiOn",
-    "FloodLeanBenchmark1d2d.Storage.a1d003_numbers"
+    "FloodLeanBenchmark1d2d.Storage.a1d003_numbers",
+    "FloodLeanBenchmark1d2d.Surcharge.full_pipe_manning",
+    "FloodLeanBenchmark1d2d.Surcharge.grade_line_above_crowns",
+    "FloodLeanBenchmark1d2d.Surcharge.a1d002_numbers",
+    "FloodLeanBenchmark1d2d.Pump.equilibrium_unique",
+    "FloodLeanBenchmark1d2d.Pump.transient_exact",
+    "FloodLeanBenchmark1d2d.Pump.settled_after_six_hours"
   ],
   "permitted_axioms": [
     "propext",

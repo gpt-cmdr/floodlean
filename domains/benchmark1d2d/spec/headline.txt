@@ -61,3 +61,8 @@ FloodLeanBenchmark1d2d.Storage.storage_continuity                      FloodLean
 FloodLeanBenchmark1d2d.Storage.storage_initial                         FloodLeanBenchmark1d2d.Storage.TankParams.Valid   FloodLeanBenchmark1d2d.Storage.tankParams_witness
 FloodLeanBenchmark1d2d.Storage.storage_empty                           FloodLeanBenchmark1d2d.Storage.TankParams.Valid   FloodLeanBenchmark1d2d.Storage.tankParams_witness
 FloodLeanBenchmark1d2d.Storage.storage_strictAntiOn                    FloodLeanBenchmark1d2d.Storage.TankParams.Valid   FloodLeanBenchmark1d2d.Storage.tankParams_witness
+
+# A1D-002: surcharged pipes, hydraulic grade line (Benchmark1D2D A1D-002_surcharged_pipe_grade_line)
+FloodLeanBenchmark1d2d.Surcharge.full_pipe_manning                     FloodLeanBenchmark1d2d.Surcharge.ChainParams.Valid   FloodLeanBenchmark1d2d.Surcharge.chainParams_witness
+FloodLeanBenchmark1d2d.Surcharge.grade_line_above_crowns               FloodLeanBenchmark1d2d.Surcharge.ChainParams.Valid   FloodLeanBenchmark1d2d.Surcharge.chainParams_witness
+# A1D-004 (Pump) has case-specific constants and no hypothesis bundle: frozen in ../comparator.json only.

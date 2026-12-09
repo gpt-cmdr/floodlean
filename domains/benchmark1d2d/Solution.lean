@@ -16,5 +16,8 @@ public import FloodLeanBenchmark1d2d.Proof.A1D001_CircularPipe
 public import FloodLeanBenchmark1d2d.Witness.A1D001_CircularPipe
 public import FloodLeanBenchmark1d2d.Proof.A1D003_Storage
 public import FloodLeanBenchmark1d2d.Witness.A1D003_Storage
+public import FloodLeanBenchmark1d2d.Proof.A1D002_Surcharge
+public import FloodLeanBenchmark1d2d.Witness.A1D002_Surcharge
+public import FloodLeanBenchmark1d2d.Proof.A1D004_Pump
 
 /-! Solution root for `domains/benchmark1d2d` checked by `lake comparator`. -/
