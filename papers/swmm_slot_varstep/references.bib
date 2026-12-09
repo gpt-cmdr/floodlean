@@ -328,7 +328,7 @@
 
 @misc{epa_swmm_issue247,
   author       = {{USEPA/Stormwater-Management-Model Contributors}},
-  title        = {[BUG] {SLOT} + {VARIABLE\_STEP} skips surcharged elements, running {Picard} iteration past its convergence limit (Issue \#247)},
+  title        = {[BUG] {SLOT} with {VARIABLE\_STEP}: surcharged conduits and nodes do not limit the step, so the dynamic-wave iteration is run past its convergence limit (Issue \#247)},
   year         = {2026},
   howpublished = {GitHub Issue Tracker, \texttt{USEPA/Stormwater-Management-Model}},
   url          = {https://github.com/USEPA/Stormwater-Management-Model/issues/247},
@@ -364,7 +364,7 @@
 
 @misc{openswmm_pr245,
   author       = {{HydroCouple Contributors}},
-  title        = {Add {SLOT} + {VARIABLE\_STEP} surcharged pressure-step limiter (legacy {C} and v6 {C++}) (Pull Request \#245)},
+  title        = {fix(hydraulics): add {SLOT} + {VARIABLE\_STEP} surcharged pressure-step limiter (legacy {C} and v6 {C++}) (Pull Request \#245)},
   year         = {2026},
   howpublished = {GitHub pull request, \texttt{HydroCouple/openswmm.engine}},
   url          = {https://github.com/HydroCouple/openswmm.engine/pull/245},
