@@ -1,0 +1,620 @@
+"""Fast pure-Python unit tests for the FloodLean v2.0 portable framework.
+
+Run with:
+  python -m unittest discover -s tests -p "test_framework.py" -v
+  python -m unittest discover -s tests -v
+"""
+
+from __future__ import annotations
+
+import glob
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import textwrap
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+
+sys.dont_write_bytecode = True
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS = os.path.join(REPO, "scripts")
+if SCRIPTS not in sys.path:
+    sys.path.insert(0, SCRIPTS)
+
+import check_claim_map   # noqa: E402
+import leak_scan         # noqa: E402
+import pre_pr_check      # noqa: E402
+import verify_citations  # noqa: E402
+
+EXPECTED_SKILLS = (
+    "stage0-triage",
+    "lean-formalize-and-gate",
+    "empirical-diff-probe",
+    "adversarial-referee",
+    "paper-claim-map-and-pdf",
+    "upstream-pr-etiquette",
+)
+
+
+def _write(path: str, text: str) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+
+
+def _parse_frontmatter(path: str) -> dict[str, str]:
+    with open(path, "r", encoding="utf-8") as fh:
+        text = fh.read()
+    match = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n", text, re.S)
+    if not match:
+        return {}
+    out: dict[str, str] = {}
+    for line in match.group(1).splitlines():
+        if ":" in line:
+            k, v = line.split(":", 1)
+            out[k.strip()] = v.strip().strip("\"'")
+    return out
+
+
+class FrameworkStructureTests(unittest.TestCase):
+    def test_agent_discovery_files_and_pointers(self):
+        agents_path = os.path.join(REPO, "AGENTS.md")
+        self.assertTrue(os.path.isfile(agents_path), "AGENTS.md missing")
+        with open(agents_path, encoding="utf-8") as fh:
+            agents_text = fh.read()
+        for token in (
+            "Track 1", "Track 2", "Track 3",
+            "L1", "L2", "L3", "L4",
+            "KERNEL-VERIFIED (EXACT ARITHMETIC)",
+            "Google Gemini", "Anthropic Claude", "Signed-off-by:",
+            "scripts/pre_pr_check.py",
+            "GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm",
+        ):
+            self.assertIn(token, agents_text)
+
+        for stub in ("CLAUDE.md", "GEMINI.md"):
+            stub_path = os.path.join(REPO, stub)
+            self.assertTrue(os.path.isfile(stub_path), f"{stub} missing")
+            with open(stub_path, encoding="utf-8") as fh:
+                stub_text = fh.read()
+            self.assertIn("AGENTS.md", stub_text)
+            self.assertIn(".agents/skills/", stub_text)
+            self.assertLessEqual(len(stub_text.splitlines()), 20, f"{stub} should remain a thin pointer stub")
+
+        for doc in (
+            "AGENTS.md",
+            "README.md",
+            "QUICKSTART_FOR_AGENTS.md",
+            "METHODOLOGY.md",
+            os.path.join(".agents", "skills", "lean-formalize-and-gate", "SKILL.md"),
+        ):
+            with open(os.path.join(REPO, doc), encoding="utf-8") as fh:
+                content = fh.read()
+            self.assertIn(
+                "GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm",
+                content,
+                f"Missing exact GATE_PARANOID=1 gate CLI in {doc}",
+            )
+            self.assertNotIn(
+                "gate/gate.sh --paranoid",
+                content,
+                f"Invalid --paranoid flag still present in {doc}",
+            )
+
+        # Ensure private model nicknames do not appear in public docs or skills
+        private_nick_re = re.compile(r"\b(?:Neon|Fable)\b", re.I)
+        for md_path in sorted(
+            glob.glob(os.path.join(REPO, "*.md"))
+            + glob.glob(os.path.join(REPO, ".agents", "skills", "*", "SKILL.md"))
+        ):
+            with open(md_path, encoding="utf-8") as fh:
+                md_text = fh.read()
+            self.assertIsNone(
+                private_nick_re.search(md_text),
+                f"Private model nickname found in {os.path.relpath(md_path, REPO)}",
+            )
+
+    def test_six_canonical_skills_exist_with_valid_frontmatter(self):
+        skills_root = os.path.join(REPO, ".agents", "skills")
+        for skill in EXPECTED_SKILLS:
+            skill_file = os.path.join(skills_root, skill, "SKILL.md")
+            self.assertTrue(os.path.isfile(skill_file), f"Missing skill: {skill}")
+            fm = _parse_frontmatter(skill_file)
+            self.assertEqual(fm.get("name"), skill, f"Frontmatter name mismatch in {skill}")
+            self.assertTrue(len(fm.get("description", "")) >= 20, f"Frontmatter description too short in {skill}")
+
+    def test_core_docs_and_dual_license_exist(self):
+        for name in ("QUICKSTART_FOR_AGENTS.md", "ATTRIBUTION.md", "METHODOLOGY.md", "LICENSE", "LICENSE-DOCS"):
+            self.assertTrue(os.path.isfile(os.path.join(REPO, name)), f"Missing {name}")
+
+
+class LeakScanTests(unittest.TestCase):
+    def test_live_repo_has_zero_leaks(self):
+        self.assertEqual(leak_scan.scan_repo(REPO), [])
+
+    def test_detects_internal_infra_and_retired_terms(self):
+        tmp = tempfile.mkdtemp(prefix="floodlean-leak-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        _write(os.path.join(tmp, "ok.md"), "# Clean\n\nKERNEL-VERIFIED (EXACT ARITHMETIC).\n")
+        self.assertEqual(leak_scan.scan_repo(tmp), [])
+
+        # Construct forbidden tokens from fragments so this test file stays clean.
+        bad_hosts = ("CLB" + "12", "CLB" + "15", "CLB" + "-08")
+        bad_drive = "G" + ":\\scratch"
+        bad_portal = "lean." + "rascommander." + "info"
+        bad_cred = "AGI" + ":" + "AGI"
+        bad_term = "cert" + "ified"
+        bad_reg = "Regulatory " + "Solvers"
+        _write(
+            os.path.join(tmp, "bad.md"),
+            f"Ran on {' '.join(bad_hosts)} at {bad_drive} via {bad_portal} ({bad_cred}) "
+            f"and {bad_term} {bad_reg}.\n",
+        )
+        hits = leak_scan.scan_repo(tmp)
+        labels = {label for _, _, label in hits}
+        self.assertIn("internal-host", labels)
+        self.assertIn("private-local-drive", labels)
+        self.assertIn("private-portal-or-repo", labels)
+        self.assertIn("retired-term-cert", labels)
+        self.assertIn("retired-term-reg", labels)
+        # Ensure all 3 internal host variants triggered internal-host
+        host_hits = [h for h in hits if h[2] == "internal-host"]
+        self.assertGreaterEqual(len(host_hits), 1)
+        for host in bad_hosts:
+            host_tmp = tempfile.mkdtemp(prefix="floodlean-host-")
+            self.addCleanup(shutil.rmtree, host_tmp, True)
+            _write(os.path.join(host_tmp, "h.md"), f"Host: {host}\n")
+            self.assertTrue(
+                any(lbl == "internal-host" for _, _, lbl in leak_scan.scan_repo(host_tmp)),
+                f"Failed to detect internal host variant: {host}",
+            )
+
+    def test_cpp_conference_proper_name_allowlist(self):
+        tmp = tempfile.mkdtemp(prefix="floodlean-cpp-allow-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        cpp_title = "Cert" + "ified Programs and Proofs (CPP 2020)"
+        _write(os.path.join(tmp, "refs.md"), f"In Proceedings of {cpp_title}.\n")
+        self.assertEqual(leak_scan.scan_repo(tmp), [])
+
+        bad_word = "cert" + "ified"
+        _write(os.path.join(tmp, "mixed.md"), f"In {cpp_title}, this solver is {bad_word}.\n")
+        hits = leak_scan.scan_repo(tmp)
+        self.assertTrue(any(lbl == "retired-term-cert" for _, _, lbl in hits))
+
+    def test_standalone_four_script_portable_kit(self):
+        tmp = tempfile.mkdtemp(prefix="floodlean-portable-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        scripts_dst = os.path.join(tmp, "scripts")
+        os.makedirs(scripts_dst, exist_ok=True)
+        for name in ("leak_scan.py", "verify_citations.py", "check_claim_map.py", "pre_pr_check.py"):
+            shutil.copy2(os.path.join(SCRIPTS, name), os.path.join(scripts_dst, name))
+        _write(os.path.join(tmp, "README.md"), "# Downstream Portable Kit Demo\n")
+
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        for cmd in (
+            [sys.executable, os.path.join(scripts_dst, "leak_scan.py")],
+            [sys.executable, os.path.join(scripts_dst, "pre_pr_check.py")],
+        ):
+            proc = subprocess.run(cmd, cwd=tmp, env=env, capture_output=True, text=True)
+            self.assertEqual(
+                proc.returncode, 0,
+                f"Standalone command failed: {cmd}\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}",
+            )
+            self.assertNotIn("ModuleNotFoundError", proc.stderr)
+
+        # Verify standalone leak_scan still catches private IPs without registry_lib.py
+        bad_ip = "192.168." + "1.42"
+        _write(os.path.join(tmp, "oops.txt"), f"host={bad_ip}\n")
+        proc_bad = subprocess.run(
+            [sys.executable, os.path.join(scripts_dst, "leak_scan.py")],
+            cwd=tmp, env=env, capture_output=True, text=True,
+        )
+        self.assertEqual(proc_bad.returncode, 1)
+        self.assertIn("secret:internal-ip", proc_bad.stderr)
+
+
+class WorkflowSyntaxTests(unittest.TestCase):
+    def test_github_workflows_parse_and_embedded_python_compiles(self):
+        wf_dir = os.path.join(REPO, ".github", "workflows")
+        wf_files = sorted(glob.glob(os.path.join(wf_dir, "*.yml")) + glob.glob(os.path.join(wf_dir, "*.yaml")))
+        self.assertTrue(wf_files, "No GitHub Actions workflow files found")
+
+        try:
+            import yaml  # type: ignore
+        except ImportError:
+            yaml = None
+
+        heredoc_re = re.compile(
+            r"python3?\b[^\n]*<<['\"]?([A-Za-z_][A-Za-z0-9_]*)['\"]?\r?\n(.*?)\r?\n[ \t]*\1(?:\r?\n|$)",
+            re.S,
+        )
+
+        for wf_path in wf_files:
+            rel = os.path.relpath(wf_path, REPO).replace(os.sep, "/")
+            with open(wf_path, "r", encoding="utf-8") as fh:
+                content = fh.read()
+
+            # 1. Catch zero-indented stray closing quotes that break YAML block scalars
+            for lineno, line in enumerate(content.splitlines(), 1):
+                self.assertFalse(
+                    re.match(r'^["\']\)', line),
+                    f"{rel}:{lineno}: broken unescaped multiline string at column 0: {line!r}",
+                )
+
+            # 2. Full YAML parse when PyYAML is available
+            if yaml is not None:
+                parsed = yaml.safe_load(content)
+                self.assertIsInstance(parsed, dict, f"{rel}: workflow root must be a YAML mapping")
+                self.assertIn("jobs", parsed, f"{rel}: workflow missing 'jobs'")
+
+            # 3. Compile every embedded Python heredoc block
+            for idx, match in enumerate(heredoc_re.finditer(content), 1):
+                py_code = textwrap.dedent(match.group(2))
+                try:
+                    compile(py_code, f"{rel}#python-block-{idx}", "exec")
+                except SyntaxError as exc:
+                    self.fail(f"{rel} embedded Python block #{idx} failed to compile: {exc}")
+
+
+class VerifyCitationsTests(unittest.TestCase):
+    def test_offline_syntax_duplicate_and_malformed_doi(self):
+        tmp = tempfile.mkdtemp(prefix="floodlean-bib-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+
+        good_bib = os.path.join(tmp, "good.bib")
+        _write(
+            good_bib,
+            "@article{roache2002,\n"
+            "  author={Roache, P. J.},\n"
+            "  title={Code Verification by the Method of Manufactured Solutions},\n"
+            "  year={2002},\n"
+            "  doi={10.1115/1.1436090}\n"
+            "}\n"
+            "@misc{floatlib2026,\n"
+            "  author={Author, A.},\n"
+            "  title={FloatLib},\n"
+            "  year={2026},\n"
+            "  eprint={2609.19352}\n"
+            "}\n",
+        )
+        rows, problems = verify_citations.verify([good_bib], None, tmp, offline=True)
+        self.assertEqual(problems, 0)
+        self.assertEqual(len(rows), 2)
+
+        dup_bib = os.path.join(tmp, "dup.bib")
+        _write(
+            dup_bib,
+            "@article{same2025, author={A}, title={One}, year={2025}, doi={10.1234/abc}}\n"
+            "@article{same2025, author={A}, title={One}, year={2025}, doi={10.1234/abc}}\n",
+        )
+        rows_dup, problems_dup = verify_citations.verify([dup_bib], None, tmp, offline=True)
+        self.assertGreater(problems_dup, 0)
+        self.assertTrue(any(v == "duplicate" for _, _, v, _ in rows_dup))
+
+        bad_doi_bib = os.path.join(tmp, "bad_doi.bib")
+        _write(
+            bad_doi_bib,
+            "@article{bad2025, author={B}, title={Broken}, year={2025}, doi={not-a-doi}}\n",
+        )
+        rows_bad, problems_bad = verify_citations.verify([bad_doi_bib], None, tmp, offline=True)
+        self.assertEqual(problems_bad, 1)
+        self.assertEqual(rows_bad[0][2], "syntax-error")
+
+    def test_mocked_live_crossref_and_arxiv(self):
+        tmp = tempfile.mkdtemp(prefix="floodlean-bib-live-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        bib = os.path.join(tmp, "refs.bib")
+        _write(
+            bib,
+            "@article{gooddoi, author={Roache, P.}, title={Exact Code Verification}, year={2002}, doi={10.1115/1.1436090}}\n"
+            "@misc{goodarxiv, author={Doe, Jane}, title={FloatLib Proof Kit}, year={2026}, eprint={2609.19352}}\n"
+            "@article{baddoi, author={Nobody, N.}, title={Missing Work}, year={2025}, doi={10.9999/does-not-exist}}\n",
+        )
+
+        def fake_fetch(url: str):
+            if "api.crossref.org/works/10.1115/1.1436090" in url:
+                return 200, json.dumps({"message": {
+                    "title": ["Exact Code Verification"],
+                    "author": [{"family": "Roache", "sequence": "first"}],
+                    "issued": {"date-parts": [[2002]]},
+                }}).encode("utf-8")
+            if "export.arxiv.org" in url:
+                xml = (
+                    '<?xml version="1.0" encoding="UTF-8"?>'
+                    '<feed xmlns="http://www.w3.org/2005/Atom">'
+                    '<entry>'
+                    '<id>http://arxiv.org/abs/2609.19352v1</id>'
+                    '<title>FloatLib Proof Kit</title>'
+                    '<published>2026-09-20T00:00:00Z</published>'
+                    '<updated>2026-09-20T00:00:00Z</updated>'
+                    '<author><name>Jane Doe</name></author>'
+                    '</entry></feed>'
+                ).encode("utf-8")
+                return 200, xml
+            return 404, b""
+
+        rows, problems = verify_citations.verify(
+            [bib], os.path.join(tmp, "cache"), tmp, offline=False, fetch=fake_fetch, delay=0.0,
+        )
+        verdicts = {k: v for k, _, v, _ in rows}
+        self.assertEqual(verdicts["gooddoi"], "verified")
+        self.assertEqual(verdicts["goodarxiv"], "verified")
+        self.assertEqual(verdicts["baddoi"], "unresolved")
+        self.assertEqual(problems, 1)
+
+
+class CheckClaimMapTests(unittest.TestCase):
+    def test_valid_and_invalid_claim_maps(self):
+        tmp = tempfile.mkdtemp(prefix="floodlean-cm-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        ms = os.path.join(tmp, "manuscript.md")
+        cm = os.path.join(tmp, "CLAIM_MAP.md")
+
+        _write(
+            ms,
+            "# Title\n\n"
+            "## Methods\n\n"
+            "Side-orifice blend is continuous on [0, D].\n\n"
+            "## What Lean Does NOT Prove\n\n"
+            "Floating-point rounding is tested empirically at L2.\n",
+        )
+        _write(
+            cm,
+            "# Claim Map\n\n"
+            "| ID | Lines | Anchor | Rung |\n"
+            "| --- | --- | --- | --- |\n"
+            "| C1 | manuscript.md:L5 | [Methods](#methods) | `L1` |\n"
+            "| C2 | L7-L9 | `manuscript.md#what-lean-does-not-prove` | `L2` |\n"
+            "| C3 | #L5 | [Scope](manuscript.md#what-lean-does-not-prove) | `L1` + `L2` |\n",
+        )
+        self.assertEqual(check_claim_map.check_claim_map(cm, ms), [])
+
+        # Out-of-range line and bad anchor
+        _write(cm, "| C1 | L1-L999 | [Bad](#missing-section) |\n")
+        errs = check_claim_map.check_claim_map(cm, ms)
+        self.assertTrue(any("exceeds manuscript length" in e for e in errs))
+        self.assertTrue(any("#missing-section" in e for e in errs))
+
+        # Missing "What Lean Does NOT Prove" section + retired word
+        bad_word = "cert" + "ified"
+        _write(ms, f"# Title\n\nThis solver is {bad_word}.\n")
+        _write(cm, "| C1 | #L3 |\n")
+        errs2 = check_claim_map.check_claim_map(cm, ms)
+        self.assertTrue(any("What Lean Does NOT Prove" in e for e in errs2))
+        self.assertTrue(any("retired-endorsement-term" in e for e in errs2))
+
+    def test_issue_refs_pass_rung_only_fails_and_emdash_slug(self):
+        tmp = tempfile.mkdtemp(prefix="floodlean-cm-reg-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        ms = os.path.join(tmp, "manuscript.md")
+        cm = os.path.join(tmp, "CLAIM_MAP.md")
+
+        cpp_title = "Cert" + "ified Programs and Proofs (CPP 2020)"
+        _write(
+            ms,
+            "# Title\n\n"
+            "## A — B\n\n"
+            "## C / D\n\n"
+            "## What Lean Does NOT Prove\n\n"
+            f"Cites {cpp_title}.\n",
+        )
+
+        # (a) Back-ticked `#248` / `#244` issue refs pass, and (c) em-dash `## A — B` resolves `#a--b`
+        _write(
+            cm,
+            "# Claim Map\n\n"
+            "| ID | Claim | Ref |\n"
+            "| --- | --- | --- |\n"
+            "| C1 | Upstream `#248` and `#244` confirmed | [Section A — B](#a--b) |\n"
+            "| C2 | Slash heading check | [C / D](manuscript.md#c--d) |\n",
+        )
+        self.assertEqual(check_claim_map.check_claim_map(cm, ms), [])
+        self.assertEqual(check_claim_map.heading_to_slug("A — B"), "a--b")
+        self.assertEqual(check_claim_map.heading_to_slug("C / D"), "c--d")
+
+        # Collapsed single hyphen `#a-b` must fail for `## A — B`
+        _write(cm, "| C1 | Wrong collapsed slug | [Wrong](#a-b) |\n")
+        errs_slug = check_claim_map.check_claim_map(cm, ms)
+        self.assertTrue(any("#a-b not found" in e for e in errs_slug), errs_slug)
+
+        # (b) Rung-only map containing only `L1` + `L2` (and Claim Level L1-L4) MUST FAIL
+        _write(
+            cm,
+            "# Claim Map\n\n"
+            "| ID | Claim | Claim Level (L1-L4) |\n"
+            "| --- | --- | --- |\n"
+            "| C1 | Issue `#248` and `#244` | `L1` + `L2` |\n",
+        )
+        errs_rung = check_claim_map.check_claim_map(cm, ms)
+        self.assertTrue(
+            any("no manuscript references found" in e for e in errs_rung),
+            f"Expected rung-only map to fail with no manuscript references, got: {errs_rung}",
+        )
+
+
+class PrePrCheckTests(unittest.TestCase):
+    def _init_git_repo(self, path: str) -> list[str]:
+        """Create a git repo with two DCO-signed commits and return [sha1, sha2]."""
+        def git(*args: str) -> str:
+            proc = subprocess.run(
+                ["git", "-C", path, *args],
+                capture_output=True, text=True, check=True,
+            )
+            return proc.stdout.strip()
+
+        git("init", "-b", "feature")
+        git("config", "user.name", "Test User")
+        git("config", "user.email", "test@example.com")
+        _write(os.path.join(path, "README.md"), "# Commit 1\n")
+        git("add", "README.md")
+        git("commit", "-s", "-m", "chore: commit 1")
+        sha1 = git("rev-parse", "HEAD")
+
+        _write(os.path.join(path, "README.md"), "# Commit 2\n")
+        git("add", "README.md")
+        git("commit", "-s", "-m", "chore: commit 2")
+        sha2 = git("rev-parse", "HEAD")
+        return [sha1, sha2]
+
+    def test_review_receipt_validation_and_runner(self):
+        tmp = tempfile.mkdtemp(prefix="floodlean-prepr-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        _write(os.path.join(tmp, "README.md"), "# Clean Demo\n")
+
+        good_receipt = os.path.join(tmp, "good_receipt.json")
+        _write(good_receipt, json.dumps({
+            "schema": 1,
+            "reviewed_commit": "a1b2c3d4",
+            "builder_family": "google-gemini",
+            "reviewer_family": "anthropic-claude",
+            "fresh_context": True,
+            "verdict": "ACCEPT",
+            "open_blockers": 0,
+            "open_majors": 0,
+        }))
+        ok, errs = pre_pr_check.validate_review_receipt(good_receipt)
+        self.assertTrue(ok, errs)
+
+        # Alternate accepted verdicts also pass
+        for alt_verdict in ("ACCEPT-FOR-PUSH", "ACCEPT-AS-TECHNICAL-NOTE-DRAFT"):
+            alt_path = os.path.join(tmp, f"{alt_verdict}.json")
+            _write(alt_path, json.dumps({
+                "reviewed_commit": "a1b2c3d4",
+                "builder_family": "google",
+                "reviewer_family": "anthropic",
+                "fresh_context": True,
+                "verdict": alt_verdict,
+                "open_blockers": 0,
+                "open_majors": 0,
+            }))
+            ok_alt, errs_alt = pre_pr_check.validate_review_receipt(alt_path)
+            self.assertTrue(ok_alt, errs_alt)
+
+        # Normalized same-family violations (e.g. "anthropic" vs "anthropic-claude")
+        for b_fam, r_fam in (
+            ("anthropic", "anthropic-claude"),
+            ("google", "gemini-2.5-pro"),
+            ("openai", "codex"),
+            ("gpt-5", "openai-codex"),
+            ("google-gemini", "Google-Gemini"),
+        ):
+            same_path = os.path.join(tmp, f"same_{b_fam}_{r_fam}.json")
+            _write(same_path, json.dumps({
+                "reviewed_commit": "a1b2c3d4",
+                "builder_family": b_fam,
+                "reviewer_family": r_fam,
+                "fresh_context": True,
+                "verdict": "ACCEPT",
+                "open_blockers": 0,
+                "open_majors": 0,
+            }))
+            ok_s, errs_s = pre_pr_check.validate_review_receipt(same_path)
+            self.assertFalse(ok_s, f"Expected same-family rejection for {b_fam!r} vs {r_fam!r}")
+            self.assertTrue(any("cross-family violation" in e for e in errs_s), errs_s)
+
+        # Missing required fields (verdict, fresh_context, reviewed_commit) MUST FAIL
+        missing_fields = os.path.join(tmp, "missing_fields.json")
+        _write(missing_fields, json.dumps({
+            "builder_family": "google-gemini",
+            "reviewer_family": "anthropic-claude",
+            "open_blockers": 0,
+            "open_majors": 0,
+        }))
+        ok_m, errs_m = pre_pr_check.validate_review_receipt(missing_fields)
+        self.assertFalse(ok_m)
+        self.assertTrue(any("verdict" in e for e in errs_m), errs_m)
+        self.assertTrue(any("fresh_context" in e for e in errs_m), errs_m)
+        self.assertTrue(any("reviewed_commit" in e for e in errs_m), errs_m)
+
+        # fresh_context == False or non-accepted verdict or open_majors == 1 MUST FAIL
+        bad_vals = os.path.join(tmp, "bad_vals.json")
+        _write(bad_vals, json.dumps({
+            "reviewed_commit": "a1b2c3d4",
+            "builder_family": "google-gemini",
+            "reviewer_family": "anthropic-claude",
+            "fresh_context": False,
+            "verdict": "REVISE-BEFORE-PUSH",
+            "open_blockers": 0,
+            "open_majors": 1,
+        }))
+        ok_b, errs_b = pre_pr_check.validate_review_receipt(bad_vals)
+        self.assertFalse(ok_b)
+        self.assertTrue(any("fresh_context" in e for e in errs_b), errs_b)
+        self.assertTrue(any("verdict" in e for e in errs_b), errs_b)
+        self.assertTrue(any("open_majors" in e for e in errs_b), errs_b)
+
+        buf_out, buf_err = io.StringIO(), io.StringIO()
+        with redirect_stdout(buf_out), redirect_stderr(buf_err):
+            rc = pre_pr_check.main(["--root", tmp, "--skip-dco", "--review-receipt", good_receipt])
+        self.assertEqual(rc, 0, buf_out.getvalue() + buf_err.getvalue())
+
+    def test_review_receipt_staleness_and_dco_base_handling(self):
+        tmp = tempfile.mkdtemp(prefix="floodlean-git-prepr-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        sha1, sha2 = self._init_git_repo(tmp)
+
+        # Default check_dco on repo without main / origin/main -> SKIP (not PASS!)
+        status, msg = pre_pr_check.check_dco(tmp)
+        self.assertEqual(status, "SKIP", msg)
+        buf_out, buf_err = io.StringIO(), io.StringIO()
+        with redirect_stdout(buf_out), redirect_stderr(buf_err):
+            rc = pre_pr_check.main(["--root", tmp])
+        self.assertEqual(rc, 0, buf_out.getvalue() + buf_err.getvalue())
+        self.assertIn("[SKIP] 2. dco:", buf_out.getvalue())
+
+        # Explicit unresolved --base MUST FAIL
+        status_bad, msg_bad = pre_pr_check.check_dco(tmp, "no-such-base-ref")
+        self.assertEqual(status_bad, "FAIL", msg_bad)
+        buf_out2, buf_err2 = io.StringIO(), io.StringIO()
+        with redirect_stdout(buf_out2), redirect_stderr(buf_err2):
+            rc2 = pre_pr_check.main(["--root", tmp, "--base", "no-such-base-ref"])
+        self.assertEqual(rc2, 1)
+        self.assertIn("[FAIL] 2. dco:", buf_err2.getvalue())
+
+        # Stale reviewed_commit (sha1 when HEAD is sha2) MUST FAIL
+        stale_receipt = os.path.join(tmp, "stale.json")
+        _write(stale_receipt, json.dumps({
+            "reviewed_commit": sha1[:8],
+            "builder_family": "google",
+            "reviewer_family": "anthropic",
+            "fresh_context": True,
+            "verdict": "ACCEPT",
+            "open_blockers": 0,
+            "open_majors": 0,
+        }))
+        ok_stale, errs_stale = pre_pr_check.validate_review_receipt(stale_receipt, root=tmp)
+        self.assertFalse(ok_stale)
+        self.assertTrue(any("stale reviewed_commit" in e for e in errs_stale), errs_stale)
+
+        # Matching HEAD prefix (sha2[:8]) PASSES
+        fresh_receipt = os.path.join(tmp, "fresh.json")
+        _write(fresh_receipt, json.dumps({
+            "reviewed_commit": sha2[:8],
+            "builder_family": "google",
+            "reviewer_family": "anthropic",
+            "fresh_context": True,
+            "verdict": "ACCEPT",
+            "open_blockers": 0,
+            "open_majors": 0,
+        }))
+        ok_fresh, errs_fresh = pre_pr_check.validate_review_receipt(fresh_receipt, root=tmp)
+        self.assertTrue(ok_fresh, errs_fresh)
+
+        # Explicit --base=sha1 allows a PR commit in sha1..HEAD (e.g. sha2 after a commit sha3)
+        _write(os.path.join(tmp, "README.md"), "# Commit 3\n")
+        subprocess.run(["git", "-C", tmp, "add", "README.md"], check=True, capture_output=True)
+        subprocess.run(["git", "-C", tmp, "commit", "-s", "-m", "chore: commit 3"], check=True, capture_output=True)
+        ok_pr, errs_pr = pre_pr_check.validate_review_receipt(fresh_receipt, root=tmp, base_ref=sha1)
+        self.assertTrue(ok_pr, errs_pr)
+        # Meanwhile sha1 (at base, not in sha1..HEAD) still fails
+        ok_old_base, _ = pre_pr_check.validate_review_receipt(stale_receipt, root=tmp, base_ref=sha1)
+        self.assertFalse(ok_old_base)
+
+
+if __name__ == "__main__":
+    unittest.main()

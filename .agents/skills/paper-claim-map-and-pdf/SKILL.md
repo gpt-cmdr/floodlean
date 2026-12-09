@@ -1,0 +1,63 @@
+---
+name: paper-claim-map-and-pdf
+description: Build line-anchored CLAIM_MAP.md, run live Crossref/arXiv DOI checks, auto-generate journal-compliant AI_DISCLOSURE.md, enforce Pre-Submission Draft co-author consent banners, render clean academic PDFs, and produce human+agent REVIEW_GUIDE.md.
+---
+
+# Paper Claim Map, Citations, AI Disclosure & PDF Packaging (Track 3)
+
+Use this skill for **Track 3** manuscripts and technical notes. Every quantitative claim, theorem name, and citation in a draft must trace deterministically to a verified artifact before any human co-author or venue sees it.
+
+## 1. Mandatory Pre-Submission Draft Header
+
+Every manuscript draft under `papers/<slug>/manuscript.md` MUST begin with an explicit banner until every named co-author has given written consent:
+
+```markdown
+> **PRE-SUBMISSION DRAFT — CO-AUTHOR CONSENT REQUIRED**
+> Do not distribute, upload to EarthArXiv/arXiv, or submit to any journal without explicit written consent from all named co-authors.
+```
+
+## 2. Line-Anchored `CLAIM_MAP.md`
+
+Create a sibling `papers/<slug>/CLAIM_MAP.md` binding every empirical number, theorem reference, and key technical claim to its exact line range in `manuscript.md` and its backing artifact SHA-256:
+
+| Claim ID | Manuscript Lines | Claim Summary | Claim Level (`L1–L4`) | Backing Artifact & SHA-256 |
+| :--- | :--- | :--- | :---: | :--- |
+| `C-01` | `L42-L48` | Side-orifice `0.25*D` blend is continuous on `[0, D]` | `L1` + `L2` | `domains/swmm/spec/SHA256SUMS.txt` (`<sha256>`) |
+
+Validate deterministically with:
+
+```bash
+python scripts/check_claim_map.py papers/<slug>
+```
+
+`check_claim_map.py` fails if any `L<a>-L<b>`, `manuscript.md:L<n>`, or `#L<n>` reference exceeds the manuscript's line count, if any `](#heading-anchor)` / `manuscript.md#heading-anchor` link is missing, if retired overclaim words appear, or if the mandatory **"What Lean Does NOT Prove"** section is absent.
+
+## 3. Live Citation & DOI Verification
+
+Verify every entry in `papers/<slug>/references.bib` against Crossref, DataCite, and arXiv:
+
+```bash
+python scripts/verify_citations.py --live papers/<slug>/references.bib
+```
+
+- Zero duplicate BibTeX keys.
+- Zero `[FAIL]` (unresolved, title similarity `< 0.90`, first-author mismatch, year drift `> 1`, or retraction/withdrawal flags). Note that entries without a DOI or arXiv ID report `no-identifier` (`[NO-ID]`) and are not fetched live — verify URL-only or manual references separately.
+- Confirm venue-specific caution checks (e.g., never confuse *J. Hydrologic Engineering* `HE` DOIs with *J. Hydraulic Engineering* `HY`; confirm exact journal abstract/word limits in a human browser before submission).
+
+## 4. Auto-Generated `AI_DISCLOSURE.md` (Elsevier / AGU / ASCE / ITP 2027 Compliant)
+
+Generate `papers/<slug>/AI_DISCLOSURE.md` (and include the venue-required declaration section in `manuscript.md` immediately before References for Elsevier, in Methods for AGU/ITP, and on submission for ASCE):
+
+- **No AI co-authors:** Explicitly state that human authors hold full scientific and legal accountability.
+- **Exact tool & role split:** Name exact tools, models, versions, developers, and role separation (e.g., Google Gemini for Lean proving/code harness; Anthropic Claude for adversarial audit, literature triage, and editorial review; Lean `v4.36.0` deterministic kernel replay).
+- **Archival DOI requirement:** For AGU/Elsevier/ACM, link a permanent **Zenodo / Release DOI** (a bare GitHub URL is not archival).
+- **Peer-review boundary:** Note that internal LLM refereeing is pre-submission QA only; never use GenAI during external peer review of others' manuscripts.
+
+## 5. Dual Markdown + PDF Rendering & Human+Agent `REVIEW_GUIDE.md`
+
+1. Keep `manuscript.md` (clean GitHub-Flavored Markdown) as the editable source of truth.
+2. Render a clean print-ready academic PDF (`manuscript.pdf`) via self-contained HTML + headless Chromium/Edge (`--headless --print-to-pdf` with clean `@page` margins, running headers/footers, vector SVG figures, and crisp typography) or LaTeX/Pandoc.
+3. Ship a concise `papers/<slug>/REVIEW_GUIDE.md` so both human co-authors and external agents can verify the draft in 5 minutes:
+   - Link to `manuscript.pdf`, `manuscript.md`, `CLAIM_MAP.md`, `AI_DISCLOSURE.md`, `SHA256SUMS.txt`, and Tier A SLSA attestation URL.
+   - One-command reproduction block (`python scripts/pre_pr_check.py --live-dois --paper papers/<slug>`).
+   - Explicit checklist of open co-author decisions requiring human sign-off.

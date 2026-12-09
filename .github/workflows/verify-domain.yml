@@ -4,12 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       domain:
-        description: "Domain package name under domains/ (e.g. swmm)"
+        description: "Domain package name under domains/ (e.g. swmm, benchmark1d2d)"
         required: true
         default: "swmm"
         type: choice
         options:
           - swmm
+          - benchmark1d2d
       paranoid:
         description: "Run all 5 independent kernel implementations (lake comparator --paranoid)"
         required: false
@@ -19,11 +20,13 @@ on:
     branches: [main]
     paths:
       - "domains/swmm/**"
+      - "domains/benchmark1d2d/**"
       - "gate/**"
       - ".github/workflows/verify-domain.yml"
   pull_request:
     paths:
       - "domains/swmm/**"
+      - "domains/benchmark1d2d/**"
       - "gate/**"
       - ".github/workflows/verify-domain.yml"
 
@@ -33,11 +36,63 @@ permissions:
   attestations: write
 
 jobs:
+  select-domains:
+    runs-on: ubuntu-24.04
+    outputs:
+      domains: ${{ steps.pick.outputs.domains }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Select target domains
+        id: pick
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_DOMAIN: ${{ inputs.domain }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+
+          event = os.environ["EVENT_NAME"]
+          all_domains = sorted(
+              p.name for p in pathlib.Path("domains").iterdir()
+              if p.is_dir() and (p / "lakefile.toml").exists()
+          )
+          if event == "workflow_dispatch":
+              selected = [os.environ["INPUT_DOMAIN"]]
+          else:
+              base = os.environ.get("BASE_SHA", "")
+              changed = []
+              if base and set(base) != {"0"}:
+                  r = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD"], capture_output=True, text=True)
+                  if r.returncode == 0:
+                      changed = [line.strip() for line in r.stdout.splitlines() if line.strip()]
+              if not changed or any(f.startswith("gate/") or f == ".github/workflows/verify-domain.yml" for f in changed):
+                  selected = all_domains
+              else:
+                  selected = [d for d in all_domains if any(f.startswith(f"domains/{d}/") for f in changed)]
+                  if not selected:
+                      selected = all_domains
+          out = json.dumps(selected)
+          print("Selected domains:", out)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"domains={out}\n")
+          PY
+
   verify-domain:
+    needs: select-domains
+    if: needs.select-domains.outputs.domains != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        domain: ${{ fromJson(needs.select-domains.outputs.domains) }}
     env:
-      DOMAIN_NAME: ${{ inputs.domain || 'swmm' }}
+      DOMAIN_NAME: ${{ matrix.domain }}
       GATE_PARANOID: ${{ github.event_name == 'workflow_dispatch' && (inputs.paranoid && '1' || '0') || '1' }}
     steps:
       - name: Checkout repository
@@ -67,8 +122,7 @@ jobs:
       - name: Install elan and pinned Lean v4.36.0 toolchain
         run: |
           set -euo pipefail
-          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-            | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.36.0
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh             | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.36.0
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/lean" --version
           "$HOME/.elan/bin/lake" --version
@@ -78,7 +132,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /tmp/floodlean-cache/packages
-          key: floodlean-mathlib-${{ hashFiles('domains/swmm/lean-toolchain', 'domains/swmm/lake-manifest.json') }}
+          key: floodlean-mathlib-${{ hashFiles(format('domains/{0}/lean-toolchain', matrix.domain), format('domains/{0}/lake-manifest.json', matrix.domain)) }}
 
       - name: Run Tier A clean-room GATE_SH_VERSION=2 inside bubblewrap
         id: gate

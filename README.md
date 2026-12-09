@@ -1,111 +1,113 @@
-# FloodLean
+# FloodLean v2.0
 
-[![License: MIT + DCO](https://img.shields.io/badge/License-MIT%20%2B%20DCO-blue.svg)](LICENSE)
+[![Code License: MIT + DCO](https://img.shields.io/badge/Code%20%26%20Skills-MIT%20%2B%20DCO-blue.svg)](LICENSE)
+[![Docs License: CC-BY-4.0](https://img.shields.io/badge/Methodology%20%26%20Docs-CC--BY--4.0-green.svg)](LICENSE-DOCS)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-v4.36.0-purple.svg)](domains/swmm/lean-toolchain)
-[![Verification: KERNEL-VERIFIED (EXACT ARITHMETIC)](https://img.shields.io/badge/Verification-KERNEL--VERIFIED%20(EXACT%20ARITHMETIC)-brightgreen.svg)](docs/PIPELINE_DECISION_MATRIX.md)
-[![ASME V&V 20 / NASA-STD-7009B](https://img.shields.io/badge/Framing-ASME%20V%26V%2020%20%7C%20NASA--STD--7009B-informational.svg)](docs/PIPELINE_DECISION_MATRIX.md)
+[![Verification: KERNEL-VERIFIED (EXACT ARITHMETIC)](https://img.shields.io/badge/Verification-KERNEL--VERIFIED%20(EXACT%20ARITHMETIC)-brightgreen.svg)](METHODOLOGY.md)
+[![ASME V&V 20 / NASA-STD-7009B](https://img.shields.io/badge/Framing-ASME%20V%26V%2020%20%7C%20NASA--STD--7009B-informational.svg)](METHODOLOGY.md)
 
-**Engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound publication framework for computational hydraulics & hydrology.**
+**Portable open-science verification framework combining Lean 4 formal proofs, compiled-engine differential probes, cross-family adversarial refereeing, and claim-bound publication QA/QC.**
 
-FloodLean provides a portable, open-source (**MIT + DCO**) verification harness for mathematical properties of numerical hydraulic and hydrologic solvers — including EPA SWMM / OpenSWMM, Benchmark1D2D analytical references, SFINCS, TauDEM, and HEC-RAS — without coupling any one solver's proof hash or build toolchain to another.
+Start here:
+- **New researcher or agent? (3 minutes):** [`QUICKSTART_FOR_AGENTS.md`](QUICKSTART_FOR_AGENTS.md)
+- **Canonical agent operating contract:** [`AGENTS.md`](AGENTS.md) (mirrored by [`CLAUDE.md`](CLAUDE.md) and [`GEMINI.md`](GEMINI.md))
+- **6-skill portable kit:** [`.agents/skills/`](.agents/skills/)
+- **Architecture & lessons learned:** [`METHODOLOGY.md`](METHODOLOGY.md) and [`docs/PIPELINE_DECISION_MATRIX.md`](docs/PIPELINE_DECISION_MATRIX.md)
+- **Intellectual lineage, standards & acknowledgments:** [`ATTRIBUTION.md`](ATTRIBUTION.md)
 
 ---
 
-## Verification Scope & Public Framing
+## 3-Track Stage 0 Router
 
-FloodLean proofs carry the label **`KERNEL-VERIFIED (EXACT ARITHMETIC)`** and represent **mathematical code verification evidence** within the **ASME V&V 20-2009 (R2021)** Code Verification and **NASA-STD-7009B** Verification taxonomy. They are **never** solution verification, physical validation, a Professional Engineer (PE) seal, or FEMA/USACE regulatory approval.
+FloodLean v2.0 decouples routine software engineering from formal proofs and academic publication so every task gets the right level of rigor:
 
-### Four-Level Claim Ladder (`L1–L4`)
+| Track | Scope | Required Gate |
+| :--- | :--- | :--- |
+| **Track 1 — Engineering PR** | Routine fixes, refactors, performance work, CI/build updates | Differential parity tests (`L2`) + upstream CI + `scripts/leak_scan.py` + DCO `Signed-off-by:`. **Zero Lean/paper gate.** |
+| **Track 2 — Verified Bug Fix / Numerical Invariant** | Numerical defects or solver-kernel invariants backed by formal proof | Failing-first real-engine probe (`L2`) + exact Lean 4 `Spec/`/`Challenge/`/`Witness/`/`Proof/` (`L1`) + Tier A `bubblewrap --paranoid` + SLSA CI + cross-family adversarial audit (`0` Blockers/Majors). |
+| **Track 3 — Academic Paper / Technical Note** | Publishable papers, technical notes, or preprints | **Stage 0 live Crossref/arXiv prior-art check** + Track 2 (when proving) + line-anchored `CLAIM_MAP.md` + live DOI check + SHA-256 raw logs + `"What Lean Does NOT Prove"` + `AI_DISCLOSURE.md` + cross-family `ACCEPT` + explicit co-author consent. |
 
-Every theorem, upstream PR, and paper table declares its exact evidence rung:
+---
+
+## Default Multi-Model Reference Recipe (with Provider Overrides)
+
+FloodLean pairs complementary model families with deterministic machine checkers:
+
+- **Google Gemini:** Default builder, Lean 4 prover, heavy build/benchmark harness author, and systems integrator.
+- **Anthropic Claude:** Default fresh-context adversarial referee and Stage 0 prior-art triage / scientific writing specialist.
+- **Deterministic Machine Arbiters:** Lean `v4.36.0` multi-kernel `bubblewrap --paranoid` (5 independent kernel implementations, 6 checks) + GitHub Actions SLSA attestations, compiler/GPU sanitizers, compiled-engine differential probes, and live Crossref/DataCite/arXiv APIs.
+- **Provider Overrides:** Swap in any preferred provider (e.g., Codex/OpenAI, open-weights, or reversed roles) via gitignored `.floodlean.site.toml` while preserving **`Builder Family A != Referee Family B != Deterministic Kernel`**.
+
+---
+
+## Canonical 6-Skill Portable Kit (`.agents/skills/`)
+
+Drop `.agents/skills/` + `AGENTS.md` + `scripts/{pre_pr_check,leak_scan,verify_citations,check_claim_map}.py` into any computational-science repository:
+
+1. **[`stage0-triage`](.agents/skills/stage0-triage/SKILL.md)** — 3-Track Router, live Crossref/arXiv prior-art check (`[F]`/`[S]`/`[U]`), falsifier hunt, and early kill rules.
+2. **[`lean-formalize-and-gate`](.agents/skills/lean-formalize-and-gate/SKILL.md)** — `L1` exact-arithmetic `Spec/`/`Challenge/`/`Witness/`/`Proof/`, `comparator.json`, `SHA256SUMS.txt`, `GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm`, Tier A SLSA CI, and `L4` float guidance.
+3. **[`empirical-diff-probe`](.agents/skills/empirical-diff-probe/SKILL.md)** — `L2` failing-first real-engine probes, build-timestamp hygiene, matched-tolerance same-host benchmarks, sanitizers/PTX audits, and SHA-256 raw log manifests.
+4. **[`adversarial-referee`](.agents/skills/adversarial-referee/SKILL.md)** — Fresh-context cross-family review rubric, independent recomputation, `BLOCKER`/`MAJOR`/`MINOR` ledger, and review-receipt JSON.
+5. **[`paper-claim-map-and-pdf`](.agents/skills/paper-claim-map-and-pdf/SKILL.md)** — Line-anchored `CLAIM_MAP.md`, live DOI verification, `AI_DISCLOSURE.md` (Elsevier/AGU/ASCE/ITP 2027), pre-submission co-author consent banners, PDFs, and `REVIEW_GUIDE.md`.
+6. **[`upstream-pr-etiquette`](.agents/skills/upstream-pr-etiquette/SKILL.md)** — Minimal upstream diffs, CLA/DCO discipline, zero-leak checks, honest before/after caveat tables, and respectful human+agent handoff.
+
+---
+
+## Verification Scope, Claim Ladder (`L1–L4`) & What Lean Does NOT Prove
+
+FloodLean proofs carry the label **`KERNEL-VERIFIED (EXACT ARITHMETIC)`** and constitute **mathematical code verification evidence** under **ASME V&V 20-2009 (R2021)** and **NASA-STD-7009B** — **never** solution verification, physical validation, a PE seal, or FEMA/USACE regulatory approval.
 
 | Rung | Label | Meaning |
 | :--- | :--- | :--- |
-| **`L1`** | **`Model-Proved`** | Lean `v4.36.0` exact real-arithmetic abstraction (`propext`, `Quot.sound`, `Classical.choice` only; zero `sorry`, zero `native_decide`), replayed by `leanchecker` and checked by `lake comparator --paranoid` (5 independent kernel implementations, 6 checks). |
-| **`L2`** | **`Oracle-Tested`** | `L1` + compiled-engine dense differential, finite-difference, or unit tests verifying implementation parity against the frozen Lean specification. |
+| **`L1`** | **`Model-Proved`** | Lean `v4.36.0` exact real-arithmetic abstraction (`propext`, `Quot.sound`, `Classical.choice` only; `0` `sorry`; `0` `native_decide`), replayed by `leanchecker` and `lake comparator --paranoid`. |
+| **`L2`** | **`Oracle-Tested`** | `L1` + compiled-engine dense differential, finite-difference, or unit tests verifying implementation parity against the frozen Lean spec. |
 | **`L3`** | **`Trace-Replayed`** | `L2` + instrumented solver execution emitting exact rational traces replayed directly through `lean --run`. |
-| **`L4`** | **`Float-Verified`** | `L1` + machine-checked IEEE-754 floating-point rounding / interval error bounds. |
-
-### What Lean Does NOT Prove
+| **`L4`** | **`Float-Verified`** | `L1` + machine-checked IEEE-754 floating-point rounding / interval error bounds (e.g., `Init.Data.Float.Model` or `FloatLib`). |
 
 | Aspect | Covered by `L1` Lean Proof? | How FloodLean Addresses It |
 | :--- | :---: | :--- |
-| **IEEE-754 floating-point rounding / cancellation** | No | Verified separately via `L2` compiled-engine tests or `L4` float bounds. |
-| **Engine cut-off tolerances & guard clamps** (`FUDGE`, `MinRouteStep`, wet/dry thresholds) | No (outside modeled branch) | Documented explicitly in each theorem's `caveat` and tested in `L2`. |
-| **Unmodeled solver branches** (e.g., flap gates, unrelaxed pumps, finite `MaxTrials`, nonlinear outer loops) | No | Checked during Stage 2 Blind Back-Translation and bounded in `Spec/*.lean` headers. |
+| **IEEE-754 floating-point rounding / cancellation** | No | Verified via `L2` compiled-engine tests or `L4` float bounds. |
+| **Engine cut-off tolerances & guard clamps** (`FUDGE`, `MinRouteStep`, wet/dry thresholds) | No (outside modeled branch) | Documented explicitly in theorem caveats and tested in `L2`. |
+| **Unmodeled solver branches** (flap gates, unrelaxed pumps, outer nonlinear loops) | No | Checked during Stage 2 Blind Back-Translation and bounded in `Spec/*.lean`. |
 | **Solver convergence on arbitrary real-world meshes** | No | Evaluated empirically in Stage 4 with a complete negative-result `ledger.json`. |
-| **Physical validation / regulatory acceptance** | No | Out of scope for Code Verification (ASME V&V 20 / NASA-STD-7009B). |
+| **Physical validation / regulatory acceptance** | No | Out of scope for mathematical Code Verification (ASME V&V 20 / NASA-STD-7009B). |
 
 ---
 
-## Two-Layer Portable Architecture
+## Isolated Domain Packs (Tier A SLSA Attestation)
 
-FloodLean separates the portable open-source core from site-specific compute and model routing:
-
-- **Layer 1 — Portable Core (this repository, public MIT + DCO):**
-  - Hardened `GATE_SH_VERSION=2` verification kit ([`gate/gate.sh`](gate/gate.sh) + [`gate/AxiomAudit.lean`](gate/AxiomAudit.lean)), versioned independently from every domain tree.
-  - Portable runner adapters ([`gate/runners/`](gate/runners/)): native Linux `bubblewrap`, Docker (`Dockerfile`), GitHub Actions (**Tier A** with SLSA Build Provenance via `actions/attest-build-provenance@v2`), and a generic Slurm + Apptainer template.
-  - Independent per-domain Lean `v4.36.0` packages (`domains/<name>/`) — each with its own `lakefile.toml`, `comparator.json`, `spec/SHA256SUMS.txt`, and isolated `FORMAL_TREE_SHA256` so freezing or updating one domain **never** invalidates another domain's receipts.
-  - Registry, adversarial QA/QC, citation verification, and Markdown/LaTeX claim-binding scripts (`scripts/`).
-- **Layer 2 — Local Site Profile (gitignored `.floodlean.site.toml`):**
-  - Contributor-local runner backend, scratch paths, HPC partition settings, and reviewer role-to-model assignments. Copy [`.floodlean.site.toml.example`](.floodlean.site.toml.example) to `.floodlean.site.toml`; never commit site-specific infrastructure details.
-
----
-
-## Stage 0–7 Pipeline
-
-All findings, proofs, upstream PRs, and manuscripts follow the owner-locked **Stage 0–7 Decision Matrix** in [`docs/PIPELINE_DECISION_MATRIX.md`](docs/PIPELINE_DECISION_MATRIX.md):
-
-1. **Stage 0 (Concept & Discovery):** Reproducible engineering/numerical phenomenon + prior-art scan.
-2. **Stage 1 (Triage & Falsification):** Exact-rational falsifier + live upstream binary reproduction (anti-proof-theater kill gate).
-3. **Stage 2 (Formal Spec & Non-Vacuity Freeze):** Frozen `Spec/`, `Challenge/`, mandatory `Witness/`, and independent Blind Back-Translation Audit.
-4. **Stage 3 (Machine-Checked Proof — `L1`):** Zero-`sorry` Lean `v4.36.0` proof passing all 7 steps of `GATE_SH_VERSION=2`.
-5. **Stage 4 (Implementation & Testing — `L2`/`L3`):** Clean upstream patch across all active code paths, failing-first unit tests, complete `ledger.json`, and adversarial code review of every touched file.
-6. **Stage 5 (Paper Draft & Claim/Citation Binding):** `validate_registry.py --strict-docs`, `verify_citations.py`, `build_claims.py`, AI-use disclosure, and multi-referee review.
-7. **Stage 6 (Dual-Path Kernel Verification & Archival):** Public **Tier A** GitHub Actions `bubblewrap` run with SLSA/OIDC attestation + permanent Zenodo/Release DOI + human GPG-signed tag.
-8. **Stage 7 (Upstream PR & Journal Submission):** Full-pipeline-first submission with transparent limitations and claim-ladder badges.
-
----
-
-## Domain Packs
+Each domain under `domains/<name>/` has its own `lakefile.toml`, `comparator.json`, and isolated `FORMAL_TREE_SHA256`, verified cleanly by [`.github/workflows/verify-domain.yml`](.github/workflows/verify-domain.yml) (`bubblewrap --paranoid` + `actions/attest-build-provenance@v2`):
 
 | Domain | Status | Scope & Highlights |
 | :--- | :--- | :--- |
-| [`domains/swmm/`](domains/swmm/README.md) | **29 theorems** (`13` T12 + `16` T13), `L1` + `L2` | EPA SWMM / OpenSWMM side-orifice `0.25·D` crown-transition blend (`T12`, [`HydroCouple/openswmm.engine#244`](https://github.com/HydroCouple/openswmm.engine/pull/244)) and `SLOT` + `VARIABLE_STEP` surcharged timestep bypass & two-branch limiter (`T13`, [`HydroCouple/openswmm.engine#245`](https://github.com/HydroCouple/openswmm.engine/pull/245)). 100% self-contained Lean `v4.36.0` package (`FloodLeanSwmm`). |
-| [`domains/benchmark1d2d/`](domains/benchmark1d2d/README.md) | **63 theorems** (13 cases), `L1` | Scott Jeffers's `Benchmark1D2D` verified reference sidecar track: `A1F-020` Bélanger jump, `A1F-010` Ritter and `A1F-011` Stoker dam breaks, `A1F-040`–`043` SWASHES bump, `A2A-001` Thacker bowl (2D), `A1F-001` MacDonald backwater (friction), `A1D-001`–`004` drainage (circular pipe, surcharge, storage drain, pump). |
+| [`domains/swmm/`](domains/swmm/README.md) | **29 theorems** (`13` T12 + `16` T13), `L1` + `L2`, Tier A SLSA | EPA SWMM / OpenSWMM side-orifice `0.25·D` crown-transition blend (`T12`, [`HydroCouple/openswmm.engine#244`](https://github.com/HydroCouple/openswmm.engine/pull/244)) and `SLOT` + `VARIABLE_STEP` surcharged timestep bypass & two-branch limiter (`T13`, [`HydroCouple/openswmm.engine#245`](https://github.com/HydroCouple/openswmm.engine/pull/245)). |
+| [`domains/benchmark1d2d/`](domains/benchmark1d2d/README.md) | **63 theorems** (13 cases), `L1`, Tier A SLSA workflow wired | Scott Jeffers's `Benchmark1D2D` verified reference sidecar track: `A1F-020` Bélanger jump, `A1F-010` Ritter and `A1F-011` Stoker dam breaks, `A1F-040`–`043` SWASHES bump, `A2A-001` Thacker bowl (2D), `A1F-001` MacDonald backwater (friction), `A1D-001`–`004` drainage (circular pipe, surcharge, storage drain, pump). |
 | [`domains/sfincs/`](domains/sfincs/README.md) | Planned domain stub | SFINCS structure rating continuity & conservation (`RatingCertificate`, dike breach & box culvert transitions). |
 | [`domains/taudem/`](domains/taudem/README.md) | Planned domain stub | TauDEM / terrain-routing numerical invariants (`D-Infinity` precision & flow-direction consistency). |
-| [`domains/hecras/`](domains/hecras/README.md) | Planned domain stub | Subgrid 2D semi-implicit solver & hydraulic-table invariants (Casulli/Stieltjes/hypsometric bridges). |
+| [`domains/hecras/`](domains/hecras/README.md) | Planned domain stub | Subgrid 2D semi-implicit solver & hydraulic-table invariants. |
 
 ---
 
-## Quickstart
-
-### 1. Validate Registry, Claims & Pipeline Tests (Python 3.10+, stdlib + pytest)
+## One-Command Local Pre-PR & Domain Checks
 
 ```bash
+# Single-command pre-PR QA/QC (leak scan + DCO + claim maps + citations + optional receipt)
+python scripts/pre_pr_check.py
+
+# Fast pure-Python framework & pipeline unit tests + strict registry validation
+python -m unittest discover -s tests -v
 python scripts/validate_registry.py --strict-docs
-python scripts/leak_scan.py
-python -m pytest tests/test_pipeline.py -v
-```
 
-### 2. Run the 7-Step Verification Gate on a Domain
-
-**Option A — Public Tier A (GitHub Actions + SLSA Build Provenance):**
-Trigger [`.github/workflows/verify-domain.yml`](.github/workflows/verify-domain.yml) via `workflow_dispatch` (or push changes under `domains/swmm/**`).
-
-**Option B — Docker Container (Linux / macOS / Windows WSL2):**
-```bash
+# Replay an isolated Lean v4.36.0 domain pack locally (Docker or native Linux bubblewrap)
 bash gate/runners/docker.sh --domain domains/swmm
-```
-
-**Option C — Local Native Linux `bubblewrap`:**
-```bash
 bash gate/runners/local_bwrap.sh --domain domains/swmm
 ```
 
 ---
 
-## Contributing & Governance
+## Dual Licensing & Contributing
 
-FloodLean is licensed under **MIT** with the **Developer Certificate of Origin (DCO)** — **no CLA required**. Every commit must include a `Signed-off-by:` trailer (`git commit -s`). See [`CONTRIBUTING.md`](CONTRIBUTING.md) for commit identity separation rules, Stage 0–7 requirements, and how to add a new domain pack.
+- **Code, Scripts, Lean 4 Proofs & `.agents/skills/`:** **MIT License** ([`LICENSE`](LICENSE)).
+- **Methodology, Guides & Documentation:** **CC-BY-4.0** ([`LICENSE-DOCS`](LICENSE-DOCS)).
+- **Pre-Submission Manuscripts (`papers/`):** Explicitly marked for co-author consent before any preprint or journal submission.
+- **Governance:** **Developer Certificate of Origin (DCO)** — no CLA required. Commit with `git commit -s`. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`ATTRIBUTION.md`](ATTRIBUTION.md).
