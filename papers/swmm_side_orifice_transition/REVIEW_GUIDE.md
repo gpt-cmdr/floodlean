@@ -29,7 +29,7 @@ The proof pack is public and self-verifying. Three commands replay it:
 # 1. Get the public repository (MIT + DCO), then check out the review PR branch.
 #    papers/swmm_side_orifice_transition/ exists only on the PR branch until it merges, not on main.
 git clone https://github.com/gpt-cmdr/floodlean && cd floodlean
-gh pr checkout <PR_NUMBER>                     # or: git fetch origin docs/paper2-side-orifice-review && git checkout docs/paper2-side-orifice-review
+gh pr checkout 3                     # or: git fetch origin docs/paper2-side-orifice-review && git checkout docs/paper2-side-orifice-review
 
 # 2. Replay the 7-step gate on the SWMM domain (needs Docker, or a Linux host with elan + bubblewrap)
 bash gate/runners/docker.sh --domain domains/swmm          # or: bash gate/gate.sh --domain domains/swmm
