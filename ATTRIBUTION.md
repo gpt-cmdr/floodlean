@@ -1,6 +1,6 @@
 # Attribution, Intellectual Lineage & Standards
 
-FloodLean v2.0 stands on decades of computational-engineering V&V standards, interactive theorem proving research, open-source hydrology/hydraulics stewardship, and multi-model AI verification methodology. This document records our intellectual lineage so external researchers and their agents can trace, audit, cite, and remix every component honestly.
+FloodLean v2.0 is created and maintained by **William M. Katzenmeyer, P.E., C.F.M.** (`@gpt-cmdr`) and stands on decades of computational-engineering V&V standards, interactive theorem proving research, open-source hydrology/hydraulics stewardship, and multi-model AI verification methodology. This document records our intellectual lineage so external researchers and their agents can trace, audit, cite, and remix every component honestly.
 
 ---
 
