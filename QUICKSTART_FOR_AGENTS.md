@@ -49,19 +49,19 @@ cp floodlean/scripts/{pre_pr_check,leak_scan,verify_citations,check_claim_map}.p
 # cp floodlean/scripts/{registry_lib,validate_registry,lint_docs}.py your-repo/scripts/
 ```
 
-All four core scripts are standalone Python 3 standard-library files with zero extra dependencies. Customize `.floodlean.site.toml` (gitignored; start from [`.floodlean.site.toml.example`](.floodlean.site.toml.example)) if you want to override the default cross-family model pairing (**Google Gemini** for building/proving + **Anthropic Claude** for adversarial refereeing and triage) with your preferred providers — keeping **`Builder Family A != Referee Family B != Deterministic Kernel`**.
+All four core scripts are standalone Python 3 standard-library files with zero extra dependencies. Customize `.floodlean.site.toml` (gitignored; start from [`.floodlean.site.toml.example`](.floodlean.site.toml.example)) to configure your `[mission]` lanes (`core_lane`, `adjacent_lanes`, `out_of_lane_policy`, `min_e2e_perf_gain_pct`) and override the default cross-family model pairing (**Google Gemini** for discovery/building/proving + **Anthropic Claude** for fresh-context triage and adversarial refereeing) with your preferred providers — keeping **`Builder Family A != Referee Family B != Deterministic Kernel`**.
 
 ---
 
-## Step 4 — Run the Pre-PR Check & Pick Your Track
+## Step 4 — Run Stage 0 Discovery & Two-Filter Screening
 
-Always run Stage 0 routing (`.agents/skills/stage0-triage/SKILL.md`) before coding or proving:
+**Real practical progress is the goal; a paper is an optional byproduct.** Start with `.agents/skills/stage0-discovery/SKILL.md` (when mining a codebase inside your `[mission]` lanes) and screen every candidate with `.agents/skills/stage0-triage/SKILL.md` (Filter 1 practical value, mission fit, ROI, and reality check; Filter 2 strictly additive Lean `L1` / human-gated Track 3 promotion):
 
 | If your task is... | Pick | Minimum Required Gate |
 | :--- | :--- | :--- |
-| A routine bug fix, refactor, or performance optimization | **Track 1 — Engineering PR** | Failing-first / differential parity tests (`L2`) + upstream CI + `python scripts/pre_pr_check.py` (no Lean or paper gate). |
-| A numerical invariant or solver bug fix backed by proof | **Track 2 — Verified Bug Fix** | `L2` real-engine probe + `L1` Lean 4 `Spec/`/`Challenge/`/`Witness/`/`Proof/` + Tier A `bubblewrap --paranoid` + SLSA + cross-family audit (`0` Blockers/Majors). |
-| A technical note or journal/conference paper | **Track 3 — Academic Paper** | **Stage 0 live Crossref/arXiv prior-art check FIRST** + Track 2 (if proving) + `CLAIM_MAP.md` + live DOIs + SHA-256 log manifests + `"What Lean Does NOT Prove"` + `AI_DISCLOSURE.md` + cross-family `ACCEPT` + explicit co-author consent. |
+| A routine bug fix, refactor, or `>= 15–20%` end-to-end performance optimization | **Track 1 — Engineering PR** | Failing-first / differential parity tests (`L2`) + upstream CI + `python scripts/pre_pr_check.py` (zero Lean or paper gate; Filter 2 never blocks Track 1). |
+| A silent mathematical defect, core solver kernel/limiter, or cross-solver invariant | **Track 2 — Verified Bug Fix** | `L2` real-engine probe + `L1` Lean 4 `Spec/`/`Challenge/`/`Witness/`/`Proof/` (default `L1 + L2`) + Tier A `bubblewrap --paranoid` + SLSA + cross-family audit (`0` Blockers/Majors). |
+| A technical note, software paper, or journal/conference paper **(Human-Gated)** | **Track 3 — Academic Paper** | **Parity-First Maturity Gate** + live `[F]`/`[S]`/`[U]` prior-art check + 10-point rubric (`>= 7/10`, zero hard-kills) + **human-approved 1-page Track 3 Promotion Memo BEFORE drafting** + Track 2 (if proving) + `CLAIM_MAP.md` + live DOIs + SHA-256 logs + `"What Lean Does NOT Prove"` + `AI_DISCLOSURE.md` + PDF raw-byte/URI check + cross-family `ACCEPT` + co-author consent. |
 
 Run before every commit/PR (always commit with `git commit -s` for DCO sign-off):
 

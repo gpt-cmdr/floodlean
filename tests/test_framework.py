@@ -32,6 +32,7 @@ import pre_pr_check      # noqa: E402
 import verify_citations  # noqa: E402
 
 EXPECTED_SKILLS = (
+    "stage0-discovery",
     "stage0-triage",
     "lean-formalize-and-gate",
     "empirical-diff-probe",
@@ -119,14 +120,99 @@ class FrameworkStructureTests(unittest.TestCase):
                 f"Private model nickname found in {os.path.relpath(md_path, REPO)}",
             )
 
-    def test_six_canonical_skills_exist_with_valid_frontmatter(self):
+    def test_seven_canonical_skills_exist_with_valid_frontmatter(self):
         skills_root = os.path.join(REPO, ".agents", "skills")
+        actual_dirs = sorted(
+            d for d in os.listdir(skills_root)
+            if os.path.isdir(os.path.join(skills_root, d))
+        )
+        self.assertEqual(actual_dirs, sorted(EXPECTED_SKILLS))
         for skill in EXPECTED_SKILLS:
             skill_file = os.path.join(skills_root, skill, "SKILL.md")
             self.assertTrue(os.path.isfile(skill_file), f"Missing skill: {skill}")
             fm = _parse_frontmatter(skill_file)
             self.assertEqual(fm.get("name"), skill, f"Frontmatter name mismatch in {skill}")
             self.assertTrue(len(fm.get("description", "")) >= 20, f"Frontmatter description too short in {skill}")
+
+    def test_two_filter_discovery_triage_mission_and_pdf_hygiene_contracts(self):
+        # 1. stage0-discovery contract
+        disc_path = os.path.join(REPO, ".agents", "skills", "stage0-discovery", "SKILL.md")
+        with open(disc_path, encoding="utf-8") as fh:
+            disc_text = fh.read()
+        for token in (
+            "[mission]",
+            ".floodlean.site.toml",
+            "Seven Mathematical Forensics Patterns",
+            "Five Practical Performance & Workflow Patterns",
+            "stage0-triage",
+        ):
+            self.assertIn(token, disc_text, f"Missing {token!r} in stage0-discovery/SKILL.md")
+
+        # 2. stage0-triage Two-Filter & human-gated Track 3 contract
+        triage_path = os.path.join(REPO, ".agents", "skills", "stage0-triage", "SKILL.md")
+        with open(triage_path, encoding="utf-8") as fh:
+            triage_text = fh.read()
+        for token in (
+            "Real practical progress is the goal; a paper is an optional byproduct.",
+            "Filter 1",
+            "Filter 2",
+            "SHIP (Track 1)",
+            "SHIP + PROVE (Track 2)",
+            "PARK (Out of Lane)",
+            "DROP (Mirage / Refuted / Low-ROI)",
+            "Parity-First Gate",
+            "10-Point Positive Rubric",
+            "Venue-Fit Router",
+            "Track 3 Promotion Memo",
+            "NEVER start drafting a Track 3 manuscript",
+        ):
+            self.assertIn(token, triage_text, f"Missing {token!r} in stage0-triage/SKILL.md")
+
+        # 3. paper-claim-map-and-pdf mandatory PDF Raw-Byte & URI Link Check
+        pdf_skill_path = os.path.join(REPO, ".agents", "skills", "paper-claim-map-and-pdf", "SKILL.md")
+        with open(pdf_skill_path, encoding="utf-8") as fh:
+            pdf_skill_text = fh.read()
+        for token in (
+            "PDF Raw-Byte & URI Link Check",
+            "file://",
+            "PyMuPDF",
+            "/Creator",
+            "/Producer",
+            "https://",
+        ):
+            self.assertIn(token, pdf_skill_text, f"Missing {token!r} in paper-claim-map-and-pdf/SKILL.md")
+
+        # 4. .floodlean.site.toml.example [mission] table
+        toml_path = os.path.join(REPO, ".floodlean.site.toml.example")
+        self.assertTrue(os.path.isfile(toml_path), ".floodlean.site.toml.example missing")
+        with open(toml_path, encoding="utf-8") as fh:
+            toml_text = fh.read()
+        for token in (
+            "[mission]",
+            "core_lane",
+            "adjacent_lanes",
+            'out_of_lane_policy = "note-and-stop"',
+            "min_e2e_perf_gain_pct = 15",
+        ):
+            self.assertIn(token, toml_text, f"Missing {token!r} in .floodlean.site.toml.example")
+        try:
+            import tomllib  # Python 3.11+
+        except ImportError:
+            tomllib = None
+        if tomllib is not None:
+            parsed = tomllib.loads(toml_text)
+            self.assertIn("mission", parsed)
+            self.assertEqual(parsed["mission"].get("out_of_lane_policy"), "note-and-stop")
+            self.assertEqual(parsed["mission"].get("min_e2e_perf_gain_pct"), 15)
+            self.assertTrue(parsed["mission"].get("core_lane"))
+            self.assertIsInstance(parsed["mission"].get("adjacent_lanes"), list)
+
+        # 5. Core docs reflect 7 canonical skills and stage0-discovery
+        for doc in ("AGENTS.md", "CLAUDE.md", "GEMINI.md", "METHODOLOGY.md", "QUICKSTART_FOR_AGENTS.md", "README.md"):
+            with open(os.path.join(REPO, doc), encoding="utf-8") as fh:
+                doc_text = fh.read()
+            self.assertIn("stage0-discovery", doc_text, f"Missing stage0-discovery reference in {doc}")
+            self.assertNotIn("6-skill", doc_text.lower(), f"Stale 6-skill count still present in {doc}")
 
     def test_core_docs_and_dual_license_exist(self):
         for name in ("QUICKSTART_FOR_AGENTS.md", "ATTRIBUTION.md", "METHODOLOGY.md", "LICENSE", "LICENSE-DOCS"):

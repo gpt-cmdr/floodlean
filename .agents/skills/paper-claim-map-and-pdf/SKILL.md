@@ -1,6 +1,6 @@
 ---
 name: paper-claim-map-and-pdf
-description: Build line-anchored CLAIM_MAP.md, run live Crossref/arXiv DOI checks, auto-generate journal-compliant AI_DISCLOSURE.md, enforce Pre-Submission Draft co-author consent banners, render clean academic PDFs, and produce human+agent REVIEW_GUIDE.md.
+description: Build line-anchored CLAIM_MAP.md, run live Crossref/arXiv DOI checks, auto-generate journal-compliant AI_DISCLOSURE.md, enforce Pre-Submission Draft co-author consent banners, render clean academic PDFs with mandatory raw-byte & URI link checks, and produce human+agent REVIEW_GUIDE.md.
 ---
 
 # Paper Claim Map, Citations, AI Disclosure & PDF Packaging (Track 3)
@@ -53,11 +53,19 @@ Generate `papers/<slug>/AI_DISCLOSURE.md` (and include the venue-required declar
 - **Archival DOI requirement:** For AGU/Elsevier/ACM, link a permanent **Zenodo / Release DOI** (a bare GitHub URL is not archival).
 - **Peer-review boundary:** Note that internal LLM refereeing is pre-submission QA only; never use GenAI during external peer review of others' manuscripts.
 
-## 5. Dual Markdown + PDF Rendering & Human+Agent `REVIEW_GUIDE.md`
+## 5. Dual Markdown + PDF Rendering, PDF Hygiene & Human+Agent `REVIEW_GUIDE.md`
 
 1. Keep `manuscript.md` (clean GitHub-Flavored Markdown) as the editable source of truth.
 2. Render a clean print-ready academic PDF (`manuscript.pdf`) via self-contained HTML + headless Chromium/Edge (`--headless --print-to-pdf` with clean `@page` margins, running headers/footers, vector SVG figures, and crisp typography) or LaTeX/Pandoc.
-3. Ship a concise `papers/<slug>/REVIEW_GUIDE.md` so both human co-authors and external agents can verify the draft in 5 minutes:
+3. **Mandatory PDF Raw-Byte & URI Link Check (before hosting or sharing any PDF):**
+   - **Rewrite relative Markdown links before HTML→PDF rendering:** Convert every relative Markdown link (e.g., `../domains/...`, `./CLAIM_MAP.md`) into its canonical absolute public `https://` URL before generating HTML so the browser never resolves links to local `file://` URIs.
+   - **Strip browser metadata where feasible:** Remove or normalize headless-browser user-agent `/Creator` and `/Producer` strings (e.g., via PyMuPDF / `qpdf` metadata scrub) so local build-host artifacts are not embedded in the PDF dictionary.
+   - **Run a deterministic PyMuPDF + raw-byte / decoded-stream inspection:** Inspect all PDF link annotations (`page.get_links()`), extracted text, PDF metadata, and decoded content streams + raw bytes to confirm:
+     - **`0` `file://` URIs** (in annotations, text, or streams),
+     - **`0` local drive-path strings** (Windows drive roots or local home/workspace paths),
+     - **`0` raw `$` / unrendered LaTeX commands** (e.g., `\frac`, `\alpha`, `$$` leaked into prose), and
+     - **`0` retired endorsement terms or internal infrastructure tokens** (remember `scripts/leak_scan.py` skips binary files containing NUL bytes, so PDF inspection is mandatory!).
+4. Ship a concise `papers/<slug>/REVIEW_GUIDE.md` so both human co-authors and external agents can verify the draft in 5 minutes:
    - Link to `manuscript.pdf`, `manuscript.md`, `CLAIM_MAP.md`, `AI_DISCLOSURE.md`, `SHA256SUMS.txt`, and Tier A SLSA attestation URL.
    - One-command reproduction block (`python scripts/pre_pr_check.py --live-dois --paper papers/<slug>`).
    - Explicit checklist of open co-author decisions requiring human sign-off.

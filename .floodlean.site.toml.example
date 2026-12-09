@@ -12,6 +12,15 @@ scratch_dir = "/tmp/floodlean-scratch"
 # Optional custom git executable or wrapper (default: "git")
 git_bin = "git"
 
+[mission]
+# Mission-lane scoping for Stage 0 Discovery & Triage (keep generic; never commit private paths/hosts)
+core_lane = "open-hydraulics-solver"
+adjacent_lanes = ["hydrologic-routing", "terrain-preprocessing"]
+# Findings outside core_lane and adjacent_lanes get a 5-line note and STOP
+out_of_lane_policy = "note-and-stop"
+# Minimum end-to-end wall-time or memory gain (%) required for pure performance work
+min_e2e_perf_gain_pct = 15
+
 [lean]
 toolchain = "leanprover/lean4:v4.36.0"
 # Set true to run all 5 independent kernel implementations (6 checks) locally
@@ -35,8 +44,11 @@ apptainer_image = "/path/to/floodlean-v4.36.0.sif"
 mathlib_sqsh = "/path/to/mathlib-v4.36.0.sqsh"
 
 [review.roles]
-# Map Stage 2/4/5 adversarial review roles to distinct model families so no model
-# reviews its own work. Use provider/model identifiers configured in your local toolchain.
+# Map Stage 0/2/4/5 discovery, triage, and adversarial review roles to distinct model
+# families so no model screens or reviews its own work. Use provider/model identifiers
+# configured in your local toolchain.
+discovery_miner = "family-a"
+stage0_triage = "family-b"
 spec_author = "family-a"
 blind_back_translator = "family-b"
 code_implementer = "family-a"

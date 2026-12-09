@@ -26,15 +26,19 @@ FloodLean provides an engine-agnostic Lean 4 (`v4.36.0`) formal verification, di
 
 ---
 
-## 2. Stage 0 Three-Track Router (Route BEFORE Writing Code or Proofs)
+## 2. Stage 0 Two-Filter Discovery & Three-Track Router (Route BEFORE Writing Code or Proofs)
 
-Classify every task into exactly one track at Stage 0. Never apply Track 3 ceremony to a Track 1 patch, and never ship a Track 3 paper without passing Stage 0 prior-art triage first.
+**Real practical progress is the goal; a paper is an optional byproduct.** Stage 0 splits divergent candidate generation from convergent screening:
+
+1. **Discovery ([`stage0-discovery`](.agents/skills/stage0-discovery/SKILL.md), Builder family):** Mine inside your configured `[mission]` lanes (`.floodlean.site.toml`) using the 7 Mathematical Forensics Patterns and 5 Practical Performance & Workflow Patterns to produce 5–10 concrete, falsifiable hypotheses (out-of-lane items get a 5-line note and STOP).
+2. **Filter 1 — Practical Value & Mission Fit ([`stage0-triage`](.agents/skills/stage0-triage/SKILL.md), fresh-context Referee family):** Screen lane fit, concrete practical impact (real defects always qualify; pure performance work requires `>= 15–20%` end-to-end gain or `>= 2x` on a scaling hotspot), ROI quadrant, and reality checks (upstream git/issue + exact-rational falsifier + live compiled binary) → `SHIP (Track 1)` | `SHIP + PROVE (Track 2)` | `PARK (Out of Lane)` | `DROP`.
+3. **Filter 2 — Optional Promotion (Strictly Additive; Never Gates Track 1):** Reserve Lean `L1` proofs (`Track 2`) for silent mathematical defects, core solver kernels/limiters/preconditioners, or cross-solver invariants. Promote to `Track 3` **only** after passing the **Parity-First Maturity Gate**, live `[F]`/`[S]`/`[U]` prior-art check, 10-point positive rubric (`>= 7/10`, zero hard-kills), Venue-Fit Router, and a **1-page Track 3 Promotion Memo** that a **human explicitly approves before any manuscript or PDF drafting begins**.
 
 | Track | When to Choose | Required Gates | Explicitly NOT Required |
 | :--- | :--- | :--- | :--- |
-| **Track 1 — Engineering PR** | Routine bug fix, refactor, performance optimization, build/CI cleanup, or API improvement without formal-proof claims. | Failing-first / differential parity tests (`L2`) + upstream CI + `scripts/leak_scan.py` + DCO `Signed-off-by:`. | **Zero Lean gate. Zero paper gate.** Do not stall routine engineering PRs with proof theater. |
-| **Track 2 — Verified Bug Fix / Numerical Invariant** | Numerical defect, conservation/monotonicity/continuity invariant, or solver-kernel specification backed by machine-checked proof. | 1. Failing-first real-engine probe (`L2`).<br>2. Exact Lean 4 `Spec/` + `Challenge/` + non-vacuity `Witness/` + `Proof/` (`L1`).<br>3. Tier A `bubblewrap --paranoid` + SLSA CI (`verify-domain.yml`).<br>4. Fresh-context cross-family adversarial audit (`0` open Blockers, `0` open Majors). | Paper manuscript or Zenodo preprint (unless escalated to Track 3). |
-| **Track 3 — Academic Paper / Technical Note** | Publishable research finding, benchmark study, or formal-verification paper targeting a peer-reviewed venue or preprint server. | 1. **Stage 0 live prior-art & novelty check FIRST** (Crossref + arXiv, `[F]`/`[S]`/`[U]` tags).<br>2. All Track 2 gates (when formal proofs are claimed).<br>3. Line-anchored `CLAIM_MAP.md` (`scripts/check_claim_map.py`).<br>4. Live DOI/arXiv check (`scripts/verify_citations.py --live`).<br>5. SHA-256 raw log manifests (`SHA256SUMS.txt`).<br>6. Explicit `"What Lean Does NOT Prove"` table.<br>7. Auto-generated `AI_DISCLOSURE.md` (Elsevier/AGU/ASCE/ITP 2027 compliant).<br>8. Fresh-context cross-family adversarial `ACCEPT` (`0` Blockers/Majors).<br>9. Explicit consent from all named co-authors before any preprint/journal submission. | — |
+| **Track 1 — Engineering PR** | Routine bug fix, refactor, performance optimization (`>= 15–20%` e2e gain), build/CI cleanup, or API improvement without formal-proof claims. | Failing-first / differential parity tests (`L2`) + upstream CI + `scripts/leak_scan.py` + DCO `Signed-off-by:`. | **Zero Lean gate. Zero paper gate.** Filter 2 never stalls a clean Track 1 PR. |
+| **Track 2 — Verified Bug Fix / Numerical Invariant** | Silent mathematical defect, core solver kernel/limiter/preconditioner, or reusable cross-solver invariant backed by machine-checked proof (default `L1 + L2`). | 1. Failing-first real-engine probe (`L2`).<br>2. Exact Lean 4 `Spec/` + `Challenge/` + non-vacuity `Witness/` + `Proof/` (`L1`).<br>3. Tier A `bubblewrap --paranoid` + SLSA CI (`verify-domain.yml`).<br>4. Fresh-context cross-family adversarial audit (`0` open Blockers, `0` open Majors). | Paper manuscript or Zenodo preprint (stay Track 2 proudly unless human-approved for Track 3). |
+| **Track 3 — Academic Paper / Technical Note (Human-Gated)** | Publishable research finding, technical note, software paper, or formal-methods paper promoted via Filter 2. | 1. **Parity-First Maturity Gate** (real implementation, wide representative parity, stable upstream design, frozen Lean theorems).<br>2. **Live prior-art check (`[F]`/`[S]`/`[U]` + DOI quarantine) + 10-point rubric (`>= 7/10`, zero hard-kills) + Human-approved 1-page Track 3 Promotion Memo BEFORE drafting.**<br>3. All Track 2 gates (when formal proofs are claimed).<br>4. Line-anchored `CLAIM_MAP.md` (`scripts/check_claim_map.py`) + live DOI/arXiv check (`scripts/verify_citations.py --live`).<br>5. SHA-256 raw log manifests (`SHA256SUMS.txt`), explicit `"What Lean Does NOT Prove"` table, and `AI_DISCLOSURE.md` (Elsevier/AGU/ASCE/ITP 2027).<br>6. Mandatory PDF raw-byte & URI link check (`0` `file://` URIs, `0` drive paths, `0` raw `$`/LaTeX).<br>7. Fresh-context cross-family adversarial `ACCEPT` (`0` Blockers/Majors) + explicit written consent from all named co-authors. | — |
 
 ---
 
@@ -44,9 +48,9 @@ FloodLean is engineered around **role-specialized, cross-family separation** bac
 
 | Role | Default Reference Pairing | Core Responsibility |
 | :--- | :--- | :--- |
-| **Builder / Prover / Integrator** | **Google Gemini** | High-throughput implementation, Lean 4 theorem proving, heavy C/C++/Rust/Python builds, differential test harnesses, and systems integration. |
+| **Builder / Prover / Integrator** | **Google Gemini** | Stage 0 divergent discovery (`stage0-discovery`), high-throughput implementation, Lean 4 theorem proving, heavy C/C++/Rust/Python builds, differential test harnesses, and systems integration. |
 | **Adversarial Referee** | **Anthropic Claude** | Fresh-context, zero-shared-history adversarial code, math, and manuscript refereeing (`BLOCKER`/`MAJOR`/`MINOR`, independent recomputation, `ACCEPT`/`REVISE`/`REJECT`). |
-| **Prior-Art Triage & Scientific Writing** | **Anthropic Claude** | Stage 0 literature/prior-art synthesis, falsifier scoping, clear technical prose, and venue-policy checks. |
+| **Two-Filter Triage & Scientific Writing** | **Anthropic Claude** | Fresh-context Stage 0 Two-Filter Screening (`stage0-triage`), literature/prior-art synthesis, Track 3 Promotion Memos, clear technical prose, and venue-policy checks. |
 | **Deterministic Machine Gates** | **Non-LLM Kernels & APIs** | Lean `v4.36.0` multi-kernel `bubblewrap --paranoid` + GitHub Actions SLSA attestations, compiler/GPU sanitizers, compiled-engine differential probes, live Crossref/DataCite/arXiv APIs. |
 
 **Provider Overrides:** Contributors may substitute any model families or open-weights providers (e.g., OpenAI Codex, local models, or reversed Gemini/Claude roles) in a gitignored `.floodlean.site.toml`, provided **strict family independence is preserved**:
@@ -59,17 +63,18 @@ Never let the same model family self-approve its own proof specification, upstre
 
 ---
 
-## 4. Canonical 6-Skill Portable Kit
+## 4. Canonical 7-Skill Portable Kit
 
 Load the matching skill from `.agents/skills/<name>/SKILL.md` before executing its stage:
 
 | Skill | Path | Use When |
 | :--- | :--- | :--- |
-| **`stage0-triage`** | [`.agents/skills/stage0-triage/SKILL.md`](.agents/skills/stage0-triage/SKILL.md) | Starting any task: route Track 1/2/3, run live Crossref/arXiv prior-art check, hunt falsifiers, kill non-papers early. |
+| **`stage0-discovery`** | [`.agents/skills/stage0-discovery/SKILL.md`](.agents/skills/stage0-discovery/SKILL.md) | Mining a codebase inside configured `[mission]` lanes via 7 Mathematical Forensics + 5 Practical Performance patterns to hand 5–10 falsifiable candidates to `stage0-triage`. |
+| **`stage0-triage`** | [`.agents/skills/stage0-triage/SKILL.md`](.agents/skills/stage0-triage/SKILL.md) | Running Two-Filter Screening: Filter 1 practical value/mission/ROI/reality checks (Track 1/2) and Filter 2 additive Lean `L1` / human-gated Track 3 promotion (Parity-First Maturity Gate + 10-point rubric + 1-page Promotion Memo). |
 | **`lean-formalize-and-gate`** | [`.agents/skills/lean-formalize-and-gate/SKILL.md`](.agents/skills/lean-formalize-and-gate/SKILL.md) | Writing `Spec/`/`Challenge/`/`Witness/`/`Proof/`, `comparator.json`, `SHA256SUMS.txt`, running `GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm` and Tier A SLSA CI. |
 | **`empirical-diff-probe`** | [`.agents/skills/empirical-diff-probe/SKILL.md`](.agents/skills/empirical-diff-probe/SKILL.md) | Building `L2` failing-first real-engine probes, matched-tolerance benchmarks, sanitizer/PTX audits, and SHA-256 raw log manifests. |
 | **`adversarial-referee`** | [`.agents/skills/adversarial-referee/SKILL.md`](.agents/skills/adversarial-referee/SKILL.md) | Running a fresh-context cross-family audit with independent recomputation, severity ledger, and review-receipt JSON. |
-| **`paper-claim-map-and-pdf`** | [`.agents/skills/paper-claim-map-and-pdf/SKILL.md`](.agents/skills/paper-claim-map-and-pdf/SKILL.md) | Producing `CLAIM_MAP.md`, live DOI receipts, `AI_DISCLOSURE.md`, pre-submission draft headers, PDFs, and `REVIEW_GUIDE.md`. |
+| **`paper-claim-map-and-pdf`** | [`.agents/skills/paper-claim-map-and-pdf/SKILL.md`](.agents/skills/paper-claim-map-and-pdf/SKILL.md) | Producing `CLAIM_MAP.md`, live DOI receipts, `AI_DISCLOSURE.md`, pre-submission draft headers, clean PDFs with raw-byte/URI link checks, and `REVIEW_GUIDE.md`. |
 | **`upstream-pr-etiquette`** | [`.agents/skills/upstream-pr-etiquette/SKILL.md`](.agents/skills/upstream-pr-etiquette/SKILL.md) | Preparing minimal, respectful upstream PRs with DCO/CLA discipline, `leak_scan.py`, honest caveats, and human+agent handoff. |
 
 ---
