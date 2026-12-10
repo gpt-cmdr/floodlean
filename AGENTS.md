@@ -71,6 +71,21 @@ Never let the same model family self-approve its own proof specification, upstre
 
 ---
 
+## 3a. LLM Forward Civil Engineering & Bare-Metal RustGIS Guidance
+
+Originating in **William M. Katzenmeyer, P.E., C.F.M.**'s *LLM Forward Civil Engineering* practice ([`ATTRIBUTION.md`](ATTRIBUTION.md)), these engineering rules govern all Track 1 and Track 2 work on hydraulic and geospatial workflows:
+
+1. **Generalizable, inspectable APIs over narrow bolted-on demos:** Build small, composable, open-source primitives that expose underlying solver parameters and limits to power users (preferring CLI execution and direct text/HDF I/O over opaque GUI or COM wrappers). Deliverables should, where a public example exists, be re-runnable on public example projects and QA/QC-able by clients and reviewers.
+2. **Bare-metal profiling & the Rust / Terrio GDAL-replacement loop:** Before rewriting a slow GIS, raster, or HDF path, follow this exact loop (preserving the reference tool as the parity oracle):
+   > *"Performance profile (CPU, Memory, I/O) the most expensive operations in this repository, then recommend rewrites in Rust using Terrio instead of GDAL. Profile all improvements and validate it against the original before making recommendations. Then review it with me and assess whether it would be valuable as an upstream contribution."*
+   - Measure wall-clock, peak RSS, and I/O first; skip rewrites when profiling shows the bottleneck is external storage latency or a solver-internal step.
+   - Validate numerical equivalence (stated tolerance), nodata/CRS/schema parity, and CPU/memory/I/O improvement against the original (`GDAL`, `RASMapper`, or reference Python) before recommending adoption or upstream contribution.
+3. **Core-count benchmarking & Courant-governed timestep discipline:** Never assume "All Cores" is optimal — measure single-run (`k = 1`) and concurrent batch (`k > 1`) scaling on target hardware (`UNET D1/D2 Cores`, `PS Cores`, physical cores vs. HT/efficiency cores). Audit Courant stability (`dt_max = C * dx / V`), cell-size range, and terrain/land-cover points per cell face before leaning on adaptive timesteps.
+4. **Bitter-Lesson awareness under deterministic kernels:** Prefer general methods that scale with compute (parameter sweeps, ensembles, automated qualification) over brittle hand-tuned heuristics, while keeping physics, deterministic kernels, and licensed P.E. responsible charge non-negotiable.
+5. **Surface and formalize "taught workarounds":** Turn oral-tradition modeling workarounds (flat-bottom LiDAR channels, Courant budgeting, core-count tuning, HDF overrides) into named, documented rules with explicit evidence levels, originator credit, automated tests, and (where justified) Lean `L1` invariants.
+
+---
+
 ## 4. Canonical 7-Skill Portable Kit
 
 Load the matching skill from `.agents/skills/<name>/SKILL.md` before executing its stage:

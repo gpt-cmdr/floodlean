@@ -54,6 +54,15 @@ FloodLean v2.2's Stage 0 and review discipline adapts process lessons that the f
 
 ---
 
+## 3b. Hydraulic Engineering Lineage: `HEC-Commander` (2023–2024) → `ras-commander`
+
+- **[`gpt-cmdr/HEC-Commander`](https://github.com/gpt-cmdr/HEC-Commander) (MIT):** Nine-essay public blog series (2023–2024) by William M. Katzenmeyer, P.E., C.F.M. (with additional component contributors credited per that repository's `README.md`) establishing early empirical and conceptual foundations for *LLM Forward Civil Engineering* and `ras-commander`:
+  - Single-run core-count benchmarking (*Benchmarking Is All You Need*, Essay 7, 22 machine configurations) empirically underlies `ras-commander`'s per-plan `num_cores` guidance (efficiency peaking around 2 cores; single-run wall time around 8 cores, with hyperthreading disabled). The later argument favoring headless command-line execution over `HECRASController` comes from `ras-commander` documentation rather than the 2024 essays.
+  - Conceptual precursors to generalizable automation tooling, Courant-governed mesh/timestep discipline, run-level parallelism ("Avoiding The Bitter Lesson in HEC-RAS Modeling", Essay 9), and documenting practitioner workarounds (Essays 3–9; HEC-sourced methods such as pilot-channel terrain modification are credited to USACE HEC documentation).
+- **Bare-metal RustGIS loop (`AGENTS.md` §3a):** Defined through CLB Engineering Corporation's `ras-commander` native Rust engine and `terrio` contribution workflow (profiling CPU/Memory/I/O, validating parity against GDAL/RASMapper, and upstreaming general improvements).
+
+---
+
 ## 4. Acknowledgments and Open-Source Inspiration
 
 Naming a person or project here acknowledges public work and inspiration; it does not imply their review, endorsement, or collaboration.
@@ -61,7 +70,7 @@ Naming a person or project here acknowledges public work and inspiration; it doe
 - **Caleb Buahin (`@cbuahin`, [`HydroCouple/openswmm.engine`](https://github.com/HydroCouple/openswmm.engine)):** Publicly confirmed the SWMM side-orifice crown-transition defect on [`USEPA/Stormwater-Management-Model#248`](https://github.com/USEPA/Stormwater-Management-Model/issues/248), proposed the `0.25*D` fade-out blend formula there, and submitted a detailed public review on [`HydroCouple/openswmm.engine#244`](https://github.com/HydroCouple/openswmm.engine/pull/244) highlighting legacy-C / v6-C++ parity and edge-case coverage, which directly informed FloodLean's `domains/swmm` proofs and `empirical-diff-probe` checklist.
 - **Scott Jeffers (`@scott-jeffers`, [`scott-jeffers/benchmark1d2d`](https://github.com/scott-jeffers/benchmark1d2d)):** Publishes open 1D/2D hydraulic verification and validation benchmarks and structured evidence reporting that inspired FloodLean's `domains/benchmark1d2d/` pilot stub and explicit `L1`/`L2` evidence separation.
 - **Bob Dickinson (`@dickinsonre`, [`dickinsonre/swmm5-xsect-lean`](https://github.com/dickinsonre/swmm5-xsect-lean)):** Published an independent Lean 4 formalization of EPA SWMM cross-section geometry; FloodLean cites this public repository in Stage 0 prior-art checks as concurrent open-source formalization work on SWMM hydraulics.
-- **Qiusheng Wu (`@giswqs`, [`opengeos/terrio`](https://github.com/opengeos/terrio)):** Maintains open geospatial Rust/Python tooling (`terrio`, `wasm32`, and benchmark suites) whose lightweight engineering workflow inspired FloodLean's **Track 1 decoupling rule** so routine engineering and performance PRs are not burdened with Lean or paper gates.
+- **Qiusheng Wu (`@giswqs`, [`opengeos/terrio`](https://github.com/opengeos/terrio)) & Kyle Walker ([`walkerke/freestiler`](https://github.com/walkerke/freestiler)):** Maintain open geospatial Rust/Python tooling (`terrio`, `wasm32`, vector tiling, and benchmark suites) that directly enabled native Rust geospatial workflows in `ras-commander` and inspired FloodLean's **Track 1 decoupling rule** and bare-metal profiling loop.
 
 ---
 

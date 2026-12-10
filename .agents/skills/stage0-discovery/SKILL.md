@@ -49,6 +49,13 @@ Narrow practical engineering wins are valuable outcomes in their own right. Scan
 4. **GPU sync & host-device transfer stalls:** Implicit `cudaDeviceSynchronize` / blocking host readbacks inside timestep loops, unpinned staging buffers, or tiny kernel launch overhead.
 5. **Silent parity & configuration traps:** Legacy-vs-modern code-path divergence (e.g., C vs C++ port drift), debug/release flag skew, silent unit/datum conversion mismatches, or fallback defaults masking broken configs.
 
+### 3a. Bare-Metal RustGIS & Hydraulic Benchmarking Checklist (LLM Forward)
+
+When mining hydraulic or geospatial repositories, also screen for:
+- **Bare-metal GIS/HDF hotspots:** Profile CPU, peak memory, and I/O on slow Python/GDAL paths; evaluate targeted Rust / `terrio` rewrites only where profiling confirms compute/codec dominance, validating exact parity (values, nodata, CRS, schema) against the original before recommending adoption or upstream PRs.
+- **Core-count & batch-scaling waste:** Inspect per-plan core settings (`0` / "all cores" defaults), physical vs. logical cores, and concurrent batch (`k > 1`) makespan rather than assuming single-run all-core scaling.
+- **Courant & dataset-resolution mismatches:** Check cell-size range ratios, implied `dt_max = C * dx / V`, reliance on adaptive timesteps to mask noisy/flat LiDAR channels, and terrain/land-cover sample density per cell face.
+
 ---
 
 ## 4. Required Discovery Handoff Output (Up to 5–10 Candidates → `stage0-triage`)
