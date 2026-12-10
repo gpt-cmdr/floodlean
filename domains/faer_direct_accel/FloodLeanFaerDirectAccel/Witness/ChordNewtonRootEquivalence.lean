@@ -77,13 +77,13 @@ theorem coerciveResidualValid_witness :
               witnessCoerciveF z₁ 0 - witnessCoerciveF z₂ 0 =
                 2 * (z₁ 0 - z₂ 0) - (1 / 2) * (z₁ 1 - z₂ 1) := by
             unfold witnessCoerciveF
-            rw [if_pos rfl, if_pos rfl]
+            rw [ite_eq_left rfl, ite_eq_left rfl]
             ring
           have h1_eq :
               witnessCoerciveF z₁ 1 - witnessCoerciveF z₂ 1 =
                 -(1 / 2) * (z₁ 0 - z₂ 0) + 2 * (z₁ 1 - z₂ 1) := by
             unfold witnessCoerciveF
-            rw [if_neg (by decide : (1 : Fin 2) ≠ 0), if_neg (by decide : (1 : Fin 2) ≠ 0)]
+            rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0), ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
             ring
           rw [h0_eq] at h0_raw
           rw [h1_eq] at h1_raw
@@ -97,10 +97,10 @@ theorem coerciveResidualValid_witness :
             · rw [abs_of_nonneg hd]; linarith
             · rw [abs_of_nonpos (le_of_not_ge hd)]; linarith }
   · unfold witnessCoerciveF
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     norm_num
   · unfold witnessCoerciveF
-    rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+    rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
     norm_num
 
 /-- W.CN2 Non-vacuity witness for `ChordContractionValid`: scalar contraction
@@ -128,28 +128,28 @@ private def witnessJ : Fin 2 → Fin 2 → ℝ := fun i j =>
   if i = j then (if i = 0 then 3 / 2 else 5 / 2) else 0
 
 private lemma witnessMInv_00 : witnessMInv 0 0 = 1 / 2 := by
-  unfold witnessMInv; rw [if_pos rfl]
+  unfold witnessMInv; rw [ite_eq_left rfl]
 
 private lemma witnessMInv_01 : witnessMInv 0 1 = 0 := by
-  unfold witnessMInv; rw [if_neg (by decide : (0 : Fin 2) ≠ 1)]
+  unfold witnessMInv; rw [ite_eq_right (by decide : (0 : Fin 2) ≠ 1)]
 
 private lemma witnessMInv_10 : witnessMInv 1 0 = 0 := by
-  unfold witnessMInv; rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  unfold witnessMInv; rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
 
 private lemma witnessMInv_11 : witnessMInv 1 1 = 1 / 2 := by
-  unfold witnessMInv; rw [if_pos rfl]
+  unfold witnessMInv; rw [ite_eq_left rfl]
 
 private lemma witnessJ_00 : witnessJ 0 0 = 3 / 2 := by
-  unfold witnessJ; rw [if_pos rfl, if_pos rfl]
+  unfold witnessJ; rw [ite_eq_left rfl, ite_eq_left rfl]
 
 private lemma witnessJ_01 : witnessJ 0 1 = 0 := by
-  unfold witnessJ; rw [if_neg (by decide : (0 : Fin 2) ≠ 1)]
+  unfold witnessJ; rw [ite_eq_right (by decide : (0 : Fin 2) ≠ 1)]
 
 private lemma witnessJ_10 : witnessJ 1 0 = 0 := by
-  unfold witnessJ; rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  unfold witnessJ; rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
 
 private lemma witnessJ_11 : witnessJ 1 1 = 5 / 2 := by
-  unfold witnessJ; rw [if_pos rfl, if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  unfold witnessJ; rw [ite_eq_left rfl, ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
 
 /-- W.CN3 Non-vacuity witness for `MatrixChordContractionValid`: 2x2 diagonal stale-factor
 preconditioner `M⁻¹ = diag(1 / 2, 1 / 2)` with updated Jacobian `J = diag(3 / 2, 5 / 2)`,
@@ -165,12 +165,12 @@ theorem matrixChordContractionValid_witness :
         rcases fin2_cases i with rfl | rfl
         · unfold errMatrix
           rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two,
-            if_pos rfl, if_neg (by decide : (0 : Fin 2) ≠ 1),
+            ite_eq_left rfl, ite_eq_right (by decide : (0 : Fin 2) ≠ 1),
             witnessMInv_00, witnessMInv_01, witnessJ_00, witnessJ_01, witnessJ_10, witnessJ_11]
           norm_num
         · unfold errMatrix
           rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two,
-            if_neg (by decide : (1 : Fin 2) ≠ 0), if_pos rfl,
+            ite_eq_right (by decide : (1 : Fin 2) ≠ 0), ite_eq_left rfl,
             witnessMInv_10, witnessMInv_11, witnessJ_00, witnessJ_01, witnessJ_10, witnessJ_11]
           norm_num }
 

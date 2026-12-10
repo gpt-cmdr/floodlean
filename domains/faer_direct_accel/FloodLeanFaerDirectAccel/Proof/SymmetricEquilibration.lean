@@ -44,6 +44,7 @@ private lemma quadForm_diagCongruence_div {n : Type*} [Fintype n] (A : n → n �
   have hsj : s j ≠ 0 := ne_of_gt (h.hScalePos j)
   have hi : s i * (x i / s i) = x i := by rw [mul_comm, div_mul_cancel₀ (x i) hsi]
   have hj : s j * (x j / s j) = x j := by rw [mul_comm, div_mul_cancel₀ (x j) hsj]
+  dsimp only
   rw [hi, hj]
 
 private lemma matVec_diagCongruence_div {n : Type*} [Fintype n] (A : n → n → ℝ) (s : n → ℝ)

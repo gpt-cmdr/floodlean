@@ -30,27 +30,27 @@ private def witnessScale : Fin 2 → ℝ := fun i =>
 
 private lemma witnessMat_00 : witnessMat 0 0 = 4 := by
   unfold witnessMat
-  rw [if_pos rfl, if_pos rfl]
+  rw [ite_eq_left rfl, ite_eq_left rfl]
 
 private lemma witnessMat_11 : witnessMat 1 1 = 9 := by
   unfold witnessMat
-  rw [if_pos rfl, if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  rw [ite_eq_left rfl, ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
 
 private lemma witnessMat_01 : witnessMat 0 1 = -1 := by
   unfold witnessMat
-  rw [if_neg (by decide : (0 : Fin 2) ≠ 1)]
+  rw [ite_eq_right (by decide : (0 : Fin 2) ≠ 1)]
 
 private lemma witnessMat_10 : witnessMat 1 0 = -1 := by
   unfold witnessMat
-  rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
 
 private lemma witnessScale_0 : witnessScale 0 = 1 / 2 := by
   unfold witnessScale
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 private lemma witnessScale_1 : witnessScale 1 = 1 / 3 := by
   unfold witnessScale
-  rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
 
 private lemma witness_equilValid : EquilibrationValid witnessMat witnessScale := by
   refine
@@ -58,24 +58,24 @@ private lemma witness_equilValid : EquilibrationValid witnessMat witnessScale :=
         by_cases h : i = j
         · subst h; rfl
         · unfold witnessMat
-          rw [if_neg h, if_neg (Ne.symm h)]
+          rw [ite_eq_right h, ite_eq_right (Ne.symm h)]
       hDiagPos := fun i => by
         unfold witnessMat
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         by_cases hi : i = 0
-        · rw [if_pos hi]; norm_num
-        · rw [if_neg hi]; norm_num
+        · rw [ite_eq_left hi]; norm_num
+        · rw [ite_eq_right hi]; norm_num
       hScalePos := fun i => by
         unfold witnessScale
         by_cases hi : i = 0
-        · rw [if_pos hi]; norm_num
-        · rw [if_neg hi]; norm_num
+        · rw [ite_eq_left hi]; norm_num
+        · rw [ite_eq_right hi]; norm_num
       hScaleSq := fun i => by
         unfold witnessScale witnessMat
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         by_cases hi : i = 0
-        · rw [if_pos hi, if_pos hi]; norm_num
-        · rw [if_neg hi, if_neg hi]; norm_num }
+        · rw [ite_eq_left hi, ite_eq_left hi]; norm_num
+        · rw [ite_eq_right hi, ite_eq_right hi]; norm_num }
 
 private lemma witness_diagCongruence_01 : diagCongruence witnessMat witnessScale 0 1 = -(1 / 6) := by
   unfold diagCongruence
@@ -106,11 +106,11 @@ theorem mMatrixEquilibrationValid_witness :
     { hEquil := witness_equilValid
       hOffDiag := fun i j hij => by
         unfold witnessMat
-        rw [if_neg hij]
+        rw [ite_eq_right hij]
         norm_num
       hSPD := fun x ⟨i, hxi⟩ => by
         unfold quadForm
-        simp only [Fin.sum_univ_two]
+        rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
         rw [witnessMat_00, witnessMat_01, witnessMat_10, witnessMat_11]
         have hdecomp :
             x 0 * 4 * x 0 + x 0 * (-1) * x 1 + (x 1 * (-1) * x 0 + x 1 * 9 * x 1) =
