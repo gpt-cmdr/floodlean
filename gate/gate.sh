@@ -232,8 +232,14 @@ while i < n_len:
         while i < n_len and text[i] != "\n":
             i += 1
     elif c2 == "/-":
-        depth += 1
-        i += 2
+        if depth == 0:
+            depth = 1
+            if i + 2 < n_len and text[i + 2] == "\n":
+                out.append("\n")
+            i += 3  # Lean whitespace starts finishCommentBlock after the char following /-
+        else:
+            depth += 1
+            i += 2
     elif depth > 0 and c2 == "-/":
         depth -= 1
         i += 2
@@ -251,7 +257,7 @@ for n, line in enumerate("".join(out).splitlines(), 1):
     s = line.strip()
     if not s or s == "module":
         continue
-    m = re.fullmatch(r"(?:public\s+)?import\s+(\S+)", s)
+    m = re.fullmatch(r"(?:public\s+)?import\s+([A-Za-z0-9_.\x27]+)", s)
     if m and (m.group(1) == lib or m.group(1).startswith(lib + ".")):
         continue
     bad.append("%d: %s" % (n, s))
@@ -267,7 +273,7 @@ sys.stdout.write("\n".join(bad))
   step "3/7 every headline theorem is frozen in comparator.json"
   while read -r thm _; do
     case "$thm" in ''|'#'*) continue ;; esac
-    printf '%s\n' "$names" | grep -qxF "$thm" || die "$thm is in spec/headline.txt but not in comparator.json"
+    printf '%s\n' "$names" | grep -qxF -- "$thm" || die "$thm is in spec/headline.txt but not in comparator.json"
   done < <(tr -d '\r' < spec/headline.txt)
 
   step "4/7 build, warnings are errors"

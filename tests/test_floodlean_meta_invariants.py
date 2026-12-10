@@ -270,6 +270,8 @@ class GateScriptTests(unittest.TestCase):
                     "module\n\nimport Mathlib\n",
                     "module\n\npublic import Demo.Proof.A\n\naxiom cheat : False\n",
                     "-- /-\nimport Mathlib\ntheorem sneaky : True := trivial\n-- -/\npublic import Demo.Proof.A\n",
+                    "module\npublic import Demo.Proof.A\n/-/- -/\nimport Mathlib\ntheorem sneaky : True := trivial\n-- -/\n",
+                    "module\nimport Demo.\u00ab/-\u00bb\n",
                     "/- unclosed block comment\npublic import Demo.Proof.A\n"):
             self.make_domain(ddir, solution=bad)
             rc, _out, err = self.run_gate("domains/demo")
@@ -571,6 +573,17 @@ class GuardrailEnforcementTests(unittest.TestCase):
         errors = pre_pr_check.check_lean_headers(root)[0]
         self.assertTrue(any("first_unjustified_step" in e for e in errors), errors)
 
+        # Audit 27 R2-M3: header-only table with arbitrary header names and punctuated empty tokens fail.
+        write(os.path.join(root, "domains", "newpack", "P", "Spec", "A.lean"),
+              "/-! Abstraction & Placeholder Ledger\n| Name | Kind | Why | Probe |\n| --- | --- | --- | --- |\n-/\ndef a := 1\n")
+        errors = pre_pr_check.check_lean_headers(root)[0]
+        self.assertTrue(any("0 data rows" in e for e in errors), errors)
+        for bad_fus in (".", "--", "TBD.", "N/A.", "(none)"):
+            write(os.path.join(root, "domains", "newpack", "P", "Proof", "A.lean"),
+                  "/-! first_unjustified_step: %s -/\ntheorem t : True := trivial\n" % bad_fus)
+            errors = pre_pr_check.check_lean_headers(root)[0]
+            self.assertTrue(any("first_unjustified_step" in e for e in errors), (bad_fus, errors))
+
         # Audit 27 m1: punctuation-only N/A reason fails.
         self.assertFalse(pre_pr_check.control_result_ok("N/A()"))
         self.assertFalse(pre_pr_check.control_result_ok("N/A: ---"))
@@ -624,9 +637,10 @@ class ScannerBlindSpotTests(unittest.TestCase):
         errs = check_claim_map.check_claim_map(os.path.join(root, "CLAIM_MAP.md"), os.path.join(root, "manuscript.md"))
         self.assertTrue(any("exceeds manuscript length" in e for e in errs), errs)
 
-        # Audit 27 M2: prose-only mention or fenced heading does not satisfy the mandatory heading rule.
+        # Audit 27 M2: prose-only mention, fenced (``` or ~~~) or HTML-commented heading fails.
         write(os.path.join(root, "manuscript.md"),
-              "# Paper\n\nThis sentence mentions what Lean does not prove.\n\n```md\n## What Lean Does NOT Prove\n```\n")
+              "# Paper\n\nThis sentence mentions what Lean does not prove.\n\n```md\n## What Lean Does NOT Prove\n```\n"
+              "~~~md\n## What Lean Does NOT Prove\n~~~\n<!--\n## What Lean Does NOT Prove\n-->\n")
         write(os.path.join(root, "CLAIM_MAP.md"), "| C1 | L1 |\n")
         errs = check_claim_map.check_claim_map(os.path.join(root, "CLAIM_MAP.md"), os.path.join(root, "manuscript.md"))
         self.assertTrue(any("What Lean Does NOT Prove" in e for e in errs), errs)

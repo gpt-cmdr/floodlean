@@ -68,16 +68,30 @@ def heading_to_slug(text: str) -> str:
     return cleaned.replace(" ", "-")
 
 
+def _iter_non_code_lines(manuscript_text: str):
+    """Yield lines outside Markdown fenced code blocks (``` or ~~~) and HTML comments."""
+    scrubbed = re.sub(r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), manuscript_text, flags=re.S)
+    fence_char = None
+    fence_len = 0
+    for line in scrubbed.splitlines():
+        s = line.lstrip()
+        if fence_char is None:
+            fm = re.match(r"^(`{3,}|~{3,})", s)
+            if fm:
+                fence_char = fm.group(1)[0]
+                fence_len = len(fm.group(1))
+                continue
+            yield line
+        else:
+            if re.match(r"^" + re.escape(fence_char) + r"{" + str(fence_len) + r",}\s*$", s):
+                fence_char = None
+                fence_len = 0
+
+
 def extract_anchors(manuscript_text: str) -> set[str]:
     anchors = set()
     counts: dict[str, int] = {}
-    in_fence = False
-    for line in manuscript_text.splitlines():
-        if line.strip().startswith("```"):
-            in_fence = not in_fence
-            continue
-        if in_fence:
-            continue
+    for line in _iter_non_code_lines(manuscript_text):
         match = HEADING_RE.match(line)
         if not match:
             continue
@@ -110,15 +124,9 @@ def check_claim_map(claim_map_path: str, manuscript_path: str) -> list[str]:
     if total_lines == 0:
         errors.append("manuscript is empty: %s" % manuscript_path)
 
-    # Check mandatory "What Lean Does NOT Prove" Markdown heading outside fenced code blocks
+    # Check mandatory "What Lean Does NOT Prove" Markdown heading outside code fences & HTML comments
     has_non_prove_heading = False
-    in_fence = False
-    for line in ms_lines:
-        if line.strip().startswith("```"):
-            in_fence = not in_fence
-            continue
-        if in_fence:
-            continue
+    for line in _iter_non_code_lines(manuscript_text):
         hm = HEADING_RE.match(line)
         if hm and re.search(r"what\s+lean\s+does\s+not\s+prove", hm.group(1), re.I):
             has_non_prove_heading = True
