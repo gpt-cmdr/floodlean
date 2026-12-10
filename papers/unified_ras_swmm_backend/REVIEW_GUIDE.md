@@ -2,15 +2,15 @@
 
 **Draft title:** *Toward a Unified, Formally Verified Semi-Implicit Computational Backend for Combined River–Overland (HEC-RAS) and Urban Stormwater (SWMM) Modeling*
 
-**Prepared by:** William M. Katzenmeyer, P.E., C.F.M. (`@gpt-cmdr`)
+**Prepared by:** William M. Katzenmeyer, P.E., C.F.M. (ORCID: `0009-0009-3288-8204`, CLB Engineering Corporation, `@gpt-cmdr`)
 
-**What this is.** A pre-submission draft of a conceptual vision and architecture paper. It reports no new numerical results and no new Lean proofs. It proposes a research agenda and says, claim by claim, what is public today and what is only proposed. Nothing has been submitted to any journal or preprint server. Declining to review, asking for narrower scope, or disagreeing with the framing are all fully acceptable responses. No named person, project, or vendor is assumed to have reviewed, endorsed, or agreed to anything in the draft.
+**What this is.** A pre-submission draft of a conceptual vision and architecture paper, illustrated by a worked 1D/2D urban coupling example grounded in compiled `HydroCouple/openswmm.engine` (`swmm6_rel @ b0d6bb6e`) runs on public EPA/OpenSWMM example decks (`L2`). It reports no new Lean proofs and no HEC-RAS GPU speed-up figures. It proposes a research agenda and says, claim by claim, what is public today and what is only proposed. Nothing has been submitted to any journal or preprint server. Declining to review, asking for narrower scope, or disagreeing with the framing are all fully acceptable responses. No named person, project, or vendor is assumed to have reviewed, endorsed, or agreed to anything in the draft.
 
 | File | Purpose |
 |---|---|
 | [`manuscript.md`](./manuscript.md) | The paper (Markdown source of truth; math renders on GitHub) |
 | [`CLAIM_MAP.md`](./CLAIM_MAP.md) | Every claim bound to its evidence and an honest status |
-| [`references.bib`](./references.bib) | 66 entries, each cited in the text, each live-checked on 2026-12-09; every web source carries an `accessed` date |
+| [`references.bib`](./references.bib) | 68 entries, each cited in the text, each live-checked on 2026-12-09/10; every web source carries an `accessed` date |
 | [`PRIOR_ART_AND_VERIFIED_REFS.md`](./PRIOR_ART_AND_VERIFIED_REFS.md) | Drafting-time verification log: what was read, what was not, and the items not to be cited (see its provenance note) |
 | [`figures/`](./figures/) | Three vector figures and `make_figures.py`, which regenerates them |
 | [`rendered/`](./rendered/) | `build_html.py` (offline math, HTML, PDF), `sync_references.py` (reference list and 1:1 key check), `audit_pdf.py` (PDF hygiene audit) |
@@ -30,7 +30,7 @@
 All commands run from this package directory. Standard-library Python 3, plus `markdown` and `PyMuPDF`, Node.js, and Microsoft Edge for the PDF step. Run Python as `python -I -B` (the scripts also set `sys.dont_write_bytecode`) so that no `__pycache__` or `.pyc` file, which would embed this machine's absolute path, is written into the package; `.gitignore` excludes them and `sync_references.py --check` fails if any exist.
 
 ```bash
-# 1. Bibliography: every cited key is in references.bib and every bib key is cited (66 and 66); no note or access date is dropped
+# 1. Bibliography: every cited key is in references.bib and every bib key is cited (68 and 68); no note or access date is dropped
 python -I -B rendered/sync_references.py --check
 
 # 2. Claim map: every anchor and line reference resolves, and the mandatory table exists
@@ -53,8 +53,8 @@ Check the public repository states that Section 6.1 and `CLAIM_MAP.md` (rows C-A
 ```bash
 gh pr list -R gpt-cmdr/ras-commander-fast-unsteady --state all --limit 60     # expect #19-#31 open (none targeting main), #18 merged
 gh pr list -R gpt-cmdr/floodlean --state open                                  # expect #3 and #4 among the open PRs
-gh pr view 244 -R HydroCouple/openswmm.engine --json state,reviews                # expect MERGED (into swmm6_rel, 2026-12-09)
-gh pr view 245 -R HydroCouple/openswmm.engine --json state,reviews                # expect OPEN, maintainer review CHANGES_REQUESTED
+gh pr view 244 -R HydroCouple/openswmm.engine --json state,reviews                # expect MERGED (into swmm6_rel, commit 6113691f, 2026-12-09)
+gh pr view 245 -R HydroCouple/openswmm.engine --json state,reviews                # expect MERGED (into swmm6_rel, commit b0d6bb6e, 2026-12-10 UTC / 2026-12-09 EST)
 gh issue view 248 -R HydroCouple/openswmm.engine --json state                  # expect OPEN (also 249)
 ```
 
@@ -81,7 +81,7 @@ Notes for the agent:
 
 ## Known limitations of this draft
 
-- No new simulations, proofs, or performance numbers. GPU and IMEX results are deliberately withheld pending wide HEC-RAS CPU parity.
+- No new Lean proofs and no HEC-RAS GPU speed-up numbers; GPU and IMEX results are deliberately withheld pending wide HEC-RAS CPU parity. Section 4.5.1's worked example is a focused compiled `L2` illustration on public EPA/OpenSWMM decks (`openswmm.engine @ b0d6bb6e`), not a comprehensive engine benchmark.
 - Paywalled coupling papers were characterized from abstracts or titles only. Vendor and README statements are the sources' own claims.
 - The compiled-engine evidence in the cited SWMM drafts is author-reported and not yet independently replayed.
 - The culvert Jacobian observations are hypotheses from source reading, not compiled reproductions.

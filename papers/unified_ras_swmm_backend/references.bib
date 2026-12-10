@@ -148,8 +148,8 @@
   year         = {2026},
   howpublished = {GitHub repository},
   url          = {https://github.com/HydroCouple/openswmm.engine},
-  accessed     = {2026-12-09},
-  note         = {README read. Source of: semi-implicit node continuity (default); explicit local-inertial 2D solver with a mass-conservative exchange between the 1D and 2D domains; Kokkos GPU plugin backends; legacy solver preserved in \texttt{src/legacy/}; a single-equation free-surface/surcharge node formulation that removes the legacy two-branch form. README states an MIT badge while the GitHub licence field reads NOASSERTION. These are README claims, not independently benchmarked. No DOI.}
+  accessed     = {2026-12-10},
+  note         = {README read; \texttt{swmm6\_rel} commits \texttt{ec9f139f}, \texttt{6113691f}, and \texttt{b0d6bb6e} compiled and run locally on public EPA/OpenSWMM examples for the worked Section 4.5.1 coupling illustration. README states semi-implicit node continuity (default), explicit local-inertial 2D solver with mass-conservative 1D--2D exchange, Kokkos GPU plugin backends, and legacy solver preserved in \texttt{src/legacy/}; README states an MIT badge while the GitHub licence field reads NOASSERTION. No DOI.}
 }
 
 @misc{tuflow_products_2026,
@@ -623,8 +623,8 @@
   year         = {2026},
   howpublished = {GitHub pull request, \texttt{HydroCouple/openswmm.engine}},
   url          = {https://github.com/HydroCouple/openswmm.engine/pull/245},
-  accessed     = {2026-12-09},
-  note         = {Open, unmerged at time of check (2026-12-09); the maintainer had requested changes. No DOI.}
+  accessed     = {2026-12-10},
+  note         = {Reviewed and merged into branch \texttt{swmm6\_rel} by Caleb Buahin (\texttt{@cbuahin}) on 2026-12-10 UTC (2026-12-09 20:48 EST; merge commit \texttt{b0d6bb6e}); no tagged release checked. No DOI.}
 }
 
 @misc{openswmm_issue249,
@@ -663,8 +663,8 @@
   year         = {2026},
   howpublished = {GitHub pull request, \texttt{HydroCouple/openswmm.engine}},
   url          = {https://github.com/HydroCouple/openswmm.engine/pull/244},
-  accessed     = {2026-12-09},
-  note         = {Approved and merged into branch \texttt{swmm6\_rel} on 2026-12-09 (after an initial changes-requested review); no tagged release checked. No DOI.}
+  accessed     = {2026-12-10},
+  note         = {Approved and merged into branch \texttt{swmm6\_rel} by Caleb Buahin (\texttt{@cbuahin}) on 2026-12-09 (merge commit \texttt{6113691f}, after an initial changes-requested review); no tagged release checked. No DOI.}
 }
 
 @misc{openswmm_issue248,
@@ -705,4 +705,25 @@
   pages = {421--432},
   year = {2017},
   doi = {10.1016/j.jhydrol.2017.06.024}
+}
+
+@misc{sutton2019bitter,
+  author       = {Sutton, Richard S.},
+  title        = {{The Bitter Lesson}},
+  year         = {2019},
+  month        = mar,
+  howpublished = {Online essay (March 13, 2019)},
+  url          = {http://www.incompleteideas.net/IncIdeas/BitterLesson.html},
+  accessed     = {2026-12-10},
+  note         = {HTTP 200; essay read 2026-12-10. Argues that general methods leveraging computation ultimately outperform hand-crafted domain heuristics. No DOI.}
+}
+
+@misc{epa_swmm_nrtestsuite,
+  author       = {{U.S. Environmental Protection Agency}},
+  title        = {{SWMM} Numerical Regression Test Suite (\texttt{USEPA/swmm-nrtestsuite})},
+  year         = {2024},
+  howpublished = {GitHub repository, tag \texttt{v2.5.0-dev} (commit \texttt{d23f9d6})},
+  url          = {https://github.com/USEPA/swmm-nrtestsuite},
+  accessed     = {2026-12-10},
+  note         = {Public-domain EPA SWMM example and regression decks including \texttt{Example7-Inlets.inp}, \texttt{routing/test4.inp}, \texttt{extran/extran5.inp}, and \texttt{update\_v5111/gate\_control\_3.inp}; repository archived (read-only). No DOI.}
 }
