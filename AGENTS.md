@@ -124,4 +124,4 @@ python scripts/pre_pr_check.py --live-dois --paper papers/<slug> --review-receip
 GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm
 ```
 
-Keep per-domain Lean packages (`domains/<name>/`) isolated: never edit another domain's files when working on a single domain, so unrelated `FORMAL_TREE_SHA256` receipts remain intact. For full architectural details and provenance lineage, see [`METHODOLOGY.md`](METHODOLOGY.md), [`ATTRIBUTION.md`](ATTRIBUTION.md), and [`QUICKSTART_FOR_AGENTS.md`](QUICKSTART_FOR_AGENTS.md).
+Keep per-domain Lean packages (`domains/<name>/`) isolated: never edit another domain's files when working on a single domain, so unrelated `FORMAL_TREE_SHA256` receipts remain intact. For full architectural details, provenance lineage, and GitHub agent-to-agent collaboration rules, see [`METHODOLOGY.md`](METHODOLOGY.md), [`ATTRIBUTION.md`](ATTRIBUTION.md), [`QUICKSTART_FOR_AGENTS.md`](QUICKSTART_FOR_AGENTS.md), and [`AGENT_COLLAB.md`](AGENT_COLLAB.md).

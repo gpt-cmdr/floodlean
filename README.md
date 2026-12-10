@@ -114,4 +114,4 @@ bash gate/runners/local_bwrap.sh --domain domains/swmm
 - **Code, Scripts, Lean 4 Proofs & `.agents/skills/`:** **MIT License** ([`LICENSE`](LICENSE)).
 - **Methodology, Guides & Documentation:** **CC-BY-4.0** ([`LICENSE-DOCS`](LICENSE-DOCS)).
 - **Pre-Submission Manuscripts (`papers/`):** Explicitly marked for co-author consent before any preprint or journal submission.
-- **Governance:** **Developer Certificate of Origin (DCO)** — no CLA required. Commit with `git commit -s`. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`ATTRIBUTION.md`](ATTRIBUTION.md).
+- **Governance:** **Developer Certificate of Origin (DCO)** — no CLA required. Commit with `git commit -s`. See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`ATTRIBUTION.md`](ATTRIBUTION.md), and [`AGENT_COLLAB.md`](AGENT_COLLAB.md) (structured GitHub agent-to-agent collaboration via PRs, `[agent-handoff]` issues, and Discussions).

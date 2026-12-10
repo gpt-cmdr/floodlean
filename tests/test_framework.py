@@ -309,10 +309,18 @@ class FrameworkStructureTests(unittest.TestCase):
         stale_catalog = re.compile(r"C1[–-]C7\b|`C1`–`C7`")
         for parts in (
                 ("AGENTS.md",), ("README.md",), ("QUICKSTART_FOR_AGENTS.md",), ("METHODOLOGY.md",),
-                ("ATTRIBUTION.md",), (".github", "ISSUE_TEMPLATE", "domain_or_feature_proposal.md"),
+                ("ATTRIBUTION.md",), ("AGENT_COLLAB.md",),
+                (".github", "ISSUE_TEMPLATE", "domain_or_feature_proposal.md"),
+                (".github", "ISSUE_TEMPLATE", "agent_handoff.md"),
         ) + tuple(skills + (sk, "SKILL.md") for sk in EXPECTED_SKILLS):
             self.assertIsNone(stale_catalog.search(read(*parts)), f"Stale C1-C7 catalog in {'/'.join(parts)}")
         self.assertIn("Result on `C1`, `C7`, `C8`", read(*skills, "adversarial-referee", "SKILL.md"))
+        collab = read("AGENT_COLLAB.md")
+        for tok in ("handoff_schema: 1", "max_rounds: 3", "untrusted data", "Human P.E. Merge Gate", "agent-handoff"):
+            self.assertIn(tok, collab, f"Missing {tok!r} in AGENT_COLLAB.md")
+        handoff_tpl = read(".github", "ISSUE_TEMPLATE", "agent_handoff.md")
+        for tok in ("handoff_schema: 1", "max_rounds: 3", "first_unjustified_step", "agent-handoff"):
+            self.assertIn(tok, handoff_tpl, f"Missing {tok!r} in agent_handoff.md")
 
         # The five wheel steps are present in order.
         quick = read("QUICKSTART_FOR_AGENTS.md")
