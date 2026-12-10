@@ -121,7 +121,9 @@ pkgs = data.get("packages") if isinstance(data, dict) else None
 if not isinstance(pkgs, list):
     sys.exit("lake-manifest.json has no \"packages\" list")
 for p in pkgs:
-    rev = p.get("rev") if isinstance(p, dict) else None
+    if not isinstance(p, dict):
+        sys.exit("lake-manifest.json package entry is not an object: %r" % (p,))
+    rev = p.get("rev")
     if p.get("type", "git") == "git" and not (isinstance(rev, str) and re.fullmatch(r"[0-9a-f]{40}", rev)):
         sys.exit("lake-manifest.json package %r is not pinned to a commit SHA (rev=%r)" % (p.get("name"), rev))
 '
@@ -222,10 +224,31 @@ main() {
 import re, sys
 lib = sys.argv[1]
 text = open("Solution.lean", "rb").read().decode("utf-8")
-text = re.sub(r"/-.*?-/", "", text, flags=re.S)
+# Proper Lean 4 comment lexer: -- ignores /- until newline; /- ... -/ nests.
+out, i, n_len, depth = [], 0, len(text), 0
+while i < n_len:
+    c2 = text[i:i + 2]
+    if depth == 0 and c2 == "--":
+        while i < n_len and text[i] != "\n":
+            i += 1
+    elif c2 == "/-":
+        depth += 1
+        i += 2
+    elif depth > 0 and c2 == "-/":
+        depth -= 1
+        i += 2
+    elif depth > 0:
+        if text[i] == "\n":
+            out.append("\n")
+        i += 1
+    else:
+        out.append(text[i])
+        i += 1
 bad = []
-for n, line in enumerate(text.splitlines(), 1):
-    s = re.sub(r"--.*", "", line).strip()
+if depth != 0:
+    bad.append("EOF: unclosed block comment")
+for n, line in enumerate("".join(out).splitlines(), 1):
+    s = line.strip()
     if not s or s == "module":
         continue
     m = re.fullmatch(r"(?:public\s+)?import\s+(\S+)", s)
@@ -244,7 +267,7 @@ sys.stdout.write("\n".join(bad))
   step "3/7 every headline theorem is frozen in comparator.json"
   while read -r thm _; do
     case "$thm" in ''|'#'*) continue ;; esac
-    grep -qF "\"$thm\"" comparator.json || die "$thm is in spec/headline.txt but not in comparator.json"
+    printf '%s\n' "$names" | grep -qxF "$thm" || die "$thm is in spec/headline.txt but not in comparator.json"
   done < <(tr -d '\r' < spec/headline.txt)
 
   step "4/7 build, warnings are errors"

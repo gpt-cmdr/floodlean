@@ -268,11 +268,19 @@ class GateScriptTests(unittest.TestCase):
         ddir = os.path.join(self.root, "domains", "demo")
         for bad in ("module\n\npublic import Demo.Proof.A\n\ntheorem extra : True := trivial\n",
                     "module\n\nimport Mathlib\n",
-                    "module\n\npublic import Demo.Proof.A\n\naxiom cheat : False\n"):
+                    "module\n\npublic import Demo.Proof.A\n\naxiom cheat : False\n",
+                    "-- /-\nimport Mathlib\ntheorem sneaky : True := trivial\n-- -/\npublic import Demo.Proof.A\n",
+                    "/- unclosed block comment\npublic import Demo.Proof.A\n"):
             self.make_domain(ddir, solution=bad)
             rc, _out, err = self.run_gate("domains/demo")
             self.assertNotIn(rc, (0, 97), bad)
             self.assertIn("Solution.lean", err)
+        # Valid Lean 4 nested block comments must still pass step 2 (reaching stub lake rc=97).
+        nested_ok = "/- outer /- inner -/ still comment -/\nmodule\npublic import Demo.Proof.A\n"
+        self.make_domain(ddir, solution=nested_ok)
+        rc, out, err = self.run_gate("domains/demo")
+        self.assertEqual(rc, 97, out + err)
+        self.assertIn("Solution.lean: declaration-free import root over Demo", out)
 
     def test_unpinned_manifest_fails(self):
         self.make_domain(os.path.join(self.root, "domains", "demo"), rev="main")
@@ -549,6 +557,23 @@ class GuardrailEnforcementTests(unittest.TestCase):
               ledger.replace("`probe_cd_sweep`", "") + "def a := 1\n")
         errors = pre_pr_check.check_lean_headers(root)[0]
         self.assertTrue(any("empty paired-L2-probe" in e for e in errors), errors)
+
+        # Audit 27 M3: empty ledger table (0 data rows) and empty/delimiter first_unjustified_step fail.
+        write(os.path.join(root, "domains", "newpack", "P", "Spec", "A.lean"),
+              "/-! Abstraction & Placeholder Ledger -/\ndef a := 1\n")
+        write(os.path.join(root, "domains", "newpack", "P", "Proof", "A.lean"),
+              "/-! first_unjustified_step: -/\ntheorem t : True := trivial\n")
+        errors = pre_pr_check.check_lean_headers(root)[0]
+        self.assertTrue(any("0 data rows" in e for e in errors), errors)
+        self.assertTrue(any("first_unjustified_step" in e for e in errors), errors)
+        write(os.path.join(root, "domains", "newpack", "P", "Proof", "A.lean"),
+              "/-! first_unjustified_step: TBD -/\ntheorem t : True := trivial\n")
+        errors = pre_pr_check.check_lean_headers(root)[0]
+        self.assertTrue(any("first_unjustified_step" in e for e in errors), errors)
+
+        # Audit 27 m1: punctuation-only N/A reason fails.
+        self.assertFalse(pre_pr_check.control_result_ok("N/A()"))
+        self.assertFalse(pre_pr_check.control_result_ok("N/A: ---"))
         # The waiver list names exactly the two pre-v2.2 frozen domains.
         self.assertEqual(sorted(pre_pr_check.LEGACY_FROZEN_LEAN_HEADER_WAIVERS),
                          ["domains/benchmark1d2d", "domains/swmm"])
@@ -598,6 +623,13 @@ class ScannerBlindSpotTests(unittest.TestCase):
         write(os.path.join(root, "CLAIM_MAP.md"), "| C1 | L2\u2013L99 |\n")
         errs = check_claim_map.check_claim_map(os.path.join(root, "CLAIM_MAP.md"), os.path.join(root, "manuscript.md"))
         self.assertTrue(any("exceeds manuscript length" in e for e in errs), errs)
+
+        # Audit 27 M2: prose-only mention or fenced heading does not satisfy the mandatory heading rule.
+        write(os.path.join(root, "manuscript.md"),
+              "# Paper\n\nThis sentence mentions what Lean does not prove.\n\n```md\n## What Lean Does NOT Prove\n```\n")
+        write(os.path.join(root, "CLAIM_MAP.md"), "| C1 | L1 |\n")
+        errs = check_claim_map.check_claim_map(os.path.join(root, "CLAIM_MAP.md"), os.path.join(root, "manuscript.md"))
+        self.assertTrue(any("What Lean Does NOT Prove" in e for e in errs), errs)
 
     def test_drift_check_reads_readme_without_tasks_md(self):
         repo = TwoDomainRepo(self)

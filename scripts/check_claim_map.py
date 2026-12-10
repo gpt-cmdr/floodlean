@@ -110,9 +110,21 @@ def check_claim_map(claim_map_path: str, manuscript_path: str) -> list[str]:
     if total_lines == 0:
         errors.append("manuscript is empty: %s" % manuscript_path)
 
-    # Check mandatory "What Lean Does NOT Prove" section in manuscript
-    if not re.search(r"what\s+lean\s+does\s+not\s+prove", manuscript_text, re.I):
-        errors.append("manuscript missing mandatory 'What Lean Does NOT Prove' section: %s" % manuscript_path)
+    # Check mandatory "What Lean Does NOT Prove" Markdown heading outside fenced code blocks
+    has_non_prove_heading = False
+    in_fence = False
+    for line in ms_lines:
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        hm = HEADING_RE.match(line)
+        if hm and re.search(r"what\s+lean\s+does\s+not\s+prove", hm.group(1), re.I):
+            has_non_prove_heading = True
+            break
+    if not has_non_prove_heading:
+        errors.append("manuscript missing mandatory 'What Lean Does NOT Prove' heading: %s" % manuscript_path)
 
     # Check retired status words in both files (with narrow proper-name allow-list)
     for label_file, content in ((claim_map_path, claim_text), (manuscript_path, manuscript_text)):

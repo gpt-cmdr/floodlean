@@ -1134,7 +1134,11 @@ def validate_campaign_ledger(obj, where, issues, root):
                              % (len(records), den["candidates"]))
             for outcome, n in outcomes.items():
                 key = str(outcome).lower()
-                if key in den and den[key] < n:
+                if key not in den:
+                    if len(den) > 1:
+                        issues.error(cw, "%d record(s) carry outcome %r which is absent from outcome denominators"
+                                     % (n, key))
+                elif den[key] < n:
                     issues.error(cw, "denominator %r is %d but %d records carry that outcome"
                                  % (key, den[key], n))
             split = sum(v for k, v in den.items() if k != "candidates")

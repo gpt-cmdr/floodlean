@@ -63,7 +63,7 @@ REDERIVATION_LANE = "R-0"
 CONTROL_RESULTS_OK = frozenset({"FLAGGED", "NOT-CLEARED"})
 # "N/A" must carry a reason ("N/A: tooling item, no solver path"); a bare "N/A" or a token that
 # merely starts with the letters N/A (e.g. "N/ABSOLUTELY ...") is rejected (DF-M5).
-CONTROL_NA_RE = re.compile(r"N/A\s*(?::|\(|-|\u2013|\u2014)\s*\S")
+CONTROL_NA_RE = re.compile(r"N/A\s*(?::|\(|-|\u2013|\u2014)\s*.*[A-Za-z0-9]")
 REQUIRED_CONTROL = "C8"
 STABILITY_LANE = "R-E"
 SATURATION_STATES = frozenset({"NOT_REACHED", "SATURATED_HANDOVER"})
@@ -457,6 +457,7 @@ def _ledger_errors(rel: str, text: str) -> list[str]:
     end = text.find("-/", idx)
     block = text[idx:end if end >= 0 else len(text)]
     errors = []
+    data_rows = 0
     for line in block.splitlines()[1:]:
         stripped = line.strip()
         if not stripped.startswith("|"):
@@ -464,10 +465,16 @@ def _ledger_errors(rel: str, text: str) -> list[str]:
         cells = [c.strip() for c in stripped.strip("|").split("|")]
         if all(set(c) <= set("-: ") for c in cells):
             continue  # Markdown separator row
-        if len(cells) < 4 or cells[0].lower() == "item":
-            continue  # header row or a free-form line
+        if cells and cells[0].lower() in ("item", "id", "symbol", "placeholder"):
+            continue  # Markdown header row
+        if len(cells) < 4:
+            errors.append("%s: malformed ledger row %r (expected >= 4 columns)" % (rel, stripped))
+            continue
+        data_rows += 1
         if cells[-1].strip("`* ").lower() in _EMPTY_CELL:
             errors.append("%s: ledger row %r has an empty paired-L2-probe column" % (rel, cells[0]))
+    if data_rows == 0:
+        errors.append("%s: '%s' table has 0 data rows" % (rel, LEDGER_MARKER))
     return errors
 
 
@@ -494,7 +501,9 @@ def check_lean_headers(root: str, waivers: dict | None = None) -> tuple[list[str
         for path in _lean_files(ddir, "Proof"):
             rel = os.path.relpath(path, root).replace(os.sep, "/")
             with open(path, "r", encoding="utf-8", errors="replace") as fh:
-                if not FUS_RE.search(fh.read()):
+                m = FUS_RE.search(fh.read())
+                val = m.group(1).split("-/", 1)[0].strip("`* \t") if m else ""
+                if not val or val.lower() in _EMPTY_CELL:
                     errors.append("%s: Proof file has no non-empty 'first_unjustified_step:' proof-plan line"
                                   % rel)
     return errors, checked, waived
