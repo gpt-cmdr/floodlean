@@ -1,6 +1,6 @@
 # Attribution, Intellectual Lineage & Standards
 
-FloodLean v2.2 is created and maintained by **William M. Katzenmeyer, P.E., C.F.M.** (`@gpt-cmdr`, [ORCID 0009-0003-2907-1906](https://orcid.org/0009-0003-2907-1906), CLB Engineering Corporation; [engineeringwithllms.info](https://engineeringwithllms.info/)) as part of his **"LLM Forward Civil Engineering"** methodology (open-source generalizable APIs, exposed engineering complexity under statutory responsible charge, and formal verification of hydraulic software). This document records our intellectual lineage so external researchers and their agents can trace, audit, cite, and remix every component honestly.
+FloodLean v2.2 is created and maintained by **William M. Katzenmeyer, P.E., C.F.M.** (`@gpt-cmdr`, [ORCID 0009-0009-3288-8204](https://orcid.org/0009-0009-3288-8204), CLB Engineering Corporation; [clbengineering.com/llm-forward](https://clbengineering.com/llm-forward)) as part of his **"LLM Forward Civil Engineering"** methodology (open-source generalizable APIs, exposed engineering complexity under statutory responsible charge, and formal verification of hydraulic software). This document records our intellectual lineage so external researchers and their agents can trace, audit, cite, and remix every component honestly.
 
 ---
 
@@ -58,7 +58,7 @@ FloodLean v2.2's Stage 0 and review discipline adapts process lessons that the f
 
 - **[`gpt-cmdr/HEC-Commander`](https://github.com/gpt-cmdr/HEC-Commander) (MIT):** Nine-essay public blog series (2023–2024) by William M. Katzenmeyer, P.E., C.F.M. (with additional component contributors credited per that repository's `README.md`) establishing early empirical and conceptual foundations for *LLM Forward Civil Engineering* and `ras-commander`:
   - Single-run core-count benchmarking (*Benchmarking Is All You Need*, Essay 7, 22 machine configurations) empirically underlies `ras-commander`'s per-plan `num_cores` guidance (efficiency peaking around 2 cores; single-run wall time around 8 cores, with hyperthreading disabled). The later argument favoring headless command-line execution over `HECRASController` comes from `ras-commander` documentation rather than the 2024 essays.
-  - Conceptual precursors to generalizable automation tooling, Courant-governed mesh/timestep discipline, run-level parallelism ("Avoiding The Bitter Lesson in HEC-RAS Modeling", Essay 9), and documenting practitioner workarounds (Essays 3–9; HEC-sourced methods such as pilot-channel terrain modification are credited to USACE HEC documentation).
+  - Conceptual precursors to generalizable automation tooling, Courant-governed mesh/timestep discipline, run-level parallelism ("Avoiding The Bitter Lesson in HEC-RAS Modeling", Essay 9), GHCND-vs-DSS gridded precipitation validation (`DSS-Commander/GHNCD_Comparison_Tool`), and documenting practitioner workarounds (Essays 3–9; HEC-sourced methods such as pilot-channel terrain modification are credited to USACE HEC documentation).
 - **Bare-metal RustGIS loop (`AGENTS.md` §3a):** Defined through CLB Engineering Corporation's `ras-commander` native Rust engine and `terrio` contribution workflow (profiling CPU/Memory/I/O, validating parity against GDAL/RASMapper, and upstreaming general improvements).
 
 ---
