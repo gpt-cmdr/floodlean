@@ -1,0 +1,32 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanFaerDirectAccel.SymmetricEquilibration.invSqrtDiag_valid",
+    "FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_isSymmetric",
+    "FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_unit_diag",
+    "FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_offDiag_nonpos",
+    "FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_quadForm_pos_iff",
+    "FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_isStrictPosDef_iff",
+    "FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_linear_system_iff",
+    "FloodLeanFaerDirectAccel.SymmetricEquilibration.mMatrix_equilibration_invariants",
+    "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.residual_gate_conservation_bound",
+    "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.exact_root_zero_mass_defect",
+    "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.two_iterate_root_distance_bound",
+    "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.exact_root_unique_of_coercive",
+    "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_geometric_bound",
+    "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_monotone_nonincreasing",
+    "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_strict_decrease_of_pos",
+    "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.matrix_chord_iter_bound",
+    "FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_ops_commute_at",
+    "FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_ops_commute",
+    "FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_footprints_symm",
+    "FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.composeOps_disjoint_left",
+    "FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.execOps_swap_adjacent"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

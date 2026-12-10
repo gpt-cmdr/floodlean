@@ -1,0 +1,29 @@
+# Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/faer_direct_accel.
+# Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
+# Hypothesis-free theorems are frozen in ../comparator.json.
+
+# Module 1: Symmetric diagonal equilibration (Eq-F32-LLT-PCG foundation)
+FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_isSymmetric               FloodLeanFaerDirectAccel.SymmetricEquilibration.EquilibrationValid               FloodLeanFaerDirectAccel.SymmetricEquilibration.equilibrationValid_witness
+FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_unit_diag                 FloodLeanFaerDirectAccel.SymmetricEquilibration.EquilibrationValid               FloodLeanFaerDirectAccel.SymmetricEquilibration.equilibrationValid_witness
+FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_offDiag_nonpos            FloodLeanFaerDirectAccel.SymmetricEquilibration.EquilibrationValid               FloodLeanFaerDirectAccel.SymmetricEquilibration.equilibrationValid_witness
+FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_quadForm_pos_iff          FloodLeanFaerDirectAccel.SymmetricEquilibration.EquilibrationValid               FloodLeanFaerDirectAccel.SymmetricEquilibration.equilibrationValid_witness
+FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_isStrictPosDef_iff        FloodLeanFaerDirectAccel.SymmetricEquilibration.EquilibrationValid               FloodLeanFaerDirectAccel.SymmetricEquilibration.equilibrationValid_witness
+FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_linear_system_iff         FloodLeanFaerDirectAccel.SymmetricEquilibration.EquilibrationValid               FloodLeanFaerDirectAccel.SymmetricEquilibration.equilibrationValid_witness
+FloodLeanFaerDirectAccel.SymmetricEquilibration.mMatrix_equilibration_invariants         FloodLeanFaerDirectAccel.SymmetricEquilibration.MMatrixEquilibrationValid        FloodLeanFaerDirectAccel.SymmetricEquilibration.mMatrixEquilibrationValid_witness
+
+# Module 2: Chord-Newton exact-residual root equivalence & linear contraction
+FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.residual_gate_conservation_bound     FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.ResidualGateValid            FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.residualGateValid_witness
+FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.exact_root_zero_mass_defect          FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.ResidualGateValid            FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.residualGateValid_witness
+FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.two_iterate_root_distance_bound      FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.CoerciveResidualValid        FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.coerciveResidualValid_witness
+FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.exact_root_unique_of_coercive        FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.CoerciveResidualValid        FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.coerciveResidualValid_witness
+FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_geometric_bound         FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.ChordContractionValid        FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chordContractionValid_witness
+FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_monotone_nonincreasing  FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.ChordContractionValid        FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chordContractionValid_witness
+FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_strict_decrease_of_pos  FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.ChordContractionValid        FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chordContractionValid_witness
+FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.matrix_chord_iter_bound              FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.MatrixChordContractionValid  FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.matrixChordContractionValid_witness
+
+# Module 3: Subtree-disjoint commutativity for elimination-tree Cholesky determinism
+FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_ops_commute_at            FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.DisjointFootprints         FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjointFootprints_witness
+FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_ops_commute               FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.DisjointFootprints         FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjointFootprints_witness
+FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_footprints_symm           FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.DisjointFootprints         FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjointFootprints_witness
+FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.composeOps_disjoint_left           FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.DisjointFootprints         FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjointFootprints_witness
+FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.execOps_swap_adjacent              FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.DisjointFootprints         FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjointFootprints_witness
