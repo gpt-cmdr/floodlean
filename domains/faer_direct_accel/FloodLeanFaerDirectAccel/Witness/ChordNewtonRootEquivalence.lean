@@ -164,13 +164,13 @@ theorem matrixChordContractionValid_witness :
       hRowInf := fun i => by
         rcases fin2_cases i with rfl | rfl
         · unfold errMatrix
-          simp only [Fin.sum_univ_two]
-          rw [if_pos rfl, if_neg (by decide : (0 : Fin 2) ≠ 1),
+          rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two,
+            if_pos rfl, if_neg (by decide : (0 : Fin 2) ≠ 1),
             witnessMInv_00, witnessMInv_01, witnessJ_00, witnessJ_01, witnessJ_10, witnessJ_11]
           norm_num
         · unfold errMatrix
-          simp only [Fin.sum_univ_two]
-          rw [if_neg (by decide : (1 : Fin 2) ≠ 0), if_pos rfl,
+          rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two,
+            if_neg (by decide : (1 : Fin 2) ≠ 0), if_pos rfl,
             witnessMInv_10, witnessMInv_11, witnessJ_00, witnessJ_01, witnessJ_10, witnessJ_11]
           norm_num }
 
