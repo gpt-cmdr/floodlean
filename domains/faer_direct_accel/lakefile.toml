@@ -1,0 +1,22 @@
+name = "FloodLeanFaerDirectAccel"
+defaultTargets = ["FloodLeanFaerDirectAccel"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "FloodLeanFaerDirectAccel"
+globs = ["FloodLeanFaerDirectAccel.+"]
+
+[[lean_lib]]
+name = "Challenge"
+globs = ["Challenge", "Challenge.+"]
+
+[[lean_lib]]
+name = "Solution"
