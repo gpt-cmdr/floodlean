@@ -7,12 +7,16 @@ public import Mathlib.Tactic
 # Spec `ChordNewtonRootEquivalence` (Chord-Newton & Cached-Factor PCG Safety)
 
 Formal specification of:
-1. Exact-residual stopping-gate conservation invariance: any iterate `z` passing the
+1. Exact-residual stopping-gate conservation bounds: any iterate `z` passing the
    `l_inf` residual gate `|F z i| ≤ ε` for a cellwise mass-balance residual
-   `F z i = storageDiff z i + netFlux z i - source z i` obeys the identical per-cell
-   and global conservation-defect bounds regardless of which (possibly stale) cached
-   factor or preconditioner `M = L_0 L_0ᵀ` generated `z`.
-2. Linear geometric error contraction for chord-Newton / preconditioned Richardson
+   `F z i = storageDiff z i + netFlux z i - source z i` obeys the per-cell bound
+   `|cellMassDefect| ≤ ε` and global conservation-defect bound `|∑ i, F z i| ≤ |n| * ε`.
+2. Root-distance & exact-root equivalence (`two_iterate_root_distance_bound`,
+   `exact_root_unique_of_coercive`): whenever `F` is `l_inf`-coercive with modulus `α > 0`
+   (`α * ‖z₁ - z₂‖_∞ ≤ ‖F z₁ - F z₂‖_∞`), any two iterates `z₁` (e.g. fresh Newton) and
+   `z₂` (e.g. stale chord-Newton) passing tolerances `ε₁, ε₂` satisfy
+   `|z₁ i - z₂ i| ≤ (ε₁ + ε₂) / α`, and at `ε₁ = ε₂ = 0` they coincide (`z₁ = z₂`).
+3. Linear geometric error contraction for chord-Newton / preconditioned Richardson
    updates `e_{k+1} = (I - M⁻¹ J) e_k` when `‖I - M⁻¹ J‖ ≤ ρ < 1`, both in an
    abstract normed-space formulation and in the concrete `l_inf` matrix-operator form.
 
@@ -23,9 +27,9 @@ Definitions only. Trusted statement surface; provers never edit this file.
 | Item | Kind | Source pointer | Paired L2 boundary probe |
 | :--- | :--- | :--- | :--- |
 | `F, storageDiff, netFlux, source` (exact nonlinear residual evaluation) | abstract-input | Semi-implicit 2D shallow-water Newton residual assembly | `probe_chord_newton_residual_gate_invariance` |
-| Frozen linear Jacobian `J` (no wetting-front Jacobian jump across iterations) | abstract-input | Chord-Newton outer loop / `dw.rs` Newton Jacobian refresh | `probe_chord_newton_wetting_front_jump_c8` |
-| `dw.rs:929` unconditional initial-solve exit bypass (exits before residual re-check when `iter == 0`) | skipped-branch | `dw.rs:929` outer Newton loop termination | `probe_chord_newton_pass0_exit_bypass_falsifier` |
-| Finite-precision `f64` / `f32` residual drift & cancellation in `F(z)` | skipped-branch | Floating-point residual accumulation | `probe_chord_newton_residual_gate_invariance` |
+| Frozen linear Jacobian `J` (no wetting-front Jacobian jump across iterations) | abstract-input | Chord-Newton outer loop / `ras-commander-fast-unsteady (feat/p06-gpu-dw-amg @ 6fff80f) crates/fast-unsteady-2d/src/dw.rs` | `probe_chord_newton_wetting_front_jump_c8` |
+| `dw.rs:929` pre-solve-in-tolerance inner-loop exit bypass (`accepted_before_correction` set when `inner_iterations == 0 && residual_depth.0 < volume_tolerance`, ending inner loop after 1 solve without re-testing post-wetting residual) | skipped-branch | `ras-commander-fast-unsteady (feat/p06-gpu-dw-amg @ 6fff80f) crates/fast-unsteady-2d/src/dw.rs:833-844,929-931` | `probe_chord_newton_pass0_exit_bypass_falsifier` |
+| Finite-precision `f64` residual drift & cancellation in `F(z)` vs exact rational arithmetic | skipped-branch | Floating-point residual accumulation | `probe_chord_newton_residual_gate_invariance` |
 | Max-iteration cap & stale-factor refactorization trigger (`k >= k_max` or `rho_est >= rho_crit`) | startup-override | Adaptive chord-Newton refactorization policy | `probe_chord_newton_wetting_front_jump_c8` |
 -/
 
@@ -58,6 +62,16 @@ structure ResidualGateValid {n : Type*} [Fintype n]
   hEpsNonneg : 0 ≤ ε
   hBalance : ∀ u i, F u i = cellMassDefect storageDiff netFlux source u i
   hGate : PassesResidualGate F z ε
+
+/-- Validity bundle for an `l_inf`-coercive (inverse-stable) residual operator `F`
+with modulus `α > 0`: whenever `|F z₁ j - F z₂ j| ≤ δ` holds at every cell `j`,
+every cell difference obeys `α * |z₁ i - z₂ i| ≤ δ` (equivalently
+`α * ‖z₁ - z₂‖_∞ ≤ ‖F z₁ - F z₂‖_∞`, as satisfied by strictly diagonally dominant
+M-matrix / strongly monotone shallow-water residual operators). -/
+structure CoerciveResidualValid {n : Type*} (F : (n → ℝ) → (n → ℝ)) (α : ℝ) : Prop where
+  hAlphaPos : 0 < α
+  hCoercive : ∀ (z₁ z₂ : n → ℝ) (δ : ℝ),
+    (∀ j, |F z₁ j - F z₂ j| ≤ δ) → ∀ i, α * |z₁ i - z₂ i| ≤ δ
 
 /-- Validity bundle for an abstract linear chord-Newton / cached-factor iteration
 `e (k + 1) = E (e k)` with non-negative error functional `ν` and contraction factor

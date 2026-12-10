@@ -20,9 +20,9 @@ Definitions only. Trusted statement surface; provers never edit this file.
 | :--- | :--- | :--- | :--- |
 | `A : n → n → ℝ` (exact real matrix entries) | abstract-input | `faer_direct_accel` / `Eq-F32-LLT-PCG` matrix assembly | `probe_equilibration_condition_sweep` |
 | `s : n → ℝ` (`s_i = 1 / sqrt(A_ii)` without `f32`/`f64` rounding) | abstract-input | `Eq-F32-LLT-PCG` diagonal scaling pass | `probe_equilibration_sqrt_rounding_and_diag` |
-| IEEE-754 `f32` Cholesky rounding & breakdown cliff (`κ(A_hat) > ~1e7`) | skipped-branch | `Eq-F32-LLT-PCG` mixed-precision factorization path | `probe_equilibration_f32_cliff_and_f64_fallback` |
-| Automatic `f64` Cholesky fallback on non-positive `f32` pivot or stall | skipped-branch | `Eq-F32-LLT-PCG` fallback guard | `probe_equilibration_f32_cliff_and_f64_fallback` |
-| Zero / near-zero dry-cell diagonal floor clamp (`A_ii <= diag_floor`) | startup-override | Semi-implicit wet/dry cell diagonal assembly | `probe_equilibration_near_zero_diagonal_guard` |
+| IEEE-754 `f32` Cholesky rounding & breakdown cliff (`κ(A_hat) >= 1e8` pivot loss or `f32` PCG stall) | skipped-branch | `Eq-F32-LLT-PCG` mixed-precision factorization path | `probe_equilibration_f32_cliff_and_f64_fallback` |
+| Automatic `f64` Cholesky fallback on non-positive `f32` pivot or PCG stall | skipped-branch | `Eq-F32-LLT-PCG` fallback guard | `probe_equilibration_f32_cliff_and_f64_fallback` |
+| Zero / near-zero dry-cell diagonal floor clamp (`A_ii <= diag_floor`, which forfeits unit diagonal on clamped cells) | startup-override | Semi-implicit wet/dry cell diagonal assembly | `probe_equilibration_near_zero_diagonal_guard` |
 -/
 
 @[expose] public section

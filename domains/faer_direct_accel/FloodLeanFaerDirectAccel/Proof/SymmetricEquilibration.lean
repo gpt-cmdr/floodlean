@@ -42,8 +42,8 @@ private lemma quadForm_diagCongruence_div {n : Type*} [Fintype n] (A : n → n �
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   have hsi : s i ≠ 0 := ne_of_gt (h.hScalePos i)
   have hsj : s j ≠ 0 := ne_of_gt (h.hScalePos j)
-  have hi : s i * (x i / s i) = x i := by field_simp [hsi]
-  have hj : s j * (x j / s j) = x j := by field_simp [hsj]
+  have hi : s i * (x i / s i) = x i := by rw [mul_comm, div_mul_cancel₀ (x i) hsi]
+  have hj : s j * (x j / s j) = x j := by rw [mul_comm, div_mul_cancel₀ (x j) hsj]
   rw [hi, hj]
 
 private lemma matVec_diagCongruence_div {n : Type*} [Fintype n] (A : n → n → ℝ) (s : n → ℝ)
@@ -53,8 +53,11 @@ private lemma matVec_diagCongruence_div {n : Type*} [Fintype n] (A : n → n →
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   have hsj : s j ≠ 0 := ne_of_gt (h.hScalePos j)
-  field_simp [hsj]
-  ring
+  have hj : s j * (x j / s j) = x j := by rw [mul_comm, div_mul_cancel₀ (x j) hsj]
+  calc s i * A i j * s j * (x j / s j)
+      = s i * A i j * (s j * (x j / s j)) := by ring
+    _ = s i * A i j * x j := by rw [hj]
+    _ = s i * (A i j * x j) := by ring
 
 -- ---- frozen statements (must match Challenge/SymmetricEquilibration.lean verbatim)
 
@@ -89,8 +92,8 @@ theorem diagCongruence_unit_diag {n : Type*} [Fintype n] (A : n → n → ℝ) (
   unfold diagCongruence
   have hd_ne : A i i ≠ 0 := ne_of_gt (h.hDiagPos i)
   have h1 : s i * A i i * s i = s i ^ 2 * A i i := by ring
-  rw [h1, h.hScaleSq i]
-  field_simp [hd_ne]
+  rw [h1, h.hScaleSq i, ← one_div]
+  exact div_mul_cancel₀ 1 hd_ne
 
 /-- EQ.3 M-matrix off-diagonal sign preservation: positive diagonal congruence preserves
 `A i j ≤ 0` for all `i ≠ j`. -/

@@ -3,18 +3,21 @@ module
 public import FloodLeanFaerDirectAccel.Spec.ChordNewtonRootEquivalence
 
 /-!
-Proof plan — `ChordNewtonRootEquivalence` (`CN.1`–`CN.6`)
+Proof plan — `ChordNewtonRootEquivalence` (`CN.1`–`CN.6`, incl. `CN.2b`/`CN.2c`)
 Strategy: Prove finite-sum triangle inequality `|∑ f| ≤ ∑ |f|` directly by `Finset.induction_on`,
-derive preconditioner-independent per-cell and global conservation bounds from the `l_inf` gate,
-and prove geometric contraction both abstractly and for `E = I - M⁻¹ J` by induction on `k`.
-Lemmas: `abs_add_le_aux` (proved) · `abs_sum_le_sum_abs_finset` (proved) ·
-  `matrix_chord_step_bound` (proved) · `residual_gate_preconditioner_independent` (proved) ·
-  `exact_root_zero_mass_defect` (proved) · `chord_newton_geometric_bound` (proved) ·
-  `chord_newton_monotone_nonincreasing` (proved) · `chord_newton_strict_decrease_of_pos` (proved) ·
-  `matrix_chord_iter_bound` (proved)
+derive exact-residual per-cell and global conservation bounds from the `l_inf` gate, derive
+two-iterate root-distance `(ε₁ + ε₂) / α` and exact-root uniqueness `z₁ = z₂` under
+`l_inf`-coercivity `CoerciveResidualValid`, and prove geometric contraction both abstractly and
+for `E = I - M⁻¹ J` by induction on `k`.
+Lemmas: `abs_add_le_aux` (proved) · `abs_sub_le_aux` (proved) · `abs_sum_le_sum_abs_finset` (proved) ·
+  `eq_zero_of_abs_le_zero` (proved) · `matrix_chord_step_bound` (proved) ·
+  `residual_gate_conservation_bound` (proved) · `exact_root_zero_mass_defect` (proved) ·
+  `two_iterate_root_distance_bound` (proved) · `exact_root_unique_of_coercive` (proved) ·
+  `chord_newton_geometric_bound` (proved) · `chord_newton_monotone_nonincreasing` (proved) ·
+  `chord_newton_strict_decrease_of_pos` (proved) · `matrix_chord_iter_bound` (proved)
 Paired L2 magnitude/boundary probes: `probe_chord_newton_residual_gate_invariance`,
   `probe_chord_newton_wetting_front_jump_c8`, `probe_chord_newton_pass0_exit_bypass_falsifier`
-first_unjustified_step: Linear contraction (`CN.3`–`CN.6`) assumes a frozen Jacobian `J` and skips wetting-front diagonal jumps (`C8`), finite-precision residual drift, and `dw.rs:929` unconditional pass-0 exit; all three boundaries are stress-tested in the paired L2 probes and subject to Tier A Lean `v4.36.0` compilation (`UNCOMPILED-LOCAL` on this host).
+first_unjustified_step: Linear contraction (`CN.3`–`CN.6`) assumes a frozen Jacobian `J` and skips wetting-front diagonal jumps (`C8`), finite-precision residual drift, and `dw.rs:929` pre-solve-in-tolerance inner-loop exit bypass; all three boundaries are stress-tested in the paired L2 probes and subject to Tier A Lean `v4.36.0` compilation (`UNCOMPILED-LOCAL` on this host).
 -/
 
 @[expose] public section
@@ -48,13 +51,34 @@ private lemma abs_add_le_aux (a b : ℝ) : |a + b| ≤ |a| + |b| := by
   · rw [abs_of_nonneg hab]; linarith
   · rw [abs_of_nonpos (le_of_not_ge hab)]; linarith
 
+private lemma abs_sub_le_aux (a b : ℝ) : |a - b| ≤ |a| + |b| := by
+  have h1 : a ≤ |a| := by
+    by_cases h : 0 ≤ a
+    · rw [abs_of_nonneg h]
+    · rw [abs_of_nonpos (le_of_not_ge h)]; linarith
+  have h2 : -a ≤ |a| := by
+    by_cases h : 0 ≤ a
+    · rw [abs_of_nonneg h]; linarith
+    · rw [abs_of_nonpos (le_of_not_ge h)]
+  have h3 : b ≤ |b| := by
+    by_cases h : 0 ≤ b
+    · rw [abs_of_nonneg h]
+    · rw [abs_of_nonpos (le_of_not_ge h)]; linarith
+  have h4 : -b ≤ |b| := by
+    by_cases h : 0 ≤ b
+    · rw [abs_of_nonneg h]; linarith
+    · rw [abs_of_nonpos (le_of_not_ge h)]
+  by_cases hab : 0 ≤ a - b
+  · rw [abs_of_nonneg hab]; linarith
+  · rw [abs_of_nonpos (le_of_not_ge hab)]; linarith
+
 private lemma abs_sum_le_sum_abs_finset {ι : Type*} [DecidableEq ι] (s : Finset ι) (f : ι → ℝ) :
     |∑ i ∈ s, f i| ≤ ∑ i ∈ s, |f i| := by
   refine Finset.induction_on s ?_ ?_
   · simp
   · intro a t ha ih
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
-    exact le_trans (abs_add_le_aux (f a) (∑ i ∈ t, f i)) (add_le_add_left ih |f a|)
+    exact le_trans (abs_add_le_aux (f a) (∑ i ∈ t, f i)) (add_le_add (le_refl |f a|) ih)
 
 private lemma eq_zero_of_abs_le_zero {x : ℝ} (hx : |x| ≤ 0) : x = 0 := by
   by_cases h : 0 ≤ x
@@ -80,13 +104,12 @@ private lemma matrix_chord_step_bound {n : Type*} [Fintype n] [DecidableEq n]
 
 -- ---- frozen statements (must match Challenge/ChordNewtonRootEquivalence.lean verbatim)
 
-/-- CN.1 Preconditioner-independent conservation bound: any iterate `z` accepted by the
-exact-residual stopping gate `|F z i| ≤ ε` obeys the identical per-cell mass-balance bound
-and global mass-defect bound `|∑ i, F z i| ≤ |n| * ε`, independent of any stale cached
-preconditioner `M₁` vs `M₂`. -/
-theorem residual_gate_preconditioner_independent {n : Type*} [Fintype n]
+/-- CN.1 Exact-residual gate conservation bound: any iterate `z` accepted by the
+exact-residual stopping gate `|F z i| ≤ ε` obeys the per-cell mass-balance bound
+and global mass-defect bound `|∑ i, F z i| ≤ |n| * ε`, for any `z` regardless of
+which linear solver or cached preconditioner produced it. -/
+theorem residual_gate_conservation_bound {n : Type*} [Fintype n]
     (F storageDiff netFlux source : (n → ℝ) → (n → ℝ)) (z : n → ℝ) (ε : ℝ)
-    (_M₁ _M₂ : n → n → ℝ)
     (h : ResidualGateValid F storageDiff netFlux source z ε) :
     (∀ i, |cellMassDefect storageDiff netFlux source z i| ≤ ε) ∧
     globalMassDefect (F z) ≤ (Fintype.card n : ℝ) * ε := by
@@ -110,6 +133,35 @@ theorem exact_root_zero_mass_defect {n : Type*} [Fintype n]
   refine ⟨fun i => by rw [← h.hBalance z i]; exact hzero i, ?_⟩
   unfold globalMassDefect
   simp [hzero]
+
+/-- CN.2b Two-iterate root-distance bound: under an `l_inf`-coercive residual operator `F`
+with modulus `α > 0`, any two iterates `z₁` (e.g. fresh Newton) and `z₂` (e.g. stale
+chord-Newton) accepted at tolerances `ε₁` and `ε₂` satisfy `|z₁ i - z₂ i| ≤ (ε₁ + ε₂) / α`. -/
+theorem two_iterate_root_distance_bound {n : Type*} (F : (n → ℝ) → (n → ℝ)) (α : ℝ)
+    (h : CoerciveResidualValid F α)
+    (z₁ z₂ : n → ℝ) (ε₁ ε₂ : ℝ)
+    (h₁ : PassesResidualGate F z₁ ε₁) (h₂ : PassesResidualGate F z₂ ε₂) :
+    ∀ i, |z₁ i - z₂ i| ≤ (ε₁ + ε₂) / α := by
+  intro i
+  have hdiff : ∀ j, |F z₁ j - F z₂ j| ≤ ε₁ + ε₂ := fun j =>
+    le_trans (abs_sub_le_aux (F z₁ j) (F z₂ j)) (add_le_add (h₁ j) (h₂ j))
+  have hscaled : α * |z₁ i - z₂ i| ≤ ε₁ + ε₂ := h.hCoercive z₁ z₂ (ε₁ + ε₂) hdiff i
+  exact (le_div_iff₀ h.hAlphaPos).mpr (by rw [mul_comm]; exact hscaled)
+
+/-- CN.2c Exact root uniqueness (fresh-Newton vs chord-Newton equivalence): under an
+`l_inf`-coercive residual operator `F`, any two zero-residual solutions `z₁, z₂`
+coincide identically (`z₁ = z₂`). -/
+theorem exact_root_unique_of_coercive {n : Type*} (F : (n → ℝ) → (n → ℝ)) (α : ℝ)
+    (h : CoerciveResidualValid F α)
+    (z₁ z₂ : n → ℝ)
+    (h₁ : PassesResidualGate F z₁ 0) (h₂ : PassesResidualGate F z₂ 0) :
+    z₁ = z₂ := by
+  funext i
+  have hdist := two_iterate_root_distance_bound F α h z₁ z₂ 0 0 h₁ h₂ i
+  have hzero : (0 + 0 : ℝ) / α = 0 := by simp
+  rw [hzero] at hdist
+  have hdiff : z₁ i - z₂ i = 0 := eq_zero_of_abs_le_zero hdist
+  linarith
 
 /-- CN.3 Geometric error contraction: under `ν (E v) ≤ ρ * ν v` with `0 ≤ ρ < 1`,
 every iterate obeys `ν (e k) ≤ ρ ^ k * ν (e 0)`. -/
@@ -144,7 +196,7 @@ theorem chord_newton_strict_decrease_of_pos {V : Type*} (E : V → V) (ν : V �
   intro k hpos
   rw [h.hStep k]
   have h1 : ν (E (e k)) ≤ ρ * ν (e k) := h.hContract (e k)
-  have h2 : ρ * ν (e k) < 1 * ν (e k) := by nlinarith [h.hRhoLtOne]
+  have h2 : ρ * ν (e k) < 1 * ν (e k) := mul_lt_mul_of_pos_right h.hRhoLtOne hpos
   linarith
 
 /-- CN.6 Concrete matrix `l_inf` contraction: if `‖I - M⁻¹ J‖_∞ ≤ ρ < 1` and
@@ -158,12 +210,16 @@ theorem matrix_chord_iter_bound {n : Type*} [Fintype n] [DecidableEq n]
   induction k with
   | zero =>
     intro i
-    simpa [iterErr] using h0 i
+    show |e0 i| ≤ ρ ^ 0 * B
+    rw [pow_zero, one_mul]
+    exact h0 i
   | succ m ih =>
     intro i
     have hBm : 0 ≤ ρ ^ m * B := mul_nonneg (pow_nonneg h.hRhoNonneg m) hB
     have hstep := matrix_chord_step_bound MInv J ρ h (iterErr MInv J e0 m) (ρ ^ m * B) hBm ih i
     have hrew : ρ * (ρ ^ m * B) = ρ ^ (m + 1) * B := by ring
-    simpa [iterErr, hrew] using hstep
+    show |matVec (errMatrix MInv J) (iterErr MInv J e0 m) i| ≤ ρ ^ (m + 1) * B
+    rw [← hrew]
+    exact hstep
 
 end FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence
