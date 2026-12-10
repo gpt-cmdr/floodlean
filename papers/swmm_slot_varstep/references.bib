@@ -374,8 +374,8 @@
 }
 
 @misc{openswmm_pr244,
-  author       = {{HydroCouple Contributors}},
-  title        = {Fix submerged side-orifice crown-transition discontinuity ({USEPA}\#248) via 0.25*{D\_eff} linear blend (Pull Request \#244)},
+  author       = {{gpt-cmdr}},
+  title        = {Fix submerged side-orifice crown-transition discontinuity ({USEPA}\#248) via 0.25*D\_eff linear blend ({Pull Request} \#244)},
   year         = {2026},
   month        = dec,
   howpublished = {GitHub pull request, \texttt{HydroCouple/openswmm.engine} (contribution merged into OpenSWMM Engine, developed by HydroCouple)},
@@ -384,8 +384,8 @@
 }
 
 @misc{openswmm_pr245,
-  author       = {{HydroCouple Contributors}},
-  title        = {fix(hydraulics): add {SLOT} + {VARIABLE\_STEP} surcharged pressure-step limiter (legacy {C} and v6 {C++}) (Pull Request \#245)},
+  author       = {{gpt-cmdr}},
+  title        = {fix(hydraulics): add {SLOT} + {VARIABLE\_STEP} surcharged pressure-step limiter (legacy {C} and v6 {C++}) ({Pull Request} \#245)},
   year         = {2026},
   month        = dec,
   howpublished = {GitHub pull request, \texttt{HydroCouple/openswmm.engine} (contribution merged into OpenSWMM Engine, developed by HydroCouple)},
@@ -394,8 +394,8 @@
 }
 
 @misc{openswmm_issue249,
-  author       = {{HydroCouple Contributors}},
-  title        = {Follow-up on \#245: \texttt{SEMI\_IMPLICIT} 60 s behavior, pre-existing \texttt{SLOT} $t = 0$ offset, and \texttt{@dickinsonre} step-jump analysis (Issue \#249)},
+  author       = {{gpt-cmdr}},
+  title        = {Follow-up to \#245: Pre-existing {SLOT} t=0 storage accounting (cf.\ \#225), {SLOT SEMI\_IMPLICIT} 60 s \& {EXPLICIT TPA} notes, surcharged weir/culvert switching, and companion Paper 3 / {Lean} 4 proof for review (Issue \#249)},
   year         = {2026},
   month        = dec,
   howpublished = {GitHub Issue Tracker, \texttt{HydroCouple/openswmm.engine} (OpenSWMM Engine, developed by HydroCouple)},
@@ -404,13 +404,13 @@
 }
 
 @misc{openswmm_issue250,
-  author       = {{HydroCouple Contributors}},
-  title        = {{EXPLICIT} {TPA} \texttt{MinRouteStep} (0.5 s) startup spike at $t = 0$ (Issue \#250)},
+  author       = {Buahin, Caleb},
+  title        = {Variable step's first step ({MINIMUM\_STEP}) spikes an initially surcharged {EXTRAN}/{TPA} start in both engines (Issue \#250)},
   year         = {2026},
   month        = dec,
   howpublished = {GitHub Issue Tracker, \texttt{HydroCouple/openswmm.engine} (OpenSWMM Engine, developed by HydroCouple)},
   url          = {https://github.com/HydroCouple/openswmm.engine/issues/250},
-  note         = {Documents Caleb Buahin's (\texttt{@cbuahin}) trace showing the +6.22\% EXPLICIT TPA residual stems from a pre-existing EPA \texttt{MinRouteStep} (0.5 s) startup spike at t = 0 (with \texttt{MINIMUM\_STEP >= 5 s}, \#245 closes EXPLICIT TPA at -0.026\% to -0.039\%), plus \texttt{@dickinsonre}'s step-2 jump note. No DOI.}
+  note         = {Documents Caleb Buahin's (\texttt{@cbuahin}) trace showing the +6.22\% EXPLICIT TPA residual stems from a pre-existing EPA \texttt{MinRouteStep} (0.5 s) startup spike at t = 0 (on the 30 s TPA case tested in \#250, \texttt{MINIMUM\_STEP = 5 s} (-0.039\%) and \texttt{10 s} (-0.026\%) close EXPLICIT TPA), plus \texttt{@dickinsonre}'s step-2 jump note. No DOI.}
 }
 
 @misc{dickinson2026swmmxsect,
