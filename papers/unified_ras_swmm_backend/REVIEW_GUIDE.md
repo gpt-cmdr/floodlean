@@ -4,9 +4,9 @@
 
 **Prepared by:** William M. Katzenmeyer, P.E., C.F.M. (`ORCID: 0009-0009-3288-8204`, CLB Engineering Corporation, `@gpt-cmdr`)
 
-**Status Banner (`MAINTAINER-ATTRIBUTION-HOLD`):** **Journal-grade self-published review draft; strictly held from external journal or preprint (including arXiv) submission pending alignment with the OpenSWMM Engine maintainer (`@cbuahin`) on attribution of `#244`/`#245` engine-side review findings (`MAINTAINER-ATTRIBUTION-HOLD`) and co-author consent.**
+**Status Banner (`MAINTAINER-ATTRIBUTION-HOLD`):** **Review draft circulated for maintainer review; strictly held from external journal or preprint submission (hold off on submitting anywhere, including arXiv, or publishing release PDFs / minting DOIs until alignment with the OpenSWMM Engine maintainer (`@cbuahin`) on attribution of `#244`/`#245` engine-side review findings and co-author consent).**
 
-**What this is.** A journal-grade self-published review draft of a conceptual vision and architecture paper, illustrated by a worked 1D/2D urban coupling example grounded in compiled runs of OpenSWMM Engine, developed by HydroCouple (`HydroCouple/openswmm.engine`, `swmm6_rel @ b0d6bb6e`), on public EPA/OpenSWMM Engine example decks (`L2`). It reports no new Lean proofs and no HEC-RAS GPU speed-up figures. It proposes a research agenda and says, claim by claim, what is public today and what is only proposed. Strictly held from external journal or preprint (including arXiv) submission under `MAINTAINER-ATTRIBUTION-HOLD`. Declining to review, asking for narrower scope, or disagreeing with the framing are all fully acceptable responses. No named person, project, or vendor is assumed to have reviewed, endorsed, or agreed to anything in the draft.
+**What this is.** A review draft circulated for maintainer review of a conceptual vision and architecture paper, illustrated by a worked 1D/2D urban coupling example grounded in compiled runs of OpenSWMM Engine, developed by HydroCouple (`HydroCouple/openswmm.engine`, `swmm6_rel @ b0d6bb6e`), on public EPA/OpenSWMM Engine example decks (`L2`). It reports no new Lean proofs and no HEC-RAS GPU speed-up figures. It proposes a research agenda and says, claim by claim, what is public today and what is only proposed. Strictly held under `MAINTAINER-ATTRIBUTION-HOLD` (hold off on submitting anywhere, including arXiv, or publishing release PDFs / minting DOIs until alignment with `@cbuahin` and co-author consent). Declining to review, asking for narrower scope, or disagreeing with the framing are all fully acceptable responses. No named person, project, or vendor is assumed to have reviewed, endorsed, or agreed to anything in the draft.
 
 | File | Purpose |
 |---|---|
@@ -21,7 +21,7 @@
 
 ## Option A: Human review (about 25 minutes for the key parts)
 
-1. **Read Sections 1.2–1.3 and Table 2 (Section 3.3).** Is the statement of the open gap fair? In particular, check that nothing credits this agenda with something HEC-RAS 6.6+, OpenSWMM v6, a commercial engine, or the academic literature already does.
+1. **Read Sections 1.2–1.3 and Table 2 (Section 3.3).** Is the statement of the open gap fair? In particular, check that nothing credits this agenda with something HEC-RAS 6.6+, OpenSWMM Engine (v6), a commercial engine, or the academic literature already does.
 2. **Read Section 4.4–4.6.** The stiffness lens $\mu$ and the lagged-versus-implicit algebra are elementary and derived in the text, including the secant-versus-tangent distinction for a square-root rating. Is the algebra right? Is the falsification protocol for the C3 hypothesis fair?
 3. **Read Section 5.4–5.5.** Does the "What Lean Does NOT Prove" table state the boundary honestly? Is the `T10` lesson described fairly, including that its cause is a hypothesis?
 4. **Read Section 6.1–6.3.** Do the status table and the four milestone gates match what you see in the public repositories today?
@@ -83,7 +83,7 @@ Notes for the agent:
 
 ## Known limitations of this draft
 
-- No new Lean proofs and no HEC-RAS GPU speed-up numbers; GPU and IMEX results are deliberately withheld pending wide HEC-RAS CPU parity. Section 4.5.1's worked example is a focused compiled `L2` illustration on public EPA/OpenSWMM decks (`openswmm.engine @ b0d6bb6e`), not a comprehensive engine benchmark.
+- No new Lean proofs and no HEC-RAS GPU speed-up numbers; GPU and IMEX results are deliberately withheld pending wide HEC-RAS CPU parity. Section 4.5.1's worked example is a focused compiled `L2` illustration on public EPA/OpenSWMM Engine decks (`openswmm.engine @ b0d6bb6e`), not a comprehensive engine benchmark.
 - Paywalled coupling papers were characterized from abstracts or titles only. Vendor and README statements are the sources' own claims.
 - The compiled-engine evidence in the cited SWMM drafts is author-reported and not yet independently replayed.
 - The culvert Jacobian observations are hypotheses from source reading, not compiled reproductions.
