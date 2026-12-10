@@ -1,0 +1,181 @@
+[meta] host=github-actions-ubuntu-24.04 job=48594415568 cpus=4
+[meta] commit=d89c7c09fd48f675785abab6fcacd8de1f622185 source=git-archive archive_sha256=ea3eca9935dd65687508a3a06396d6347aea6a693bd573e43d33eec00306658b
+[env] Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+[env] bubblewrap 0.9.0
+[check] clean-room tier-a bubblewrap probe passed
+
+== 1/7 toolchain pin
+
+== 1b/7 frozen files (Spec, Challenge, headline list) match spec/SHA256SUMS.txt
+[warn] lean-toolchain is pinned but not listed in spec/SHA256SUMS.txt (add it at the next re-freeze)
+[warn] lake-manifest.json is pinned but not listed in spec/SHA256SUMS.txt (add it at the next re-freeze)
+DOMAIN=domains/faer_direct_accel
+FORMAL_TREE_SHA256=117d5feb25b728ac977db64bc3eb67027d7fccf2328a61e68aef392bc4440935
+COMPARATOR_THEOREMS_SHA256=317292cc44b0bdce7c03691c06ebad916f890532b0014afa5a9509d4a77ee0fe
+COMPARATOR_THEOREMS=FloodLeanFaerDirectAccel.SymmetricEquilibration.invSqrtDiag_valid FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_isSymmetric FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_unit_diag FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_offDiag_nonpos FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_quadForm_pos_iff FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_isStrictPosDef_iff FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_linear_system_iff FloodLeanFaerDirectAccel.SymmetricEquilibration.mMatrix_equilibration_invariants FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.residual_gate_conservation_bound FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.exact_root_zero_mass_defect FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.two_iterate_root_distance_bound FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.exact_root_unique_of_coercive FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_geometric_bound FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_monotone_nonincreasing FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_strict_decrease_of_pos FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.matrix_chord_iter_bound FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_ops_commute_at FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_ops_commute FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_footprints_symm FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.composeOps_disjoint_left FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.execOps_swap_adjacent
+GATE_SH_VERSION=3
+
+== 2/7 banned constructs (fast fail, before any build)
+Solution.lean: declaration-free import root over FloodLeanFaerDirectAccel (covered by steps 5 and 6)
+
+== 3/7 every headline theorem is frozen in comparator.json
+
+== 4/7 build, warnings are errors
+info: mathlib: materializing new dependency
+info: mathlib: fetching revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842' from https://github.com/leanprover-community/mathlib4
+info: mathlib: checking out revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842'
+info: plausible: materializing new dependency
+info: plausible: fetching revision '054b228ce0ac61d767c6e71ba73a24728f191b72' from https://github.com/leanprover-community/plausible
+info: plausible: checking out revision '054b228ce0ac61d767c6e71ba73a24728f191b72'
+info: LeanSearchClient: materializing new dependency
+info: LeanSearchClient: fetching revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9' from https://github.com/leanprover-community/LeanSearchClient
+info: LeanSearchClient: checking out revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9'
+info: importGraph: materializing new dependency
+info: importGraph: fetching revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0' from https://github.com/leanprover-community/import-graph
+info: importGraph: checking out revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0'
+info: proofwidgets: materializing new dependency
+info: proofwidgets: fetching revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203' from https://github.com/leanprover-community/ProofWidgets4
+info: proofwidgets: checking out revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203'
+info: aesop: materializing new dependency
+info: aesop: fetching revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a' from https://github.com/leanprover-community/aesop
+info: aesop: checking out revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a'
+info: Qq: materializing new dependency
+info: Qq: fetching revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b' from https://github.com/leanprover-community/quote4
+info: Qq: checking out revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b'
+info: batteries: materializing new dependency
+info: batteries: fetching revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458' from https://github.com/leanprover-community/batteries
+info: batteries: checking out revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458'
+info: Cli: materializing new dependency
+info: Cli: fetching revision '50810f72af7618bee62fe9800dc26e806c188703' from https://github.com/leanprover/lean4-cli
+info: Cli: checking out revision '50810f72af7618bee62fe9800dc26e806c188703'
+✔ [5/62] Built Cache.Cli (285ms)
+✔ [7/62] Built Cache.Lean (358ms)
+✔ [9/62] Built Cache.Cli:c.o (211ms)
+✔ [10/62] Built Cache.Env (353ms)
+✔ [12/62] Built Cache.Lean:c.o (170ms)
+✔ [13/62] Built Cache.Env:c.o (153ms)
+✔ [14/62] Built Cache.Infra (297ms)
+✔ [16/62] Built Cache.Infra:c.o (162ms)
+✔ [17/62] Built Batteries.Tactic.OpenPrivate (848ms)
+✔ [19/62] Built Cache.Location (402ms)
+✔ [21/62] Built Cache.Location:c.o (229ms)
+✔ [22/62] Built Batteries.Tactic.OpenPrivate:c.o (904ms)
+✔ [23/62] Built Cache.IO (1.1s)
+✔ [25/62] Built Cache.Hashing (434ms)
+✔ [27/62] Built Cache.Hashing:c.o (566ms)
+✔ [28/62] Built Cache.IO:c.o (1.4s)
+✔ [29/62] Built Cache.Requests (1.5s)
+✔ [31/62] Built Cache.Marker (268ms)
+✔ [33/62] Built Cache.Marker:c.o (182ms)
+✔ [34/62] Built Cache.Upload.Curl (502ms)
+✔ [36/62] Built Cache.Upload.Rclone (670ms)
+✔ [38/62] Built Cache.Query (572ms)
+✔ [40/62] Built Cache.Upload.Curl:c.o (264ms)
+✔ [41/62] Built Cache.Upload.Rclone:c.o (277ms)
+✔ [42/62] Built Cache.Upload.Azure (426ms)
+✔ [44/62] Built Cache.Upload.S3 (558ms)
+✔ [46/62] Built Cache.Query:c.o (314ms)
+✔ [47/62] Built Cache.Upload.Azure:c.o (125ms)
+✔ [48/62] Built Cache.Upload.S3:c.o (304ms)
+✔ [49/62] Built Cache.Warning (606ms)
+✔ [51/62] Built Cache.Upload.Defs (431ms)
+✔ [53/62] Built Cache.Upload.Defs:c.o (150ms)
+✔ [54/62] Built Cache.Warning:c.o (298ms)
+✔ [55/62] Built Cache.Upload (309ms)
+✔ [57/62] Built Cache.Upload:c.o (102ms)
+✔ [58/62] Built Cache.Requests:c.o (2.8s)
+✔ [59/62] Built Cache.Main (676ms)
+✔ [61/62] Built Cache.Main:c.o (634ms)
+✔ [62/62] Built cache:exe (564ms)
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+Attempting to download 9117 file(s) from leanprover-community/mathlib4 cache at https://cache.mathlib.org/mathlib4-master
+Downloaded: 5 file(s) [attempted 5/9117 = 0%, 31 KB/s]Downloaded: 141 file(s) [attempted 141/9117 = 1%, 988 KB/s]Downloaded: 239 file(s) [attempted 239/9117 = 2%, 257 KB/s]Downloaded: 330 file(s) [attempted 330/9117 = 3%, 1663 KB/s]Downloaded: 443 file(s) [attempted 443/9117 = 4%, 494 KB/s]Downloaded: 613 file(s) [attempted 613/9117 = 6%, 781 KB/s]Downloaded: 770 file(s) [attempted 770/9117 = 8%, 1069 KB/s]Downloaded: 916 file(s) [attempted 916/9117 = 10%, 1966 KB/s]Downloaded: 1060 file(s) [attempted 1060/9117 = 11%, 4715 KB/s]Downloaded: 1177 file(s) [attempted 1177/9117 = 12%, 251 KB/s]Downloaded: 1341 file(s) [attempted 1341/9117 = 14%, 222 KB/s]Downloaded: 1499 file(s) [attempted 1499/9117 = 16%, 1030 KB/s]Downloaded: 1600 file(s) [attempted 1600/9117 = 17%, 108 KB/s]Downloaded: 1738 file(s) [attempted 1738/9117 = 19%, 244 KB/s]Downloaded: 1866 file(s) [attempted 1866/9117 = 20%, 1733 KB/s]Downloaded: 1984 file(s) [attempted 1984/9117 = 21%, 1195 KB/s]Downloaded: 2085 file(s) [attempted 2085/9117 = 22%, 541 KB/s]Downloaded: 2173 file(s) [attempted 2173/9117 = 23%, 308 KB/s]Downloaded: 2281 file(s) [attempted 2281/9117 = 25%, 385 KB/s]Downloaded: 2386 file(s) [attempted 2386/9117 = 26%, 661 KB/s]Downloaded: 2482 file(s) [attempted 2482/9117 = 27%, 732 KB/s]Downloaded: 2579 file(s) [attempted 2579/9117 = 28%, 518 KB/s]Downloaded: 2680 file(s) [attempted 2680/9117 = 29%, 188 KB/s]Downloaded: 2766 file(s) [attempted 2766/9117 = 30%, 1959 KB/s]Downloaded: 2840 file(s) [attempted 2840/9117 = 31%, 1496 KB/s]Downloaded: 2890 file(s) [attempted 2890/9117 = 31%, 162 KB/s]Downloaded: 3002 file(s) [attempted 3002/9117 = 32%, 103 KB/s]Downloaded: 3107 file(s) [attempted 3107/9117 = 34%, 448 KB/s]Downloaded: 3166 file(s) [attempted 3166/9117 = 34%, 86 KB/s]Downloaded: 3272 file(s) [attempted 3272/9117 = 35%, 578 KB/s]Downloaded: 3375 file(s) [attempted 3375/9117 = 37%, 1504 KB/s]Downloaded: 3492 file(s) [attempted 3492/9117 = 38%, 3300 KB/s]Downloaded: 3590 file(s) [attempted 3590/9117 = 39%, 3366 KB/s]Downloaded: 3671 file(s) [attempted 3671/9117 = 40%, 1140 KB/s]Downloaded: 3752 file(s) [attempted 3752/9117 = 41%, 724 KB/s]Downloaded: 3852 file(s) [attempted 3852/9117 = 42%, 432 KB/s]Downloaded: 3941 file(s) [attempted 3941/9117 = 43%, 76 KB/s]Downloaded: 4028 file(s) [attempted 4028/9117 = 44%, 1083 KB/s]Downloaded: 4094 file(s) [attempted 4094/9117 = 44%, 585 KB/s]Downloaded: 4161 file(s) [attempted 4161/9117 = 45%, 2020 KB/s]Downloaded: 4247 file(s) [attempted 4247/9117 = 46%, 849 KB/s]Downloaded: 4355 file(s) [attempted 4355/9117 = 47%, 289 KB/s]Downloaded: 4414 file(s) [attempted 4414/9117 = 48%, 1623 KB/s]Downloaded: 4527 file(s) [attempted 4527/9117 = 49%, 588 KB/s]Downloaded: 4615 file(s) [attempted 4615/9117 = 50%, 543 KB/s]Downloaded: 4715 file(s) [attempted 4715/9117 = 51%, 3238 KB/s]Downloaded: 4835 file(s) [attempted 4835/9117 = 53%, 1378 KB/s]Downloaded: 4942 file(s) [attempted 4942/9117 = 54%, 1353 KB/s]Downloaded: 5036 file(s) [attempted 5036/9117 = 55%, 1625 KB/s]Downloaded: 5126 file(s) [attempted 5126/9117 = 56%, 514 KB/s]Downloaded: 5205 file(s) [attempted 5205/9117 = 57%, 1806 KB/s]Downloaded: 5271 file(s) [attempted 5271/9117 = 57%, 2234 KB/s]Downloaded: 5346 file(s) [attempted 5346/9117 = 58%, 41 KB/s]Downloaded: 5394 file(s) [attempted 5394/9117 = 59%, 41 KB/s]Downloaded: 5473 file(s) [attempted 5473/9117 = 60%, 99 KB/s]Downloaded: 5585 file(s) [attempted 5585/9117 = 61%, 1520 KB/s]Downloaded: 5659 file(s) [attempted 5659/9117 = 62%, 3930 KB/s]Downloaded: 5793 file(s) [attempted 5793/9117 = 63%, 1304 KB/s]Downloaded: 5927 file(s) [attempted 5927/9117 = 65%, 2575 KB/s]Downloaded: 6093 file(s) [attempted 6093/9117 = 66%, 894 KB/s]Downloaded: 6230 file(s) [attempted 6230/9117 = 68%, 313 KB/s]Downloaded: 6395 file(s) [attempted 6395/9117 = 70%, 1787 KB/s]Downloaded: 6553 file(s) [attempted 6553/9117 = 71%, 1309 KB/s]Downloaded: 6660 file(s) [attempted 6660/9117 = 73%, 126 KB/s]Downloaded: 6751 file(s) [attempted 6751/9117 = 74%, 74 KB/s]Downloaded: 6921 file(s) [attempted 6921/9117 = 75%, 1391 KB/s]Downloaded: 7038 file(s) [attempted 7038/9117 = 77%, 1115 KB/s]Downloaded: 7148 file(s) [attempted 7148/9117 = 78%, 3685 KB/s]Downloaded: 7225 file(s) [attempted 7225/9117 = 79%, 573 KB/s]Downloaded: 7310 file(s) [attempted 7310/9117 = 80%, 225 KB/s]Downloaded: 7408 file(s) [attempted 7408/9117 = 81%, 346 KB/s]Downloaded: 7497 file(s) [attempted 7497/9117 = 82%, 695 KB/s]Downloaded: 7597 file(s) [attempted 7597/9117 = 83%, 204 KB/s]Downloaded: 7688 file(s) [attempted 7688/9117 = 84%, 314 KB/s]Downloaded: 7845 file(s) [attempted 7845/9117 = 86%, 622 KB/s]Downloaded: 7960 file(s) [attempted 7960/9117 = 87%, 1797 KB/s]Downloaded: 8106 file(s) [attempted 8106/9117 = 88%, 3334 KB/s]Downloaded: 8245 file(s) [attempted 8245/9117 = 90%, 988 KB/s]Downloaded: 8376 file(s) [attempted 8376/9117 = 91%, 3067 KB/s]Downloaded: 8502 file(s) [attempted 8502/9117 = 93%, 2987 KB/s]Downloaded: 8620 file(s) [attempted 8620/9117 = 94%, 2490 KB/s]Downloaded: 8762 file(s) [attempted 8762/9117 = 96%, 630 KB/s]Downloaded: 8906 file(s) [attempted 8906/9117 = 97%, 352 KB/s]Downloaded: 9071 file(s) [attempted 9071/9117 = 99%, 407 KB/s]Downloaded: 9117 file(s) [attempted 9117/9117 = 100%, 407 KB/s]
+Still decompressing downloaded files...
+Decompressed 9117 file(s)
+Already decompressed 9117 file(s)
+✔ [1785/2225] Built FloodLeanFaerDirectAccel.Spec.SubtreeDisjointCommutativity (378ms)
+✔ [3579/3981] Built FloodLeanFaerDirectAccel.Proof.SubtreeDisjointCommutativity (290ms)
+✔ [4637/5511] Built FloodLeanFaerDirectAccel.Witness.SubtreeDisjointCommutativity (252ms)
+✔ [6546/6558] Built FloodLeanFaerDirectAccel.Spec.SymmetricEquilibration (1.5s)
+✔ [6548/6558] Built FloodLeanFaerDirectAccel.Spec.ChordNewtonRootEquivalence (1.5s)
+✔ [6550/6558] Built FloodLeanFaerDirectAccel.Proof.SymmetricEquilibration (1.6s)
+✔ [6552/6558] Built FloodLeanFaerDirectAccel.Proof.ChordNewtonRootEquivalence (1.8s)
+✔ [6554/6558] Built FloodLeanFaerDirectAccel.Witness.SymmetricEquilibration (1.6s)
+✔ [6556/6558] Built FloodLeanFaerDirectAccel.Witness.ChordNewtonRootEquivalence (2.2s)
+Build completed successfully (6558 jobs).
+
+== 5/7 axiom allowlist + non-vacuity witnesses
+audited 212 declarations in FloodLeanFaerDirectAccel, 20 headline theorems, 0 failures
+
+== 6/7 kernel replay of project .olean files
+replayed 9 modules
+
+== 7/7 frozen statements (lake comparator)
+[sandbox] mode=bubblewrap bwrap=/usr/bin/bwrap rebuilt=1
+Resolving dependencies
+Building Challenge
+✔ [6540/6554] Built FloodLeanFaerDirectAccel.Spec.SubtreeDisjointCommutativity (312ms)
+⚠ [6542/6554] Built Challenge.SubtreeDisjointCommutativity (273ms)
+warning: Challenge/SubtreeDisjointCommutativity.lean:16:8: declaration uses `sorry`
+warning: Challenge/SubtreeDisjointCommutativity.lean:22:8: declaration uses `sorry`
+warning: Challenge/SubtreeDisjointCommutativity.lean:27:8: declaration uses `sorry`
+warning: Challenge/SubtreeDisjointCommutativity.lean:33:8: declaration uses `sorry`
+warning: Challenge/SubtreeDisjointCommutativity.lean:39:8: declaration uses `sorry`
+✔ [6544/6554] Built FloodLeanFaerDirectAccel.Spec.ChordNewtonRootEquivalence (1.4s)
+✔ [6546/6554] Built FloodLeanFaerDirectAccel.Spec.SymmetricEquilibration (1.5s)
+⚠ [6548/6554] Built Challenge.ChordNewtonRootEquivalence (1.3s)
+warning: Challenge/ChordNewtonRootEquivalence.lean:16:8: declaration uses `sorry`
+warning: Challenge/ChordNewtonRootEquivalence.lean:24:8: declaration uses `sorry`
+warning: Challenge/ChordNewtonRootEquivalence.lean:33:8: declaration uses `sorry`
+warning: Challenge/ChordNewtonRootEquivalence.lean:42:8: declaration uses `sorry`
+warning: Challenge/ChordNewtonRootEquivalence.lean:50:8: declaration uses `sorry`
+warning: Challenge/ChordNewtonRootEquivalence.lean:55:8: declaration uses `sorry`
+warning: Challenge/ChordNewtonRootEquivalence.lean:60:8: declaration uses `sorry`
+warning: Challenge/ChordNewtonRootEquivalence.lean:67:8: declaration uses `sorry`
+⚠ [6550/6554] Built Challenge.SymmetricEquilibration (1.3s)
+warning: Challenge/SymmetricEquilibration.lean:14:8: declaration uses `sorry`
+warning: Challenge/SymmetricEquilibration.lean:19:8: declaration uses `sorry`
+warning: Challenge/SymmetricEquilibration.lean:25:8: declaration uses `sorry`
+warning: Challenge/SymmetricEquilibration.lean:31:8: declaration uses `sorry`
+warning: Challenge/SymmetricEquilibration.lean:37:8: declaration uses `sorry`
+warning: Challenge/SymmetricEquilibration.lean:42:8: declaration uses `sorry`
+warning: Challenge/SymmetricEquilibration.lean:47:8: declaration uses `sorry`
+warning: Challenge/SymmetricEquilibration.lean:54:8: declaration uses `sorry`
+✔ [6552/6554] Built Challenge (1.3s)
+Build completed successfully (6554 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanFaerDirectAccel.SymmetricEquilibration.invSqrtDiag_valid, FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_isSymmetric, FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_unit_diag, FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_offDiag_nonpos, FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_quadForm_pos_iff, FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_isStrictPosDef_iff, FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_linear_system_iff, FloodLeanFaerDirectAccel.SymmetricEquilibration.mMatrix_equilibration_invariants, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.residual_gate_conservation_bound, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.exact_root_zero_mass_defect, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.two_iterate_root_distance_bound, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.exact_root_unique_of_coercive, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_geometric_bound, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_monotone_nonincreasing, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_strict_decrease_of_pos, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.matrix_chord_iter_bound, FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_ops_commute_at, FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_ops_commute, FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_footprints_symm, FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.composeOps_disjoint_left, FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.execOps_swap_adjacent, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+✔ [6546/6560] Built FloodLeanFaerDirectAccel.Proof.SubtreeDisjointCommutativity (307ms)
+✔ [6548/6560] Built FloodLeanFaerDirectAccel.Witness.SubtreeDisjointCommutativity (301ms)
+✔ [6550/6560] Built FloodLeanFaerDirectAccel.Proof.SymmetricEquilibration (1.6s)
+✔ [6552/6560] Built FloodLeanFaerDirectAccel.Proof.ChordNewtonRootEquivalence (1.8s)
+✔ [6554/6560] Built FloodLeanFaerDirectAccel.Witness.SymmetricEquilibration (1.5s)
+✔ [6556/6560] Built FloodLeanFaerDirectAccel.Witness.ChordNewtonRootEquivalence (2.1s)
+✔ [6558/6560] Built Solution (1.2s)
+Build completed successfully (6560 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanFaerDirectAccel.SymmetricEquilibration.invSqrtDiag_valid, FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_isSymmetric, FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_unit_diag, FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_offDiag_nonpos, FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_quadForm_pos_iff, FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_isStrictPosDef_iff, FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_linear_system_iff, FloodLeanFaerDirectAccel.SymmetricEquilibration.mMatrix_equilibration_invariants, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.residual_gate_conservation_bound, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.exact_root_zero_mass_defect, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.two_iterate_root_distance_bound, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.exact_root_unique_of_coercive, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_geometric_bound, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_monotone_nonincreasing, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_strict_decrease_of_pos, FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.matrix_chord_iter_bound, FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_ops_commute_at, FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_ops_commute, FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_footprints_symm, FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.composeOps_disjoint_left, FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.execOps_swap_adjacent, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 12108 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+con-leche: accepted 12107 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+con-ron: accepted 12107 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+FORMAL_TREE_SHA256_FINAL=117d5feb25b728ac977db64bc3eb67027d7fccf2328a61e68aef392bc4440935
+
+GATE PASS
+[timing] host=github-actions-ubuntu-24.04 total_ms=193796 exit_code=0

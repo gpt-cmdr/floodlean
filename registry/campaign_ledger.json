@@ -18,10 +18,10 @@
         {"id": "T12", "hypothesis": "Side-orifice crown-transition blend is continuous and monotone; fix contributed upstream.", "outcome": "PASS", "evidence": "13 frozen L1 theorems in domains/swmm; upstream fix merged in HydroCouple/openswmm.engine#244 (merge commit 6113691f)."},
         {"id": "T13", "hypothesis": "SLOT + VARIABLE_STEP surcharged timestep bypass is real and a two-branch limiter bounds it; fix contributed upstream.", "outcome": "PASS", "evidence": "16 frozen L1 theorems in domains/swmm; upstream fix merged in HydroCouple/openswmm.engine#245 (merge commit b0d6bb6e)."},
         {"id": "T13-L2", "hypothesis": "T13 carries an L2 claim about the merged limiter.", "outcome": "CORRECTED", "evidence": "The frozen spec models the pre-review limiter; the merged limiter uses a different budget and skips storage nodes. Label scoped to L1 in this pass (DF-B2); follow-up T13b re-freezes the spec against the merged code."},
-        {"id": "tier-a-push-runs", "hypothesis": "Every non-PR Tier A run of verify-domain.yml passed.", "outcome": "FAIL", "evidence": "Of three non-PR Tier A runs, two passed and one failed (run 48291905998). Runs on pull_request events do not attest, so no SLSA attestation exists yet for the v2.2 tree."}
+        {"id": "tier-a-push-runs", "hypothesis": "Every non-PR Tier A run of verify-domain.yml passed.", "outcome": "FAIL", "evidence": "Across six non-PR main push runs of verify-domain.yml, five passed (48227602088, 48363088023, 48573271890, 48589921937, 48594415568) and one failed (48291905998). Post-merge GATE_SH_VERSION=3 push runs 48589921937 and 48594415568 produced SLSA attestations 79355575 (swmm), 79357419 (benchmark1d2d), and 79366055 (faer_direct_accel), with receipts committed under registry/certificates/."}
       ],
       "first_unjustified_step": "Whether the merged #245 budget sits under any proved stability threshold is unknown until T13b is stated and proved.",
-      "evidence": ["domains/swmm/README.md", "registry/items/thm-swmm-t12-side-orifice.json", "registry/items/thm-swmm-t13-slot-varstep.json"],
+      "evidence": ["domains/swmm/README.md", "registry/items/thm-swmm-t12-side-orifice.json", "registry/items/thm-swmm-t13-slot-varstep.json", "registry/certificates/20261210T162104Z-81d92580.json"],
       "external": ["https://github.com/HydroCouple/openswmm.engine/pull/244", "https://github.com/HydroCouple/openswmm.engine/pull/245"]
     },
     {
@@ -34,28 +34,29 @@
       "target": "domains/benchmark1d2d (FloodLeanBenchmark1d2d)",
       "denominators": {"candidates": 3, "pass": 2, "confirmed": 1},
       "records": [
-        {"id": "13-cases", "hypothesis": "Each of the 13 cases' exact reference solutions satisfies its governing equations as stated.", "outcome": "PASS", "evidence": "63 frozen L1 theorems; Tier A verify-domain.yml green on a pull_request run (48382091473), which does not attest."},
+        {"id": "13-cases", "hypothesis": "Each of the 13 cases' exact reference solutions satisfies its governing equations as stated.", "outcome": "PASS", "evidence": "63 frozen L1 theorems (46 witness-audited headlines); post-merge Tier A push run 48589921937 passed GATE_SH_VERSION=3 (bubblewrap --paranoid, 6 checks) with SLSA attestation 79357419 and receipt committed in registry/certificates/20261210T162438Z-75dd4937.json."},
         {"id": "thacker-v1", "hypothesis": "The 2D Thacker v1 reference conserves mass.", "outcome": "CONFIRMED", "evidence": "Refuted formally: thackerV1_mass_fails proves the v1 reference violates mass conservation while satisfying momentum."},
         {"id": "cross-family-review", "hypothesis": "A fresh-context cross-family referee accepts the pack in round 1.", "outcome": "PASS", "evidence": "Round-1 ACCEPT with 0 blockers and 0 majors; one workflow fix (hardcoded domain) and one README nit applied."}
       ],
       "notes": "The CONFIRMED record is a confirmed negative result about the v1 reference, not about any solver.",
-      "evidence": ["domains/benchmark1d2d/README.md", "domains/benchmark1d2d/comparator.json"]
+      "evidence": ["domains/benchmark1d2d/README.md", "domains/benchmark1d2d/comparator.json", "registry/certificates/20261210T162438Z-75dd4937.json"]
     },
     {
       "id": "faer-direct-accel-l1-pack",
-      "title": "domains/faer_direct_accel: staged sparse direct-solver acceleration pack (21 frozen L1 theorems)",
+      "title": "domains/faer_direct_accel: sparse direct-solver acceleration pack (21 frozen L1 theorems)",
       "lane": "track2",
-      "status": "staged",
+      "status": "merged",
       "date": "2026-12-10",
       "visibility": "public",
-      "target": "domains/faer_direct_accel (staged branch, not in this tree)",
-      "denominators": {"candidates": 3, "open": 1, "fixed": 1, "pass": 1},
+      "target": "domains/faer_direct_accel (FloodLeanFaerDirectAccel, merged on main @ d89c7c0)",
+      "denominators": {"candidates": 3, "pass": 2, "fixed": 1},
       "records": [
-        {"id": "tier-a-compile", "hypothesis": "The 21 frozen theorems compile and pass the paranoid gate.", "outcome": "OPEN", "evidence": "UNCOMPILED-LOCAL: no Lean build has run yet; Tier A CI is the required test. Two fix rounds allowed before it is cited only as HYPOTHESIS."},
+        {"id": "tier-a-compile", "hypothesis": "The 21 frozen theorems compile and pass the paranoid gate.", "outcome": "PASS", "evidence": "Merged to main in PR #7 (d89c7c0); post-merge Tier A push run 48594415568 passed GATE_SH_VERSION=3 (bubblewrap --paranoid, 6 checks, --wfail) with SLSA attestation 79366055 and receipt committed in registry/certificates/20261210T163908Z-117d5feb.json (20 witness-audited headlines)."},
         {"id": "static-review", "hypothesis": "The pack compiles as written.", "outcome": "FIXED", "evidence": "Round-1 referee caught 4 Lean v4.36.0 compile blockers by reading (REVISE-BEFORE-CI); round 2 found one more, fixed before a conditional ACCEPT-FOR-TIER-A-CI."},
-        {"id": "l2-probes", "hypothesis": "The paired L2 probes agree with the frozen model.", "outcome": "PASS", "evidence": "10 of 10 Python L2 probes pass. Real solver plans were not replayed, so no end-to-end claim is made."}
+        {"id": "l2-probes", "hypothesis": "The paired model-level L2 prototype probes agree with the frozen model.", "outcome": "PASS", "evidence": "10 of 10 Python/numpy model-level L2 prototype probes pass locally. These probe the mathematical models rather than the compiled Rust solver binary, so no compiled-engine L2 or end-to-end claim is made."}
       ],
-      "first_unjustified_step": "The pack has never been compiled; every L1 claim is a HYPOTHESIS until Tier A CI is green."
+      "first_unjustified_step": "The Python/numpy prototype probes do not exercise the compiled Rust solver binary; compiled-Rust L2 parity and real HEC-RAS plan replays remain unverified.",
+      "evidence": ["domains/faer_direct_accel/README.md", "domains/faer_direct_accel/comparator.json", "registry/certificates/20261210T163908Z-117d5feb.json"]
     },
     {
       "id": "faer-sprint1",
@@ -67,11 +68,11 @@
       "target": "gpt-cmdr/ras-commander-fast-unsteady (2D diffusion-wave sparse direct path)",
       "denominators": {"candidates": 5, "refuted": 2, "corrected": 2, "fail": 1},
       "records": [
-        {"id": "F1", "hypothesis": "Inner-sweep Chord-Newton cuts factorizations enough to give 2.2x-2.8x.", "outcome": "REFUTED", "evidence": "Literal rule 2-cycled and failed to converge at 20 of 20 iterations; guarded rule cut factorizations by at most 16% (22% more on wetting fronts) and ran 0.73x-1.07x in wall time, i.e. slower or flat."},
-        {"id": "F2", "hypothesis": "overflow-checks = false on the faer-fast profile gives a consistent speedup.", "outcome": "REFUTED", "evidence": "Bit-identical output, but median ratios scattered 0.91x-1.26x; failed the >= 1.10x kill gate; not committed."},
-        {"id": "F3", "hypothesis": "The O(nnz) pattern compare is a major bottleneck.", "outcome": "CORRECTED", "evidence": "Real but negligible: about 0.06%-0.2% of the AMD refactor time."},
+        {"id": "F1", "hypothesis": "Inner-sweep Chord-Newton cuts factorizations enough to give 2.2x-2.8x.", "outcome": "REFUTED", "evidence": "Literal rule 2-cycled and failed to converge at 20 of 20 iterations; guarded rule cut factorizations by at most 16% (22% more on wetting fronts), inflated solves 1.32x-1.60x at rho=0.35, and ran 0.73x-1.07x in median wall time, i.e. slower or flat."},
+        {"id": "F2", "hypothesis": "overflow-checks = false on the faer-fast profile gives a consistent speedup.", "outcome": "REFUTED", "evidence": "Bit-identical output, but median ratios scattered 0.91x-1.26x (~1.0x at >= 250k); failed the >= 1.10x kill gate; not committed."},
+        {"id": "F3", "hypothesis": "The O(nnz) pattern compare is a major bottleneck.", "outcome": "CORRECTED", "evidence": "Real but negligible: 0.012 ms at 10k and 2.19 ms at 500k (about 0.06%-0.2% of AMD refactor time)."},
         {"id": "F4", "hypothesis": "Unconditional nested-dissection ordering above 30k unknowns is strictly better.", "outcome": "CORRECTED", "evidence": "ND symbolic analysis costs 4.1x-8.3x AMD's, so re-analysed wet sets need an AMD exception."},
-        {"id": "sprint-gate", "hypothesis": "Sprint 1 meets the >= 4x / 8x speedup gate.", "outcome": "FAIL", "evidence": "Gate not met: 1.47x / 1.64x, all of it from the ordering change alone."}
+        {"id": "sprint-gate", "hypothesis": "Sprint 1 meets the >= 4x / 8x speedup gate.", "outcome": "FAIL", "evidence": "Gate not met: 1.47x at 99,856 rows and 1.64x at 499,849 rows (1.98x at 250k), all from Ordering::Auto alone."}
       ],
       "private_aggregate": {"count": 8, "label": "Further Filter-1 DROP decisions from a private synthesis (Tensor-Core SpMV, matrix-free AMG, whole-engine autodiff, unguarded df64, AMR, duplicate upstream PR, unscaled f32 / pre-aggregation Jacobi, surrogate/leaderboard framings); non-reproducible from public artifacts"},
       "notes": "Ratios come from the Sprint 1 benchmark report, which is not yet published; treat them as non-reproducible from this repository until it is."
@@ -80,25 +81,25 @@
       "id": "floodlean-self-dogfood-2026-12-10",
       "title": "FloodLean run through its own v2.2 lenses (Stage 0 self-dogfooding and Phase A hardening)",
       "lane": "core",
-      "status": "in-progress",
+      "status": "completed",
       "date": "2026-12-10",
       "visibility": "public",
       "target": "gpt-cmdr/floodlean (this repository)",
       "denominators": {"candidates": 11, "fixed": 10, "open": 1},
       "records": [
-        {"id": "DF-B1", "hypothesis": "The cross-domain DOMAIN= guard fires on sandboxed and Tier A logs.", "outcome": "FIXED", "evidence": "It never fired: runners passed an absolute path, so the parsed domain was None. gate.sh v3 prints the canonical domains/<name>; runners pass a relative path; registry_lib normalises legacy paths and errors on unparseable ones."},
+        {"id": "DF-B1", "hypothesis": "The cross-domain DOMAIN= guard fires on sandboxed and Tier A logs.", "outcome": "FIXED", "evidence": "It never fired: runners passed an absolute path, so the parsed domain was None. gate.sh v3 prints the canonical domains/<name>; runners pass a relative path; registry_lib normalises legacy paths and errors on unparseable ones. Confirmed live in runs 48589921937 and 48594415568."},
         {"id": "DF-B2", "hypothesis": "Public T13 labels match the merged upstream limiter.", "outcome": "FIXED", "evidence": "They did not. T13 is now labelled L1 only in three public files, with a qualitative disclosure and follow-up T13b."},
-        {"id": "DF-B3", "hypothesis": "v2.2 guardrails are mechanically enforced.", "outcome": "FIXED", "evidence": "They were opt-in. pre_pr_check gains --min-receipt-schema, --require-c8, an R-E C8 rule, and a Lean header linter with a named legacy waiver. The linter proves presence, never completeness."},
+        {"id": "DF-B3", "hypothesis": "v2.2 guardrails are mechanically enforced.", "outcome": "FIXED", "evidence": "They were opt-in. pre_pr_check gains --min-receipt-schema, --require-c8, an R-E C8 rule, and a Lean header linter with a named legacy waiver (92 of 113 theorems waived). The linter proves presence, never completeness."},
         {"id": "DF-M1", "hypothesis": "The gate covers Solution.lean and parses comparator.json strictly.", "outcome": "FIXED", "evidence": "gate.sh v3: strict JSON parse, Solution.lean must be a declaration-free import root, manifest packages pinned, comparator.json and headline list must be frozen. Toolchain files not in legacy SHA256SUMS.txt warn rather than fail."},
         {"id": "DF-M1-vacuity", "hypothesis": "AxiomAudit catches a contradictory hypothesis outside the bundle.", "outcome": "OPEN", "evidence": "Not closed: joint inhabitation of a full hypothesis telescope is not checked. Declared as a limit of the gate."},
-        {"id": "DF-M2", "hypothesis": "Tier A workflow receipts validate as registry certificates.", "outcome": "FIXED", "evidence": "They did not (4 unknown keys, 5 missing). The workflow now builds receipts with gate_certificate.build_certificate_record; a unit test runs the embedded script."},
+        {"id": "DF-M2", "hypothesis": "Tier A workflow receipts validate as registry certificates.", "outcome": "FIXED", "evidence": "They did not (4 unknown keys, 5 missing). The workflow now builds receipts with gate_certificate.build_certificate_record; all three post-merge Tier A receipts (swmm, benchmark1d2d, faer_direct_accel) are committed under registry/certificates/."},
         {"id": "DF-M3", "hypothesis": "Every script runs under python -I -B.", "outcome": "FIXED", "evidence": "Six scripts crashed with ModuleNotFoundError. All 11 now bootstrap the script directory; leak_scan no longer degrades silently inside a full checkout."},
         {"id": "DF-M4", "hypothesis": "CI runs the full pre-PR check over the whole range.", "outcome": "FIXED", "evidence": "ci.yml now runs pre_pr_check over the PR base or the push 'before' SHA, claim maps and offline citations, the test suite under -I -B, and a no-bytecode check."},
         {"id": "DF-M5", "hypothesis": "Receipt validation resists bare codenames, bare N/A and contradictory saturation.", "outcome": "FIXED", "evidence": "Codenames map to vendor families; N/A needs a reason; SATURATED_HANDOVER with an accepted verdict fails."},
         {"id": "DF-M6", "hypothesis": "Scanners and linters have no blind spots for slash drive paths, file URIs, bad ORCIDs, en-dash ranges, README drift.", "outcome": "FIXED", "evidence": "leak_scan, check_claim_map and lint_docs extended, each with a failing-first test."},
         {"id": "DF-m1", "hypothesis": "No retired wording, leaked file handles, or stale portal library links remain.", "outcome": "FIXED", "evidence": "local_bwrap.sh says multi-checker; the pipeline test closes its file handle; the portal library lists METHODOLOGY.md, AGENTS.md and AGENT_COLLAB.md."}
       ],
-      "first_unjustified_step": "None of these fixes has yet run on the real Tier A runner; gate.sh v3 must go green on both public domains before PR #6 merges.",
+      "first_unjustified_step": "CI does not yet require a committed review receipt by default, 92 of 113 legacy-frozen theorems remain under the named Lean header waiver, and DF-M1-vacuity (joint hypothesis-telescope inhabitation) remains an open declared gate limit.",
       "notes": "Stage 0 triage of the same campaign: 19 candidates (12 SHIP Track 1, 2 SHIP+PROVE Track 2, 1 human gate, 1 Track 3 prerequisite, 2 DEFER, 1 DROP). The proposed 12-theorem Lean meta-pack is DEFERRED: none of the ten defects above would have been caught by it.",
       "evidence": ["scripts/pre_pr_check.py", "gate/gate.sh", "tests/test_floodlean_meta_invariants.py"]
     }

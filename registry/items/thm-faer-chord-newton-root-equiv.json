@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "thm-faer-chord-newton-root-equiv",
+  "kind": "thm",
+  "title": "Chord-Newton exact-residual conservation, coercive root uniqueness & linear contraction",
+  "summary": "8 Lean 4.36.0 theorems for residual-gated nonlinear solves and frozen-Jacobian chord iterations: global mass-defect conservation bound for any residual-passing iterate, exact-root zero defect, two-iterate l_inf root distance and uniqueness under coercivity, scalar and matrix geometric contraction bounds, monotone decrease, and strict decrease.",
+  "owner": "faer-direct-accel-domain",
+  "created": "2026-12-10",
+  "visibility": "public",
+  "lean": {
+    "domain": "domains/faer_direct_accel",
+    "claim_level": "L1",
+    "module": "FloodLeanFaerDirectAccel.Proof.ChordNewtonRootEquivalence",
+    "declarations": [
+      "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.residual_gate_conservation_bound",
+      "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.exact_root_zero_mass_defect",
+      "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.two_iterate_root_distance_bound",
+      "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.exact_root_unique_of_coercive",
+      "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_geometric_bound",
+      "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_monotone_nonincreasing",
+      "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.chord_newton_strict_decrease_of_pos",
+      "FloodLeanFaerDirectAccel.ChordNewtonRootEquivalence.matrix_chord_iter_bound"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/faer_direct_accel/README.md",
+    "domains/faer_direct_accel/FloodLeanFaerDirectAccel/Spec/ChordNewtonRootEquivalence.lean",
+    "domains/faer_direct_accel/Challenge/ChordNewtonRootEquivalence.lean",
+    "domains/faer_direct_accel/FloodLeanFaerDirectAccel/Proof/ChordNewtonRootEquivalence.lean",
+    "domains/faer_direct_accel/FloodLeanFaerDirectAccel/Witness/ChordNewtonRootEquivalence.lean",
+    "domains/faer_direct_accel/probes/verify_faer_accel_l2.py",
+    "domains/faer_direct_accel/comparator.json"
+  ],
+  "caveat": "Exact real arithmetic on residual-gated iterates and linear contraction (rho < 1); does not model nonlinear wetting-front Jacobian jumps (C8), outer Newton loop branches, or runtime speedup (inner-sweep chord Newton was empirically refuted on synthetic DW cases in Sprint 1). Python/numpy probes are model-level prototype checks, not compiled-Rust L2 tests."
+}

@@ -1,0 +1,202 @@
+[meta] host=github-actions-ubuntu-24.04 job=48589921937 cpus=4
+[meta] commit=d9c063aec85e0cebf8508c3c279038f447930bf6 source=git-archive archive_sha256=a16b36c1d6c13c570314cbdc1aa4eebfc7a3182a8c455c63f9af04c11a169925
+[env] Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+[env] bubblewrap 0.9.0
+[check] clean-room tier-a bubblewrap probe passed
+
+== 1/7 toolchain pin
+
+== 1b/7 frozen files (Spec, Challenge, headline list) match spec/SHA256SUMS.txt
+[warn] lean-toolchain is pinned but not listed in spec/SHA256SUMS.txt (add it at the next re-freeze)
+[warn] lake-manifest.json is pinned but not listed in spec/SHA256SUMS.txt (add it at the next re-freeze)
+DOMAIN=domains/benchmark1d2d
+FORMAL_TREE_SHA256=75dd4937b1f4c8e19bd115ef56269bdd28b14e72b79cd273c3791216c70cc31e
+COMPARATOR_THEOREMS_SHA256=ef1356929c283e7759adbb6da9e05710f718eea49629c6859e846aeb1641b0fd
+COMPARATOR_THEOREMS=FloodLeanBenchmark1d2d.Belanger.upstream_froude FloodLeanBenchmark1d2d.Belanger.sequent_deeper FloodLeanBenchmark1d2d.Belanger.momentum_conserved FloodLeanBenchmark1d2d.Belanger.head_loss_formula FloodLeanBenchmark1d2d.Belanger.dissipates_energy FloodLeanBenchmark1d2d.Belanger.downstream_subcritical FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique FloodLeanBenchmark1d2d.Belanger.sequentRatio_gt_one_iff FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth FloodLeanBenchmark1d2d.Ritter.fan_mass FloodLeanBenchmark1d2d.Ritter.fan_momentum FloodLeanBenchmark1d2d.Ritter.ritter_eq_fan FloodLeanBenchmark1d2d.Ritter.fan_tail FloodLeanBenchmark1d2d.Ritter.fan_front FloodLeanBenchmark1d2d.Ritter.fan_riemann_invariant FloodLeanBenchmark1d2d.Ritter.fan_volume_beyond FloodLeanBenchmark1d2d.Ritter.fan_volume_front FloodLeanBenchmark1d2d.Ritter.a1f010_fronts FloodLeanBenchmark1d2d.Stoker.shock_rankine_hugoniot FloodLeanBenchmark1d2d.Stoker.shock_lax FloodLeanBenchmark1d2d.Stoker.starResidual_strictAntiOn FloodLeanBenchmark1d2d.Stoker.star_exists_unique FloodLeanBenchmark1d2d.Stoker.rarefaction_meets_star FloodLeanBenchmark1d2d.Stoker.a1f011_star_depth FloodLeanBenchmark1d2d.Swashes.critical_exists_unique FloodLeanBenchmark1d2d.Swashes.head_min FloodLeanBenchmark1d2d.Swashes.head_strictAntiOn_super FloodLeanBenchmark1d2d.Swashes.head_strictMonoOn_sub FloodLeanBenchmark1d2d.Swashes.two_branches FloodLeanBenchmark1d2d.Swashes.no_depth_below_min FloodLeanBenchmark1d2d.Swashes.a1f040_subcritical_throughout FloodLeanBenchmark1d2d.Swashes.a1f040_crest_depth FloodLeanBenchmark1d2d.Swashes.a1f041_critical_at_crest FloodLeanBenchmark1d2d.Swashes.lake_shoreline FloodLeanBenchmark1d2d.Thacker.thacker_mass FloodLeanBenchmark1d2d.Thacker.thacker_momentum_x FloodLeanBenchmark1d2d.Thacker.thacker_momentum_y FloodLeanBenchmark1d2d.Thacker.thacker_wet_iff FloodLeanBenchmark1d2d.Thacker.thacker_periodic FloodLeanBenchmark1d2d.Thacker.thackerV1_momentum FloodLeanBenchmark1d2d.Thacker.thackerV1_mass_fails FloodLeanBenchmark1d2d.Thacker.a2a001_omega FloodLeanBenchmark1d2d.MacDonald.macdonald_momentum FloodLeanBenchmark1d2d.MacDonald.macdonald_gvf FloodLeanBenchmark1d2d.MacDonald.depth_bounds FloodLeanBenchmark1d2d.MacDonald.friction_mismatch_fails FloodLeanBenchmark1d2d.MacDonald.m1_subcritical FloodLeanBenchmark1d2d.MacDonald.m1_downstream_depth FloodLeanBenchmark1d2d.CircularPipe.theta_yMono FloodLeanBenchmark1d2d.CircularPipe.flow_strictMonoOn FloodLeanBenchmark1d2d.CircularPipe.normal_depth_unique FloodLeanBenchmark1d2d.CircularPipe.a1d001_normal_depths FloodLeanBenchmark1d2d.Storage.storage_continuity FloodLeanBenchmark1d2d.Storage.storage_initial FloodLeanBenchmark1d2d.Storage.storage_empty FloodLeanBenchmark1d2d.Storage.storage_strictAntiOn FloodLeanBenchmark1d2d.Storage.a1d003_numbers FloodLeanBenchmark1d2d.Surcharge.full_pipe_manning FloodLeanBenchmark1d2d.Surcharge.grade_line_above_crowns FloodLeanBenchmark1d2d.Surcharge.a1d002_numbers FloodLeanBenchmark1d2d.Pump.equilibrium_unique FloodLeanBenchmark1d2d.Pump.transient_exact FloodLeanBenchmark1d2d.Pump.settled_after_six_hours
+GATE_SH_VERSION=3
+
+== 2/7 banned constructs (fast fail, before any build)
+Solution.lean: declaration-free import root over FloodLeanBenchmark1d2d (covered by steps 5 and 6)
+
+== 3/7 every headline theorem is frozen in comparator.json
+
+== 4/7 build, warnings are errors
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+Attempting to download 9117 file(s) from leanprover-community/mathlib4 cache at https://cache.mathlib.org/mathlib4-master
+Downloaded: 1 file(s) [attempted 1/9117 = 0%, 154 KB/s]Downloaded: 84 file(s) [attempted 84/9117 = 0%, 1028 KB/s]Downloaded: 156 file(s) [attempted 156/9117 = 1%, 1162 KB/s]Downloaded: 240 file(s) [attempted 240/9117 = 2%, 208 KB/s]Downloaded: 326 file(s) [attempted 326/9117 = 3%, 655 KB/s]Downloaded: 407 file(s) [attempted 407/9117 = 4%, 2452 KB/s]Downloaded: 479 file(s) [attempted 479/9117 = 5%, 460 KB/s]Downloaded: 534 file(s) [attempted 534/9117 = 5%, 103 KB/s]Downloaded: 600 file(s) [attempted 600/9117 = 6%, 532 KB/s]Downloaded: 659 file(s) [attempted 659/9117 = 7%, 803 KB/s]Downloaded: 738 file(s) [attempted 738/9117 = 8%, 1360 KB/s]Downloaded: 781 file(s) [attempted 781/9117 = 8%, 1213 KB/s]Downloaded: 805 file(s) [attempted 805/9117 = 8%, 374 KB/s]Downloaded: 843 file(s) [attempted 843/9117 = 9%, 312 KB/s]Downloaded: 894 file(s) [attempted 894/9117 = 9%, 131 KB/s]Downloaded: 946 file(s) [attempted 946/9117 = 10%, 199 KB/s]Downloaded: 1004 file(s) [attempted 1004/9117 = 11%, 398 KB/s]Downloaded: 1049 file(s) [attempted 1049/9117 = 11%, 827 KB/s]Downloaded: 1097 file(s) [attempted 1097/9117 = 12%, 481 KB/s]Downloaded: 1166 file(s) [attempted 1166/9117 = 12%, 92 KB/s]Downloaded: 1233 file(s) [attempted 1233/9117 = 13%, 2886 KB/s]Downloaded: 1342 file(s) [attempted 1342/9117 = 14%, 758 KB/s]Downloaded: 1437 file(s) [attempted 1437/9117 = 15%, 2899 KB/s]Downloaded: 1541 file(s) [attempted 1541/9117 = 16%, 418 KB/s]Downloaded: 1646 file(s) [attempted 1646/9117 = 18%, 1073 KB/s]Downloaded: 1755 file(s) [attempted 1755/9117 = 19%, 124 KB/s]Downloaded: 1867 file(s) [attempted 1867/9117 = 20%, 721 KB/s]Downloaded: 1968 file(s) [attempted 1968/9117 = 21%, 664 KB/s]Downloaded: 2044 file(s) [attempted 2044/9117 = 22%, 190 KB/s]Downloaded: 2104 file(s) [attempted 2104/9117 = 23%, 80 KB/s]Downloaded: 2120 file(s) [attempted 2120/9117 = 23%, 139 KB/s]Downloaded: 2154 file(s) [attempted 2154/9117 = 23%, 350 KB/s]Downloaded: 2166 file(s) [attempted 2166/9117 = 23%, 28 KB/s]Downloaded: 2221 file(s) [attempted 2221/9117 = 24%, 106 KB/s]Downloaded: 2285 file(s) [attempted 2285/9117 = 25%, 1870 KB/s]Downloaded: 2350 file(s) [attempted 2350/9117 = 25%, 185 KB/s]Downloaded: 2432 file(s) [attempted 2432/9117 = 26%, 191 KB/s]Downloaded: 2497 file(s) [attempted 2497/9117 = 27%, 115 KB/s]Downloaded: 2552 file(s) [attempted 2552/9117 = 27%, 139 KB/s]Downloaded: 2623 file(s) [attempted 2623/9117 = 28%, 1023 KB/s]Downloaded: 2690 file(s) [attempted 2690/9117 = 29%, 476 KB/s]Downloaded: 2765 file(s) [attempted 2765/9117 = 30%, 351 KB/s]Downloaded: 2815 file(s) [attempted 2815/9117 = 30%, 472 KB/s]Downloaded: 2877 file(s) [attempted 2877/9117 = 31%, 1188 KB/s]Downloaded: 2934 file(s) [attempted 2934/9117 = 32%, 284 KB/s]Downloaded: 2980 file(s) [attempted 2980/9117 = 32%, 545 KB/s]Downloaded: 3050 file(s) [attempted 3050/9117 = 33%, 280 KB/s]Downloaded: 3107 file(s) [attempted 3107/9117 = 34%, 296 KB/s]Downloaded: 3176 file(s) [attempted 3176/9117 = 34%, 249 KB/s]Downloaded: 3246 file(s) [attempted 3246/9117 = 35%, 888 KB/s]Downloaded: 3324 file(s) [attempted 3324/9117 = 36%, 1747 KB/s]Downloaded: 3415 file(s) [attempted 3415/9117 = 37%, 470 KB/s]Downloaded: 3482 file(s) [attempted 3482/9117 = 38%, 483 KB/s]Downloaded: 3602 file(s) [attempted 3602/9117 = 39%, 1998 KB/s]Downloaded: 3725 file(s) [attempted 3725/9117 = 40%, 1579 KB/s]Downloaded: 3841 file(s) [attempted 3841/9117 = 42%, 1876 KB/s]Downloaded: 3974 file(s) [attempted 3974/9117 = 43%, 1009 KB/s]Downloaded: 4105 file(s) [attempted 4105/9117 = 45%, 1106 KB/s]Downloaded: 4221 file(s) [attempted 4221/9117 = 46%, 3146 KB/s]Downloaded: 4329 file(s) [attempted 4329/9117 = 47%, 682 KB/s]Downloaded: 4453 file(s) [attempted 4453/9117 = 48%, 946 KB/s]Downloaded: 4592 file(s) [attempted 4592/9117 = 50%, 1509 KB/s]Downloaded: 4717 file(s) [attempted 4717/9117 = 51%, 552 KB/s]Downloaded: 4805 file(s) [attempted 4805/9117 = 52%, 360 KB/s]Downloaded: 4925 file(s) [attempted 4925/9117 = 54%, 5690 KB/s]Downloaded: 5043 file(s) [attempted 5043/9117 = 55%, 1827 KB/s]Downloaded: 5176 file(s) [attempted 5176/9117 = 56%, 1267 KB/s]Downloaded: 5296 file(s) [attempted 5296/9117 = 58%, 2566 KB/s]Downloaded: 5432 file(s) [attempted 5432/9117 = 59%, 156 KB/s]Downloaded: 5561 file(s) [attempted 5561/9117 = 60%, 1409 KB/s]Downloaded: 5686 file(s) [attempted 5686/9117 = 62%, 2145 KB/s]Downloaded: 5808 file(s) [attempted 5808/9117 = 63%, 3732 KB/s]Downloaded: 5920 file(s) [attempted 5920/9117 = 64%, 2560 KB/s]Downloaded: 6032 file(s) [attempted 6032/9117 = 66%, 89 KB/s]Downloaded: 6117 file(s) [attempted 6117/9117 = 67%, 143 KB/s]Downloaded: 6185 file(s) [attempted 6185/9117 = 67%, 138 KB/s]Downloaded: 6300 file(s) [attempted 6300/9117 = 69%, 657 KB/s]Downloaded: 6430 file(s) [attempted 6430/9117 = 70%, 216 KB/s]Downloaded: 6543 file(s) [attempted 6543/9117 = 71%, 4879 KB/s]Downloaded: 6669 file(s) [attempted 6669/9117 = 73%, 583 KB/s]Downloaded: 6783 file(s) [attempted 6783/9117 = 74%, 3151 KB/s]Downloaded: 6893 file(s) [attempted 6893/9117 = 75%, 802 KB/s]Downloaded: 7008 file(s) [attempted 7008/9117 = 76%, 456 KB/s]Downloaded: 7126 file(s) [attempted 7126/9117 = 78%, 531 KB/s]Downloaded: 7252 file(s) [attempted 7252/9117 = 79%, 992 KB/s]Downloaded: 7377 file(s) [attempted 7377/9117 = 80%, 291 KB/s]Downloaded: 7479 file(s) [attempted 7479/9117 = 82%, 188 KB/s]Downloaded: 7551 file(s) [attempted 7551/9117 = 82%, 59 KB/s]Downloaded: 7673 file(s) [attempted 7673/9117 = 84%, 176 KB/s]Downloaded: 7776 file(s) [attempted 7776/9117 = 85%, 131 KB/s]Downloaded: 7881 file(s) [attempted 7881/9117 = 86%, 276 KB/s]Downloaded: 8003 file(s) [attempted 8003/9117 = 87%, 437 KB/s]Downloaded: 8123 file(s) [attempted 8123/9117 = 89%, 225 KB/s]Downloaded: 8248 file(s) [attempted 8248/9117 = 90%, 957 KB/s]Downloaded: 8365 file(s) [attempted 8365/9117 = 91%, 7799 KB/s]Downloaded: 8479 file(s) [attempted 8479/9117 = 93%, 866 KB/s]Downloaded: 8515 file(s) [attempted 8515/9117 = 93%, 132 KB/s]Downloaded: 8647 file(s) [attempted 8647/9117 = 94%, 469 KB/s]Downloaded: 8745 file(s) [attempted 8745/9117 = 95%, 375 KB/s]Downloaded: 8839 file(s) [attempted 8839/9117 = 96%, 42 KB/s]Downloaded: 8896 file(s) [attempted 8896/9117 = 97%, 1453 KB/s]Downloaded: 9003 file(s) [attempted 9003/9117 = 98%, 675 KB/s]Downloaded: 9117 file(s) [attempted 9117/9117 = 100%, 675 KB/s]
+Still decompressing downloaded files...
+Decompressed 9117 file(s)
+Already decompressed 9117 file(s)
+✔ [6888/6927] Built FloodLeanBenchmark1d2d.Spec.A1F010_Ritter (5.6s)
+✔ [6889/6927] Built FloodLeanBenchmark1d2d.Spec.A1D003_Storage (5.6s)
+✔ [6890/6927] Built FloodLeanBenchmark1d2d.Spec.A1D001_CircularPipe (5.7s)
+✔ [6891/6927] Built FloodLeanBenchmark1d2d.Spec.A1D002_Surcharge (5.6s)
+✔ [6898/6927] Built FloodLeanBenchmark1d2d.Spec.A2A001_Thacker (2.0s)
+✔ [6900/6927] Built FloodLeanBenchmark1d2d.Spec.A1F020_Belanger (2.2s)
+✔ [6901/6927] Built FloodLeanBenchmark1d2d.Spec.A1F04x_Swashes (2.1s)
+✔ [6902/6927] Built FloodLeanBenchmark1d2d.Spec.A1F011_Stoker (2.4s)
+✔ [6904/6927] Built FloodLeanBenchmark1d2d.Witness.A1F010_Ritter (1.9s)
+✔ [6906/6927] Built FloodLeanBenchmark1d2d.Witness.A1D003_Storage (2.1s)
+✔ [6911/6927] Built FloodLeanBenchmark1d2d.Witness.A1D001_CircularPipe (2.0s)
+✔ [6912/6927] Built FloodLeanBenchmark1d2d.Witness.A1D002_Surcharge (2.0s)
+✔ [6913/6927] Built FloodLeanBenchmark1d2d.Witness.A2A001_Thacker (2.0s)
+✔ [6916/7059] Built FloodLeanBenchmark1d2d.Witness.A1F020_Belanger (1.8s)
+✔ [7035/7121] Built FloodLeanBenchmark1d2d.Spec.A1F001_MacDonald (2.3s)
+✔ [7111/7147] Built FloodLeanBenchmark1d2d.Witness.A1F04x_Swashes (2.4s)
+✔ [7126/7147] Built FloodLeanBenchmark1d2d.Witness.A1F011_Stoker (1.0s)
+✔ [7127/7151] Built FloodLeanBenchmark1d2d.Witness.A1F001_MacDonald (1.0s)
+✔ [7139/7151] Built FloodLeanBenchmark1d2d.Spec.A1D004_Pump (1.9s)
+✔ [7141/7172] Built FloodLeanBenchmark1d2d.Proof.A1D001_CircularPipe (7.7s)
+✔ [7144/7172] Built FloodLeanBenchmark1d2d.Proof.A1F001_MacDonald (6.2s)
+✔ [7147/7172] Built FloodLeanBenchmark1d2d.Proof.A1D002_Surcharge (6.8s)
+✔ [7148/7172] Built FloodLeanBenchmark1d2d.Proof.A1F010_Ritter (7.0s)
+✔ [7149/7172] Built FloodLeanBenchmark1d2d.Proof.A1D004_Pump (4.3s)
+✔ [7162/7172] Built FloodLeanBenchmark1d2d.Proof.A1F020_Belanger (4.4s)
+✔ [7164/7172] Built FloodLeanBenchmark1d2d.Proof.A2A001_Thacker (5.5s)
+✔ [7166/7172] Built FloodLeanBenchmark1d2d.Proof.A1F011_Stoker (6.3s)
+✔ [7168/7172] Built FloodLeanBenchmark1d2d.Proof.A1D003_Storage (4.6s)
+✔ [7170/7172] Built FloodLeanBenchmark1d2d.Proof.A1F04x_Swashes (5.9s)
+Build completed successfully (7172 jobs).
+
+== 5/7 axiom allowlist + non-vacuity witnesses
+audited 701 declarations in FloodLeanBenchmark1d2d, 46 headline theorems, 0 failures
+
+== 6/7 kernel replay of project .olean files
+replayed 29 modules
+
+== 7/7 frozen statements (lake comparator)
+[sandbox] mode=bubblewrap bwrap=/usr/bin/bwrap rebuilt=1
+Resolving dependencies
+Building Challenge
+✔ [6915/6943] Built FloodLeanBenchmark1d2d.Spec.A1F020_Belanger (1.0s)
+✔ [6917/6943] Built FloodLeanBenchmark1d2d.Spec.A1F010_Ritter (1.0s)
+✔ [6919/6947] Built FloodLeanBenchmark1d2d.Spec.A1F011_Stoker (1.9s)
+✔ [6921/6947] Built FloodLeanBenchmark1d2d.Spec.A1F04x_Swashes (1.0s)
+✔ [6923/6947] Built FloodLeanBenchmark1d2d.Spec.A2A001_Thacker (2.0s)
+⚠ [6925/6958] Built Challenge.A1F020_Belanger (2.2s)
+warning: Challenge/A1F020_Belanger.lean:13:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:17:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:21:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:25:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:30:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:34:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:38:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:44:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:49:8: declaration uses `sorry`
+✔ [6927/6958] Built FloodLeanBenchmark1d2d.Spec.A1F001_MacDonald (2.3s)
+⚠ [6929/6958] Built Challenge.A1F010_Ritter (2.3s)
+warning: Challenge/A1F010_Ritter.lean:14:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:20:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:26:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:31:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:36:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:41:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:46:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:53:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:60:8: declaration uses `sorry`
+✔ [6931/6958] Built FloodLeanBenchmark1d2d.Spec.A1D001_CircularPipe (1.0s)
+✔ [6934/6958] Built FloodLeanBenchmark1d2d.Spec.A1D003_Storage (1.9s)
+⚠ [6935/6958] Built Challenge.A1F011_Stoker (2.0s)
+warning: Challenge/A1F011_Stoker.lean:14:8: declaration uses `sorry`
+warning: Challenge/A1F011_Stoker.lean:21:8: declaration uses `sorry`
+warning: Challenge/A1F011_Stoker.lean:27:8: declaration uses `sorry`
+warning: Challenge/A1F011_Stoker.lean:32:8: declaration uses `sorry`
+warning: Challenge/A1F011_Stoker.lean:37:8: declaration uses `sorry`
+warning: Challenge/A1F011_Stoker.lean:45:8: declaration uses `sorry`
+⚠ [6936/6958] Built Challenge.A1F04x_Swashes (2.0s)
+warning: Challenge/A1F04x_Swashes.lean:13:8: declaration uses `sorry`
+warning: Challenge/A1F04x_Swashes.lean:16:8: declaration uses `sorry`
+warning: Challenge/A1F04x_Swashes.lean:21:8: declaration uses `sorry`
+warning: Challenge/A1F04x_Swashes.lean:25:8: declaration uses `sorry`
+warning: Challenge/A1F04x_Swashes.lean:31:8: declaration uses `sorry`
+warning: Challenge/A1F04x_Swashes.lean:37:8: declaration uses `sorry`
+warning: Challenge/A1F04x_Swashes.lean:42:8: declaration uses `sorry`
+warning: Challenge/A1F04x_Swashes.lean:48:8: declaration uses `sorry`
+warning: Challenge/A1F04x_Swashes.lean:55:8: declaration uses `sorry`
+warning: Challenge/A1F04x_Swashes.lean:61:8: declaration uses `sorry`
+✔ [6940/6958] Built FloodLeanBenchmark1d2d.Spec.A1D002_Surcharge (2.1s)
+⚠ [6942/6958] Built Challenge.A2A001_Thacker (2.1s)
+warning: Challenge/A2A001_Thacker.lean:13:8: declaration uses `sorry`
+warning: Challenge/A2A001_Thacker.lean:19:8: declaration uses `sorry`
+warning: Challenge/A2A001_Thacker.lean:25:8: declaration uses `sorry`
+warning: Challenge/A2A001_Thacker.lean:31:8: declaration uses `sorry`
+warning: Challenge/A2A001_Thacker.lean:35:8: declaration uses `sorry`
+warning: Challenge/A2A001_Thacker.lean:40:8: declaration uses `sorry`
+warning: Challenge/A2A001_Thacker.lean:45:8: declaration uses `sorry`
+warning: Challenge/A2A001_Thacker.lean:50:8: declaration uses `sorry`
+✔ [6944/6958] Built FloodLeanBenchmark1d2d.Spec.A1D004_Pump (1.9s)
+⚠ [6946/6958] Built Challenge.A1F001_MacDonald (2.2s)
+warning: Challenge/A1F001_MacDonald.lean:14:8: declaration uses `sorry`
+warning: Challenge/A1F001_MacDonald.lean:19:8: declaration uses `sorry`
+warning: Challenge/A1F001_MacDonald.lean:24:8: declaration uses `sorry`
+warning: Challenge/A1F001_MacDonald.lean:29:8: declaration uses `sorry`
+warning: Challenge/A1F001_MacDonald.lean:36:8: declaration uses `sorry`
+warning: Challenge/A1F001_MacDonald.lean:41:8: declaration uses `sorry`
+⚠ [6948/6958] Built Challenge.A1D001_CircularPipe (2.1s)
+warning: Challenge/A1D001_CircularPipe.lean:12:8: declaration uses `sorry`
+warning: Challenge/A1D001_CircularPipe.lean:16:8: declaration uses `sorry`
+warning: Challenge/A1D001_CircularPipe.lean:21:8: declaration uses `sorry`
+warning: Challenge/A1D001_CircularPipe.lean:27:8: declaration uses `sorry`
+⚠ [6950/6958] Built Challenge.A1D003_Storage (2.1s)
+warning: Challenge/A1D003_Storage.lean:14:8: declaration uses `sorry`
+warning: Challenge/A1D003_Storage.lean:18:8: declaration uses `sorry`
+warning: Challenge/A1D003_Storage.lean:21:8: declaration uses `sorry`
+warning: Challenge/A1D003_Storage.lean:25:8: declaration uses `sorry`
+warning: Challenge/A1D003_Storage.lean:30:8: declaration uses `sorry`
+⚠ [6952/6958] Built Challenge.A1D002_Surcharge (1.9s)
+warning: Challenge/A1D002_Surcharge.lean:13:8: declaration uses `sorry`
+warning: Challenge/A1D002_Surcharge.lean:20:8: declaration uses `sorry`
+warning: Challenge/A1D002_Surcharge.lean:26:8: declaration uses `sorry`
+⚠ [6954/6958] Built Challenge.A1D004_Pump (1.0s)
+warning: Challenge/A1D004_Pump.lean:14:8: declaration uses `sorry`
+warning: Challenge/A1D004_Pump.lean:18:8: declaration uses `sorry`
+warning: Challenge/A1D004_Pump.lean:22:8: declaration uses `sorry`
+✔ [6956/6958] Built Challenge (1.3s)
+Build completed successfully (6958 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanBenchmark1d2d.Belanger.upstream_froude, FloodLeanBenchmark1d2d.Belanger.sequent_deeper, FloodLeanBenchmark1d2d.Belanger.momentum_conserved, FloodLeanBenchmark1d2d.Belanger.head_loss_formula, FloodLeanBenchmark1d2d.Belanger.dissipates_energy, FloodLeanBenchmark1d2d.Belanger.downstream_subcritical, FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique, FloodLeanBenchmark1d2d.Belanger.sequentRatio_gt_one_iff, FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth, FloodLeanBenchmark1d2d.Ritter.fan_mass, FloodLeanBenchmark1d2d.Ritter.fan_momentum, FloodLeanBenchmark1d2d.Ritter.ritter_eq_fan, FloodLeanBenchmark1d2d.Ritter.fan_tail, FloodLeanBenchmark1d2d.Ritter.fan_front, FloodLeanBenchmark1d2d.Ritter.fan_riemann_invariant, FloodLeanBenchmark1d2d.Ritter.fan_volume_beyond, FloodLeanBenchmark1d2d.Ritter.fan_volume_front, FloodLeanBenchmark1d2d.Ritter.a1f010_fronts, FloodLeanBenchmark1d2d.Stoker.shock_rankine_hugoniot, FloodLeanBenchmark1d2d.Stoker.shock_lax, FloodLeanBenchmark1d2d.Stoker.starResidual_strictAntiOn, FloodLeanBenchmark1d2d.Stoker.star_exists_unique, FloodLeanBenchmark1d2d.Stoker.rarefaction_meets_star, FloodLeanBenchmark1d2d.Stoker.a1f011_star_depth, FloodLeanBenchmark1d2d.Swashes.critical_exists_unique, FloodLeanBenchmark1d2d.Swashes.head_min, FloodLeanBenchmark1d2d.Swashes.head_strictAntiOn_super, FloodLeanBenchmark1d2d.Swashes.head_strictMonoOn_sub, FloodLeanBenchmark1d2d.Swashes.two_branches, FloodLeanBenchmark1d2d.Swashes.no_depth_below_min, FloodLeanBenchmark1d2d.Swashes.a1f040_subcritical_throughout, FloodLeanBenchmark1d2d.Swashes.a1f040_crest_depth, FloodLeanBenchmark1d2d.Swashes.a1f041_critical_at_crest, FloodLeanBenchmark1d2d.Swashes.lake_shoreline, FloodLeanBenchmark1d2d.Thacker.thacker_mass, FloodLeanBenchmark1d2d.Thacker.thacker_momentum_x, FloodLeanBenchmark1d2d.Thacker.thacker_momentum_y, FloodLeanBenchmark1d2d.Thacker.thacker_wet_iff, FloodLeanBenchmark1d2d.Thacker.thacker_periodic, FloodLeanBenchmark1d2d.Thacker.thackerV1_momentum, FloodLeanBenchmark1d2d.Thacker.thackerV1_mass_fails, FloodLeanBenchmark1d2d.Thacker.a2a001_omega, FloodLeanBenchmark1d2d.MacDonald.macdonald_momentum, FloodLeanBenchmark1d2d.MacDonald.macdonald_gvf, FloodLeanBenchmark1d2d.MacDonald.depth_bounds, FloodLeanBenchmark1d2d.MacDonald.friction_mismatch_fails, FloodLeanBenchmark1d2d.MacDonald.m1_subcritical, FloodLeanBenchmark1d2d.MacDonald.m1_downstream_depth, FloodLeanBenchmark1d2d.CircularPipe.theta_yMono, FloodLeanBenchmark1d2d.CircularPipe.flow_strictMonoOn, FloodLeanBenchmark1d2d.CircularPipe.normal_depth_unique, FloodLeanBenchmark1d2d.CircularPipe.a1d001_normal_depths, FloodLeanBenchmark1d2d.Storage.storage_continuity, FloodLeanBenchmark1d2d.Storage.storage_initial, FloodLeanBenchmark1d2d.Storage.storage_empty, FloodLeanBenchmark1d2d.Storage.storage_strictAntiOn, FloodLeanBenchmark1d2d.Storage.a1d003_numbers, FloodLeanBenchmark1d2d.Surcharge.full_pipe_manning, FloodLeanBenchmark1d2d.Surcharge.grade_line_above_crowns, FloodLeanBenchmark1d2d.Surcharge.a1d002_numbers, FloodLeanBenchmark1d2d.Pump.equilibrium_unique, FloodLeanBenchmark1d2d.Pump.transient_exact, FloodLeanBenchmark1d2d.Pump.settled_after_six_hours, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+✔ [7016/7049] Built FloodLeanBenchmark1d2d.Witness.A1F020_Belanger (2.1s)
+✔ [7039/7049] Built FloodLeanBenchmark1d2d.Witness.A1F010_Ritter (2.1s)
+✔ [7041/7057] Built FloodLeanBenchmark1d2d.Proof.A1F020_Belanger (3.5s)
+✔ [7045/7057] Built FloodLeanBenchmark1d2d.Witness.A1F011_Stoker (3.7s)
+✔ [7046/7097] Built FloodLeanBenchmark1d2d.Proof.A1F010_Ritter (6.1s)
+✔ [7087/7097] Built FloodLeanBenchmark1d2d.Witness.A1F04x_Swashes (3.1s)
+✔ [7089/7117] Built FloodLeanBenchmark1d2d.Proof.A1F011_Stoker (6.0s)
+✔ [7109/7119] Built FloodLeanBenchmark1d2d.Witness.A2A001_Thacker (3.4s)
+✔ [7111/7141] Built FloodLeanBenchmark1d2d.Proof.A2A001_Thacker (5.9s)
+✔ [7131/7141] Built FloodLeanBenchmark1d2d.Proof.A1F04x_Swashes (7.5s)
+✔ [7133/7161] Built FloodLeanBenchmark1d2d.Witness.A1F001_MacDonald (4.1s)
+✔ [7144/7174] Built FloodLeanBenchmark1d2d.Proof.A1F001_MacDonald (5.7s)
+✔ [7152/7174] Built FloodLeanBenchmark1d2d.Witness.A1D001_CircularPipe (2.4s)
+✔ [7156/7174] Built FloodLeanBenchmark1d2d.Witness.A1D003_Storage (3.2s)
+✔ [7162/7174] Built FloodLeanBenchmark1d2d.Witness.A1D002_Surcharge (2.8s)
+✔ [7164/7174] Built FloodLeanBenchmark1d2d.Proof.A1D001_CircularPipe (6.5s)
+✔ [7166/7174] Built FloodLeanBenchmark1d2d.Proof.A1D004_Pump (3.7s)
+✔ [7168/7174] Built FloodLeanBenchmark1d2d.Proof.A1D003_Storage (3.5s)
+✔ [7170/7174] Built FloodLeanBenchmark1d2d.Proof.A1D002_Surcharge (5.6s)
+✔ [7172/7174] Built Solution (1.3s)
+Build completed successfully (7174 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanBenchmark1d2d.Belanger.upstream_froude, FloodLeanBenchmark1d2d.Belanger.sequent_deeper, FloodLeanBenchmark1d2d.Belanger.momentum_conserved, FloodLeanBenchmark1d2d.Belanger.head_loss_formula, FloodLeanBenchmark1d2d.Belanger.dissipates_energy, FloodLeanBenchmark1d2d.Belanger.downstream_subcritical, FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique, FloodLeanBenchmark1d2d.Belanger.sequentRatio_gt_one_iff, FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth, FloodLeanBenchmark1d2d.Ritter.fan_mass, FloodLeanBenchmark1d2d.Ritter.fan_momentum, FloodLeanBenchmark1d2d.Ritter.ritter_eq_fan, FloodLeanBenchmark1d2d.Ritter.fan_tail, FloodLeanBenchmark1d2d.Ritter.fan_front, FloodLeanBenchmark1d2d.Ritter.fan_riemann_invariant, FloodLeanBenchmark1d2d.Ritter.fan_volume_beyond, FloodLeanBenchmark1d2d.Ritter.fan_volume_front, FloodLeanBenchmark1d2d.Ritter.a1f010_fronts, FloodLeanBenchmark1d2d.Stoker.shock_rankine_hugoniot, FloodLeanBenchmark1d2d.Stoker.shock_lax, FloodLeanBenchmark1d2d.Stoker.starResidual_strictAntiOn, FloodLeanBenchmark1d2d.Stoker.star_exists_unique, FloodLeanBenchmark1d2d.Stoker.rarefaction_meets_star, FloodLeanBenchmark1d2d.Stoker.a1f011_star_depth, FloodLeanBenchmark1d2d.Swashes.critical_exists_unique, FloodLeanBenchmark1d2d.Swashes.head_min, FloodLeanBenchmark1d2d.Swashes.head_strictAntiOn_super, FloodLeanBenchmark1d2d.Swashes.head_strictMonoOn_sub, FloodLeanBenchmark1d2d.Swashes.two_branches, FloodLeanBenchmark1d2d.Swashes.no_depth_below_min, FloodLeanBenchmark1d2d.Swashes.a1f040_subcritical_throughout, FloodLeanBenchmark1d2d.Swashes.a1f040_crest_depth, FloodLeanBenchmark1d2d.Swashes.a1f041_critical_at_crest, FloodLeanBenchmark1d2d.Swashes.lake_shoreline, FloodLeanBenchmark1d2d.Thacker.thacker_mass, FloodLeanBenchmark1d2d.Thacker.thacker_momentum_x, FloodLeanBenchmark1d2d.Thacker.thacker_momentum_y, FloodLeanBenchmark1d2d.Thacker.thacker_wet_iff, FloodLeanBenchmark1d2d.Thacker.thacker_periodic, FloodLeanBenchmark1d2d.Thacker.thackerV1_momentum, FloodLeanBenchmark1d2d.Thacker.thackerV1_mass_fails, FloodLeanBenchmark1d2d.Thacker.a2a001_omega, FloodLeanBenchmark1d2d.MacDonald.macdonald_momentum, FloodLeanBenchmark1d2d.MacDonald.macdonald_gvf, FloodLeanBenchmark1d2d.MacDonald.depth_bounds, FloodLeanBenchmark1d2d.MacDonald.friction_mismatch_fails, FloodLeanBenchmark1d2d.MacDonald.m1_subcritical, FloodLeanBenchmark1d2d.MacDonald.m1_downstream_depth, FloodLeanBenchmark1d2d.CircularPipe.theta_yMono, FloodLeanBenchmark1d2d.CircularPipe.flow_strictMonoOn, FloodLeanBenchmark1d2d.CircularPipe.normal_depth_unique, FloodLeanBenchmark1d2d.CircularPipe.a1d001_normal_depths, FloodLeanBenchmark1d2d.Storage.storage_continuity, FloodLeanBenchmark1d2d.Storage.storage_initial, FloodLeanBenchmark1d2d.Storage.storage_empty, FloodLeanBenchmark1d2d.Storage.storage_strictAntiOn, FloodLeanBenchmark1d2d.Storage.a1d003_numbers, FloodLeanBenchmark1d2d.Surcharge.full_pipe_manning, FloodLeanBenchmark1d2d.Surcharge.grade_line_above_crowns, FloodLeanBenchmark1d2d.Surcharge.a1d002_numbers, FloodLeanBenchmark1d2d.Pump.equilibrium_unique, FloodLeanBenchmark1d2d.Pump.transient_exact, FloodLeanBenchmark1d2d.Pump.settled_after_six_hours, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 41359 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: accepted 41358 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 41358 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+FORMAL_TREE_SHA256_FINAL=75dd4937b1f4c8e19bd115ef56269bdd28b14e72b79cd273c3791216c70cc31e
+
+GATE PASS
+[timing] host=github-actions-ubuntu-24.04 total_ms=533891 exit_code=0
