@@ -248,14 +248,15 @@ class FrameworkStructureTests(unittest.TestCase):
             for token in tokens:
                 self.assertIn(token, text, f"Missing {token!r} in {'/'.join(parts)}")
 
-        stale_kernel = re.compile(r"\b\d\s+independent kernel", re.I)
+        stale_kernel = re.compile(r"\b(\d+|five|four)\s+independent kernel|multi-kernel", re.I)
         stale_version = re.compile(r"FloodLean v2\.[01]\b")
         for parts in (("AGENTS.md",), ("METHODOLOGY.md",), ("README.md",), ("QUICKSTART_FOR_AGENTS.md",),
-                      ("ATTRIBUTION.md",), ("docs", "PIPELINE_DECISION_MATRIX.md"),
+                      ("ATTRIBUTION.md",), (".floodlean.site.toml.example",),
+                      ("docs", "PIPELINE_DECISION_MATRIX.md"),
                       (".github", "workflows", "verify-domain.yml")) + tuple(
                 skills + (sk, "SKILL.md") for sk in EXPECTED_SKILLS):
             text = read(*parts)
-            self.assertIsNone(stale_kernel.search(text), f"Stale 'N independent kernel' wording in {'/'.join(parts)}")
+            self.assertIsNone(stale_kernel.search(text), f"Stale kernel wording in {'/'.join(parts)}")
             self.assertIsNone(stale_version.search(text), f"Stale v2.0/v2.1 header in {'/'.join(parts)}")
 
     def test_core_docs_and_dual_license_exist(self):
@@ -724,9 +725,13 @@ class PrePrCheckTests(unittest.TestCase):
             (lambda d: d.pop("first_unjustified_step"), "first_unjustified_step"),
             (lambda d: d["lanes"].pop("R-A"), "R-A"),
             (lambda d: d["lanes"].pop("R-0"), "R-0"),
+            (lambda d: d["lanes"].update({"R-0": None}), "lane R-0 must be an object"),
+            (lambda d: d["lanes"]["R-0"].update(controls={"C2": "FALSELY-CLEARED"}), "FALSELY-CLEARED"),
+            (lambda d: d["lanes"]["R-0"].update(negation_attempted=False), "negation_attempted"),
+            (lambda d: d["lanes"]["R-0"].update(counterexample_found="false"), "counterexample_found"),
             (lambda d: d["lanes"]["R-B"].update(verdict="CONCERN"), "R-B verdict"),
             (lambda d: d["lanes"]["R-0"].update(agrees=False), "agrees"),
-            (lambda d: d["lanes"]["R-0"].update(counterexample_found=True), "counterexample"),
+            (lambda d: d["lanes"]["R-0"].update(counterexample_found=True), "counterexample_found"),
             (lambda d: d["lanes"]["R-B"]["controls"].update(C2="FALSELY-CLEARED"), "FALSELY-CLEARED"),
             (lambda d: d["lanes"].update({"R-Z": {"verdict": "CLEAR"}}), "unknown lane"),
             (lambda d: d.update(saturation="MAYBE"), "saturation"),

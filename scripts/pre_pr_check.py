@@ -193,8 +193,8 @@ def _validate_receipt_schema2(data: dict, errors: list[str]) -> None:
         if "controls" in entry:
             _validate_controls_map("schema 2: lane %s" % lane, entry["controls"], errors)
 
-    r0 = lanes.get(REDERIVATION_LANE)
-    if r0 is not None:
+    if REDERIVATION_LANE in lanes:
+        r0 = lanes[REDERIVATION_LANE]
         if not isinstance(r0, dict):
             errors.append("schema 2: lane R-0 must be an object")
         else:
@@ -203,8 +203,14 @@ def _validate_receipt_schema2(data: dict, errors: list[str]) -> None:
             if r0.get("agrees") is not True:
                 errors.append("schema 2: R-0 'agrees' must be true; disagreement is a BLOCKER (got %r)"
                               % (r0.get("agrees"),))
-            if r0.get("counterexample_found") is True:
-                errors.append("schema 2: R-0 negation attempt found a counterexample (claim is REFUTED)")
+            if r0.get("negation_attempted") is not True:
+                errors.append("schema 2: R-0 'negation_attempted' must be true (got %r)"
+                              % (r0.get("negation_attempted"),))
+            if r0.get("counterexample_found") is not False:
+                errors.append("schema 2: R-0 'counterexample_found' must be false (got %r)"
+                              % (r0.get("counterexample_found"),))
+            if "controls" in r0:
+                _validate_controls_map("schema 2: lane R-0", r0["controls"], errors)
 
     if "controls" in data:
         _validate_controls_map("schema 2: top-level", data["controls"], errors)

@@ -59,7 +59,7 @@ FloodLean is engineered around **role-specialized, cross-family separation** bac
 | **Builder / Prover / Integrator** | **Google Gemini** | Stage 0 divergent discovery (`stage0-discovery`), high-throughput implementation, Lean 4 theorem proving, heavy C/C++/Rust/Python builds, differential test harnesses, and systems integration. |
 | **Adversarial Referee** | **Anthropic Claude** | Fresh-context, zero-shared-history adversarial code, math, and manuscript refereeing (`BLOCKER`/`MAJOR`/`MINOR`, independent recomputation, `ACCEPT`/`REVISE`/`REJECT`). |
 | **Two-Filter Triage & Scientific Writing** | **Anthropic Claude** | Fresh-context Stage 0 Two-Filter Screening (`stage0-triage`), literature/prior-art synthesis, Track 3 Promotion Memos, clear technical prose, and venue-policy checks. |
-| **Deterministic Machine Gates** | **Non-LLM Kernels & APIs** | Lean `v4.36.0` multi-kernel `bubblewrap --paranoid` + GitHub Actions SLSA attestations, compiler/GPU sanitizers, compiled-engine differential probes, live Crossref/DataCite/arXiv APIs. |
+| **Deterministic Machine Gates** | **Non-LLM Kernels & APIs** | Lean `v4.36.0` multi-checker `bubblewrap --paranoid` (official kernel + 5 distributed external checkers) + GitHub Actions SLSA attestations, compiler/GPU sanitizers, compiled-engine differential probes, live Crossref/DataCite/arXiv APIs. |
 
 **Provider Overrides:** Contributors may substitute any model families or open-weights providers (e.g., OpenAI Codex, local models, or reversed Gemini/Claude roles) in a gitignored `.floodlean.site.toml`, provided **strict family independence is preserved**:
 
@@ -95,7 +95,7 @@ Before opening any pull request or requesting adversarial review, run the single
 python scripts/pre_pr_check.py
 # With live Crossref/arXiv DOI check, paper validation, and adversarial receipt check:
 python scripts/pre_pr_check.py --live-dois --paper papers/<slug> --review-receipt <receipt.json>
-# Run the 7-step Lean verification gate directly on a domain path with paranoid multi-kernel replay (always pass domains/<name>, not bare <name>):
+# Run the 7-step Lean verification gate directly on a domain path with paranoid multi-checker replay (always pass domains/<name>, not bare <name>):
 GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm
 ```
 
