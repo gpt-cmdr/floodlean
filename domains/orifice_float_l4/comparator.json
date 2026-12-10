@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanOrificeFloatL4.orifice_fl_mixed_error",
+    "FloodLeanOrificeFloatL4.orifice_fl_numeric_budget",
+    "FloodLeanOrificeFloatL4.orifice_fl_dry_point",
+    "FloodLeanOrificeFloatL4.orifice_fl_half_point",
+    "FloodLeanOrificeFloatL4.orifice_fl_crown_point"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
