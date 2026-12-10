@@ -22,8 +22,8 @@ theorem balanceMap_deriv_pos_iff_elasticity (f : ℝ → ℝ) (f' Q : ℝ)
     (h : ElasticityPointValid f f' Q) :
     0 < deriv (balanceMap f) Q ↔ -1 < elasticity f f' Q := sorry
 
-/-- FR.4 Interval form: `ε > -1` throughout `[a, b]` makes `G` strictly increasing there, so the
-discharge is recovered uniquely from `(h, S_f)`. -/
+/-- FR.4 Interval form: `ε > -1` throughout `[a, b]` makes `G` strictly increasing there, so at
+most one discharge in `[a, b]` solves the balance for a given `(h, S_f)`. -/
 theorem balanceMap_strictMonoOn_of_elasticity (f f' : ℝ → ℝ) (a b : ℝ)
     (h : ElasticityIntervalValid f f' a b) :
     StrictMonoOn (balanceMap f) (Set.Icc a b) := sorry
@@ -90,8 +90,10 @@ theorem ep45_elasticity_lt_neg_one :
     HasDerivAt ep45Factor (-3) (9 / 10) ∧ elasticity ep45Factor (-3) (9 / 10) < -1 ∧
       deriv (balanceMap ep45Factor) (9 / 10) < 0 := sorry
 
-/-- C4.10 At the fixed point `Q* = 2` of the lagged update with `C = 1`, the Episode 45 factor has
-`f' = -1/2` and elasticity `-2`, so the lagged multiplier is `+2` (runaway). -/
+/-- C4.10 Affine-extension runaway at `Q* = 2` (`C = 1`): because `ep45Factor` continues affinely
+as `3/2 - Q/2` for `Q > 2`, it has two-sided derivative `f'(2) = -1/2` and elasticity `-2`, giving
+two-sided lagged multiplier `+2`. For a table clamped to `f(Q) = 1/2` beyond `Q = 2`, `+2` is the
+left-sided multiplier (right-sided slope is `0`; overshoot clamps back to `2`). -/
 theorem ep45_lagged_runaway_at_two :
     HasDerivAt ep45Factor (-(1 / 2)) 2 ∧ HasDerivAt (laggedFlowMap ep45Factor 1) 2 2 := sorry
 

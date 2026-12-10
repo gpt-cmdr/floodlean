@@ -19,7 +19,7 @@ Definitions only. Trusted statement surface; provers never edit this file.
 
 ## Abstraction & Placeholder Ledger — `DepthRoughnessDichotomy`
 
-| Item | Kind | Source pointer | Paired L2 boundary probe |
+| Item | Kind | Source pointer | Paired model probe (engine L2 pending) |
 | :--- | :--- | :--- | :--- |
 | `A, R, n : ℝ → ℝ` (area, hydraulic radius, roughness as exact real functions of depth) | abstract-input | Preprocessed 2D face property tables (elevation-indexed `A`, `R`, `n`) | `probe_implicit_conveyance_monotone` |
 | Monotone hydraulic radius `R` (fails at overbank breaks where `R` drops, Control `C4`) | skipped-branch | Compound channel / levee overtopping conveyance discontinuity | `probe_c4_overbank_radius_drop` |

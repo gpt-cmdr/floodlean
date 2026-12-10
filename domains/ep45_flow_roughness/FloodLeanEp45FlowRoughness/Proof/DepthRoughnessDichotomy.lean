@@ -16,9 +16,9 @@ Lemmas: `conveyance_strictMonoOn_of_monotone_radius` (proved) ·
   `laggedDepth_flip_iff` (proved) · `laggedDepth_abs_multiplier_gt_one` (proved) ·
   `manning_wide_channel_flip_iff` (proved) · `linearized_flip_divergence` (proved) ·
   `goodell_cary_dichotomy` (proved)
-Paired L2 magnitude/boundary probes: `probe_implicit_conveyance_monotone`,
+Paired model-level (L1) magnitude/boundary probes: `probe_implicit_conveyance_monotone`,
   `probe_c4_overbank_radius_drop`, `probe_lagged_depth_flip`
-first_unjustified_step: The lagged multiplier `ε/β` is a local linearization of a single wide-channel normal-depth relation `h = α n^(1/β)`, not of the HEC-RAS 2D diffusion-wave or SWE solve, and no bound on single-step magnitude `|Δh|` is proved (Control `C8`); the nonlinear period-2 divergence is shown only by the paired L2 probe `probe_lagged_depth_flip`.
+first_unjustified_step: The lagged multiplier `ε/β` is a local linearization of a single wide-channel normal-depth relation `h = α n^(1/β)`, not of the HEC-RAS 2D diffusion-wave or SWE solve, and no bound on single-step magnitude `|Δh|` is proved (Control `C8`); the nonlinear period-2 divergence is shown only by the paired model-level (L1) probe `probe_lagged_depth_flip`, and compiled-engine `L2` differential verification against HEC-RAS remains pending.
 -/
 
 @[expose] public section

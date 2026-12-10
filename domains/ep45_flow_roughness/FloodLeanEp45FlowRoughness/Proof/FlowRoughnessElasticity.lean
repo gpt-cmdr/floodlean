@@ -20,11 +20,11 @@ Lemmas: `balanceMap_hasDerivAt` (proved) · `balanceMap_deriv_pos_iff` (proved) 
   `ep45_balance_not_injOn` (proved) · `ep45_balance_not_monotoneOn` (proved) ·
   `ep45_segments_not_strictMonoOn` (proved) · `ep45_elasticity_lt_neg_one` (proved) ·
   `ep45_lagged_runaway_at_two` (proved)
-Paired L2 magnitude/boundary probes: `probe_ep45_table_exact_sweep`,
-  `probe_elasticity_identity_finite_difference`, `probe_affine_segment_criterion_sweep`,
-  `probe_lagged_flow_fixed_point_runaway`,
+Paired model-level (L1) magnitude/boundary probes: `probe_native_n0_applicability_guard_model`,
+  `probe_ep45_table_exact_sweep`, `probe_elasticity_identity_finite_difference`,
+  `probe_affine_segment_criterion_sweep`, `probe_lagged_flow_fixed_point_runaway`,
   `probe_c3_zero_factor_guard`, `probe_c5_perimeter_outflow_kink`, `probe_c6_f32_fold_detection`
-first_unjustified_step: The scalar discharge `Q` stands in for HEC-RAS's regional perimeter outflow `Q_out = Σ max(0, Q_e · n̂_e)` and the native lag/update rule for the 2D Flow Roughness Factor is unprobed, so the fold (`G(1) = G(2)`) is proved for the balance map only, not shown to occur in a native HEC-RAS 7.0.2 run; bounded by the paired L2 probes above (`C5` kink, lagged fixed points).
+first_unjustified_step: `n(Q) = n₀ · f(Q)` omits HEC-RAS 2D's documented applicability guard (base Manning's `n > 0.09 s/m^(1/3)` is unscaled), the scalar `Q` stands in for the positive-perimeter-flux surrogate `Q_out = Σ max(0, Q_e · n̂_e)` whose exact native aggregation rule is unextracted, `ep45Factor` continues affinely beyond `Q = 2` rather than clamping, and the native lag/update rule is unprobed; bounded by the paired model-level (L1) probes above, while compiled-engine `L2` differential verification against HEC-RAS remains pending.
 -/
 
 @[expose] public section
@@ -314,8 +314,10 @@ theorem ep45_elasticity_lt_neg_one :
   rw [(balanceMap_hasDerivAt ep45Factor (-3) (9 / 10) ⟨hd, hpos⟩).deriv, hel, hf]
   norm_num
 
-/-- C4.10 At the fixed point `Q* = 2` of the lagged update with `C = 1`, the Episode 45 factor has
-`f' = -1/2` and elasticity `-2`, so the lagged multiplier is `+2` (runaway). -/
+/-- C4.10 Affine-extension runaway at `Q* = 2` (`C = 1`): because `ep45Factor` continues affinely
+as `3/2 - Q/2` for `Q > 2`, it has two-sided derivative `f'(2) = -1/2` and elasticity `-2`, giving
+two-sided lagged multiplier `+2`. For a table clamped to `f(Q) = 1/2` beyond `Q = 2`, `+2` is the
+left-sided multiplier (right-sided slope is `0`; overshoot clamps back to `2`). -/
 theorem ep45_lagged_runaway_at_two :
     HasDerivAt ep45Factor (-(1 / 2)) 2 ∧ HasDerivAt (laggedFlowMap ep45Factor 1) 2 2 := by
   have hd : HasDerivAt ep45Factor (-(1 / 2)) 2 := ep45Factor_hasDerivAt_gt (by norm_num)

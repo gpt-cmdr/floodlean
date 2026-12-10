@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Executable L2 magnitude, float-rounding, and boundary probes paired with
-`domains/ep45_flow_roughness` (FloodLean v2.2).
+"""Standalone Python model-level (algebraic/L1) magnitude, float-rounding, and boundary probes
+paired with `domains/ep45_flow_roughness` (FloodLean v2.2).
+
+These probes evaluate independently implemented scalar model formulas rather than a compiled
+HEC-RAS engine; compiled-engine `L2` differential verification remains pending.
 
 Run with zero bytecode pollution (standard library only):
     python -I -B domains/ep45_flow_roughness/probes/probe_ep45_roughness.py
 
-Every probe function name matches the Paired L2 boundary probe column of the
+Every probe function name matches the Paired model probe column of the
 Abstraction & Placeholder Ledgers in:
   - FloodLeanEp45FlowRoughness/Spec/FlowRoughnessElasticity.lean
   - FloodLeanEp45FlowRoughness/Spec/DepthRoughnessDichotomy.lean
@@ -13,6 +16,8 @@ Abstraction & Placeholder Ledgers in:
 Source of the Episode 45 table: Full Momentum Episode 45 (Kleinschmidt Group,
 "Hidden RAS Feature! Flow Adjusted N Factor"), demo table
 {(0, 4.0), (1.0, 1.0), (2.0, 0.5)}.
+Native 2D applicability guard source: USACE HEC-RAS 2D User's Manual ("Flow Roughness Factor
+Curves in Calibration Regions", base Manning's n > 0.09 s/m^(1/3) is not scaled).
 
 Author: William M. Katzenmeyer, P.E., C.F.M., CLB Engineering Corporation
         (ORCID: 0009-0009-3288-8204)
@@ -69,6 +74,25 @@ def result(name: str, ok: bool, detail: str) -> Tuple[str, bool, str]:
 # FlowRoughnessElasticity probes
 # ---------------------------------------------------------------------------
 
+def probe_native_n0_applicability_guard_model():
+    """Model-level threshold pair around HEC-RAS 2D's documented base Manning's n <= 0.09 s/m^(1/3)
+    applicability guard (USACE HEC-RAS 2D User's Manual); native compiled-engine L2 evidence pending."""
+    guard = F(9, 100)  # 0.09 s/m^(1/3)
+    f_at_half = ep45_factor(F(1, 2))  # 5/2 = 2.5
+    n_below = F(89, 1000)  # 0.089 <= 0.09 -> factor applies
+    n_above = F(91, 1000)  # 0.091 > 0.09  -> unscaled (effective factor 1.0)
+    eff_below = n_below * f_at_half if n_below <= guard else n_below
+    eff_above = n_above * f_at_half if n_above <= guard else n_above
+    ok = (eff_below == n_below * f_at_half) and (eff_above == n_above) and (eff_below != n_below)
+    return result(
+        "probe_native_n0_applicability_guard_model",
+        ok,
+        "guard n0<=0.09 s/m^(1/3) at Q=0.5 (f=2.5): n0=0.089 -> %.4f (scaled), "
+        "n0=0.091 -> %.4f (unscaled, factor=1.0); native compiled-engine L2 evidence pending"
+        % (float(eff_below), float(eff_above)),
+    )
+
+
 def probe_ep45_table_exact_sweep():
     """Exact rational evaluation of the Episode 45 table (C4 counterexample)."""
     f = ep45_factor
@@ -78,10 +102,24 @@ def probe_ep45_table_exact_sweep():
         ep45_factor(F(k, 600)) == table_factor(F(k, 600)) for k in range(0, 1201))
     checks["three_discharges"] = [balance(f, q) for q in (F(1, 3), F(1), F(2))] == [1, 1, 1]
     checks["peak"] = balance(f, F(2, 3)) == F(4, 3)
-    # Exact roots of G(Q) = 1 per segment: 3Q^2 - 4Q + 1 = 0 on [0,1]; Q^2 - 3Q + 2 = 0 on [1,2].
-    roots = sorted({F(1, 3), F(1), F(1), F(2)})
-    checks["exactly_three_roots"] = roots == [F(1, 3), F(1), F(2)] and all(
-        balance(f, r) == 1 for r in roots)
+    # Root completeness via exact polynomial factorizations:
+    # - On [0, 1]: G(Q) - 1 = Q(4 - 3Q) - 1 = -(3Q - 1)(Q - 1), degree 2 -> sole roots {1/3, 1}.
+    # - On [1, 2]: G(Q) - 1 = Q(3/2 - Q/2) - 1 = -(Q - 1)(Q - 2)/2, degree 2 -> sole roots {1, 2}.
+    seg1_factor_ok = all(
+        balance(f, F(k, 600)) - 1 == -(3 * F(k, 600) - 1) * (F(k, 600) - 1)
+        for k in range(0, 601)
+    )
+    seg2_factor_ok = all(
+        balance(f, F(k, 600)) - 1 == -(F(k, 600) - 1) * (F(k, 600) - 2) / 2
+        for k in range(600, 1201)
+    )
+    roots = sorted({F(1, 3), F(1), F(2)})
+    checks["complete_root_set_via_factorization"] = (
+        seg1_factor_ok
+        and seg2_factor_ok
+        and roots == [F(1, 3), F(1), F(2)]
+        and all(balance(f, r) == 1 for r in roots)
+    )
     # Sign of G' on a fine rational grid: G' = 4 - 6Q on [0,1), 3/2 - Q on (1,2].
     neg = [F(k, 600) for k in range(1, 1200) if (4 - 6 * F(k, 600) if F(k, 600) < 1
                                                  else F(3, 2) - F(k, 600)) < 0]
@@ -94,8 +132,9 @@ def probe_ep45_table_exact_sweep():
     checks["elasticity_at_0.9"] = eps == F(-27, 13) and f(F(9, 10)) * (1 + eps) == F(-7, 5)
     ok = all(checks.values())
     return result("probe_ep45_table_exact_sweep", ok,
-                  "G(1/3)=G(1)=G(2)=1, G(2/3)=4/3, criteria (-2, -1/2), eps(0.9)=-27/13, "
-                  "G'(0.9)=-7/5; failed checks: %s" % ([k for k, v in checks.items() if not v] or "none"))
+                  "G(1/3)=G(1)=G(2)=1 (complete via -(3Q-1)(Q-1) on [0,1] and -(Q-1)(Q-2)/2 on [1,2]), "
+                  "G(2/3)=4/3, criteria (-2, -1/2), eps(0.9)=-27/13, G'(0.9)=-7/5; "
+                  "failed checks: %s" % ([k for k, v in checks.items() if not v] or "none"))
 
 
 def probe_elasticity_identity_finite_difference():
@@ -119,14 +158,17 @@ def probe_elasticity_identity_finite_difference():
 def probe_affine_segment_criterion_sweep():
     """Exact sweep of FR.6: crit >= 0 <=> strictly increasing on the segment (equality included)."""
     rng = random.Random(SEED + 1)
+    attempted = 400
+    accepted = 0
     mismatches = 0
-    for _ in range(400):
+    for _ in range(attempted):
         qi = F(rng.randint(0, 20), 4)
         qj = qi + F(rng.randint(1, 20), 4)
         s = -F(rng.randint(1, 40), 8)
         fi = F(rng.randint(1, 80), 4)
         if fi + s * (qj - qi) <= 0:
             continue
+        accepted += 1
         g = lambda q: q * (fi + s * (q - qi))
         crit = fi - s * qi + 2 * s * qj
         grid = [qi + (qj - qi) * F(k, 64) for k in range(65)]
@@ -138,43 +180,78 @@ def probe_affine_segment_criterion_sweep():
             mismatches += 0 if witness_breaks else 1
         else:
             mismatches += 0 if mono_grid else 1
+    skipped = attempted - accepted
     # Equality boundary: f = 2 - Q on [0, 1], crit = 0, G = 2Q - Q^2 still strictly increasing.
     g0 = lambda q: q * (2 - q)
     eq_grid = [F(k, 1000) for k in range(1001)]
     equality_mono = all(g0(x) < g0(y) for x, y in zip(eq_grid, eq_grid[1:]))
-    ok = mismatches == 0 and equality_mono
+    ok = mismatches == 0 and equality_mono and accepted > 0
     return result("probe_affine_segment_criterion_sweep", ok,
-                  "400 random exact segments: %d mismatches; equality case crit=0 strictly "
-                  "increasing=%s (a strict '> 0' criterion would be conservative)"
-                  % (mismatches, equality_mono))
+                  "%d/%d admissible exact segments (%d skipped with f(Q_j)<=0): %d mismatches; "
+                  "equality case crit=0 strictly increasing=%s (a strict '> 0' criterion would be conservative)"
+                  % (accepted, attempted, skipped, mismatches, equality_mono))
 
 
 def probe_lagged_flow_fixed_point_runaway():
-    """Lagged update Q_{k+1} = C / f(Q_k) with C = 1 on the Episode 45 table: multiplier -eps."""
-    f = lambda q: float(table_factor(F(q)))
+    """Lagged update Q_{k+1} = C / f(Q_k) with C = 1 on the Episode 45 table:
+    compares the affine-extension map `ep45_factor` (C4.10, two-sided slope +2 at Q*=2)
+    against the endpoint-clamped toy table `table_factor` (left slope +2, right slope 0 at Q*=2)."""
+    f_clamped = lambda q: float(table_factor(F(q)))
+    f_affine = lambda q: float(ep45_factor(F(q)))
     out = {}
     # Q* = 1/3: eps = -1/3, multiplier 1/3 (stable).
     q = 1 / 3 + 1e-3
     for _ in range(60):
-        q = 1.0 / f(q)
+        q = 1.0 / f_clamped(q)
     out["Q*=1/3"] = abs(q - 1 / 3)
-    # Q* = 2: eps = -2, multiplier 2 (runaway): the first steps double the deviation.
+    # Q* = 2 under clamped table: left-sided multiplier +2 (runaway below 2), right-sided slope 0
+    # (overshoot Q > 2 clamps straight back to 1 / 0.5 = 2 in one step).
+    h = F(1, 10**6)
+    clamped_left_2 = (F(1) / table_factor(F(2) - h) - F(2)) / (-h)
+    clamped_right_2 = (F(1) / table_factor(F(2) + h) - F(2)) / h
+    clamped_overshoot_next = F(1) / table_factor(F(2) + h)
+    # Q* = 2 under affine-extension ep45Factor (C4.10): two-sided multiplier +2 from both sides.
+    affine_left_2 = (F(1) / ep45_factor(F(2) - h) - F(2)) / (-h)
+    affine_right_2 = (F(1) / ep45_factor(F(2) + h) - F(2)) / h
     q = 2 - 1e-6
     devs = []
     for _ in range(8):
-        q = 1.0 / f(q)
+        q = 1.0 / f_clamped(q)
         devs.append(abs(q - 2))
     growth = devs[1] / devs[0]
     out["Q*=2 growth"] = growth
     # Q* = 1 (table knot, no two-sided derivative): left multiplier 3, right multiplier 1/2.
-    left = (1.0 / f(1 - 1e-7) - 1) / (-1e-7)
-    right = (1.0 / f(1 + 1e-7) - 1) / (1e-7)
+    left = (1.0 / f_clamped(1 - 1e-7) - 1) / (-1e-7)
+    right = (1.0 / f_clamped(1 + 1e-7) - 1) / (1e-7)
     out["Q*=1 one-sided multipliers"] = (round(left, 4), round(right, 4))
-    ok = out["Q*=1/3"] < 1e-12 and 1.9 < growth < 2.1 and abs(left - 3) < 1e-4 and abs(right - 0.5) < 1e-4
-    return result("probe_lagged_flow_fixed_point_runaway", ok,
-                  "Q*=1/3 converges (|err|=%.1e); Q*=2 deviation growth %.4f (theory 2); "
-                  "kink Q*=1 one-sided multipliers %s (theory (3, 0.5))"
-                  % (out["Q*=1/3"], growth, out["Q*=1 one-sided multipliers"]))
+    ok = (
+        out["Q*=1/3"] < 1e-12
+        and 1.9 < growth < 2.1
+        and abs(float(clamped_left_2) - 2.0) < 1e-4
+        and clamped_right_2 == 0
+        and clamped_overshoot_next == 2
+        and abs(float(affine_left_2) - 2.0) < 1e-4
+        and abs(float(affine_right_2) - 2.0) < 1e-4
+        and abs(left - 3) < 1e-4
+        and abs(right - 0.5) < 1e-4
+    )
+    return result(
+        "probe_lagged_flow_fixed_point_runaway",
+        ok,
+        "Q*=1/3 converges (|err|=%.1e); Q*=2 affine-extension C4.10 slopes=(%.6f, %.6f) vs "
+        "clamped slopes=(%.6f, %.1f) (below-2 step growth %.4f, overshoot->%.1f); "
+        "kink Q*=1 one-sided multipliers %s (theory (3, 0.5))"
+        % (
+            out["Q*=1/3"],
+            float(affine_left_2),
+            float(affine_right_2),
+            float(clamped_left_2),
+            float(clamped_right_2),
+            growth,
+            float(clamped_overshoot_next),
+            out["Q*=1 one-sided multipliers"],
+        ),
+    )
 
 
 def probe_c3_zero_factor_guard():
@@ -214,29 +291,39 @@ def probe_c5_perimeter_outflow_kink():
 
 
 def probe_c6_f32_fold_detection():
-    """f32 table interpolation keeps the fold G(1) = G(2) = 1 exactly, but flattens each turning
-    point into a plateau of half-width about sqrt(ulp / curvature) (C6)."""
+    """f32 table interpolation keeps the fold G(1) = G(2) = 1 exactly; near each turning point,
+    binary32 rounding produces a maximal-value span (with non-contiguous gaps on a 1e-7 grid)
+    whose width scales with ~2 sqrt(ulp / curvature) (C6)."""
     def g32(q):
         q = f32(q)
         fq = f32(f32(4.0) - f32(3.0 * q)) if q <= 1 else f32(f32(1.5) - f32(q / 2))
         return f32(q * fq)
     fold_exact = g32(1.0) == g32(2.0) == 1.0
     third = abs(g32(1 / 3) - 1.0)
-    widths = {}
+    spans = {}
     centred = True
+    step = 1e-7
     for tp, curvature in ((2 / 3, 3.0), (1.5, 0.5)):
-        window = [tp + (i - 20000) * 1e-7 for i in range(40001)]
+        window = [tp + (i - 20000) * step for i in range(40001)]
         vals = [g32(q) for q in window]
         top = max(vals)
-        plateau = [q for q, v in zip(window, vals) if v == top]
-        mid = (plateau[0] + plateau[-1]) / 2
-        widths[round(tp, 4)] = (round(plateau[-1] - plateau[0], 7),
-                                round(2 * math.sqrt(2 ** -24 * top / curvature), 7))
+        max_idx = [i for i, v in enumerate(vals) if v == top]
+        runs = 1 + sum(1 for a, b in zip(max_idx, max_idx[1:]) if b != a + 1)
+        span_samples = max_idx[-1] - max_idx[0] + 1
+        span_width = window[max_idx[-1]] - window[max_idx[0]]
+        mid = (window[max_idx[0]] + window[max_idx[-1]]) / 2
+        spans[round(tp, 4)] = {
+            "span_width": round(span_width, 7),
+            "scale_2sqrt_ulp_curv": round(2 * math.sqrt(2 ** -24 * top / curvature), 7),
+            "maximizers": len(max_idx),
+            "runs": runs,
+            "span_samples": span_samples,
+        }
         centred = centred and abs(mid - tp) < 5e-4
     ok = fold_exact and third < 1e-6 and centred
     return result("probe_c6_f32_fold_detection", ok,
-                  "f32: G(1)=G(2)=1 exact=%s, |G(1/3)-1|=%.2e; turning-point plateau widths "
-                  "(observed, ~2 sqrt(ulp/curv)): %s" % (fold_exact, third, widths))
+                  "f32 (grid step 1e-7): G(1)=G(2)=1 exact=%s, |G(1/3)-1|=%.2e; "
+                  "maximal-value spans (not contiguous plateaus): %s" % (fold_exact, third, spans))
 
 
 # ---------------------------------------------------------------------------
@@ -248,8 +335,8 @@ def probe_implicit_conveyance_monotone():
     width = 10.0
     worst = {}
     ok = True
+    hs = [0.01 * 1.01 ** i for i in range(700)]
     for eps in (0.0, -1.0, -2.0, -5.0):
-        hs = [0.01 * 1.01 ** i for i in range(700)]
         def k(h, rnd=lambda x: x):
             a = rnd(width * h)
             r = rnd(a / rnd(width + 2 * h))
@@ -262,8 +349,8 @@ def probe_implicit_conveyance_monotone():
         worst[eps] = round(ratio64, 6)
         ok = ok and ratio64 > 1.0 and mono32
     return result("probe_implicit_conveyance_monotone", ok,
-                  "rectangular B=10, h in [0.01, 10.6], min K(h_i+1)/K(h_i) by eps: %s (f32 also strictly increasing)"
-                  % worst)
+                  "rectangular B=10, h in [0.01, %.2f], min K(h_i+1)/K(h_i) by eps: %s (f32 also strictly increasing)"
+                  % (hs[-1], worst))
 
 
 def probe_c4_overbank_radius_drop():
@@ -316,6 +403,7 @@ def probe_lagged_depth_flip():
 
 
 PROBES = [
+    probe_native_n0_applicability_guard_model,
     probe_ep45_table_exact_sweep,
     probe_elasticity_identity_finite_difference,
     probe_affine_segment_criterion_sweep,
@@ -336,7 +424,7 @@ def main() -> int:
         results[name] = ok
         print("[%s] %s: %s" % ("PASS" if ok else "FAIL", name, detail))
     passed = sum(results.values())
-    print("SUMMARY: %d/%d probes PASS" % (passed, len(results)))
+    print("SUMMARY: %d/%d model-level (L1) probes PASS (compiled-engine L2 pending)" % (passed, len(results)))
     return 0 if passed == len(results) else 1
 
 

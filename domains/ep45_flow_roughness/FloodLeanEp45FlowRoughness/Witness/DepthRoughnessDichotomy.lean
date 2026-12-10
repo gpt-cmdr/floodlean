@@ -4,7 +4,8 @@ public import FloodLeanEp45FlowRoughness.Spec.DepthRoughnessDichotomy
 public import FloodLeanEp45FlowRoughness.Proof.DepthRoughnessDichotomy
 
 /-! Non-vacuity witnesses for `DepthRoughnessDichotomy` using the steep power-law roughness
-`n(h) = h^(-2)` (elasticity `ε = -2 < -5/3`) on a unit-width rectangular section (`A = R = h`):
+`n(h) = h^(-2)` (elasticity `ε = -2 < -5/3`) on a normalized wide-channel witness (`A = R = h`,
+as distinct from a finite unit-width rectangle where `R = h / (1 + 2 h)`):
 the implicit table is strictly increasing, while the lagged update `Φ(h) = (h^(-2))^(3/5)` has the
 fixed point `h* = 1` with multiplier `-6/5 < -1` (period-2 flip). -/
 
