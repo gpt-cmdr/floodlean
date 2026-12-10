@@ -1,0 +1,62 @@
+
+== 1/7 toolchain pin
+
+== 1b/7 frozen files (Spec, Challenge, headline list) match spec/SHA256SUMS.txt
+DOMAIN=domains/benchmark1d2d
+FORMAL_TREE_SHA256=74f54505f4e151efd9207e39a99cf9e75d8baf9b0df313af7aa6babf75c9d9da
+COMPARATOR_THEOREMS_SHA256=04df2569169abf7ba9ca3ee4295630c7de4154c42252c1c062f4fddc613ba77b
+COMPARATOR_THEOREMS=FloodLeanBenchmark1d2d.Belanger.upstream_froude FloodLeanBenchmark1d2d.Belanger.sequent_deeper FloodLeanBenchmark1d2d.Belanger.momentum_conserved FloodLeanBenchmark1d2d.Belanger.head_loss_formula FloodLeanBenchmark1d2d.Belanger.dissipates_energy FloodLeanBenchmark1d2d.Belanger.downstream_subcritical FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique FloodLeanBenchmark1d2d.Belanger.sequentRatio_gt_one_iff FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth FloodLeanBenchmark1d2d.Ritter.fan_mass FloodLeanBenchmark1d2d.Ritter.fan_momentum FloodLeanBenchmark1d2d.Ritter.ritter_eq_fan FloodLeanBenchmark1d2d.Ritter.fan_tail FloodLeanBenchmark1d2d.Ritter.fan_front FloodLeanBenchmark1d2d.Ritter.fan_riemann_invariant FloodLeanBenchmark1d2d.Ritter.fan_volume_beyond FloodLeanBenchmark1d2d.Ritter.fan_volume_front FloodLeanBenchmark1d2d.Ritter.a1f010_fronts
+GATE_SH_VERSION=2
+
+== 2/7 banned constructs (fast fail, before any build)
+
+== 3/7 every headline theorem is frozen in comparator.json
+
+== 4/7 build, warnings are errors
+✔ [6369/6377] Built FloodLeanBenchmark1d2d.Spec.A1F010_Ritter (1.1s)
+✔ [6371/6377] Built FloodLeanBenchmark1d2d.Spec.A1F020_Belanger (1.1s)
+✔ [6373/6441] Built FloodLeanBenchmark1d2d.Witness.A1F020_Belanger (1.0s)
+✔ [6440/7024] Built FloodLeanBenchmark1d2d.Witness.A1F010_Ritter (1.1s)
+✔ [7020/7024] Built FloodLeanBenchmark1d2d.Proof.A1F020_Belanger (2.3s)
+✔ [7022/7024] Built FloodLeanBenchmark1d2d.Proof.A1F010_Ritter (3.6s)
+Build completed successfully (7024 jobs).
+
+== 5/7 axiom allowlist + non-vacuity witnesses
+audited 169 declarations in FloodLeanBenchmark1d2d, 15 headline theorems, 0 failures
+
+== 6/7 kernel replay of project .olean files
+replayed 6 modules
+
+== 7/7 frozen statements (lake comparator)
+[sandbox] mode=unsandboxed
+WARNING: Sandbox disabled, this run is not trustworthy.
+Resolving dependencies
+Building Challenge
+⚠ [6920/6926] Built Challenge.A1F020_Belanger (1.3s)
+warning: Challenge/A1F020_Belanger.lean:13:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:17:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:21:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:25:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:30:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:34:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:38:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:44:8: declaration uses `sorry`
+warning: Challenge/A1F020_Belanger.lean:49:8: declaration uses `sorry`
+⚠ [6922/6926] Built Challenge.A1F010_Ritter (1.4s)
+warning: Challenge/A1F010_Ritter.lean:14:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:20:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:26:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:31:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:36:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:41:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:46:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:53:8: declaration uses `sorry`
+warning: Challenge/A1F010_Ritter.lean:60:8: declaration uses `sorry`
+✔ [6924/6926] Built Challenge (1.2s)
+Build completed successfully (6926 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanBenchmark1d2d.Belanger.upstream_froude, FloodLeanBenchmark1d2d.Belanger.sequent_deeper, FloodLeanBenchmark1d2d.Belanger.momentum_conserved, FloodLeanBenchmark1d2d.Belanger.head_loss_formula, FloodLeanBenchmark1d2d.Belanger.dissipates_energy, FloodLeanBenchmark1d2d.Belanger.downstream_subcritical, FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique, FloodLeanBenchmark1d2d.Belanger.sequentRatio_gt_one_iff, FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth, FloodLeanBenchmark1d2d.Ritter.fan_mass, FloodLeanBenchmark1d2d.Ritter.fan_momentum, FloodLeanBenchmark1d2d.Ritter.ritter_eq_fan, FloodLeanBenchmark1d2d.Ritter.fan_tail, FloodLeanBenchmark1d2d.Ritter.fan_front, FloodLeanBenchmark1d2d.Ritter.fan_riemann_invariant, FloodLeanBenchmark1d2d.Ritter.fan_volume_beyond, FloodLeanBenchmark1d2d.Ritter.fan_volume_front, FloodLeanBenchmark1d2d.Ritter.a1f010_fronts, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+✔ [7024/7026] Built Solution (1.3s)
+Build completed successfully (7026 jobs).
+error: Challenge and solution theorem statement do not match: 'FloodLeanBenchmark1d2d.Ritter.a1f010_fronts'
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanBenchmark1d2d.Belanger.upstream_froude, FloodLeanBenchmark1d2d.Belanger.sequent_deeper, FloodLeanBenchmark1d2d.Belanger.momentum_conserved, FloodLeanBenchmark1d2d.Belanger.head_loss_formula, FloodLeanBenchmark1d2d.Belanger.dissipates_energy, FloodLeanBenchmark1d2d.Belanger.downstream_subcritical, FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique, FloodLeanBenchmark1d2d.Belanger.sequentRatio_gt_one_iff, FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth, FloodLeanBenchmark1d2d.Ritter.fan_mass, FloodLeanBenchmark1d2d.Ritter.fan_momentum, FloodLeanBenchmark1d2d.Ritter.ritter_eq_fan, FloodLeanBenchmark1d2d.Ritter.fan_tail, FloodLeanBenchmark1d2d.Ritter.fan_front, FloodLeanBenchmark1d2d.Ritter.fan_riemann_invariant, FloodLeanBenchmark1d2d.Ritter.fan_volume_beyond, FloodLeanBenchmark1d2d.Ritter.fan_volume_front, FloodLeanBenchmark1d2d.Ritter.a1f010_fronts, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution

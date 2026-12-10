@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "thm-benchmark1d2d-a1f011-stoker",
+  "kind": "thm",
+  "title": "A1F-011: Stoker wet-bed dam break, shock conditions and a unique star state",
+  "summary": "6 Lean 4.36.0 theorems for the Benchmark1D2D A1F-011 reference: Rankine-Hugoniot and Lax conditions for the right-going shock, a strictly decreasing star residual with exactly one root in (hr, hl), the rarefaction-star join, and the case's star depth 0.3961-0.3962 m.",
+  "owner": "benchmark1d2d-domain",
+  "created": "2026-12-09",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/benchmark1d2d",
+    "claim_level": "L1",
+    "module": "FloodLeanBenchmark1d2d.Proof.A1F011_Stoker",
+    "declarations": [
+      "FloodLeanBenchmark1d2d.Stoker.shock_rankine_hugoniot",
+      "FloodLeanBenchmark1d2d.Stoker.shock_lax",
+      "FloodLeanBenchmark1d2d.Stoker.starResidual_strictAntiOn",
+      "FloodLeanBenchmark1d2d.Stoker.star_exists_unique",
+      "FloodLeanBenchmark1d2d.Stoker.rarefaction_meets_star",
+      "FloodLeanBenchmark1d2d.Stoker.a1f011_star_depth"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/benchmark1d2d/README.md",
+    "domains/benchmark1d2d/falsify/stoker_fraction.py",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Spec/A1F011_Stoker.lean",
+    "domains/benchmark1d2d/Challenge/A1F011_Stoker.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Proof/A1F011_Stoker.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Witness/A1F011_Stoker.lean",
+    "domains/benchmark1d2d/comparator.json",
+    "domains/benchmark1d2d/ci/gate_unsandboxed_paranoid_20261209.log"
+  ],
+  "code": [
+    {
+      "repo": "scott-jeffers/benchmark1d2d",
+      "path": "references/stoker.py",
+      "commit": "463f5e848a9e56ed784e9c6f440b126248e784f7"
+    }
+  ],
+  "caveat": "Textbook mathematics (Stoker 1957), formalized, not new. Exact real arithmetic; each wave piece and junction is proved, not that together they are the unique entropy solution. Stage 2 blind back-translation audit by a different reviewer/model family is still owed. Gate passed unsandboxed only."
+}

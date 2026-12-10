@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "thm-benchmark1d2d-a1d002-surcharge",
+  "kind": "thm",
+  "title": "A1D-002: surcharged pipes, grade line is Manning's full-pipe law and stays above every crown",
+  "summary": "3 Lean 4.36.0 theorems for the Benchmark1D2D A1D-002 reference: the per-pipe grade-line fall is exactly Manning's full-pipe law; if the friction slope is at least the bed slope and the outfall is surcharged, every manhole's head is at or above its crown; the case's fall per pipe and inflow-manhole depth.",
+  "owner": "benchmark1d2d-domain",
+  "created": "2026-12-09",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/benchmark1d2d",
+    "claim_level": "L1",
+    "module": "FloodLeanBenchmark1d2d.Proof.A1D002_Surcharge",
+    "declarations": [
+      "FloodLeanBenchmark1d2d.Surcharge.full_pipe_manning",
+      "FloodLeanBenchmark1d2d.Surcharge.grade_line_above_crowns",
+      "FloodLeanBenchmark1d2d.Surcharge.a1d002_numbers"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/benchmark1d2d/README.md",
+    "domains/benchmark1d2d/falsify/drainage2_fraction.py",
+    "domains/benchmark1d2d/ci/falsify_drainage2.log",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Spec/A1D002_Surcharge.lean",
+    "domains/benchmark1d2d/Challenge/A1D002_Surcharge.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Proof/A1D002_Surcharge.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Witness/A1D002_Surcharge.lean",
+    "domains/benchmark1d2d/comparator.json",
+    "domains/benchmark1d2d/ci/gate_unsandboxed_paranoid_20261209.log"
+  ],
+  "code": [
+    {
+      "repo": "scott-jeffers/benchmark1d2d",
+      "path": "references/drainage.py",
+      "commit": "e52d59cf283d7afc8de4db999fc0e4b9dbc02421"
+    }
+  ],
+  "caveat": "Textbook hydraulics, formalized, not new. No junction or entrance losses, identical pipes. Stage 2 blind back-translation audit by a different reviewer/model family is still owed. Gate passed unsandboxed only."
+}
