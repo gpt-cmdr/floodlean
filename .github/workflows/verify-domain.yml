@@ -12,7 +12,7 @@ on:
           - swmm
           - benchmark1d2d
       paranoid:
-        description: "Run all 5 independent kernel implementations (lake comparator --paranoid)"
+        description: "Run the official kernel plus all 5 distributed external checkers (lake comparator --paranoid)"
         required: false
         default: true
         type: boolean

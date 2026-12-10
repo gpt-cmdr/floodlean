@@ -1,6 +1,6 @@
 # Quickstart for Agents & Researchers (3-Minute Day-1 Onboarding)
 
-Adopt the **FloodLean v2.0** portable verification kit in under three minutes — whether you are contributing to FloodLean itself or bringing its skills and QA/QC checks into your own hydraulic, hydrologic, geospatial, or scientific-computing repository.
+Adopt the **FloodLean v2.2** portable verification kit in under three minutes — whether you are contributing to FloodLean itself or bringing its skills and QA/QC checks into your own hydraulic, hydrologic, geospatial, or scientific-computing repository.
 
 ---
 
@@ -26,7 +26,7 @@ FloodLean ships isolated Lean `v4.36.0` domain packs under `domains/` (for examp
   ```bash
   bash gate/runners/docker.sh --domain domains/swmm
   ```
-- **Direct 7-Step Gate CLI (Linux with Lean `v4.36.0` + `bubblewrap`; set `GATE_PARANOID=1` for paranoid 5-kernel replay and always pass `domains/<name>`, not bare `<name>`):**
+- **Direct 7-Step Gate CLI (Linux with Lean `v4.36.0` + `bubblewrap`; set `GATE_PARANOID=1` for paranoid multi-checker replay (official kernel + 5 external checkers) and always pass `domains/<name>`, not bare `<name>`):**
   ```bash
   GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm
   ```
@@ -55,7 +55,7 @@ All four core scripts are standalone Python 3 standard-library files with zero e
 
 ## Step 4 — Run Stage 0 Discovery & Two-Filter Screening
 
-**Real practical progress is the goal; a paper is an optional byproduct.** Start with `.agents/skills/stage0-discovery/SKILL.md` (when mining a codebase inside your `[mission]` lanes) and screen every candidate with `.agents/skills/stage0-triage/SKILL.md` (Filter 1 practical value, mission fit, ROI, and reality check; Filter 2 strictly additive Lean `L1` / human-gated Track 3 promotion):
+**Real practical progress is the goal; a paper is an optional byproduct.** Start with `.agents/skills/stage0-discovery/SKILL.md` (when mining a codebase inside your `[mission]` lanes) and screen every candidate with `.agents/skills/stage0-triage/SKILL.md` (Filter 1 practical value, mission fit, ROI, and reality check; Filter 2 strictly additive Lean `L1` / human-gated Track 3 promotion). Under the v2.2 Epistemic Contract, *"nothing survived"* is a valid Stage 0 result, the candidate count is a ceiling rather than a quota, every candidate faces at least one shared control object (`C1–C7`) and names its `first_unjustified_step`, and every `DROP` is logged in the Campaign Ledger:
 
 | If your task is... | Pick | Minimum Required Gate |
 | :--- | :--- | :--- |

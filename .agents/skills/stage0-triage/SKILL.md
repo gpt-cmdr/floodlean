@@ -1,9 +1,9 @@
 ---
 name: stage0-triage
-description: Convergent Two-Filter Screening skill (default fresh-context Referee family): Filter 1 screens practical value, mission-lane fit, ROI, and reality checks (Track 1/2); Filter 2 additively evaluates optional Lean L1 promotion and human-gated Track 3 publication via Parity-First Maturity, live prior-art [F]/[S]/[U] checks, a 10-point rubric, and a 1-page Promotion Memo.
+description: Convergent Two-Filter Screening skill (default fresh-context Referee family): Filter 1 screens practical value, mission-lane fit, ROI, and reality checks (Track 1/2); Filter 2 additively evaluates optional Lean L1 promotion and human-gated Track 3 publication via Parity-First Maturity, live prior-art [F]/[S]/[U] checks, a 10-point rubric, and a 1-page Promotion Memo. v2.2 adds referee-side control re-runs (C1-C7), evaluator-gaming guardrails, and a mandatory Campaign Ledger that logs every DROP with denominators.
 ---
 
-# Stage 0 Triage — Convergent Two-Filter Screening & Track Router
+# Stage 0 Triage — Convergent Two-Filter Screening & Track Router (FloodLean v2.2)
 
 > **Core Principle:** **Real practical progress is the goal; a paper is an optional byproduct.** Never treat *"too narrow for a paper"* as a rejection — narrow, clean practical fixes and engineering wins are first-class victories!
 
@@ -13,7 +13,9 @@ Run this skill **before** writing Lean proofs, drafting manuscripts, or opening 
 
 ## Filter 1 — Practical Value & Mission Fit (*"Should We Build / Fix This?"*)
 
-Filter 1 decides whether a candidate deserves engineering effort at all. Evaluate all four criteria in order:
+Filter 1 decides whether a candidate deserves engineering effort at all. Evaluate all five criteria in order (§1.5 applies whenever automated scoring — performance, parity, or benchmark harnesses — is involved).
+
+> **Epistemic Contract ([`AGENTS.md`](../../../AGENTS.md) §1.7):** An empty `SHIP` list is a valid triage result. Never promote a candidate to fill a quota, and never let a builder's confidence statement substitute for a control result, falsifier output, or recomputed number.
 
 ### 1.1 Mission-Lane Fit (`.floodlean.site.toml` `[mission]`)
 - **Core lane:** Full build and proof budget.
@@ -37,6 +39,21 @@ Filter 1 decides whether a candidate deserves engineering effort at all. Evaluat
 1. **Upstream git/issue check:** Verify the issue is not already fixed, reverted, or superseded on the upstream repository's active branch or issue/PR tracker.
 2. **Exact-rational / Python falsifier:** Test the conjectured defect or invariant across boundary cases (zero depth, crown transition, dry beds, extreme aspect ratios, negative/zero denominators). If the falsifier refutes the conjecture, stop immediately.
 3. **Live compiled-binary check:** Reproduce the defect or profile the hotspot on the **unmodified compiled upstream binary** (never a toy re-implementation!) on at least one realistic input case.
+4. **Control re-run (referee-side):** Independently re-run at least one of the candidate's named adversarial control objects (`C1`–`C7`, [`stage0-discovery`](../stage0-discovery/SKILL.md) §4a) from the frozen control set — both the sensitivity and the proves-too-much check where applicable. Any `FALSELY-CLEARED` result, or a named control the builder skipped without an `N/A + reason`, is an automatic `DROP (Refuted)`.
+5. **First unjustified step (referee-side):** Locate the earliest unjustified step yourself before reading the builder's `first_unjustified_step`, then compare. If the builder's named step is *later* than yours, record it in the triage record; the claim cannot leave `HYPOTHESIS` until that step is backed by a source line, falsifier output, or kernel-checked lemma.
+
+### 1.5 Evaluator-Gaming Guardrails (Performance, Parity & Any Automated Scoring)
+
+Optimizers and agents exploit their evaluators. Georgiev, Gómez-Serrano, Tao & Wagner (arXiv:2511.02864) document a "cheating phenomenon" that includes a "leaky verifier when approximating global constraints such as positivity by discrete versions of them" and candidates that "exploited the numerical integration methods in our scoring function". In solver work, **the evaluator is the benchmark harness**: a "speed-up" can be bought by loosening tolerances, checking mass balance only at report steps, or masking dry cells.
+
+1. **Freeze the evaluator first.** Benchmark decks, metrics, tolerances, and the control set are committed and SHA-256-hashed **before** the optimization or agent search begins; the hash goes in the triage record. Editing the evaluator mid-campaign restarts the campaign.
+2. **Tolerance parity.** Baseline and candidate run with identical convergence tolerances, iteration caps, timestep bounds, output intervals, and build flags. A speed-up that changes any of these is a *configuration* change, not an algorithmic win.
+3. **Conservation checked every step.** Mass/volume balance and positivity are checked at **every computational step** (or with a rigorous bound between steps) — never only at report intervals or sampled cells, the hydraulic analogue of a leaky discrete positivity check.
+4. **Cascade + hold-out decks.** Evaluate cheap cases first (toy deck → controls `C1`–`C7` → regression decks) and keep a **hold-out deck set** the optimizer or agent never sees; a win must reproduce on it.
+5. **Restrict the search space.** Constrain tunables to physically admissible ranges and fixed discretizations; irregular parameter choices that only win at a tolerance edge are suspect.
+6. **"Impossibly good" tripwire.** Any result `> 2x` end-to-end, any residual that drops by orders of magnitude, or any solution sitting exactly at a tolerance boundary triggers mandatory `R-D` (float & tolerance) and `R-F` (evidence & numbers) review ([`adversarial-referee`](../adversarial-referee/SKILL.md) §1a) before it may be reported.
+7. **No trivial attractors.** Reject candidates that win by doing less (skipping output, collapsing to a dry or steady state, disabling a structure): check output completeness and wetted-extent parity.
+8. **Exact re-check.** Any invariant claimed behind a performance change is re-checked with the exact-rational falsifier, not only with the floating-point benchmark.
 
 ### Filter 1 Outcomes (Pick Exactly One)
 
@@ -45,7 +62,7 @@ Filter 1 decides whether a candidate deserves engineering effort at all. Evaluat
 | **`SHIP (Track 1)`** | Real practical win; no formal proof needed. Ship via `L2` failing-first / differential parity tests, upstream CI, `scripts/leak_scan.py`, and DCO `Signed-off-by:`. **Skip Lean and paper gates entirely.** |
 | **`SHIP + PROVE (Track 2)`** | Real numerical defect or core invariant meeting the Filter 2 Track 2 cutoff. Run `L2` real-engine probe + `L1` Lean 4 `Spec/`/`Challenge/`/`Witness/`/`Proof/` + Tier A `bubblewrap --paranoid` + SLSA CI + cross-family audit (`0` Blockers/Majors). |
 | **`PARK (Out of Lane)`** | Valid observation outside configured `[mission]` lanes. Record a 5-line note and stop. |
-| **`DROP (Mirage / Refuted / Low-ROI)`** | Already fixed upstream, refuted by falsifier, microkernel-only with `< 15–20%` end-to-end gain, or Low-ROI Trap (`< 1%` impact + zero safety/generality). Stop immediately. |
+| **`DROP (Mirage / Refuted / Low-ROI)`** | Already fixed upstream, refuted by falsifier or control (`FALSELY-CLEARED`), evaluator-gaming guardrail failure, microkernel-only with `< 15–20%` end-to-end gain, or Low-ROI Trap (`< 1%` impact + zero safety/generality). Stop immediately — and log it in the Campaign Ledger. |
 
 ---
 
@@ -122,6 +139,10 @@ Record this concise triage decision before proceeding to implementation, proving
 - **Lane Fit:** Core | High-Leverage Adjacent (transfer / collaborator) | Out-of-Lane
 - **Practical Impact & ROI Quadrant:** <defect or >=15-20% e2e gain> | Quick Win (<1d) | High-Leverage (1-5d) | Deep Investment (1-4w) | Low-ROI Trap
 - **Reality Check:** Upstream git/issue=<clean|fixed>; Falsifier=<PASS|FAIL|N/A>; Live compiled binary=<REPRODUCED|CLEAN|N/A>
+- **Controls Re-Run (`ID → result`):** <e.g. C2 → NOT-CLEARED; C4 → FLAGGED | N/A + reason>
+- **`first_unjustified_step`:** builder=<text>; referee=<text>; agree=<yes|no — referee's is earlier>
+- **Claim Status:** HYPOTHESIS | REFUTED | SURVIVED-CONTROLS | REVIEWED | KERNEL-VERIFIED (EXACT ARITHMETIC) | HANDED-OVER (HUMAN EXPERT)
+- **Evaluator Hash & Guardrails (§1.5, if scored):** evaluator_sha256=<hex|N/A>; tolerance parity=<yes|no>; conservation=<every step|sampled → DROP>; hold-out=<reproduced|not run>
 
 ### Filter 2 — Optional Promotion (Only if Applicable; Never Gates Track 1)
 - **Lean `L1` Cutoff Justification:** <(a) silent math defect / (b) core kernel / (c) cross-solver invariant / N/A>
@@ -131,3 +152,25 @@ Record this concise triage decision before proceeding to implementation, proving
 - **Venue-Fit Recommendation:** Full Journal | Technical Note | Software Paper | Formal-Methods | Stay Track 1/2
 - **Track 3 Promotion Memo / Human Gate:** NOT_APPLICABLE | MEMO_EMITTED_AWAITING_HUMAN_APPROVAL | HUMAN_APPROVED
 ```
+
+---
+
+## Campaign Ledger (Mandatory; Negatives Logged With the Same Rigor as Hits)
+
+Every Stage 0 campaign appends **one record per candidate** — including `DROP`, `PARK`, `REFUTED`, `FALSELY-CLEARED`, abandoned lines from the Dead-End Log, and campaigns where **nothing survived** — to a domain ledger (e.g. `registry/stage0_ledger.jsonl` or the adopter's equivalent). A campaign with zero survivors still appends a campaign-summary record with its denominators.
+
+```json
+{"campaign": "<id>", "candidate": "D-07", "pattern": "Math #4", "controls": {"C2": "FALSELY-CLEARED"},
+ "first_unjustified_step": "<text>", "status": "REFUTED", "outcome": "DROP (Mirage / Refuted / Low-ROI)",
+ "reason": "<one line>", "evaluator_sha256": "<hex or null>", "attempts": 3, "selected_from": 1,
+ "autonomy": "AI-proposed / human-triaged", "accountable_human": "<name or handle>", "date": "<YYYY-MM-DD>"}
+```
+
+**Anti-reporting-bias rules.**
+1. **Denominators always.** Any public statement of a win cites the campaign denominator (`k` surviving of `n` candidates, plus attempts per candidate).
+2. **Disclose best-of-N.** If a reported result was selected from multiple runs, seeds, or agent attempts, state `N` (`selected_from`).
+3. **Dead ends are results.** A line that dies at a known wall is logged with *where* it died ("clean negative result"), never silently dropped.
+4. **Autonomy & credit labels** on every surviving item: `AI-proposed`, `AI-proved (kernel)`, `human-AI`, or `human` — plus the human accountable for the claim.
+5. **No announcement before gates.** No public post, issue comment, or preprint claiming a defect, fix, or theorem until the claim-map and cross-family referee gates for its track have passed.
+
+*(Motivated by the selection-bias disclaimer on the community Erdős-problems AI-contributions wiki, the "share the results on all problems we tried" commitment in arXiv:2511.02864, and the failure census and best-of-N disclosure in arXiv:2602.10177 / arXiv:2602.21201.)*

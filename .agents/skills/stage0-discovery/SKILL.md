@@ -1,13 +1,15 @@
 ---
 name: stage0-discovery
-description: Divergent mining and brainstorming skill (default Builder family) scoped to the adopter's [mission] lane in .floodlean.site.toml; applies 7 Mathematical Forensics Patterns and 5 Practical Performance & Workflow Patterns to generate 5-10 falsifiable candidate hypotheses for stage0-triage.
+description: Divergent mining and brainstorming skill (default Builder family) scoped to the adopter's [mission] lane in .floodlean.site.toml; applies 7 Mathematical Forensics Patterns and 5 Practical Performance & Workflow Patterns to generate up to 5-10 falsifiable candidate hypotheses (a ceiling, never a quota; zero survivors is a valid result), each tested against shared adversarial control objects C1-C7 and naming its first_unjustified_step, for stage0-triage.
 ---
 
-# Stage 0 Discovery — Mission-Scoped Divergent Mining & Forensics
+# Stage 0 Discovery — Mission-Scoped Divergent Mining & Forensics (FloodLean v2.2)
 
 Run this skill when exploring a solver codebase, profiling a real workload, or auditing a numerical subsystem for high-value engineering fixes, subtle defects, or verifiable invariants. **Default role:** Builder family (high-throughput code reading, symbolic inspection, and profiling) feeding directly into a fresh-context Referee running [`stage0-triage`](../stage0-triage/SKILL.md).
 
 > **Core Discipline:** Diverge wide *inside* your configured mission lane, generate concrete falsifiable hypotheses, and hand them straight to `stage0-triage` for ruthless screening. Do **not** start writing Lean proofs, large patches, or papers during Discovery.
+
+> **Epistemic Contract ([`AGENTS.md`](../../../AGENTS.md) §1.7):** Work at full strength and report honestly whatever survives — **including "nothing survived."** The candidate count is a **ceiling, never a quota**. Confidence is never an input to verification: belief, encouragement, or urgency may widen the search but never upgrade a claim. Every candidate carries exactly one claim-status word: `HYPOTHESIS` · `REFUTED` · `SURVIVED-CONTROLS` · `REVIEWED` · `KERNEL-VERIFIED (EXACT ARITHMETIC)` · `HANDED-OVER (HUMAN EXPERT)`. Discovery itself can only emit `HYPOTHESIS`, `REFUTED`, or `SURVIVED-CONTROLS`.
 
 ---
 
@@ -49,17 +51,59 @@ Narrow practical engineering wins are valuable outcomes in their own right. Scan
 
 ---
 
-## 4. Required Discovery Handoff Output (5–10 Candidates → `stage0-triage`)
+## 4. Required Discovery Handoff Output (Up to 5–10 Candidates → `stage0-triage`)
 
-Produce **5–10 concrete, source-anchored candidate hypotheses** (never vague wishlists) using the table below, then hand off directly to a fresh-context Referee running [`stage0-triage`](../stage0-triage/SKILL.md):
+Produce **up to 5–10 concrete, source-anchored candidate hypotheses** (never vague wishlists) using the table below, then hand off directly to a fresh-context Referee running [`stage0-triage`](../stage0-triage/SKILL.md). **Zero is an acceptable count** when every line dies against its controls — in that case emit the Dead-End Log (§4c) instead of padding the table. Never pad the table to reach a number.
 
 ```markdown
 ## Stage 0 Discovery Candidates (`<target-repo@commit>`)
 
-| ID | Lane (`Core` / `Adjacent` / `Out-of-Lane`) | Pattern (`Math #1–7` / `Perf #1–5`) | Source Pointer (`file:line`) | Concrete Hypothesis | Falsifier / Repro Sketch | Effort Bucket (`<1d` / `1-5d` / `1-4w`) | Practical Payoff Estimate |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `D-01` | Core | Math #1 | `src/link.c:412` | Side-orifice crown branch jumps at `h = D` | Sweep `h in [D-1e-6, D+1e-6]` in exact rationals + live binary | `1-5d` | Eliminates mass-balance chatter on surcharged culverts |
+| ID | Lane (`Core` / `Adjacent` / `Out-of-Lane`) | Pattern (`Math #1–7` / `Perf #1–5`) | Source Pointer (`file:line`) | Concrete Hypothesis | Falsifier / Repro Sketch | Controls (`ID → result`) | `first_unjustified_step` | Status | Effort Bucket (`<1d` / `1-5d` / `1-4w`) | Practical Payoff Estimate |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `D-01` | Core | Math #1 | `src/link.c:412` | Side-orifice crown branch jumps at `h = D` | Sweep `h in [D-1e-6, D+1e-6]` in exact rationals + live binary | `C4 → FLAGGED`; `C5 → NOT-CLEARED` | "Assumes the submerged-orifice coefficient is continuous across `h = D`; not checked in source" | `SURVIVED-CONTROLS` | `1-5d` | Eliminates mass-balance chatter on surcharged culverts |
 ```
+
+## 4a. Mandatory Adversarial Control Objects (`C1–C7`)
+
+Every candidate MUST name **at least one** control object from the catalog below (or a documented domain-specific control) and record its result *before* handoff. A control is a configuration that satisfies the same input-validity assumptions as real models but on which the claimed property is **known to fail or sits exactly on its edge**.
+
+> **Engineering control templates.** `C1–C7` are FloodLean's hydraulic adaptation of the shared "control objects" practice (cases where the analogue of the claim is known to be false) reported in Alpöge & Furman, arXiv:2608.13637, App. B.2–B.3. The catalog contents are domain engineering proposals, not prescriptions from that source; adopters should extend them per engine and validate them on a real campaign.
+
+Two tests per control:
+- **Sensitivity:** a claimed *defect detector / falsifier* must **FLAG** the control.
+- **Proves-too-much:** a claimed *invariant, bound, or fix* must **NOT** clear the control as safe. If the argument would equally "prove" the control well-behaved, the argument is broken → `REFUTED`.
+
+| ID | Control object (template) | Property it stresses | Minimal construction | Expected honest behaviour |
+| :-- | :--- | :--- | :--- | :--- |
+| `C1` | **High-μ Preissmann-slot / surcharged culvert** | Timestep limiter & Picard/fixed-point stability under slot wave speed | Pipe with a narrow slot so `μ = 2(c_slot·Δt_max/L)² ≫ 1`; surcharge from a steep inflow hydrograph | Limiter bounds `Δt` by slot celerity; any "stable for all inputs" claim fails or carries an explicit μ-hypothesis |
+| `C2` | **Dry high-ground cell / node (`T10`-class)** | Positivity, wet/dry clamps, artificial-volume creation | Cell or node whose terrain/invert is above every water surface for the full run | Depth stays exactly `0`; zero net volume created; mass-balance residual unchanged by the cell's presence |
+| `C3` | **Zero / NaN pivot** | Linear-solver guards, division by zero, NaN propagation | Node with zero surface area or zero conveyance on its diagonal; disconnected node; `0/0` in a ratio kernel | Guard triggers or a documented fallback; no `NaN`/`Inf` reaches state; any proof carries the non-zero hypothesis explicitly (Lean's `x / 0 = 0` convention is not a hydraulic guard) |
+| `C4` | **Non-monotone structure rating** | Monotonicity assumptions in inverse lookups / Newton iterations | Rating table or weir→orifice regime switch where `Q(h)` decreases on an interval or jumps at a branch boundary | Inverse lookup detects non-uniqueness; a "monotone ⇒ converges" argument does not clear it |
+| `C5` | **Reversing flow** | Upwinding, sign conventions, flap gates, `abs()` asymmetries | Tidal/backwater boundary forcing a sign change of `Q` mid-run, or a culvert whose downstream stage overtakes upstream | Flux, energy loss, and gate logic stay correct under sign flip; no silent one-direction assumption |
+| `C6` | **Precision cliff** | FMA/subnormal/cancellation, float vs. exact-rational divergence | Depth or slope near machine epsilon; difference of nearly equal stages | Exact-rational falsifier and compiled binary agree within a pre-declared bound, or the gap is reported as an `L4` item |
+| `C7` | **Restart / hot-start round-trip** | State reconstruction & bit-reproducibility | Run → checkpoint → restart vs. an uninterrupted run | Bit-identical (or pre-declared tolerance) trajectories; any omitted state field is flagged |
+
+**Rules.**
+1. **Shared controls:** when several discovery agents run in parallel, all receive the same control set for a given subsystem.
+2. **Frozen & hashed:** the control set is frozen and SHA-256-hashed alongside the evaluator ([`stage0-triage`](../stage0-triage/SKILL.md) §1.5). A builder may *add* controls but never edit or remove one mid-campaign.
+3. **No control, no ship:** a candidate that has not faced its named control is not eligible for `SHIP` or `SHIP + PROVE`.
+4. **Fixed result vocabulary** for the `Controls` column: `FLAGGED` (sensitivity passed) · `NOT-CLEARED` (proves-too-much passed) · `FALSELY-CLEARED` (→ `REFUTED`) · `N/A + reason`.
+
+## 4b. First Unjustified Step (required on every candidate)
+
+Write an actual chain of reasoning, not a claim. Then fill `first_unjustified_step` with **the earliest step that is not fully justified** — the point where the argument relies on something unchecked (an unread code branch, an assumed monotonicity, a tolerance assumed small, a hypothesis assumed satisfiable, a literature result not fetched). `None` is allowed only when every step is backed by a cited source line, falsifier output, or kernel-checked lemma. The triage referee locates this step independently and compares (`adversarial-referee` §2 item 0). *(Adapted from the standing instruction to "name the first step that is not fully justified", Alpöge & Furman, arXiv:2608.13637, App. B.2.)*
+
+## 4c. Dead-End Log (when lines die — including when all of them do)
+
+Every line that died gets one row, with *where* it died ("clean negative result"), so it is never silently dropped from the record:
+
+```markdown
+| Line | Pattern | Died at (control / falsifier / source fact) | first_unjustified_step at death | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `D-03` | Math #4 | `C2 → FALSELY-CLEARED`: the clamp argument also "proves" the dry high-ground cell conserves mass | "Assumes the floor clamp is never active on wet→dry transitions" | `REFUTED` |
+```
+
+Hand the Dead-End Log to `stage0-triage` together with the candidate table; triage copies every row into the Campaign Ledger.
 
 - **Out-of-lane items:** Record only a 5-line note outside the candidate table and STOP — do not spend falsifier or proof effort on them.
 - **Next step:** Invoke [`stage0-triage`](../stage0-triage/SKILL.md) (Filter 1 → optional Filter 2) before writing production patches, Lean proofs, or manuscripts.

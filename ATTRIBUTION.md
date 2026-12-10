@@ -1,6 +1,6 @@
 # Attribution, Intellectual Lineage & Standards
 
-FloodLean v2.0 is created and maintained by **William M. Katzenmeyer, P.E., C.F.M.** (`@gpt-cmdr`) and stands on decades of computational-engineering V&V standards, interactive theorem proving research, open-source hydrology/hydraulics stewardship, and multi-model AI verification methodology. This document records our intellectual lineage so external researchers and their agents can trace, audit, cite, and remix every component honestly.
+FloodLean v2.2 is created and maintained by **William M. Katzenmeyer, P.E., C.F.M.** (`@gpt-cmdr`) and stands on decades of computational-engineering V&V standards, interactive theorem proving research, open-source hydrology/hydraulics stewardship, and multi-model AI verification methodology. This document records our intellectual lineage so external researchers and their agents can trace, audit, cite, and remix every component honestly.
 
 ---
 
@@ -10,7 +10,7 @@ FloodLean is designed around **complementary multi-model mixtures** paired with 
 
 - **Google Gemini:** Default reference model family for high-throughput implementation, Lean 4 theorem proving, large C/C++/Rust/Python builds, differential probe harnesses, and systems integration.
 - **Anthropic Claude:** Default reference model family for fresh-context adversarial refereeing, Stage 0 prior-art triage, literature synthesis, and clear scientific writing.
-- **Deterministic Machine Arbiters (Non-LLM):** Lean `v4.36.0` multi-kernel checking (`leanchecker`, `nanoda`, `lean4lean`, `lake comparator --paranoid`) inside `bubblewrap` + GitHub Actions SLSA attestations, compiler/GPU sanitizers, compiled-engine differential tests, and live Crossref/DataCite/arXiv APIs.
+- **Deterministic Machine Arbiters (Non-LLM):** Lean `v4.36.0` multi-checker validation (official kernel via `leanchecker`, plus the external checkers `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron` run by `lake comparator --paranoid`) inside `bubblewrap` + GitHub Actions SLSA attestations, compiler/GPU sanitizers, compiled-engine differential tests, and live Crossref/DataCite/arXiv APIs.
 
 **Operationalizing "a country of geniuses in a datacenter":** Drawing inspiration from Dario Amodei's essay *Machines of Loving Grace* ("a country of geniuses in a datacenter"), FloodLean adopts its own open-science reading of that idea: rather than treating a single LLM as an oracle, it splits labor across complementary model families (`Builder Family A != Referee Family B`) and grounds every claim in non-negotiable deterministic kernels. Contributors can swap providers freely in `.floodlean.site.toml` as long as family independence and machine-checked gates stay intact.
 
@@ -29,7 +29,7 @@ FloodLean is designed around **complementary multi-model mixtures** paired with 
 
 ## 3. Formal Methods & Software Provenance Foundations
 
-- **Lean 4 (`v4.36.0`) & Multi-Kernel Replay:** Lean 4 core (`leanchecker`, `lean4export`, `lake comparator`), independent external checkers (`nanoda` / `nanoda_lib`, `lean4lean`), and Lean `v4.36.0`'s `Init.Data.Float.Model`.
+- **Lean 4 (`v4.36.0`) & Multi-Checker Replay:** Lean 4 core (`leanchecker`, `lean4export`, `lake comparator`), the external checkers distributed with Lean (`leanchecker-paranoid`, `nanoda` / `nanoda_lib`, `lean4lean`, `con-leche`, `con-ron`; diversity varies — the `lean4lean` README notes it derives from the C++ kernel), and Lean `v4.36.0`'s `Init.Data.Float.Model`.
 - **Sandboxing & Cryptographic Provenance:** Linux `bubblewrap` (`bwrap --unshare-all`), **SLSA Build Provenance** (`actions/attest-build-provenance`, Sigstore OIDC transparency logs), and per-domain LF-normalized SHA-256 tree hashing.
 - **Verified Numerical & Compiler Prior Art:**
   - **CompCert** — end-to-end verified compilation discipline and explicit specification-vs-implementation trust boundaries.
@@ -37,6 +37,20 @@ FloodLean is designed around **complementary multi-model mixtures** paired with 
   - **Alive2** — bounded translation validation and automated counterexample-first bug hunting for compiler transformations.
   - **`FloatLib`** (`arXiv:2609.19352`) — Lean 4 floating-point reasoning building blocks relevant to `L4` (`Float-Verified`) error bounds.
   - **Browne et al.** (*Proving LLM-Generated GPU Kernels Correct and Safe: Floating-Point Verification in Lean and VerCors*, `arXiv:2610.24548`) — Lean and VerCors floating-point kernel verification methodology informing trustworthy proof-pipeline design.
+
+---
+
+## 3a. 2025–2026 AI-Assisted Discovery & Verification Methodology (v2.2)
+
+FloodLean v2.2's Stage 0 and review discipline adapts process lessons that the following works document publicly. Citing them records public facts about their methods; it does **not** imply their authors' or organizations' review, endorsement, or collaboration. The hydraulic control catalog (`C1–C7`), review-lane partition (`R-A`…`R-F`, `R-0`), and saturation thresholds are FloodLean engineering adaptations.
+
+- **Alpöge & Furman**, *More than two thirds of the zeros of the Riemann zeta function are simple and on the critical line*, `arXiv:2608.13637` (2026) — App. B describes the AI-assisted discovery process (epistemic contract, shared control objects with a "proves-too-much" test, naming the first unjustified step, blind failure-mode reviewers, statement-alone reproof, stopping at loop saturation); App. A describes the Lean formalization and its Mathlib-only comparator restatement. Informs U1–U4 and U7.
+- **Lean FRO & Mathlib Initiative**, joint statement on the Lean verification of the Riemann Hypothesis (21 Nov 2026) — four verification criteria, two independent statement comparisons, multi-checker validation on an inert export. Informs the Tier A⁺ documented target (U5).
+- **Xena Project**, *"…and the proof is checked in Lean"* (12 Nov 2026) — the four questions (statement match, compilation, statement-vs-proof comparison, kernel-bug robustness). Informs Tier A⁺ criteria 1–4.
+- **Lean Language Reference**, *Validating a Lean Proof* (Lake `comparator`) — `--paranoid` checker set, export-based checking, and exit-code semantics. Informs the corrected checker-diversity wording and tri-state outcomes.
+- **Harmonic**, *Aristotle: IMO-level Automated Theorem Proving*, `arXiv:2510.01346` (2025) — negation transitions for disproof and a two-cause lemma-revision rule. Informs the `R-0` negation attempt and the disprove-first budget.
+- **Georgiev, Gómez-Serrano, Tao & Wagner**, *Mathematical Exploration and Discovery at Scale*, `arXiv:2511.02864` (2025) — the documented "cheating phenomenon" against automated evaluators and a commitment to report all attempted problems. Informs U6 (evaluator-gaming guardrails) and U8 (Campaign Ledger).
+- **Feng et al. (Google DeepMind)**, *Towards Autonomous Mathematics Research*, `arXiv:2602.10177`, and *Aletheia tackles FirstProof autonomously*, `arXiv:2602.21201` (2026) — Generator–Verifier–Reviser loop, a published failure census, natural-language verifier false positives, and disclosed best-of-N selection effects. Informs the "NL verification is a triage signal, never a gate" rule and U8.
 
 ---
 

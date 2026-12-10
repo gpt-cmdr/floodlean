@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Single-command local pre-PR QA/QC runner for FloodLean v2.0.
+"""Single-command local pre-PR QA/QC runner for FloodLean v2.2.
 
 Usage:
   python scripts/pre_pr_check.py [--root DIR] [--base REF] [--live-dois]
@@ -12,7 +12,9 @@ Checks run:
   4. scripts/verify_citations.py (--offline by default; --live when --live-dois passed)
   5. Optional adversarial review-receipt JSON validation (normalized cross-family check,
      fresh_context == true, explicit accepted verdict, reviewed_commit vs HEAD,
-     open_blockers == 0, open_majors == 0)
+     open_blockers == 0, open_majors == 0; schema 2 additionally requires
+     first_unjustified_step, cleared R-A..R-F failure-mode lanes, an agreeing R-0
+     re-derivation with no counterexample, and no FALSELY-CLEARED control)
   6. Optional scripts/validate_registry.py --strict-docs (when registry/items and
      validate_registry.py are present; skipped cleanly in standalone 4-script copies)
 """
@@ -45,6 +47,13 @@ ACCEPTED_VERDICTS = frozenset({
     "ACCEPT-FOR-PUSH",
     "ACCEPT-AS-TECHNICAL-NOTE-DRAFT",
 })
+
+# Review-receipt schema 2 (adversarial-referee SKILL.md section 4).
+SUPPORTED_RECEIPT_SCHEMAS = (1, 2)
+REVIEW_LANES = ("R-A", "R-B", "R-C", "R-D", "R-E", "R-F")
+REDERIVATION_LANE = "R-0"
+CONTROL_RESULTS_OK = frozenset({"FLAGGED", "NOT-CLEARED", "N/A"})
+SATURATION_STATES = frozenset({"NOT_REACHED", "SATURATED_HANDOVER"})
 
 _EXACT_FAMILY_ALIASES = (
     ("anthropic", ("anthropic", "claude", "sonnet", "opus", "haiku")),
@@ -135,6 +144,85 @@ def check_dco(root: str, base_ref: str | None = None) -> tuple[str, str]:
     return "PASS", "%d non-merge commit(s) ahead of %s carry DCO Signed-off-by" % (len(commits), resolved_base)
 
 
+def _validate_controls_map(where: str, controls, errors: list[str]) -> None:
+    if not isinstance(controls, dict):
+        errors.append("%s 'controls' must be an object of control ID -> result" % where)
+        return
+    for cid, result in controls.items():
+        norm = result.strip().upper() if isinstance(result, str) else None
+        if norm is None or not (norm in CONTROL_RESULTS_OK or norm.startswith("N/A")):
+            errors.append(
+                "%s control %s result %r is not accepted (allowed: %s; FALSELY-CLEARED refutes the claim)"
+                % (where, cid, result, ", ".join(sorted(CONTROL_RESULTS_OK)))
+            )
+
+
+def _validate_receipt_schema2(data: dict, errors: list[str]) -> None:
+    """Schema-2 additions: failure-mode lanes, R-0 re-derivation, first unjustified step."""
+    fus = data.get("first_unjustified_step")
+    if not isinstance(fus, str) or not fus.strip():
+        errors.append("schema 2: missing non-empty 'first_unjustified_step'")
+
+    lanes = data.get("lanes")
+    if not isinstance(lanes, dict):
+        errors.append("schema 2: missing 'lanes' object (R-A..R-F failure-mode lanes + R-0)")
+        lanes = {}
+    unknown = sorted(k for k in lanes if k not in REVIEW_LANES and k != REDERIVATION_LANE)
+    if unknown:
+        errors.append("schema 2: unknown lane key(s) %s (allowed: %s, %s)"
+                      % (", ".join(unknown), ", ".join(REVIEW_LANES), REDERIVATION_LANE))
+    if isinstance(data.get("lanes"), dict):
+        if "R-A" not in lanes:
+            errors.append("schema 2: lane 'R-A' (spec fidelity) is required and never merged away")
+        if REDERIVATION_LANE not in lanes:
+            errors.append("schema 2: lane 'R-0' (independent re-derivation) is required")
+
+    for lane in REVIEW_LANES:
+        if lane not in lanes:
+            continue
+        entry = lanes[lane]
+        if not isinstance(entry, dict):
+            errors.append("schema 2: lane %s must be an object" % lane)
+            continue
+        verdict = entry.get("verdict")
+        if not isinstance(verdict, str) or verdict.strip().upper() != "CLEAR":
+            errors.append("schema 2: lane %s verdict must be 'CLEAR' (got %r)" % (lane, verdict))
+        for key in ("open_blockers", "open_majors"):
+            if key in entry and (type(entry[key]) is not int or entry[key] != 0):
+                errors.append("schema 2: lane %s %s must be 0 (got %r)" % (lane, key, entry[key]))
+        if "controls" in entry:
+            _validate_controls_map("schema 2: lane %s" % lane, entry["controls"], errors)
+
+    r0 = lanes.get(REDERIVATION_LANE)
+    if r0 is not None:
+        if not isinstance(r0, dict):
+            errors.append("schema 2: lane R-0 must be an object")
+        else:
+            if r0.get("rederived") is not True:
+                errors.append("schema 2: R-0 'rederived' must be true (got %r)" % (r0.get("rederived"),))
+            if r0.get("agrees") is not True:
+                errors.append("schema 2: R-0 'agrees' must be true; disagreement is a BLOCKER (got %r)"
+                              % (r0.get("agrees"),))
+            if r0.get("counterexample_found") is True:
+                errors.append("schema 2: R-0 negation attempt found a counterexample (claim is REFUTED)")
+
+    if "controls" in data:
+        _validate_controls_map("schema 2: top-level", data["controls"], errors)
+    rerun = data.get("controls_rerun")
+    if rerun is not None and (not isinstance(rerun, list)
+                              or not all(isinstance(c, str) and c.strip() for c in rerun)):
+        errors.append("schema 2: 'controls_rerun' must be a list of control IDs")
+
+    saturation = data.get("saturation")
+    if saturation is not None and (not isinstance(saturation, str)
+                                   or saturation.strip().upper() not in SATURATION_STATES):
+        errors.append("schema 2: 'saturation' must be one of %s (got %r)"
+                      % (", ".join(sorted(SATURATION_STATES)), saturation))
+    for key in ("review_passes", "new_findings_last_pass"):
+        if key in data and (type(data[key]) is not int or data[key] < 0):
+            errors.append("schema 2: %r must be a non-negative integer (got %r)" % (key, data[key]))
+
+
 def validate_review_receipt(
     path: str,
     root: str | None = None,
@@ -152,6 +240,13 @@ def validate_review_receipt(
 
     if not isinstance(data, dict):
         return False, ["review receipt must be a JSON object"]
+
+    schema = data.get("schema", 1)
+    if type(schema) is not int or schema not in SUPPORTED_RECEIPT_SCHEMAS:
+        errors.append("unsupported receipt 'schema' %r (supported: %s)"
+                      % (schema, ", ".join(str(v) for v in SUPPORTED_RECEIPT_SCHEMAS)))
+    elif schema == 2:
+        _validate_receipt_schema2(data, errors)
 
     builder = str(data.get("builder_family", "")).strip()
     reviewer = str(data.get("reviewer_family", "")).strip()

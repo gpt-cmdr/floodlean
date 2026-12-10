@@ -1,4 +1,4 @@
-# FloodLean v2.0
+# FloodLean v2.2
 
 [![Code License: MIT + DCO](https://img.shields.io/badge/Code%20%26%20Skills-MIT%20%2B%20DCO-blue.svg)](LICENSE)
 [![Docs License: CC-BY-4.0](https://img.shields.io/badge/Methodology%20%26%20Docs-CC--BY--4.0-green.svg)](LICENSE-DOCS)
@@ -27,6 +27,8 @@ Start here:
 | **Track 2 — Verified Bug Fix / Numerical Invariant** | Silent mathematical defects, core solver kernels/limiters, or reusable cross-solver invariants backed by formal proof | Failing-first real-engine probe (`L2`) + exact Lean 4 `Spec/`/`Challenge/`/`Witness/`/`Proof/` (`L1`, default `L1 + L2`) + Tier A `bubblewrap --paranoid` + SLSA CI + cross-family adversarial audit (`0` Blockers/Majors). |
 | **Track 3 — Academic Paper / Technical Note (Human-Gated)** | Publishable papers, technical notes, or software papers promoted via Filter 2 | **Parity-First Maturity Gate** + live `[F]`/`[S]`/`[U]` prior-art check + 10-point rubric (`>= 7/10`, zero hard-kills) + **human-approved 1-page Track 3 Promotion Memo before drafting** + Track 2 (when proving) + line-anchored `CLAIM_MAP.md` + live DOI check + SHA-256 raw logs + `"What Lean Does NOT Prove"` + `AI_DISCLOSURE.md` + PDF raw-byte/URI check + cross-family `ACCEPT` + explicit co-author consent. |
 
+**v2.2 frontier-discovery discipline:** an explicit epistemic contract ("nothing survived" is a valid result; confidence is never an input to verification), shared adversarial control objects, a required `first_unjustified_step`, failure-mode review lanes with statement-alone re-derivation, evaluator-gaming guardrails, loop saturation with a Human Handover Memo, and a Campaign Ledger that logs every `DROP` with denominators. See [`METHODOLOGY.md`](METHODOLOGY.md) §2, §4–§7 for the details and the 2025–2026 sources they adapt.
+
 ---
 
 ## Default Multi-Model Reference Recipe (with Provider Overrides)
@@ -35,7 +37,7 @@ FloodLean pairs complementary model families with deterministic machine checkers
 
 - **Google Gemini:** Default discovery miner (`stage0-discovery`), builder, Lean 4 prover, heavy build/benchmark harness author, and systems integrator.
 - **Anthropic Claude:** Default fresh-context adversarial referee and Two-Filter Stage 0 triage (`stage0-triage`) / scientific writing specialist.
-- **Deterministic Machine Arbiters:** Lean `v4.36.0` multi-kernel `bubblewrap --paranoid` (5 independent kernel implementations, 6 checks) + GitHub Actions SLSA attestations, compiler/GPU sanitizers, compiled-engine differential probes, and live Crossref/DataCite/arXiv APIs.
+- **Deterministic Machine Arbiters:** Lean `v4.36.0` multi-checker `bubblewrap --paranoid` (official kernel + 5 distributed external checkers — 6 checks; checker diversity varies) + GitHub Actions SLSA attestations, compiler/GPU sanitizers, compiled-engine differential probes, and live Crossref/DataCite/arXiv APIs.
 - **Provider Overrides:** Swap in any preferred provider (e.g., Codex/OpenAI, open-weights, or reversed roles) via gitignored `.floodlean.site.toml` while preserving **`Builder Family A != Referee Family B != Deterministic Kernel`**.
 
 ---
@@ -44,11 +46,11 @@ FloodLean pairs complementary model families with deterministic machine checkers
 
 Drop `.agents/skills/` + `AGENTS.md` + `scripts/{pre_pr_check,leak_scan,verify_citations,check_claim_map}.py` into any computational-science repository:
 
-1. **[`stage0-discovery`](.agents/skills/stage0-discovery/SKILL.md)** — Mission-scoped divergent mining (`[mission]` lanes in `.floodlean.site.toml`) using 7 Mathematical Forensics Patterns and 5 Practical Performance & Workflow Patterns to generate 5–10 falsifiable candidates.
+1. **[`stage0-discovery`](.agents/skills/stage0-discovery/SKILL.md)** — Mission-scoped divergent mining (`[mission]` lanes in `.floodlean.site.toml`) using 7 Mathematical Forensics Patterns and 5 Practical Performance & Workflow Patterns to generate up to 5–10 falsifiable candidates (a ceiling, not a quota), each tested against shared adversarial control objects `C1–C7` and naming its `first_unjustified_step`.
 2. **[`stage0-triage`](.agents/skills/stage0-triage/SKILL.md)** — Convergent Two-Filter Screening: Filter 1 practical value/mission/ROI/reality checks (Track 1/2) and Filter 2 additive Lean `L1` cutoff + human-gated Track 3 promotion (Parity-First Maturity Gate, live `[F]`/`[S]`/`[U]` prior-art check, 10-point rubric, Venue-Fit Router, and 1-page Track 3 Promotion Memo).
 3. **[`lean-formalize-and-gate`](.agents/skills/lean-formalize-and-gate/SKILL.md)** — `L1` exact-arithmetic `Spec/`/`Challenge/`/`Witness/`/`Proof/`, `comparator.json`, `SHA256SUMS.txt`, `GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm`, Tier A SLSA CI, and `L4` float guidance.
 4. **[`empirical-diff-probe`](.agents/skills/empirical-diff-probe/SKILL.md)** — `L2` failing-first real-engine probes, build-timestamp hygiene, matched-tolerance same-host benchmarks, sanitizers/PTX audits, and SHA-256 raw log manifests.
-5. **[`adversarial-referee`](.agents/skills/adversarial-referee/SKILL.md)** — Fresh-context cross-family review rubric, independent recomputation, `BLOCKER`/`MAJOR`/`MINOR` ledger, and review-receipt JSON.
+5. **[`adversarial-referee`](.agents/skills/adversarial-referee/SKILL.md)** — Fresh-context cross-family review routed around the claimant: blind failure-mode lanes (`R-A`…`R-F`), `R-0` statement-alone re-derivation and negation attempt, independent recomputation, `BLOCKER`/`MAJOR`/`MINOR` ledger, loop-saturation Human Handover Memo, and review-receipt JSON (schema 1 or 2).
 6. **[`paper-claim-map-and-pdf`](.agents/skills/paper-claim-map-and-pdf/SKILL.md)** — Line-anchored `CLAIM_MAP.md`, live DOI verification, `AI_DISCLOSURE.md` (Elsevier/AGU/ASCE/ITP 2027), pre-submission co-author consent banners, clean PDFs with mandatory raw-byte & URI link checks (`0` `file://` URIs), and `REVIEW_GUIDE.md`.
 7. **[`upstream-pr-etiquette`](.agents/skills/upstream-pr-etiquette/SKILL.md)** — Minimal upstream diffs, CLA/DCO discipline, zero-leak checks, honest before/after caveat tables, and respectful human+agent handoff.
 
