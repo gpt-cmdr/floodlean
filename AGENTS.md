@@ -8,8 +8,8 @@ Canonical operating contract for all AI coding agents and human contributors wor
 
 FloodLean provides an engine-agnostic Lean 4 (`v4.36.0`) formal verification, differential engine testing, adversarial cross-family review, and claim-bound publication harness for computational science and engineering.
 
-1. **Terminology & Liability Framing (ASME V&V 20-2009 (R2021) / NASA-STD-7009B):**
-   - Required public label: **`KERNEL-VERIFIED (EXACT ARITHMETIC)`** — mathematical **code verification** evidence only; **never** solution verification, physical validation, a Professional Engineer (PE) seal, or regulatory approval.
+1. **Terminology & Liability Framing (ASME VVUQ 1-2022 / Oberkampf & Roy 2010 / NASA-STD-7009B):**
+   - Required public label: **`KERNEL-VERIFIED (EXACT ARITHMETIC)`**. `L1` is formal model-level evidence that *supports* code verification; `L2` differential tests against the compiled engine are the code-verification evidence proper. **Never** solution verification, physical validation, a Professional Engineer (PE) seal, or regulatory approval. Cite ASME V&V 20 only where validation or solution accuracy is discussed.
    - Never use retired blanket-endorsement words blocked by [`scripts/leak_scan.py`](scripts/leak_scan.py) or [`scripts/lint_docs.py`](scripts/lint_docs.py).
 2. **Four-Level Claim Ladder (`L1–L4`) — mandatory on every theorem, PR, and paper table:**
    - **`L1` (`Model-Proved`):** Exact-arithmetic Lean `v4.36.0` theorem (`propext`, `Quot.sound`, `Classical.choice` only; `0` `sorry`; `0` `native_decide`), replayed by `leanchecker` and `lake comparator --paranoid` (official Lean kernel + 5 distributed external checkers `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron` — 6 checks; checker diversity varies, see [`METHODOLOGY.md`](METHODOLOGY.md) §4).

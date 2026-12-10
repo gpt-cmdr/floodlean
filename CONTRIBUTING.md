@@ -35,7 +35,7 @@ To preserve clear provenance and peer-review integrity:
 
 ## 3. Public Terminology & Scope Discipline
 
-FloodLean follows **ASME V&V 20-2009 (R2021)** Code Verification and **NASA-STD-7009B** Verification framing:
+FloodLean follows **ASME VVUQ 1-2022** and **Oberkampf & Roy (2010)** terminology with **NASA-STD-7009B** credibility framing: `L1` is formal model-level evidence that supports code verification; `L2` compiled-engine differential tests are code-verification evidence proper; neither is solution verification or validation:
 
 - Use **`KERNEL-VERIFIED (EXACT ARITHMETIC)`** together with the **`L1–L4` Claim Ladder** (`L1 Model-Proved`, `L2 Oracle-Tested`, `L3 Trace-Replayed`, `L4 Float-Verified`).
 - Never claim regulatory approval, PE sealing, physical validation, or broad solver guarantees beyond the exact mechanized hypotheses.
@@ -47,7 +47,7 @@ FloodLean follows **ASME V&V 20-2009 (R2021)** Code Verification and **NASA-STD-
 | Cut-off tolerances & floor clamps (`FUDGE`, `MinRouteStep`, etc.) | No (outside modeled branch) | Explicit `caveat` + boundary unit tests |
 | Unmodeled engine branches & nonlinear outer loops | No | Stage 2 Blind Back-Translation diff against engine source |
 | Convergence on real-world drainage / river networks | No | Stage 4 empirical `ledger.json` (including negative results) |
-| Physical validation or regulatory acceptance | No | Out of scope for mathematical Code Verification |
+| Physical validation or regulatory acceptance | No | Validation is outside code verification (ASME VVUQ 1-2022) |
 
 ---
 
