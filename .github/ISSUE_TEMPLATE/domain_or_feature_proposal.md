@@ -14,7 +14,7 @@ labels: enhancement
 - [ ] Track 3 (research manuscript / technical note — human-gated)
 
 ## Minimal Falsifier / Adversarial Control
-<!-- Describe a concrete edge case or control object (C1–C7) that tests this proposal. -->
+<!-- Describe a concrete edge case or control object (C1–C8) that tests this proposal. -->
 
 ## First Unjustified Step / Open Questions
 <!-- Name the earliest step that still requires verification or maintainer input. -->

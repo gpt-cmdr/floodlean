@@ -27,7 +27,7 @@ For every **Track 2** merge and every candidate flagged *extraordinary* under th
 | `R-B` Wet/dry & positivity | Clamps, floors, dry-cell masking, artificial volume | Result on `C2`, `C3`; every-step mass-balance audit |
 | `R-C` Regime & structure branches | Branch-boundary discontinuity, non-monotone ratings, reversing flow | Result on `C4`, `C5`; left/right-limit table at each threshold |
 | `R-D` Float & tolerance | Float vs. exact gap, tolerance gaming, FMA/subnormal | Result on `C6`; tolerance-parity check (`stage0-triage` §1.5) |
-| `R-E` Stability & timestep | Limiter bypass, μ/CFL hypotheses, restart drift | Result on `C1`, `C7`; explicit hypothesis list for any stability claim |
+| `R-E` Stability & timestep | Limiter bypass, μ/CFL hypotheses, restart drift | Result on `C1`, `C7`, `C8`; explicit hypothesis list for any stability claim |
 | `R-F` Evidence & numbers | Unlogged/mismatched numbers, selection of favourable decks, undisclosed best-of-N | `>= 3` recomputations from raw logs; deck-selection audit against the Campaign Ledger |
 
 Small PRs may merge lanes, but **`R-A` is never merged with another lane**.

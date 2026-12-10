@@ -307,9 +307,12 @@ class FrameworkStructureTests(unittest.TestCase):
         discovery = read(*skills, "stage0-discovery", "SKILL.md")
         self.assertRegex(discovery, r"(?m)^\| `C8` \|")
         stale_catalog = re.compile(r"C1[–-]C7\b|`C1`–`C7`")
-        for parts in (("AGENTS.md",), ("README.md",), ("QUICKSTART_FOR_AGENTS.md",), ("METHODOLOGY.md",)) + tuple(
-                skills + (sk, "SKILL.md") for sk in EXPECTED_SKILLS):
+        for parts in (
+                ("AGENTS.md",), ("README.md",), ("QUICKSTART_FOR_AGENTS.md",), ("METHODOLOGY.md",),
+                ("ATTRIBUTION.md",), (".github", "ISSUE_TEMPLATE", "domain_or_feature_proposal.md"),
+        ) + tuple(skills + (sk, "SKILL.md") for sk in EXPECTED_SKILLS):
             self.assertIsNone(stale_catalog.search(read(*parts)), f"Stale C1-C7 catalog in {'/'.join(parts)}")
+        self.assertIn("Result on `C1`, `C7`, `C8`", read(*skills, "adversarial-referee", "SKILL.md"))
 
         # The five wheel steps are present in order.
         quick = read("QUICKSTART_FOR_AGENTS.md")
