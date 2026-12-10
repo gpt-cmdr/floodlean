@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "thm-benchmark1d2d-a2a001-thacker",
+  "kind": "thm",
+  "title": "A2A-001: Thacker parabolic bowl, exact 2D shallow-water solution and the v1 refutation",
+  "summary": "8 Lean 4.36.0 theorems for the Benchmark1D2D A2A-001 reference (case v2.0.0): mass and both momentum equations with the bed source hold exactly, the wet region is a moving circle, the motion is periodic; the v1 reference satisfies momentum but violates mass; the case's omega.",
+  "owner": "benchmark1d2d-domain",
+  "created": "2026-12-09",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/benchmark1d2d",
+    "claim_level": "L1",
+    "module": "FloodLeanBenchmark1d2d.Proof.A2A001_Thacker",
+    "declarations": [
+      "FloodLeanBenchmark1d2d.Thacker.thacker_mass",
+      "FloodLeanBenchmark1d2d.Thacker.thacker_momentum_x",
+      "FloodLeanBenchmark1d2d.Thacker.thacker_momentum_y",
+      "FloodLeanBenchmark1d2d.Thacker.thacker_wet_iff",
+      "FloodLeanBenchmark1d2d.Thacker.thacker_periodic",
+      "FloodLeanBenchmark1d2d.Thacker.thackerV1_momentum",
+      "FloodLeanBenchmark1d2d.Thacker.thackerV1_mass_fails",
+      "FloodLeanBenchmark1d2d.Thacker.a2a001_omega"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/benchmark1d2d/README.md",
+    "domains/benchmark1d2d/falsify/thacker_decimal.py",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Spec/A2A001_Thacker.lean",
+    "domains/benchmark1d2d/Challenge/A2A001_Thacker.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Proof/A2A001_Thacker.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Witness/A2A001_Thacker.lean",
+    "domains/benchmark1d2d/comparator.json",
+    "domains/benchmark1d2d/ci/gate_unsandboxed_paranoid_20261209.log"
+  ],
+  "code": [
+    {
+      "repo": "scott-jeffers/benchmark1d2d",
+      "path": "references/thacker.py",
+      "commit": "d8712c25a479cd70cd482d367daef06b9333c04a"
+    }
+  ],
+  "caveat": "Textbook mathematics (Thacker 1981), formalized, not new. Pointwise PDE identities for the wet formula; the max(0, .) dry cut-off, the moving boundary as part of a weak solution, and constant volume are not proved. Stage 2 blind back-translation audit by a different reviewer/model family is still owed. Gate passed unsandboxed only."
+}

@@ -1,0 +1,22 @@
+name = "FloodLeanBenchmark1d2d"
+defaultTargets = ["FloodLeanBenchmark1d2d"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "FloodLeanBenchmark1d2d"
+globs = ["FloodLeanBenchmark1d2d.+"]
+
+[[lean_lib]]
+name = "Challenge"
+globs = ["Challenge", "Challenge.+"]
+
+[[lean_lib]]
+name = "Solution"

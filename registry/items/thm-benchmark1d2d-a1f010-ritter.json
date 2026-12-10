@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "thm-benchmark1d2d-a1f010-ritter",
+  "kind": "thm",
+  "title": "A1F-010: Ritter dry-bed dam break, exact shallow-water solution and volume front",
+  "summary": "9 Lean 4.36.0 theorems for the Benchmark1D2D A1F-010 reference: the rarefaction fan satisfies the mass and momentum equations exactly, matches still water at the tail and is dry at the front, keeps the Riemann invariant, and gives the case's gating volume front and its numbers at 60 s.",
+  "owner": "benchmark1d2d-domain",
+  "created": "2026-12-09",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/benchmark1d2d",
+    "claim_level": "L1",
+    "module": "FloodLeanBenchmark1d2d.Proof.A1F010_Ritter",
+    "declarations": [
+      "FloodLeanBenchmark1d2d.Ritter.fan_mass",
+      "FloodLeanBenchmark1d2d.Ritter.fan_momentum",
+      "FloodLeanBenchmark1d2d.Ritter.ritter_eq_fan",
+      "FloodLeanBenchmark1d2d.Ritter.fan_tail",
+      "FloodLeanBenchmark1d2d.Ritter.fan_front",
+      "FloodLeanBenchmark1d2d.Ritter.fan_riemann_invariant",
+      "FloodLeanBenchmark1d2d.Ritter.fan_volume_beyond",
+      "FloodLeanBenchmark1d2d.Ritter.fan_volume_front",
+      "FloodLeanBenchmark1d2d.Ritter.a1f010_fronts"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/benchmark1d2d/README.md",
+    "domains/benchmark1d2d/falsify/ritter_fraction.py",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Spec/A1F010_Ritter.lean",
+    "domains/benchmark1d2d/Challenge/A1F010_Ritter.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Proof/A1F010_Ritter.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Witness/A1F010_Ritter.lean",
+    "domains/benchmark1d2d/comparator.json",
+    "domains/benchmark1d2d/ci/gate_unsandboxed_paranoid_20261209.log"
+  ],
+  "code": [
+    {
+      "repo": "scott-jeffers/benchmark1d2d",
+      "path": "references/ritter.py",
+      "commit": "463f5e848a9e56ed784e9c6f440b126248e784f7"
+    }
+  ],
+  "caveat": "Textbook mathematics (Ritter 1892), formalized, not new. Pointwise PDE identities in the fan for t > 0 in exact real arithmetic; entropy-solution status and uniqueness of the Riemann solution are not proved. Stage 2 blind back-translation audit by a different reviewer/model family is still owed. Gate passed unsandboxed only."
+}

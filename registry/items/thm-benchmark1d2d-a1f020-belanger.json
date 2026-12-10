@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "thm-benchmark1d2d-a1f020-belanger",
+  "kind": "thm",
+  "title": "A1F-020: Bélanger stationary hydraulic jump, conjugate-state identities",
+  "summary": "9 Lean 4.36.0 theorems for the Benchmark1D2D A1F-020 reference: upstream Froude, sequent depth deeper, momentum conserved, head-loss formula and positivity, subcritical downstream, uniqueness of the conjugate depths, the supercritical iff, and the case's own numbers.",
+  "owner": "benchmark1d2d-domain",
+  "created": "2026-12-09",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/benchmark1d2d",
+    "claim_level": "L1",
+    "module": "FloodLeanBenchmark1d2d.Proof.A1F020_Belanger",
+    "declarations": [
+      "FloodLeanBenchmark1d2d.Belanger.upstream_froude",
+      "FloodLeanBenchmark1d2d.Belanger.sequent_deeper",
+      "FloodLeanBenchmark1d2d.Belanger.momentum_conserved",
+      "FloodLeanBenchmark1d2d.Belanger.head_loss_formula",
+      "FloodLeanBenchmark1d2d.Belanger.dissipates_energy",
+      "FloodLeanBenchmark1d2d.Belanger.downstream_subcritical",
+      "FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique",
+      "FloodLeanBenchmark1d2d.Belanger.sequentRatio_gt_one_iff",
+      "FloodLeanBenchmark1d2d.Belanger.a1f020_sequent_depth"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/benchmark1d2d/README.md",
+    "domains/benchmark1d2d/falsify/belanger_fraction.py",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Spec/A1F020_Belanger.lean",
+    "domains/benchmark1d2d/Challenge/A1F020_Belanger.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Proof/A1F020_Belanger.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Witness/A1F020_Belanger.lean",
+    "domains/benchmark1d2d/comparator.json",
+    "domains/benchmark1d2d/ci/gate_unsandboxed_paranoid_20261209.log",
+    "domains/benchmark1d2d/ci/gate_negative_weakened_bound_20261209.log"
+  ],
+  "code": [
+    {
+      "repo": "scott-jeffers/benchmark1d2d",
+      "path": "references/belanger.py",
+      "commit": "463f5e848a9e56ed784e9c6f440b126248e784f7"
+    }
+  ],
+  "caveat": "Textbook mathematics (Bélanger 1828), formalized, not new. Exact real arithmetic on a horizontal, frictionless, rectangular channel per unit width; says nothing about any solver's captured jump, its position, smearing or convergence. Stage 2 blind back-translation audit by a different reviewer/model family is still owed. Gate passed unsandboxed only (no bubblewrap in the authoring environment)."
+}

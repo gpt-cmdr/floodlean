@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "thm-benchmark1d2d-a1d004-pump",
+  "kind": "thm",
+  "title": "A1D-004: pump on its curve, unique operating point and exact wet-well transient",
+  "summary": "3 Lean 4.36.0 theorems for the Benchmark1D2D A1D-004 reference: the pump passes the inflow at exactly one wet-well depth, 8/7 m; the exponential transient from 1 m solves wet-well continuity exactly; after six hours it is within 1e-8 m of 8/7.",
+  "owner": "benchmark1d2d-domain",
+  "created": "2026-12-09",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/benchmark1d2d",
+    "claim_level": "L1",
+    "module": "FloodLeanBenchmark1d2d.Proof.A1D004_Pump",
+    "declarations": [
+      "FloodLeanBenchmark1d2d.Pump.equilibrium_unique",
+      "FloodLeanBenchmark1d2d.Pump.transient_exact",
+      "FloodLeanBenchmark1d2d.Pump.settled_after_six_hours"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/benchmark1d2d/README.md",
+    "domains/benchmark1d2d/falsify/drainage2_fraction.py",
+    "domains/benchmark1d2d/ci/falsify_drainage2.log",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Spec/A1D004_Pump.lean",
+    "domains/benchmark1d2d/Challenge/A1D004_Pump.lean",
+    "domains/benchmark1d2d/FloodLeanBenchmark1d2d/Proof/A1D004_Pump.lean",
+    "domains/benchmark1d2d/comparator.json",
+    "domains/benchmark1d2d/ci/gate_unsandboxed_paranoid_20261209.log"
+  ],
+  "code": [
+    {
+      "repo": "scott-jeffers/benchmark1d2d",
+      "path": "references/drainage.py",
+      "commit": "e52d59cf283d7afc8de4db999fc0e4b9dbc02421"
+    }
+  ],
+  "caveat": "Case-specific constants. The closed form is shown to solve the wet-well equation; uniqueness of that solution is not proved. Stage 2 blind back-translation audit by a different reviewer/model family is still owed. Gate passed unsandboxed only."
+}

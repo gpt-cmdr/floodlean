@@ -1,0 +1,68 @@
+# Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/benchmark1d2d.
+# Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
+# Hypothesis-free theorems are frozen in ../comparator.json.
+
+# A1F-020: Bélanger stationary hydraulic jump (Benchmark1D2D A1F-020_hydraulic_jump_belanger)
+FloodLeanBenchmark1d2d.Belanger.upstream_froude                        FloodLeanBenchmark1d2d.Belanger.JumpParams.Valid   FloodLeanBenchmark1d2d.Belanger.jumpParams_witness
+FloodLeanBenchmark1d2d.Belanger.sequent_deeper                         FloodLeanBenchmark1d2d.Belanger.JumpParams.Valid   FloodLeanBenchmark1d2d.Belanger.jumpParams_witness
+FloodLeanBenchmark1d2d.Belanger.momentum_conserved                     FloodLeanBenchmark1d2d.Belanger.JumpParams.Valid   FloodLeanBenchmark1d2d.Belanger.jumpParams_witness
+FloodLeanBenchmark1d2d.Belanger.head_loss_formula                      FloodLeanBenchmark1d2d.Belanger.JumpParams.Valid   FloodLeanBenchmark1d2d.Belanger.jumpParams_witness
+FloodLeanBenchmark1d2d.Belanger.dissipates_energy                      FloodLeanBenchmark1d2d.Belanger.JumpParams.Valid   FloodLeanBenchmark1d2d.Belanger.jumpParams_witness
+FloodLeanBenchmark1d2d.Belanger.downstream_subcritical                 FloodLeanBenchmark1d2d.Belanger.JumpParams.Valid   FloodLeanBenchmark1d2d.Belanger.jumpParams_witness
+FloodLeanBenchmark1d2d.Belanger.momentum_conjugates_unique             FloodLeanBenchmark1d2d.Belanger.JumpParams.Valid   FloodLeanBenchmark1d2d.Belanger.jumpParams_witness
+
+# A1F-010: Ritter dry-bed dam break (Benchmark1D2D A1F-010_ritter_dry_bed_dambreak)
+FloodLeanBenchmark1d2d.Ritter.fan_mass                                 FloodLeanBenchmark1d2d.Ritter.DamParams.Valid   FloodLeanBenchmark1d2d.Ritter.damParams_witness
+FloodLeanBenchmark1d2d.Ritter.fan_momentum                             FloodLeanBenchmark1d2d.Ritter.DamParams.Valid   FloodLeanBenchmark1d2d.Ritter.damParams_witness
+FloodLeanBenchmark1d2d.Ritter.ritter_eq_fan                            FloodLeanBenchmark1d2d.Ritter.DamParams.Valid   FloodLeanBenchmark1d2d.Ritter.damParams_witness
+FloodLeanBenchmark1d2d.Ritter.fan_tail                                 FloodLeanBenchmark1d2d.Ritter.DamParams.Valid   FloodLeanBenchmark1d2d.Ritter.damParams_witness
+FloodLeanBenchmark1d2d.Ritter.fan_front                                FloodLeanBenchmark1d2d.Ritter.DamParams.Valid   FloodLeanBenchmark1d2d.Ritter.damParams_witness
+FloodLeanBenchmark1d2d.Ritter.fan_riemann_invariant                    FloodLeanBenchmark1d2d.Ritter.DamParams.Valid   FloodLeanBenchmark1d2d.Ritter.damParams_witness
+FloodLeanBenchmark1d2d.Ritter.fan_volume_beyond                        FloodLeanBenchmark1d2d.Ritter.DamParams.Valid   FloodLeanBenchmark1d2d.Ritter.damParams_witness
+FloodLeanBenchmark1d2d.Ritter.fan_volume_front                         FloodLeanBenchmark1d2d.Ritter.DamParams.Valid   FloodLeanBenchmark1d2d.Ritter.damParams_witness
+
+# A1F-011: Stoker wet-bed dam break (Benchmark1D2D A1F-011_stoker_wet_bed_dambreak)
+FloodLeanBenchmark1d2d.Stoker.shock_rankine_hugoniot                   FloodLeanBenchmark1d2d.Stoker.RiemannParams.Valid   FloodLeanBenchmark1d2d.Stoker.riemannParams_witness
+FloodLeanBenchmark1d2d.Stoker.shock_lax                                FloodLeanBenchmark1d2d.Stoker.RiemannParams.Valid   FloodLeanBenchmark1d2d.Stoker.riemannParams_witness
+FloodLeanBenchmark1d2d.Stoker.starResidual_strictAntiOn                FloodLeanBenchmark1d2d.Stoker.RiemannParams.Valid   FloodLeanBenchmark1d2d.Stoker.riemannParams_witness
+FloodLeanBenchmark1d2d.Stoker.star_exists_unique                       FloodLeanBenchmark1d2d.Stoker.RiemannParams.Valid   FloodLeanBenchmark1d2d.Stoker.riemannParams_witness
+FloodLeanBenchmark1d2d.Stoker.rarefaction_meets_star                   FloodLeanBenchmark1d2d.Stoker.RiemannParams.Valid   FloodLeanBenchmark1d2d.Stoker.riemannParams_witness
+
+# A1F-040..043: SWASHES bump (Benchmark1D2D A1F-040..043_swashes_*)
+FloodLeanBenchmark1d2d.Swashes.critical_exists_unique                  FloodLeanBenchmark1d2d.Swashes.FlowParams.Valid   FloodLeanBenchmark1d2d.Swashes.flowParams_witness
+FloodLeanBenchmark1d2d.Swashes.head_min                                FloodLeanBenchmark1d2d.Swashes.FlowParams.Valid   FloodLeanBenchmark1d2d.Swashes.flowParams_witness
+FloodLeanBenchmark1d2d.Swashes.head_strictAntiOn_super                 FloodLeanBenchmark1d2d.Swashes.FlowParams.Valid   FloodLeanBenchmark1d2d.Swashes.flowParams_witness
+FloodLeanBenchmark1d2d.Swashes.head_strictMonoOn_sub                   FloodLeanBenchmark1d2d.Swashes.FlowParams.Valid   FloodLeanBenchmark1d2d.Swashes.flowParams_witness
+FloodLeanBenchmark1d2d.Swashes.two_branches                            FloodLeanBenchmark1d2d.Swashes.FlowParams.Valid   FloodLeanBenchmark1d2d.Swashes.flowParams_witness
+FloodLeanBenchmark1d2d.Swashes.no_depth_below_min                      FloodLeanBenchmark1d2d.Swashes.FlowParams.Valid   FloodLeanBenchmark1d2d.Swashes.flowParams_witness
+
+# A2A-001: Thacker parabolic bowl (Benchmark1D2D A2A-001_thacker_parabolic_bowl)
+FloodLeanBenchmark1d2d.Thacker.thacker_mass                            FloodLeanBenchmark1d2d.Thacker.BowlParams.Valid   FloodLeanBenchmark1d2d.Thacker.bowlParams_witness
+FloodLeanBenchmark1d2d.Thacker.thacker_momentum_x                      FloodLeanBenchmark1d2d.Thacker.BowlParams.Valid   FloodLeanBenchmark1d2d.Thacker.bowlParams_witness
+FloodLeanBenchmark1d2d.Thacker.thacker_momentum_y                      FloodLeanBenchmark1d2d.Thacker.BowlParams.Valid   FloodLeanBenchmark1d2d.Thacker.bowlParams_witness
+FloodLeanBenchmark1d2d.Thacker.thacker_wet_iff                         FloodLeanBenchmark1d2d.Thacker.BowlParams.Valid   FloodLeanBenchmark1d2d.Thacker.bowlParams_witness
+FloodLeanBenchmark1d2d.Thacker.thacker_periodic                        FloodLeanBenchmark1d2d.Thacker.BowlParams.Valid   FloodLeanBenchmark1d2d.Thacker.bowlParams_witness
+FloodLeanBenchmark1d2d.Thacker.thackerV1_momentum                      FloodLeanBenchmark1d2d.Thacker.BowlParams.Valid   FloodLeanBenchmark1d2d.Thacker.bowlParams_witness
+FloodLeanBenchmark1d2d.Thacker.thackerV1_mass_fails                    FloodLeanBenchmark1d2d.Thacker.BowlParams.Valid   FloodLeanBenchmark1d2d.Thacker.bowlParams_witness
+
+# A1F-001: MacDonald M1 manufactured backwater (Benchmark1D2D A1F-001_macdonald_m1_backwater)
+FloodLeanBenchmark1d2d.MacDonald.macdonald_momentum                    FloodLeanBenchmark1d2d.MacDonald.Params.Valid   FloodLeanBenchmark1d2d.MacDonald.params_witness
+FloodLeanBenchmark1d2d.MacDonald.macdonald_gvf                         FloodLeanBenchmark1d2d.MacDonald.Params.Valid   FloodLeanBenchmark1d2d.MacDonald.params_witness
+FloodLeanBenchmark1d2d.MacDonald.depth_bounds                          FloodLeanBenchmark1d2d.MacDonald.Params.Valid   FloodLeanBenchmark1d2d.MacDonald.params_witness
+FloodLeanBenchmark1d2d.MacDonald.friction_mismatch_fails               FloodLeanBenchmark1d2d.MacDonald.Params.Valid   FloodLeanBenchmark1d2d.MacDonald.params_witness
+
+# A1D-001: normal depth in a partly full circular pipe (Benchmark1D2D A1D-001_circular_pipe_normal_depth)
+FloodLeanBenchmark1d2d.CircularPipe.theta_yMono                        FloodLeanBenchmark1d2d.CircularPipe.PipeParams.Valid   FloodLeanBenchmark1d2d.CircularPipe.pipeParams_witness
+FloodLeanBenchmark1d2d.CircularPipe.flow_strictMonoOn                  FloodLeanBenchmark1d2d.CircularPipe.PipeParams.Valid   FloodLeanBenchmark1d2d.CircularPipe.pipeParams_witness
+FloodLeanBenchmark1d2d.CircularPipe.normal_depth_unique                FloodLeanBenchmark1d2d.CircularPipe.PipeParams.Valid   FloodLeanBenchmark1d2d.CircularPipe.pipeParams_witness
+
+# A1D-003: storage draining through a power-law outlet (Benchmark1D2D A1D-003_storage_power_law_outlet)
+FloodLeanBenchmark1d2d.Storage.storage_continuity                      FloodLeanBenchmark1d2d.Storage.TankParams.Valid   FloodLeanBenchmark1d2d.Storage.tankParams_witness
+FloodLeanBenchmark1d2d.Storage.storage_initial                         FloodLeanBenchmark1d2d.Storage.TankParams.Valid   FloodLeanBenchmark1d2d.Storage.tankParams_witness
+FloodLeanBenchmark1d2d.Storage.storage_empty                           FloodLeanBenchmark1d2d.Storage.TankParams.Valid   FloodLeanBenchmark1d2d.Storage.tankParams_witness
+FloodLeanBenchmark1d2d.Storage.storage_strictAntiOn                    FloodLeanBenchmark1d2d.Storage.TankParams.Valid   FloodLeanBenchmark1d2d.Storage.tankParams_witness
+
+# A1D-002: surcharged pipes, hydraulic grade line (Benchmark1D2D A1D-002_surcharged_pipe_grade_line)
+FloodLeanBenchmark1d2d.Surcharge.full_pipe_manning                     FloodLeanBenchmark1d2d.Surcharge.ChainParams.Valid   FloodLeanBenchmark1d2d.Surcharge.chainParams_witness
+FloodLeanBenchmark1d2d.Surcharge.grade_line_above_crowns               FloodLeanBenchmark1d2d.Surcharge.ChainParams.Valid   FloodLeanBenchmark1d2d.Surcharge.chainParams_witness
+# A1D-004 (Pump) has case-specific constants and no hypothesis bundle: frozen in ../comparator.json only.
