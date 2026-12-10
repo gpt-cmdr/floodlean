@@ -72,14 +72,34 @@
   note         = {Maintained C solver fork (last push 2026-07-15) following archival of \texttt{USEPA/Stormwater-Management-Model}; CI targets \texttt{pyswmm/swmm-nrtestsuite} \texttt{v3.3.0}. No DOI.}
 }
 
+@misc{openswmm_engine,
+  author       = {Buahin, Caleb},
+  title        = {Open-Source {SWMM} ({SWMM2D}): Reimagining the Stormwater Management Model for the Digital Water Transformation},
+  year         = {2025},
+  month        = jan,
+  howpublished = {Software repository \texttt{HydroCouple/openswmm.engine} (OpenSWMM Engine, developed by HydroCouple), Version 6.0.0-alpha.3},
+  url          = {https://github.com/hydrocouple/openswmm.engine},
+  note         = {Upstream \texttt{CITATION.cff} metadata (date-released 2025-01-06; author ORCID 0000-0002-9859-2264). The upstream \texttt{CITATION.cff} links DOI 10.1016/j.envsoft.2018.07.015, which resolves to the HydroCouple OpenMI paper cited separately as \texttt{buahin2018}. No software-specific DOI.}
+}
+
+@article{buahin2018,
+  author  = {Buahin, Caleb A. and Horsburgh, Jeffery S.},
+  title   = {Advancing the Open Modeling Interface ({OpenMI}) for integrated water resources modeling},
+  journal = {Environmental Modelling \& Software},
+  year    = {2018},
+  volume  = {108},
+  pages   = {133--153},
+  doi     = {10.1016/j.envsoft.2018.07.015}
+}
+
 @misc{openswmm_v6_commit,
   author       = {Buahin, Caleb A. and {HydroCouple Contributors}},
   title        = {Give regulators a fixed point under semi-implicit node continuity (\texttt{HydroCouple/openswmm.engine}, commit \texttt{5b2b673e72})},
   year         = {2026},
   month        = nov,
-  howpublished = {GitHub repository \texttt{HydroCouple/openswmm.engine}},
+  howpublished = {GitHub repository \texttt{HydroCouple/openswmm.engine} (OpenSWMM Engine, developed by HydroCouple)},
   url          = {https://github.com/HydroCouple/openswmm.engine/commit/5b2b673e7232f47644a1d190c02e5ce09a2dcd25},
-  note         = {Committed 2026-11-19. Documents and resolves the bottom-orifice weir/orifice jump and pre-Villemonte \texttt{dqdh} omission under \texttt{SEMI\_IMPLICIT} node continuity in OpenSWMM v6; side-orifice crown branch unchanged. No DOI.}
+  note         = {Committed 2026-11-19. Documents and resolves the bottom-orifice weir/orifice jump and pre-Villemonte \texttt{dqdh} omission under \texttt{SEMI\_IMPLICIT} node continuity in OpenSWMM Engine, developed by HydroCouple; side-orifice crown branch unchanged. No DOI.}
 }
 
 @misc{dickinson2026swmmxsect,
@@ -252,14 +272,35 @@
   year         = {2026},
   howpublished = {GitHub repository \texttt{gpt-cmdr/floodlean}, directory \texttt{domains/swmm}},
   url          = {https://github.com/gpt-cmdr/floodlean},
-  note         = {MIT license with DCO. Tier A GitHub Actions run 48227602088 (commit \texttt{8531916}) with SLSA Build Provenance attestation 78464457. No DOI.}
+  note         = {Author ORCID 0009-0009-3288-8204 (CLB Engineering Corporation). MIT license with DCO. Tier A GitHub Actions run 48227602088 (commit \texttt{8531916}) with SLSA Build Provenance attestation 78464457. No DOI.}
 }
 
 @misc{openswmm_pr244,
   author       = {{HydroCouple Contributors}},
-  title        = {Fix submerged side-orifice crown-transition discontinuity (USEPA\#248) via 0.25*D\_eff linear blend (Pull Request \#244)},
+  title        = {Fix submerged side-orifice crown-transition discontinuity ({USEPA}\#248) via 0.25*D\_eff linear blend (Pull Request \#244)},
   year         = {2026},
-  howpublished = {GitHub pull request, \texttt{HydroCouple/openswmm.engine}},
+  month        = dec,
+  howpublished = {GitHub pull request, \texttt{HydroCouple/openswmm.engine} (contribution merged into OpenSWMM Engine, developed by HydroCouple)},
   url          = {https://github.com/HydroCouple/openswmm.engine/pull/244},
-  note         = {Open; review by Caleb Buahin (\texttt{@cbuahin}) with changes requested. No DOI.}
+  note         = {Merged onto \texttt{swmm6\_rel} at commit \texttt{6113691f} on 2026-12-09 by Caleb Buahin (\texttt{@cbuahin}); verified on \texttt{swmm6\_rel @ b0d6bb6e}. No DOI.}
+}
+
+@misc{openswmm_pr245,
+  author       = {{HydroCouple Contributors}},
+  title        = {Restore \texttt{VARIABLE\_STEP} timestep limiting under \texttt{SLOT} surcharge (Pull Request \#245)},
+  year         = {2026},
+  month        = dec,
+  howpublished = {GitHub pull request, \texttt{HydroCouple/openswmm.engine} (contribution merged into OpenSWMM Engine, developed by HydroCouple)},
+  url          = {https://github.com/HydroCouple/openswmm.engine/pull/245},
+  note         = {Merged onto \texttt{swmm6\_rel} at commit \texttt{b0d6bb6e} on 2026-12-10 UTC (2026-12-09 EST) by Caleb Buahin (\texttt{@cbuahin}). Companion contribution coexisting with \#244 on \texttt{swmm6\_rel @ b0d6bb6e}. No DOI.}
+}
+
+@misc{openswmm_issue248,
+  author       = {{HydroCouple Contributors}},
+  title        = {Follow-up on \#244: surcharged weirs, \texttt{SEMI\_IMPLICIT} small-opening edge cases, naming/attribution guidance, and independent cross-engine corroboration (Issue \#248)},
+  year         = {2026},
+  month        = dec,
+  howpublished = {GitHub Issue Tracker, \texttt{HydroCouple/openswmm.engine} (OpenSWMM Engine, developed by HydroCouple)},
+  url          = {https://github.com/HydroCouple/openswmm.engine/issues/248},
+  note         = {Includes canonical naming and maintainer-attribution feedback by Caleb Buahin (\texttt{@cbuahin}) and independent cross-engine corroboration comments (2026-12-10, EPA SWMM 5.2.4, SWMM5+, pre-\#244 v6 \texttt{SEMI\_IMPLICIT}) by Robert E. Dickinson (\texttt{@dickinsonre}). No DOI.}
 }
