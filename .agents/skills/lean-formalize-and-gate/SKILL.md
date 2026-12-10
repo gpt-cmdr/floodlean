@@ -40,8 +40,18 @@ domains/<name>/
    Lemmas: slot_wave_speed_pos (proved) · <mu_bound_lemma> (open)
    first_unjustified_step: <mu_bound_lemma> assumes `L > 0` is carried by the validity hypothesis. -/
    ```
-6. **Disprove-first budget:** Before investing prover rounds in a frozen `Challenge/` theorem, spend a small bounded budget trying to prove its negation or to build a counterexample instance (an exact-rational input or a control object `C1–C7`). A false engineering conjecture caught here costs minutes, not prover rounds.
+6. **Disprove-first budget:** Before investing prover rounds in a frozen `Challenge/` theorem, spend a small bounded budget trying to prove its negation or to build a counterexample instance (an exact-rational input or a control object `C1–C8`). A false engineering conjecture caught here costs minutes, not prover rounds.
 7. **Declared trusted statement surface:** `Challenge/` files import project-local `Spec/` definitions (there is no upstream Mathlib definition of a culvert, slot, or limiter). Those `Spec/` files are therefore **trusted statement surface**, not proof surface — unlike a Mathlib-only challenge file. Freeze them in `spec/SHA256SUMS.txt`, list them as trusted in every receipt and public summary, prefer Mathlib definitions wherever one exists, and audit them for Lean total-function conventions (e.g. `x / 0 = 0` on reals) that silently change hydraulic meaning near dry or zero-width states (control `C3`).
+8. **Placeholder blindness & the Abstraction & Placeholder Ledger:** *Lean finds defects only in what is modeled — never in what is left as an abstract parameter or a skipped branch.* A theorem over an abstract coefficient, a stubbed function, or a branch the model never enters says nothing about the real value or the real branch. Every `Spec/*.lean` header MUST therefore carry an **Abstraction & Placeholder Ledger** listing every (a) abstract input or opaque parameter, (b) skipped branch (e.g. a `continue` guard or early-return in the solver), and (c) startup or boundary override, each with its solver source pointer and its paired `L2` probe:
+   ```lean
+   /-! Abstraction & Placeholder Ledger — <spec id> (illustrative template)
+   | Item | Kind (abstract-input / skipped-branch / startup-override) | Source pointer | Paired L2 boundary probe |
+   | `cd` | abstract-input | `<file>:<line>` | `probe_cd_sweep` |
+   | `if (h <= 0) continue` | skipped-branch | `<file>:<line>` | `probe_dry_guard` |
+   -/
+   ```
+   **No abstract placeholder without a paired `L2` boundary probe.** A ledger row with an empty probe column blocks the `Spec/` freeze; lane `R-A` ([`adversarial-referee`](../adversarial-referee/SKILL.md) §1a) audits the ledger line by line.
+9. **Paired sign/magnitude checks:** Every `L1` sign or monotonicity theorem MUST ship with a companion **step-magnitude or extreme-parameter `L2` probe** (for example `|Δy|` at small `dt`, tiny openings, near-zero depths), because a sign proof does not bound the size of a jump. Declare the pair in the proof-plan header and test it against control `C8` (startup / step growth).
 
 ## 2. Claim-Ladder Discipline (`L1–L4`)
 

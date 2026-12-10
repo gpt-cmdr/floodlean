@@ -23,7 +23,7 @@ For every **Track 2** merge and every candidate flagged *extraordinary* under th
 
 | Lane | Single failure mode it owns | Must produce |
 | :-- | :--- | :--- |
-| `R-A` Spec fidelity | `Spec/` + `Challenge/` ≠ solver source (hidden strengthening, missing guard branch, wrong units/types, vacuous hypotheses, Lean total-function conventions such as `x / 0 = 0`) | Blind back-translation diff; `pp.all` statement read-through; verdict on vacuity |
+| `R-A` Spec fidelity | `Spec/` + `Challenge/` ≠ solver source (hidden strengthening, missing guard branch, wrong units/types, vacuous hypotheses, Lean total-function conventions such as `x / 0 = 0`, **abstract placeholders and skipped branches hiding unmodeled behaviour**) | Blind back-translation diff; `pp.all` statement read-through; verdict on vacuity; **line-by-line audit of the `Spec/` Abstraction & Placeholder Ledger** ([`lean-formalize-and-gate`](../lean-formalize-and-gate/SKILL.md) §1 rule 8) |
 | `R-B` Wet/dry & positivity | Clamps, floors, dry-cell masking, artificial volume | Result on `C2`, `C3`; every-step mass-balance audit |
 | `R-C` Regime & structure branches | Branch-boundary discontinuity, non-monotone ratings, reversing flow | Result on `C4`, `C5`; left/right-limit table at each threshold |
 | `R-D` Float & tolerance | Float vs. exact gap, tolerance gaming, FMA/subnormal | Result on `C6`; tolerance-parity check (`stage0-triage` §1.5) |
@@ -31,6 +31,8 @@ For every **Track 2** merge and every candidate flagged *extraordinary* under th
 | `R-F` Evidence & numbers | Unlogged/mismatched numbers, selection of favourable decks, undisclosed best-of-N | `>= 3` recomputations from raw logs; deck-selection audit against the Campaign Ledger |
 
 Small PRs may merge lanes, but **`R-A` is never merged with another lane**.
+
+**`R-A` ledger audit (placeholder blindness).** Lean finds defects only in what is modeled, never in what is left as an abstract parameter or skipped branch. `R-A` MUST (1) confirm each `Spec/` header carries an Abstraction & Placeholder Ledger, (2) independently `grep` the solver source for abstract inputs, `continue` guards, and startup/boundary overrides the ledger omits, and (3) raise a `MAJOR` for any abstract placeholder lacking a paired `L2` boundary probe. A missing ledger is a `BLOCKER`. `R-E` additionally checks that each `L1` sign or monotonicity theorem has its paired step-magnitude `L2` probe and a `C8` result.
 
 ## 1b. Independent Re-Derivation (`R-0`) & Negation Attempt
 
@@ -50,7 +52,7 @@ After the lanes clear, dispatch one more **fresh** instance given **only** the f
    - Confirm **`KERNEL-VERIFIED (EXACT ARITHMETIC)`** and explicit **`L1–L4`** badges on every theorem/table.
    - Confirm explicit **"What Lean Does NOT Prove"** table is present and accurate.
    - Flag any retired blanket-endorsement wording, FEMA/regulatory/PE approval overclaim, or unsubstantiated priority/novelty claim as `BLOCKER`.
-4. **Negative-Result, Control & Parity Audit:** Re-run at least one named control (`C1–C7`) and confirm no `FALSELY-CLEARED` result. Check the Campaign Ledger denominators and best-of-N disclosure, whether unfavorable cases were omitted, whether legacy/v6 or CPU/GPU paths stay in parity, and whether edge cases (zero, NaN, overflow, dry bed) are covered.
+4. **Negative-Result, Control & Parity Audit:** Re-run at least one named control (`C1–C8`) and confirm no `FALSELY-CLEARED` result. Check the Campaign Ledger denominators and best-of-N disclosure, whether unfavorable cases were omitted, whether legacy/v6 or CPU/GPU paths stay in parity, and whether edge cases (zero, NaN, overflow, dry bed) are covered.
 5. **Citation & Hygiene Audit:** Confirm `scripts/leak_scan.py` = `0` hits, DCO `Signed-off-by:` present, and (for Track 3) `scripts/verify_citations.py --live` = `0` unresolved/mismatched DOIs and `scripts/check_claim_map.py` = `0` errors.
 
 ## 3. Severity Ledger & Verdict Rules

@@ -10,6 +10,7 @@
 
 Start here:
 - **New researcher or agent? (3 minutes):** [`QUICKSTART_FOR_AGENTS.md`](QUICKSTART_FOR_AGENTS.md)
+- **Adopter safety checklist:** [Keep Deterministic Kernels on the Wheel (5-Step Adopter Checklist)](QUICKSTART_FOR_AGENTS.md#keep-deterministic-kernels-on-the-wheel-5-step-adopter-checklist) — for hydraulic engineers turning AI agents loose on solvers or benchmark suites
 - **Canonical agent operating contract:** [`AGENTS.md`](AGENTS.md) (mirrored by [`CLAUDE.md`](CLAUDE.md) and [`GEMINI.md`](GEMINI.md))
 - **7-skill portable kit:** [`.agents/skills/`](.agents/skills/)
 - **Architecture & lessons learned:** [`METHODOLOGY.md`](METHODOLOGY.md) and [`docs/PIPELINE_DECISION_MATRIX.md`](docs/PIPELINE_DECISION_MATRIX.md)
@@ -46,7 +47,7 @@ FloodLean pairs complementary model families with deterministic machine checkers
 
 Drop `.agents/skills/` + `AGENTS.md` + `scripts/{pre_pr_check,leak_scan,verify_citations,check_claim_map}.py` into any computational-science repository:
 
-1. **[`stage0-discovery`](.agents/skills/stage0-discovery/SKILL.md)** — Mission-scoped divergent mining (`[mission]` lanes in `.floodlean.site.toml`) using 7 Mathematical Forensics Patterns and 5 Practical Performance & Workflow Patterns to generate up to 5–10 falsifiable candidates (a ceiling, not a quota), each tested against shared adversarial control objects `C1–C7` and naming its `first_unjustified_step`.
+1. **[`stage0-discovery`](.agents/skills/stage0-discovery/SKILL.md)** — Mission-scoped divergent mining (`[mission]` lanes in `.floodlean.site.toml`) using 7 Mathematical Forensics Patterns and 5 Practical Performance & Workflow Patterns to generate up to 5–10 falsifiable candidates (a ceiling, not a quota), each tested against shared adversarial control objects `C1–C8` and naming its `first_unjustified_step`.
 2. **[`stage0-triage`](.agents/skills/stage0-triage/SKILL.md)** — Convergent Two-Filter Screening: Filter 1 practical value/mission/ROI/reality checks (Track 1/2) and Filter 2 additive Lean `L1` cutoff + human-gated Track 3 promotion (Parity-First Maturity Gate, live `[F]`/`[S]`/`[U]` prior-art check, 10-point rubric, Venue-Fit Router, and 1-page Track 3 Promotion Memo).
 3. **[`lean-formalize-and-gate`](.agents/skills/lean-formalize-and-gate/SKILL.md)** — `L1` exact-arithmetic `Spec/`/`Challenge/`/`Witness/`/`Proof/`, `comparator.json`, `SHA256SUMS.txt`, `GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm`, Tier A SLSA CI, and `L4` float guidance.
 4. **[`empirical-diff-probe`](.agents/skills/empirical-diff-probe/SKILL.md)** — `L2` failing-first real-engine probes, build-timestamp hygiene, matched-tolerance same-host benchmarks, sanitizers/PTX audits, and SHA-256 raw log manifests.

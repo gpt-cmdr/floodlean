@@ -259,6 +259,106 @@ class FrameworkStructureTests(unittest.TestCase):
             self.assertIsNone(stale_kernel.search(text), f"Stale kernel wording in {'/'.join(parts)}")
             self.assertIsNone(stale_version.search(text), f"Stale v2.0/v2.1 header in {'/'.join(parts)}")
 
+    def test_field_tested_guardrail_contracts(self):
+        def read(*parts):
+            with open(os.path.join(REPO, *parts), encoding="utf-8") as fh:
+                return fh.read()
+
+        skills = (".agents", "skills")
+        required = {
+            # 1 + 2: C8 control, paired sign/magnitude checks
+            ("AGENTS.md",): ("C1–C8", "`C8`", "Startup (`t = 0`) & Step-Growth Control",
+                             "Abstraction & Placeholder Ledger", "Single-Variable Residual Isolation",
+                             "Sibling-Operator Sweep", "MAINTAINER-ATTRIBUTION-HOLD", "CITATION.cff",
+                             "self-published living technical report", "explicit human + collaborator approval"),
+            skills + ("stage0-discovery", "SKILL.md"): ("`C8`", "dt_next / dt_prev", "MinRouteStep",
+                                                       "Sibling-Operator Sweep", "sibling matrix",
+                                                       "bottom orifice", "independent upstream PR"),
+            skills + ("stage0-triage", "SKILL.md"): ("`C8`", "Single-Variable Residual Isolation",
+                                                    "MINIMUM_STEP", "startup artifact"),
+            skills + ("lean-formalize-and-gate", "SKILL.md"): (
+                "Abstraction & Placeholder Ledger", "abstract parameter or a skipped branch",
+                "No abstract placeholder without a paired `L2` boundary probe", "continue",
+                "step-magnitude or extreme-parameter `L2` probe", "does not bound the size of a jump"),
+            skills + ("adversarial-referee", "SKILL.md"): ("Abstraction & Placeholder Ledger",
+                                                          "paired `L2` boundary probe", "R-A"),
+            skills + ("empirical-diff-probe", "SKILL.md"): ("Single-Variable Residual Isolation", "MINIMUM_STEP",
+                                                           "startup artifact", "mid-run physics",
+                                                           "step-magnitude"),
+            skills + ("upstream-pr-etiquette", "SKILL.md"): ("CITATION.cff", "verbatim",
+                                                             "MAINTAINER-ATTRIBUTION-HOLD", "arXiv",
+                                                             "explicit written consent"),
+            skills + ("paper-claim-map-and-pdf", "SKILL.md"): ("CITATION.cff", "MAINTAINER-ATTRIBUTION-HOLD",
+                                                               "self-published living technical report",
+                                                               "explicit human + collaborator approval",
+                                                               "CLAIM_MAP.md", "SHA256SUMS.txt"),
+            ("QUICKSTART_FOR_AGENTS.md",): ("Keep Deterministic Kernels on the Wheel", "5-Step Adopter Checklist",
+                                            "failing-first reproducer", "Fresh-Context Referee",
+                                            "first_unjustified_step", "Dead-End Log", "C1–C8"),
+            ("README.md",): ("Keep Deterministic Kernels on the Wheel",
+                             "QUICKSTART_FOR_AGENTS.md#keep-deterministic-kernels-on-the-wheel-5-step-adopter-checklist"),
+        }
+        for parts, tokens in required.items():
+            text = read(*parts)
+            for token in tokens:
+                self.assertIn(token, text, f"Missing {token!r} in {'/'.join(parts)}")
+
+        # The shared control catalog is C1-C8: C8 has a catalog row and no doc still advertises C1-C7.
+        discovery = read(*skills, "stage0-discovery", "SKILL.md")
+        self.assertRegex(discovery, r"(?m)^\| `C8` \|")
+        stale_catalog = re.compile(r"C1[–-]C7\b|`C1`–`C7`")
+        for parts in (("AGENTS.md",), ("README.md",), ("QUICKSTART_FOR_AGENTS.md",), ("METHODOLOGY.md",)) + tuple(
+                skills + (sk, "SKILL.md") for sk in EXPECTED_SKILLS):
+            self.assertIsNone(stale_catalog.search(read(*parts)), f"Stale C1-C7 catalog in {'/'.join(parts)}")
+
+        # The five wheel steps are present in order.
+        quick = read("QUICKSTART_FOR_AGENTS.md")
+        section = quick[quick.index("## Keep Deterministic Kernels on the Wheel"):]
+        positions = [section.index(f"\n{n}. **") for n in range(1, 6)]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_review_receipt_accepts_c8_alongside_c1_to_c7(self):
+        tmp = tempfile.mkdtemp(prefix="floodlean-receipt-c8-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        base = {
+            "schema": 2,
+            "reviewed_commit": "a1b2c3d4",
+            "builder_family": "google-gemini",
+            "reviewer_family": "anthropic-claude",
+            "fresh_context": True,
+            "lanes": {
+                "R-A": {"verdict": "CLEAR", "open_blockers": 0, "open_majors": 0},
+                "R-E": {"verdict": "CLEAR", "controls": {"C1": "FLAGGED", "C8": "NOT-CLEARED"}},
+                "R-0": {"rederived": True, "route": "energy argument", "agrees": True,
+                        "negation_attempted": True, "counterexample_found": False},
+            },
+            "first_unjustified_step": "assumes dt_next / dt_prev stays inside the engine growth cap",
+            "controls_rerun": ["C8"],
+            "review_passes": 3,
+            "new_findings_last_pass": 0,
+            "saturation": "NOT_REACHED",
+            "verdict": "ACCEPT",
+            "open_blockers": 0,
+            "open_majors": 0,
+        }
+
+        def check(mutate=None):
+            data = json.loads(json.dumps(base))
+            if mutate:
+                mutate(data)
+            path = os.path.join(tmp, "receipt.json")
+            _write(path, json.dumps(data))
+            return pre_pr_check.validate_review_receipt(path)
+
+        ok, errs = check()
+        self.assertTrue(ok, errs)
+        ok_bad, errs_bad = check(lambda d: d["lanes"]["R-E"]["controls"].update(C8="FALSELY-CLEARED"))
+        self.assertFalse(ok_bad)
+        self.assertTrue(any("FALSELY-CLEARED" in e for e in errs_bad), errs_bad)
+        # Schema 1 (no lanes / controls) stays valid for backward compatibility.
+        ok_s1, errs_s1 = check(lambda d: (d.update(schema=1), d.pop("lanes"), d.pop("first_unjustified_step")))
+        self.assertTrue(ok_s1, errs_s1)
+
     def test_core_docs_and_dual_license_exist(self):
         for name in ("QUICKSTART_FOR_AGENTS.md", "ATTRIBUTION.md", "METHODOLOGY.md", "LICENSE", "LICENSE-DOCS"):
             self.assertTrue(os.path.isfile(os.path.join(REPO, name)), f"Missing {name}")

@@ -7,6 +7,13 @@ description: Build line-anchored CLAIM_MAP.md, run live Crossref/arXiv DOI check
 
 Use this skill for **Track 3** manuscripts and technical notes. Every quantitative claim, theorem name, and citation in a draft must trace deterministically to a verified artifact before any human co-author or venue sees it.
 
+## 0. Journal-Grade Rigor, Self-Published Default
+
+Every paper draft keeps **full professional journal rigor** regardless of where it is published: line-anchored `CLAIM_MAP.md`, live DOI/arXiv receipts, SHA-256 raw-log receipts (`SHA256SUMS.txt`), and a cross-family referee audit with `0` Blockers/Majors. The **default venue is a self-published living technical report** (versioned repository + archival DOI). A draft **never** triggers a formal journal or arXiv/preprint submission without **explicit human + collaborator approval**.
+
+- **Canonical upstream naming:** Before naming any upstream project, read its `CITATION.cff` verbatim and lock its canonical name and citation; describe merged PRs as contributions merged into that project ([`upstream-pr-etiquette`](../upstream-pr-etiquette/SKILL.md) §1).
+- **`MAINTAINER-ATTRIBUTION-HOLD`:** Any number, diagnostic, or design trade-off that originated in an upstream maintainer's PR review stays held out of external journal or preprint (including arXiv) submission until the maintainer gives explicit written consent on attribution/co-authorship ([`upstream-pr-etiquette`](../upstream-pr-etiquette/SKILL.md) §1a). List every held item in `REVIEW_GUIDE.md`; `CLAIM_MAP.md` rows bound to a held item carry the tag.
+
 ## 1. Mandatory Pre-Submission Draft Header
 
 Every manuscript draft under `papers/<slug>/manuscript.md` MUST begin with an explicit banner until every named co-author has given written consent:

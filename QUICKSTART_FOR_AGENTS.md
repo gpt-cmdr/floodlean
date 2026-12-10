@@ -55,7 +55,7 @@ All four core scripts are standalone Python 3 standard-library files with zero e
 
 ## Step 4 — Run Stage 0 Discovery & Two-Filter Screening
 
-**Real practical progress is the goal; a paper is an optional byproduct.** Start with `.agents/skills/stage0-discovery/SKILL.md` (when mining a codebase inside your `[mission]` lanes) and screen every candidate with `.agents/skills/stage0-triage/SKILL.md` (Filter 1 practical value, mission fit, ROI, and reality check; Filter 2 strictly additive Lean `L1` / human-gated Track 3 promotion). Under the v2.2 Epistemic Contract, *"nothing survived"* is a valid Stage 0 result, the candidate count is a ceiling rather than a quota, every candidate faces at least one shared control object (`C1–C7`) and names its `first_unjustified_step`, and every `DROP` is logged in the Campaign Ledger:
+**Real practical progress is the goal; a paper is an optional byproduct.** Start with `.agents/skills/stage0-discovery/SKILL.md` (when mining a codebase inside your `[mission]` lanes) and screen every candidate with `.agents/skills/stage0-triage/SKILL.md` (Filter 1 practical value, mission fit, ROI, and reality check; Filter 2 strictly additive Lean `L1` / human-gated Track 3 promotion). Under the v2.2 Epistemic Contract, *"nothing survived"* is a valid Stage 0 result, the candidate count is a ceiling rather than a quota, every candidate faces at least one shared control object (`C1–C8`) and names its `first_unjustified_step`, and every `DROP` is logged in the Campaign Ledger:
 
 | If your task is... | Pick | Minimum Required Gate |
 | :--- | :--- | :--- |
@@ -68,5 +68,19 @@ Run before every commit/PR (always commit with `git commit -s` for DCO sign-off)
 ```bash
 python scripts/pre_pr_check.py
 ```
+
+---
+
+## Keep Deterministic Kernels on the Wheel (5-Step Adopter Checklist)
+
+For hydraulic engineers turning AI agents loose on a solver or a benchmark suite: the agent may drive, but deterministic kernels — exact arithmetic, compiled-engine parity tests, and Lean — keep the wheel. Never accept "the agent says it works."
+
+1. **Freeze reference inputs and the `C1–C8` controls first.** Commit and SHA-256-hash the benchmark decks, tolerances, and control set (including `C8`, startup / `t = 0` and step growth) *before* any agent edits code.
+2. **Require a failing-first reproducer before any edit.** The defect must reproduce on the unmodified upstream binary, with the raw log saved, before a patch is considered.
+3. **Enforce exact parity (`L2`) or a Lean theorem (`L1`) on every change.** No change merges on prose alone; pair every sign or monotonicity argument with a step-magnitude probe, and give every abstract placeholder its own boundary probe.
+4. **Split Builder from Fresh-Context Referee across model families.** The family that wrote the change never approves it (`Builder Family A != Referee Family B != Deterministic Kernel`).
+5. **Require `first_unjustified_step` and a Dead-End Log.** Every candidate names the earliest step it has not justified, and every dead line is logged — so an agent cannot hand-wave a failure away.
+
+---
 
 Read [`AGENTS.md`](AGENTS.md) for the complete rules, [`METHODOLOGY.md`](METHODOLOGY.md) for architecture and lessons learned, and [`ATTRIBUTION.md`](ATTRIBUTION.md) for standards and open-source acknowledgments.

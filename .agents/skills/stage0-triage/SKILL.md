@@ -1,6 +1,6 @@
 ---
 name: stage0-triage
-description: Convergent Two-Filter Screening skill (default fresh-context Referee family): Filter 1 screens practical value, mission-lane fit, ROI, and reality checks (Track 1/2); Filter 2 additively evaluates optional Lean L1 promotion and human-gated Track 3 publication via Parity-First Maturity, live prior-art [F]/[S]/[U] checks, a 10-point rubric, and a 1-page Promotion Memo. v2.2 adds referee-side control re-runs (C1-C7), evaluator-gaming guardrails, and a mandatory Campaign Ledger that logs every DROP with denominators.
+description: Convergent Two-Filter Screening skill (default fresh-context Referee family): Filter 1 screens practical value, mission-lane fit, ROI, and reality checks (Track 1/2); Filter 2 additively evaluates optional Lean L1 promotion and human-gated Track 3 publication via Parity-First Maturity, live prior-art [F]/[S]/[U] checks, a 10-point rubric, and a 1-page Promotion Memo. v2.2 adds referee-side control re-runs (C1-C8), evaluator-gaming guardrails, and a mandatory Campaign Ledger that logs every DROP with denominators.
 ---
 
 # Stage 0 Triage — Convergent Two-Filter Screening & Track Router (FloodLean v2.2)
@@ -39,8 +39,9 @@ Filter 1 decides whether a candidate deserves engineering effort at all. Evaluat
 1. **Upstream git/issue check:** Verify the issue is not already fixed, reverted, or superseded on the upstream repository's active branch or issue/PR tracker.
 2. **Exact-rational / Python falsifier:** Test the conjectured defect or invariant across boundary cases (zero depth, crown transition, dry beds, extreme aspect ratios, negative/zero denominators). If the falsifier refutes the conjecture, stop immediately.
 3. **Live compiled-binary check:** Reproduce the defect or profile the hotspot on the **unmodified compiled upstream binary** (never a toy re-implementation!) on at least one realistic input case.
-4. **Control re-run (referee-side):** Independently re-run at least one of the candidate's named adversarial control objects (`C1`–`C7`, [`stage0-discovery`](../stage0-discovery/SKILL.md) §4a) from the frozen control set — both the sensitivity and the proves-too-much check where applicable. Any `FALSELY-CLEARED` result, or a named control the builder skipped without an `N/A + reason`, is an automatic `DROP (Refuted)`.
-5. **First unjustified step (referee-side):** Locate the earliest unjustified step yourself before reading the builder's `first_unjustified_step`, then compare. If the builder's named step is *later* than yours, record it in the triage record; the claim cannot leave `HYPOTHESIS` until that step is backed by a source line, falsifier output, or kernel-checked lemma.
+4. **Control re-run (referee-side):** Independently re-run at least one of the candidate's named adversarial control objects (`C1`–`C8`, [`stage0-discovery`](../stage0-discovery/SKILL.md) §4a) from the frozen control set — both the sensitivity and the proves-too-much check where applicable. Any `FALSELY-CLEARED` result, or a named control the builder skipped without an `N/A + reason`, is an automatic `DROP (Refuted)`.
+5. **Startup & step-growth check (`C8`):** For any candidate touching initialization, first-step logic, `MinRouteStep` / fixed-step behaviour, or timestep growth, re-run `C8` ([`stage0-discovery`](../stage0-discovery/SKILL.md) §4a). Any `L1` sign or monotonicity claim must arrive with a paired step-magnitude or extreme-parameter `L2` probe; a sign proof alone does not bound jump magnitude.
+6. **First unjustified step (referee-side):** Locate the earliest unjustified step yourself before reading the builder's `first_unjustified_step`, then compare. If the builder's named step is *later* than yours, record it in the triage record; the claim cannot leave `HYPOTHESIS` until that step is backed by a source line, falsifier output, or kernel-checked lemma.
 
 ### 1.5 Evaluator-Gaming Guardrails (Performance, Parity & Any Automated Scoring)
 
@@ -49,11 +50,15 @@ Optimizers and agents exploit their evaluators. Georgiev, Gómez-Serrano, Tao & 
 1. **Freeze the evaluator first.** Benchmark decks, metrics, tolerances, and the control set are committed and SHA-256-hashed **before** the optimization or agent search begins; the hash goes in the triage record. Editing the evaluator mid-campaign restarts the campaign.
 2. **Tolerance parity.** Baseline and candidate run with identical convergence tolerances, iteration caps, timestep bounds, output intervals, and build flags. A speed-up that changes any of these is a *configuration* change, not an algorithmic win.
 3. **Conservation checked every step.** Mass/volume balance and positivity are checked at **every computational step** (or with a rigorous bound between steps) — never only at report intervals or sampled cells, the hydraulic analogue of a leaky discrete positivity check.
-4. **Cascade + hold-out decks.** Evaluate cheap cases first (toy deck → controls `C1`–`C7` → regression decks) and keep a **hold-out deck set** the optimizer or agent never sees; a win must reproduce on it.
+4. **Cascade + hold-out decks.** Evaluate cheap cases first (toy deck → controls `C1`–`C8` → regression decks) and keep a **hold-out deck set** the optimizer or agent never sees; a win must reproduce on it.
 5. **Restrict the search space.** Constrain tunables to physically admissible ranges and fixed discretizations; irregular parameter choices that only win at a tolerance edge are suspect.
 6. **"Impossibly good" tripwire.** Any result `> 2x` end-to-end, any residual that drops by orders of magnitude, or any solution sitting exactly at a tolerance boundary triggers mandatory `R-D` (float & tolerance) and `R-F` (evidence & numbers) review ([`adversarial-referee`](../adversarial-referee/SKILL.md) §1a) before it may be reported.
 7. **No trivial attractors.** Reject candidates that win by doing less (skipping output, collapsing to a dry or steady state, disabling a structure): check output completeness and wetted-extent parity.
 8. **Exact re-check.** Any invariant claimed behind a performance change is re-checked with the exact-rational falsifier, not only with the floating-point benchmark.
+
+### 1.6 Single-Variable Residual Isolation (Mandatory After Any Fix That Leaves a Residual)
+
+Whenever an empirical residual remains after a fix, vary **exactly one** diagnostic knob at a time — `MINIMUM_STEP`, a fixed small step all the way through the run, or the initial state — to separate **startup artifacts** from **mid-run physics** *before* changing or replacing the primary fix. Record each one-knob run (knob, value, residual) in the triage record. Never change the primary fix and a diagnostic knob in the same run. Full procedure: [`empirical-diff-probe`](../empirical-diff-probe/SKILL.md) §6.
 
 ### Filter 1 Outcomes (Pick Exactly One)
 

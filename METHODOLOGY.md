@@ -22,7 +22,7 @@ FloodLean separates every engineering or scientific task into **Layer 1 (Portabl
 
 **Real practical progress is the goal; a paper is an optional byproduct.** FloodLean replaces one-size-fits-all bureaucracy with a two-stage, two-filter Stage 0 workflow that separates divergent candidate mining from convergent screening and never gates a clean Track 1 PR behind proof or paper criteria.
 
-**Epistemic contract.** Stage 0 opens by fixing terms: genuine attempts, adversarial review kept on, and honest reporting of whatever survives — **including nothing**. The `5–10` candidate count in `stage0-discovery` is a **ceiling, not a quota**: an empty candidate table with a Dead-End Log is a valid Stage 0 result. Confidence is never an input to verification, and claim status uses one fixed vocabulary (`HYPOTHESIS`, `REFUTED`, `SURVIVED-CONTROLS`, `REVIEWED`, `KERNEL-VERIFIED (EXACT ARITHMETIC)`, `HANDED-OVER (HUMAN EXPERT)`; see [`AGENTS.md`](AGENTS.md) §1.7). Every candidate faces at least one shared **adversarial control object** (`C1–C7`, `stage0-discovery` §4a) with both a sensitivity test and a "proves-too-much" test, and names its **`first_unjustified_step`** (§4b). *(Adapted from the "set the epistemic contract first", "parallelism with controls", and "name the first unjustified step" practices reported in Alpöge & Furman, arXiv:2608.13637, App. B.2 and B.6. The hydraulic control catalog itself is a FloodLean engineering adaptation, not a prescription from that source.)*
+**Epistemic contract.** Stage 0 opens by fixing terms: genuine attempts, adversarial review kept on, and honest reporting of whatever survives — **including nothing**. The `5–10` candidate count in `stage0-discovery` is a **ceiling, not a quota**: an empty candidate table with a Dead-End Log is a valid Stage 0 result. Confidence is never an input to verification, and claim status uses one fixed vocabulary (`HYPOTHESIS`, `REFUTED`, `SURVIVED-CONTROLS`, `REVIEWED`, `KERNEL-VERIFIED (EXACT ARITHMETIC)`, `HANDED-OVER (HUMAN EXPERT)`; see [`AGENTS.md`](AGENTS.md) §1.7). Every candidate faces at least one shared **adversarial control object** (`C1–C8`, `stage0-discovery` §4a) with both a sensitivity test and a "proves-too-much" test, and names its **`first_unjustified_step`** (§4b). *(Adapted from the "set the epistemic contract first", "parallelism with controls", and "name the first unjustified step" practices reported in Alpöge & Furman, arXiv:2608.13637, App. B.2 and B.6. The hydraulic control catalog itself is a FloodLean engineering adaptation, not a prescription from that source.)*
 
 ```text
 Target Codebase / Workload (scoped to .floodlean.site.toml [mission])
@@ -30,7 +30,7 @@ Target Codebase / Workload (scoped to .floodlean.site.toml [mission])
      ▼
 [Stage 0 Discovery] (.agents/skills/stage0-discovery/SKILL.md — Builder family)
      └─ 7 Mathematical Forensics + 5 Practical Performance patterns → up to 5–10 falsifiable candidates
-        (ceiling, not quota; each faces controls C1–C7 + names first_unjustified_step; zero survivors is valid)
+        (ceiling, not quota; each faces controls C1–C8 + names first_unjustified_step; zero survivors is valid)
      │
      ▼
 [Stage 0 Triage — Filter 1: Practical Value & Mission Fit] (.agents/skills/stage0-triage/SKILL.md — Referee family)
@@ -127,7 +127,7 @@ Builder Family A  !=  Referee Family B  !=  Deterministic Kernel
 | **Bind every manuscript number & sanitize PDFs** | Stale line numbers, unverified DOIs, unlogged benchmark claims, and local `file://` URIs or browser metadata leaked during HTML→PDF rendering. | **`check_claim_map.py` + `verify_citations.py --live` + `SHA256SUMS.txt` + PDF Raw-Byte/URI Check:** Bounds-check lines/anchors, verify DOIs, rewrite relative links to HTTPS before rendering, and run PyMuPDF + raw-byte/decoded-stream checks confirming `0` `file://` URIs, `0` drive paths, and `0` raw `$`/LaTeX. |
 | **Evaluators get gamed** | Automated scoring rewards loopholes — coarse conservation sampling, loosened tolerances, tolerance-edge solutions, trivial "do less" attractors — instead of genuine improvement (the "cheating phenomenon" documented by Georgiev, Gómez-Serrano, Tao & Wagner, arXiv:2511.02864). | **Frozen hashed evaluator + tolerance parity + dense (every-step) conservation + cascade with hold-out decks + "impossibly good" tripwire** (`stage0-triage` §1.5). |
 | **Reporting bias** | Logging only hits makes success rates look higher than they are and hides which methods fail. | **Campaign Ledger** (`stage0-triage`): every `DROP`/`PARK`/refutation and "nothing survived" campaign logged with denominators; best-of-N and autonomy labels disclosed on every public claim. |
-| **Self-chosen falsifiers miss what a claim "proves too much"** | A candidate-specific falsifier picked by the builder can pass while the same argument would also "prove" a configuration known to fail. | **Shared adversarial control objects `C1–C7`** with sensitivity and proves-too-much checks (`stage0-discovery` §4a), plus a referee-side control re-run (`stage0-triage` §1.4). |
+| **Self-chosen falsifiers miss what a claim "proves too much"** | A candidate-specific falsifier picked by the builder can pass while the same argument would also "prove" a configuration known to fail. | **Shared adversarial control objects `C1–C8`** with sensitivity and proves-too-much checks (`stage0-discovery` §4a), plus a referee-side control re-run (`stage0-triage` §1.4). |
 | **Zero-leak public hygiene** | Internal hostnames, local drive paths, or retired endorsement terms leaked into draft docs and logs. | **`scripts/leak_scan.py` + `scripts/pre_pr_check.py`:** Hard CI and local pre-PR blockers enforce `0` hits across scanned text files. |
 
 > **Tooling scope notes:**
@@ -143,7 +143,7 @@ Every Stage 0 campaign records **every** candidate outcome — `SHIP`, `PARK`, `
 
 ## 7. 2025–2026 Methodological Sources (v2.2)
 
-The v2.2 discipline adapts publicly documented process lessons from 2025–2026 AI-assisted mathematics and formal-verification work. Citing a source records public facts about its method; it does **not** imply review, endorsement, or collaboration by its authors or organizations. The hydraulic control catalog (`C1–C7`), review-lane partition (`R-A`…`R-F`, `R-0`), and saturation thresholds are FloodLean engineering adaptations, not prescriptions from any source.
+The v2.2 discipline adapts publicly documented process lessons from 2025–2026 AI-assisted mathematics and formal-verification work. Citing a source records public facts about its method; it does **not** imply review, endorsement, or collaboration by its authors or organizations. The hydraulic control catalog (`C1–C8`), review-lane partition (`R-A`…`R-F`, `R-0`), and saturation thresholds are FloodLean engineering adaptations, not prescriptions from any source.
 
 | Source | Public fact used | Where it lands in FloodLean |
 | :--- | :--- | :--- |
