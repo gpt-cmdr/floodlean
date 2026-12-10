@@ -67,6 +67,15 @@ When mining hydraulic or geospatial repositories, also screen for:
 - **Core-count & batch-scaling waste:** Inspect per-plan core settings (`0` / "all cores" defaults), physical vs. logical cores, and concurrent batch (`k > 1`) makespan rather than assuming single-run all-core scaling.
 - **Courant & dataset-resolution mismatches:** Check cell-size range ratios, implied `dt_max = C * dx / V`, reliance on adaptive timesteps to mask noisy/flat LiDAR channels, and terrain/land-cover sample density per cell face.
 
+### 3b. 4-Step Fundamental-Bound Challenge Protocol (First-Principles Discovery)
+
+Before accepting any performance ceiling, architectural constraint, or "too hard to verify" verdict, interrogate it with the adversarial prompt: *"Is there some fundamental physical or mathematical bounding constraint here? If not, find a way. Maybe find a way despite that constraint, with a reformulated approach."* Record all four auditable steps before filing a candidate or dropping a line:
+
+1. **Classify the Limit & Measure Distance to Bound:** Separate *true physical or mathematical lower bounds* (DRAM/cache memory bandwidth, planar-separator exact Cholesky fill `Ω(N log N)` / flops `O(N^(3/2))`, explicit CFL, IEEE-754 ULP, Shannon entropy) from *legacy software artifacts* (GDAL/GEOS C++ wrapper overhead, unbatched Python loops, closed-source black-box specs). Measure how far current code sits from the hardware or mathematical floor.
+2. **Proves-Too-Much Check:** Test the proposed bound, speedup, or rewrite against adversarial controls `C1–C8` (§4a) so a shortcut cannot silently clear a known-bad control.
+3. **Route-Around Formulation:** Even when an exact bound is real, ask what mathematical or architectural reformulation bypasses it — for example AMG `O(N)` or BLR/H-matrix vs. exact Cholesky `O(N^(3/2))`, implicit/subgrid stepping vs. explicit CFL, one-way subdomain breakouts vs. monolithic 2D meshes, or machine-extracted Rust↔Lean kernels vs. hand-transcribed specs.
+4. **3-Day Falsification Kill-Test:** Pre-register exact numeric pass/kill criteria (speedup floor, accuracy/bitwise parity bound, fallback rate) before writing production code, and log any killed line honestly in the Dead-End Log (§4c).
+
 ---
 
 ## 4. Required Discovery Handoff Output (Up to 5–10 Candidates → `stage0-triage`)

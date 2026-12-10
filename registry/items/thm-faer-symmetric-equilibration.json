@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "thm-faer-symmetric-equilibration",
+  "kind": "thm",
+  "title": "Symmetric diagonal equilibration (Eq-F32-LLT-PCG) exact-arithmetic invariants",
+  "summary": "8 Lean 4.36.0 theorems for symmetric diagonal equilibration D^{-1/2} A D^{-1/2} of SPD M-matrices: positive inverse-sqrt diagonal validity, symmetry, unit diagonal, nonpositive off-diagonal preservation, quadratic-form and strict positive-definiteness equivalence, linear-system equivalence, and combined M-matrix equilibration invariants.",
+  "owner": "faer-direct-accel-domain",
+  "created": "2026-12-10",
+  "visibility": "public",
+  "lean": {
+    "domain": "domains/faer_direct_accel",
+    "claim_level": "L1",
+    "module": "FloodLeanFaerDirectAccel.Proof.SymmetricEquilibration",
+    "declarations": [
+      "FloodLeanFaerDirectAccel.SymmetricEquilibration.invSqrtDiag_valid",
+      "FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_isSymmetric",
+      "FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_unit_diag",
+      "FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_offDiag_nonpos",
+      "FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_quadForm_pos_iff",
+      "FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_isStrictPosDef_iff",
+      "FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_linear_system_iff",
+      "FloodLeanFaerDirectAccel.SymmetricEquilibration.mMatrix_equilibration_invariants"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/faer_direct_accel/README.md",
+    "domains/faer_direct_accel/FloodLeanFaerDirectAccel/Spec/SymmetricEquilibration.lean",
+    "domains/faer_direct_accel/Challenge/SymmetricEquilibration.lean",
+    "domains/faer_direct_accel/FloodLeanFaerDirectAccel/Proof/SymmetricEquilibration.lean",
+    "domains/faer_direct_accel/FloodLeanFaerDirectAccel/Witness/SymmetricEquilibration.lean",
+    "domains/faer_direct_accel/probes/verify_faer_accel_l2.py",
+    "domains/faer_direct_accel/comparator.json"
+  ],
+  "caveat": "Exact real arithmetic only; does not bound IEEE-754 f32/f64 sqrt rounding, f32 Cholesky pivot loss or PCG stall at high kappa(A_hat), or dry-cell diagonal floor clamps. Paired Python/numpy probes are model-level prototype checks, not compiled-Rust L2 tests."
+}

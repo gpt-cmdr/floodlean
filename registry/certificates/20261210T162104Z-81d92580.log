@@ -1,0 +1,120 @@
+[meta] host=github-actions-ubuntu-24.04 job=48589921937 cpus=4
+[meta] commit=d9c063aec85e0cebf8508c3c279038f447930bf6 source=git-archive archive_sha256=7d957a1c05d9fb9e75164136a6b805e5ce297006ca03e822964a576c63bf3fcb
+[env] Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+[env] bubblewrap 0.9.0
+[check] clean-room tier-a bubblewrap probe passed
+
+== 1/7 toolchain pin
+
+== 1b/7 frozen files (Spec, Challenge, headline list) match spec/SHA256SUMS.txt
+[warn] lean-toolchain is pinned but not listed in spec/SHA256SUMS.txt (add it at the next re-freeze)
+[warn] lake-manifest.json is pinned but not listed in spec/SHA256SUMS.txt (add it at the next re-freeze)
+DOMAIN=domains/swmm
+FORMAL_TREE_SHA256=81d92580d34172004dd5391c7f02df13e1af0665862c707bfc33c4f807be40eb
+COMPARATOR_THEOREMS_SHA256=b835be3200e50c7c8ea6b073b06537c576dd7022b9f2605676272dd9883e1b33
+COMPARATOR_THEOREMS=FloodLeanSwmm.SwmmSideOrifice.unpatched_crown_drop FloodLeanSwmm.SwmmSideOrifice.unpatched_crown_jump_up FloodLeanSwmm.SwmmSideOrifice.blend_free_flow_exact FloodLeanSwmm.SwmmSideOrifice.blend_submerged_exact FloodLeanSwmm.SwmmSideOrifice.blend_continuous_in_x FloodLeanSwmm.SwmmSideOrifice.blend_deriv_x_pos FloodLeanSwmm.SwmmSideOrifice.blend_strictMonoOn_x FloodLeanSwmm.SwmmSideOrifice.blend_deriv_r_nonpos FloodLeanSwmm.SwmmSideOrifice.blend_continuous_in_r FloodLeanSwmm.SwmmSideOrifice.blend_antitoneOn_r FloodLeanSwmm.SwmmSideOrifice.blend_dimensional_scale_invariance FloodLeanSwmm.SwmmSideOrifice.smoothstep_deriv_x_pos FloodLeanSwmm.SwmmSideOrifice.smoothstep_c1_at_top FloodLeanSwmm.SwmmSlotVarstep.slot_wave_speed_pos FloodLeanSwmm.SwmmSlotVarstep.slot_courant_bound FloodLeanSwmm.SwmmSlotVarstep.unpatched_varstep_returns_maxStep_when_all_surcharged FloodLeanSwmm.SwmmSlotVarstep.unpatched_varstep_bypass_unbounded FloodLeanSwmm.SwmmSlotVarstep.picard_operator_charpoly_and_spectrum FloodLeanSwmm.SwmmSlotVarstep.network_picard_mode_reduction FloodLeanSwmm.SwmmSlotVarstep.slot_picard_stability_threshold FloodLeanSwmm.SwmmSlotVarstep.slot_picard_omega_half_radius FloodLeanSwmm.SwmmSlotVarstep.damped_scalar_contraction_iff FloodLeanSwmm.SwmmSlotVarstep.edgeEnergy_le_two_diag FloodLeanSwmm.SwmmSlotVarstep.local_step_sufficient FloodLeanSwmm.SwmmSlotVarstep.one_pass_surcharged_clamp_restores_contraction FloodLeanSwmm.SwmmSlotVarstep.two_branch_pressure_step_safe FloodLeanSwmm.SwmmSlotVarstep.two_branch_pressure_step_mono_and_le_sqrt FloodLeanSwmm.SwmmSlotVarstep.two_branch_network_spectral_bound FloodLeanSwmm.SwmmSlotVarstep.free_surface_untouched
+GATE_SH_VERSION=3
+
+== 2/7 banned constructs (fast fail, before any build)
+Solution.lean: declaration-free import root over FloodLeanSwmm (covered by steps 5 and 6)
+
+== 3/7 every headline theorem is frozen in comparator.json
+
+== 4/7 build, warnings are errors
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+Attempting to download 9117 file(s) from leanprover-community/mathlib4 cache at https://cache.mathlib.org/mathlib4-master
+Downloaded: 1 file(s) [attempted 1/9117 = 0%, 210 KB/s]Downloaded: 87 file(s) [attempted 87/9117 = 0%, 574 KB/s]Downloaded: 161 file(s) [attempted 161/9117 = 1%, 1078 KB/s]Downloaded: 216 file(s) [attempted 216/9117 = 2%, 80 KB/s]Downloaded: 302 file(s) [attempted 302/9117 = 3%, 1622 KB/s]Downloaded: 407 file(s) [attempted 407/9117 = 4%, 1337 KB/s]Downloaded: 516 file(s) [attempted 516/9117 = 5%, 906 KB/s]Downloaded: 620 file(s) [attempted 620/9117 = 6%, 279 KB/s]Downloaded: 718 file(s) [attempted 718/9117 = 7%, 172 KB/s]Downloaded: 810 file(s) [attempted 810/9117 = 8%, 632 KB/s]Downloaded: 911 file(s) [attempted 911/9117 = 9%, 1727 KB/s]Downloaded: 1009 file(s) [attempted 1009/9117 = 11%, 389 KB/s]Downloaded: 1109 file(s) [attempted 1109/9117 = 12%, 2031 KB/s]Downloaded: 1215 file(s) [attempted 1215/9117 = 13%, 593 KB/s]Downloaded: 1324 file(s) [attempted 1324/9117 = 14%, 1235 KB/s]Downloaded: 1420 file(s) [attempted 1420/9117 = 15%, 130 KB/s]Downloaded: 1513 file(s) [attempted 1513/9117 = 16%, 204 KB/s]Downloaded: 1586 file(s) [attempted 1586/9117 = 17%, 228 KB/s]Downloaded: 1633 file(s) [attempted 1633/9117 = 17%, 326 KB/s]Downloaded: 1749 file(s) [attempted 1749/9117 = 19%, 622 KB/s]Downloaded: 1860 file(s) [attempted 1860/9117 = 20%, 935 KB/s]Downloaded: 1971 file(s) [attempted 1971/9117 = 21%, 929 KB/s]Downloaded: 2085 file(s) [attempted 2085/9117 = 22%, 286 KB/s]Downloaded: 2205 file(s) [attempted 2205/9117 = 24%, 2438 KB/s]Downloaded: 2319 file(s) [attempted 2319/9117 = 25%, 2981 KB/s]Downloaded: 2434 file(s) [attempted 2434/9117 = 26%, 439 KB/s]Downloaded: 2540 file(s) [attempted 2540/9117 = 27%, 1038 KB/s]Downloaded: 2652 file(s) [attempted 2652/9117 = 29%, 501 KB/s]Downloaded: 2760 file(s) [attempted 2760/9117 = 30%, 580 KB/s]Downloaded: 2865 file(s) [attempted 2865/9117 = 31%, 1964 KB/s]Downloaded: 2964 file(s) [attempted 2964/9117 = 32%, 7625 KB/s]Downloaded: 3044 file(s) [attempted 3044/9117 = 33%, 483 KB/s]Downloaded: 3141 file(s) [attempted 3141/9117 = 34%, 1416 KB/s]Downloaded: 3252 file(s) [attempted 3252/9117 = 35%, 549 KB/s]Downloaded: 3360 file(s) [attempted 3360/9117 = 36%, 541 KB/s]Downloaded: 3470 file(s) [attempted 3470/9117 = 38%, 2082 KB/s]Downloaded: 3593 file(s) [attempted 3593/9117 = 39%, 1249 KB/s]Downloaded: 3720 file(s) [attempted 3720/9117 = 40%, 1804 KB/s]Downloaded: 3838 file(s) [attempted 3838/9117 = 42%, 442 KB/s]Downloaded: 3960 file(s) [attempted 3960/9117 = 43%, 656 KB/s]Downloaded: 4082 file(s) [attempted 4082/9117 = 44%, 305 KB/s]Downloaded: 4185 file(s) [attempted 4185/9117 = 45%, 2508 KB/s]Downloaded: 4305 file(s) [attempted 4305/9117 = 47%, 579 KB/s]Downloaded: 4411 file(s) [attempted 4411/9117 = 48%, 524 KB/s]Downloaded: 4484 file(s) [attempted 4484/9117 = 49%, 424 KB/s]Downloaded: 4573 file(s) [attempted 4573/9117 = 50%, 411 KB/s]Downloaded: 4692 file(s) [attempted 4692/9117 = 51%, 264 KB/s]Downloaded: 4807 file(s) [attempted 4807/9117 = 52%, 3257 KB/s]Downloaded: 4922 file(s) [attempted 4922/9117 = 53%, 262 KB/s]Downloaded: 5024 file(s) [attempted 5024/9117 = 55%, 1655 KB/s]Downloaded: 5142 file(s) [attempted 5142/9117 = 56%, 4566 KB/s]Downloaded: 5247 file(s) [attempted 5247/9117 = 57%, 2256 KB/s]Downloaded: 5354 file(s) [attempted 5354/9117 = 58%, 1004 KB/s]Downloaded: 5460 file(s) [attempted 5460/9117 = 59%, 304 KB/s]Downloaded: 5570 file(s) [attempted 5570/9117 = 61%, 338 KB/s]Downloaded: 5685 file(s) [attempted 5685/9117 = 62%, 407 KB/s]Downloaded: 5795 file(s) [attempted 5795/9117 = 63%, 1614 KB/s]Downloaded: 5903 file(s) [attempted 5903/9117 = 64%, 729 KB/s]Downloaded: 5971 file(s) [attempted 5971/9117 = 65%, 144 KB/s]Downloaded: 6068 file(s) [attempted 6068/9117 = 66%, 177 KB/s]Downloaded: 6178 file(s) [attempted 6178/9117 = 67%, 3813 KB/s]Downloaded: 6288 file(s) [attempted 6288/9117 = 68%, 315 KB/s]Downloaded: 6398 file(s) [attempted 6398/9117 = 70%, 244 KB/s]Downloaded: 6494 file(s) [attempted 6494/9117 = 71%, 680 KB/s]Downloaded: 6593 file(s) [attempted 6593/9117 = 72%, 427 KB/s]Downloaded: 6711 file(s) [attempted 6711/9117 = 73%, 2559 KB/s]Downloaded: 6819 file(s) [attempted 6819/9117 = 74%, 1912 KB/s]Downloaded: 6925 file(s) [attempted 6925/9117 = 75%, 151 KB/s]Downloaded: 7051 file(s) [attempted 7051/9117 = 77%, 1300 KB/s]Downloaded: 7174 file(s) [attempted 7174/9117 = 78%, 2238 KB/s]Downloaded: 7288 file(s) [attempted 7288/9117 = 79%, 154 KB/s]Downloaded: 7393 file(s) [attempted 7393/9117 = 81%, 592 KB/s]Downloaded: 7463 file(s) [attempted 7463/9117 = 81%, 1080 KB/s]Downloaded: 7576 file(s) [attempted 7576/9117 = 83%, 76 KB/s]Downloaded: 7682 file(s) [attempted 7682/9117 = 84%, 1701 KB/s]Downloaded: 7793 file(s) [attempted 7793/9117 = 85%, 1917 KB/s]Downloaded: 7898 file(s) [attempted 7898/9117 = 86%, 422 KB/s]Downloaded: 8015 file(s) [attempted 8015/9117 = 87%, 1066 KB/s]Downloaded: 8132 file(s) [attempted 8132/9117 = 89%, 1622 KB/s]Downloaded: 8254 file(s) [attempted 8254/9117 = 90%, 290 KB/s]Downloaded: 8364 file(s) [attempted 8364/9117 = 91%, 627 KB/s]Downloaded: 8489 file(s) [attempted 8489/9117 = 93%, 767 KB/s]Downloaded: 8599 file(s) [attempted 8599/9117 = 94%, 1160 KB/s]Downloaded: 8718 file(s) [attempted 8718/9117 = 95%, 963 KB/s]Downloaded: 8826 file(s) [attempted 8826/9117 = 96%, 757 KB/s]Downloaded: 8892 file(s) [attempted 8892/9117 = 97%, 316 KB/s]Downloaded: 8984 file(s) [attempted 8984/9117 = 98%, 75 KB/s]Downloaded: 9115 file(s) [attempted 9115/9117 = 99%, 1400 KB/s]Downloaded: 9117 file(s) [attempted 9117/9117 = 100%, 1400 KB/s]
+Still decompressing downloaded files...
+Decompressed 9117 file(s)
+Already decompressed 9117 file(s)
+✔ [7084/7102] Built FloodLeanSwmm.Spec.GraphEnergy (2.9s)
+✔ [7086/7102] Built FloodLeanSwmm.Spec.T12_SwmmSideOrifice (3.0s)
+✔ [7088/7102] Built FloodLeanSwmm.Witness.GraphEnergy (3.5s)
+✔ [7090/7102] Built FloodLeanSwmm.Core.GraphEnergy (3.6s)
+✔ [7092/7102] Built FloodLeanSwmm.Spec.T13_SwmmSlotVarstep (3.9s)
+✔ [7094/7102] Built FloodLeanSwmm.Proof.T13_SwmmSlotVarstep (26s)
+✔ [7096/7102] Built FloodLeanSwmm.Proof.T12_SwmmSideOrifice (31s)
+✔ [7098/7102] Built FloodLeanSwmm.Witness.T13_SwmmSlotVarstep (2.0s)
+✔ [7100/7102] Built FloodLeanSwmm.Witness.T12_SwmmSideOrifice (1.9s)
+Build completed successfully (7102 jobs).
+
+== 5/7 axiom allowlist + non-vacuity witnesses
+audited 417 declarations in FloodLeanSwmm, 10 headline theorems, 0 failures
+
+== 6/7 kernel replay of project .olean files
+replayed 9 modules
+
+== 7/7 frozen statements (lake comparator)
+[sandbox] mode=bubblewrap bwrap=/usr/bin/bwrap rebuilt=1
+Resolving dependencies
+Building Challenge
+✔ [7084/7096] Built FloodLeanSwmm.Spec.T12_SwmmSideOrifice (1.7s)
+✔ [7086/7096] Built FloodLeanSwmm.Spec.GraphEnergy (1.7s)
+⚠ [7088/7096] Built Challenge.T12_SwmmSideOrifice (1.7s)
+warning: Challenge/T12_SwmmSideOrifice.lean:12:8: declaration uses `sorry`
+warning: Challenge/T12_SwmmSideOrifice.lean:16:8: declaration uses `sorry`
+warning: Challenge/T12_SwmmSideOrifice.lean:21:8: declaration uses `sorry`
+warning: Challenge/T12_SwmmSideOrifice.lean:26:8: declaration uses `sorry`
+warning: Challenge/T12_SwmmSideOrifice.lean:32:8: declaration uses `sorry`
+warning: Challenge/T12_SwmmSideOrifice.lean:40:8: declaration uses `sorry`
+warning: Challenge/T12_SwmmSideOrifice.lean:46:8: declaration uses `sorry`
+warning: Challenge/T12_SwmmSideOrifice.lean:51:8: declaration uses `sorry`
+warning: Challenge/T12_SwmmSideOrifice.lean:58:8: declaration uses `sorry`
+warning: Challenge/T12_SwmmSideOrifice.lean:62:8: declaration uses `sorry`
+warning: Challenge/T12_SwmmSideOrifice.lean:69:8: declaration uses `sorry`
+warning: Challenge/T12_SwmmSideOrifice.lean:87:8: declaration uses `sorry`
+warning: Challenge/T12_SwmmSideOrifice.lean:93:8: declaration uses `sorry`
+✔ [7090/7096] Built FloodLeanSwmm.Spec.T13_SwmmSlotVarstep (1.9s)
+⚠ [7092/7096] Built Challenge.T13_SwmmSlotVarstep (1.8s)
+warning: Challenge/T13_SwmmSlotVarstep.lean:15:8: declaration uses `sorry`
+warning: Challenge/T13_SwmmSlotVarstep.lean:21:8: declaration uses `sorry`
+warning: Challenge/T13_SwmmSlotVarstep.lean:29:8: declaration uses `sorry`
+warning: Challenge/T13_SwmmSlotVarstep.lean:47:8: declaration uses `sorry`
+warning: Challenge/T13_SwmmSlotVarstep.lean:74:8: declaration uses `sorry`
+warning: Challenge/T13_SwmmSlotVarstep.lean:92:8: declaration uses `sorry`
+warning: Challenge/T13_SwmmSlotVarstep.lean:107:8: declaration uses `sorry`
+warning: Challenge/T13_SwmmSlotVarstep.lean:118:8: declaration uses `sorry`
+warning: Challenge/T13_SwmmSlotVarstep.lean:127:8: declaration uses `sorry`
+warning: Challenge/T13_SwmmSlotVarstep.lean:134:8: declaration uses `sorry`
+warning: Challenge/T13_SwmmSlotVarstep.lean:140:8: declaration uses `sorry`
+warning: Challenge/T13_SwmmSlotVarstep.lean:158:8: declaration uses `sorry`
+warning: Challenge/T13_SwmmSlotVarstep.lean:186:8: declaration uses `sorry`
+warning: Challenge/T13_SwmmSlotVarstep.lean:200:8: declaration uses `sorry`
+warning: Challenge/T13_SwmmSlotVarstep.lean:218:8: declaration uses `sorry`
+warning: Challenge/T13_SwmmSlotVarstep.lean:244:8: declaration uses `sorry`
+✔ [7094/7096] Built Challenge (1.5s)
+Build completed successfully (7096 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanSwmm.SwmmSideOrifice.unpatched_crown_drop, FloodLeanSwmm.SwmmSideOrifice.unpatched_crown_jump_up, FloodLeanSwmm.SwmmSideOrifice.blend_free_flow_exact, FloodLeanSwmm.SwmmSideOrifice.blend_submerged_exact, FloodLeanSwmm.SwmmSideOrifice.blend_continuous_in_x, FloodLeanSwmm.SwmmSideOrifice.blend_deriv_x_pos, FloodLeanSwmm.SwmmSideOrifice.blend_strictMonoOn_x, FloodLeanSwmm.SwmmSideOrifice.blend_deriv_r_nonpos, FloodLeanSwmm.SwmmSideOrifice.blend_continuous_in_r, FloodLeanSwmm.SwmmSideOrifice.blend_antitoneOn_r, FloodLeanSwmm.SwmmSideOrifice.blend_dimensional_scale_invariance, FloodLeanSwmm.SwmmSideOrifice.smoothstep_deriv_x_pos, FloodLeanSwmm.SwmmSideOrifice.smoothstep_c1_at_top, FloodLeanSwmm.SwmmSlotVarstep.slot_wave_speed_pos, FloodLeanSwmm.SwmmSlotVarstep.slot_courant_bound, FloodLeanSwmm.SwmmSlotVarstep.unpatched_varstep_returns_maxStep_when_all_surcharged, FloodLeanSwmm.SwmmSlotVarstep.unpatched_varstep_bypass_unbounded, FloodLeanSwmm.SwmmSlotVarstep.picard_operator_charpoly_and_spectrum, FloodLeanSwmm.SwmmSlotVarstep.network_picard_mode_reduction, FloodLeanSwmm.SwmmSlotVarstep.slot_picard_stability_threshold, FloodLeanSwmm.SwmmSlotVarstep.slot_picard_omega_half_radius, FloodLeanSwmm.SwmmSlotVarstep.damped_scalar_contraction_iff, FloodLeanSwmm.SwmmSlotVarstep.edgeEnergy_le_two_diag, FloodLeanSwmm.SwmmSlotVarstep.local_step_sufficient, FloodLeanSwmm.SwmmSlotVarstep.one_pass_surcharged_clamp_restores_contraction, FloodLeanSwmm.SwmmSlotVarstep.two_branch_pressure_step_safe, FloodLeanSwmm.SwmmSlotVarstep.two_branch_pressure_step_mono_and_le_sqrt, FloodLeanSwmm.SwmmSlotVarstep.two_branch_network_spectral_bound, FloodLeanSwmm.SwmmSlotVarstep.free_surface_untouched, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+✔ [7090/7104] Built FloodLeanSwmm.Witness.GraphEnergy (2.7s)
+✔ [7092/7104] Built FloodLeanSwmm.Core.GraphEnergy (3.2s)
+✔ [7094/7104] Built FloodLeanSwmm.Proof.T13_SwmmSlotVarstep (25s)
+✔ [7096/7104] Built FloodLeanSwmm.Proof.T12_SwmmSideOrifice (30s)
+✔ [7098/7104] Built FloodLeanSwmm.Witness.T13_SwmmSlotVarstep (3.0s)
+✔ [7100/7104] Built FloodLeanSwmm.Witness.T12_SwmmSideOrifice (1.8s)
+✔ [7102/7104] Built Solution (1.6s)
+Build completed successfully (7104 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanSwmm.SwmmSideOrifice.unpatched_crown_drop, FloodLeanSwmm.SwmmSideOrifice.unpatched_crown_jump_up, FloodLeanSwmm.SwmmSideOrifice.blend_free_flow_exact, FloodLeanSwmm.SwmmSideOrifice.blend_submerged_exact, FloodLeanSwmm.SwmmSideOrifice.blend_continuous_in_x, FloodLeanSwmm.SwmmSideOrifice.blend_deriv_x_pos, FloodLeanSwmm.SwmmSideOrifice.blend_strictMonoOn_x, FloodLeanSwmm.SwmmSideOrifice.blend_deriv_r_nonpos, FloodLeanSwmm.SwmmSideOrifice.blend_continuous_in_r, FloodLeanSwmm.SwmmSideOrifice.blend_antitoneOn_r, FloodLeanSwmm.SwmmSideOrifice.blend_dimensional_scale_invariance, FloodLeanSwmm.SwmmSideOrifice.smoothstep_deriv_x_pos, FloodLeanSwmm.SwmmSideOrifice.smoothstep_c1_at_top, FloodLeanSwmm.SwmmSlotVarstep.slot_wave_speed_pos, FloodLeanSwmm.SwmmSlotVarstep.slot_courant_bound, FloodLeanSwmm.SwmmSlotVarstep.unpatched_varstep_returns_maxStep_when_all_surcharged, FloodLeanSwmm.SwmmSlotVarstep.unpatched_varstep_bypass_unbounded, FloodLeanSwmm.SwmmSlotVarstep.picard_operator_charpoly_and_spectrum, FloodLeanSwmm.SwmmSlotVarstep.network_picard_mode_reduction, FloodLeanSwmm.SwmmSlotVarstep.slot_picard_stability_threshold, FloodLeanSwmm.SwmmSlotVarstep.slot_picard_omega_half_radius, FloodLeanSwmm.SwmmSlotVarstep.damped_scalar_contraction_iff, FloodLeanSwmm.SwmmSlotVarstep.edgeEnergy_le_two_diag, FloodLeanSwmm.SwmmSlotVarstep.local_step_sufficient, FloodLeanSwmm.SwmmSlotVarstep.one_pass_surcharged_clamp_restores_contraction, FloodLeanSwmm.SwmmSlotVarstep.two_branch_pressure_step_safe, FloodLeanSwmm.SwmmSlotVarstep.two_branch_pressure_step_mono_and_le_sqrt, FloodLeanSwmm.SwmmSlotVarstep.two_branch_network_spectral_bound, FloodLeanSwmm.SwmmSlotVarstep.free_surface_untouched, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 28532 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: accepted 28531 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 28531 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+FORMAL_TREE_SHA256_FINAL=81d92580d34172004dd5391c7f02df13e1af0665862c707bfc33c4f807be40eb
+
+GATE PASS
+[timing] host=github-actions-ubuntu-24.04 total_ms=370038 exit_code=0

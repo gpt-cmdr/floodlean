@@ -23,6 +23,7 @@ papers/*/generated/
 
 # Logs & temporary scratch
 *.log
+!registry/certificates/*.log
 *.out
 *.err
 .DS_Store

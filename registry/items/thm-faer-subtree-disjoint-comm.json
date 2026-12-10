@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "thm-faer-subtree-disjoint-comm",
+  "kind": "thm",
+  "title": "Subtree-disjoint operator commutativity for elimination-tree Cholesky determinism",
+  "summary": "5 Lean 4.36.0 theorems proving schedule invariance of disjoint-footprint column-update operators on an abstract state map: pointwise and functional commutativity of disjoint operators, footprint-disjointness symmetry, left-composition disjointness, and adjacent-swap invariance of operator-list execution.",
+  "owner": "faer-direct-accel-domain",
+  "created": "2026-12-10",
+  "visibility": "public",
+  "lean": {
+    "domain": "domains/faer_direct_accel",
+    "claim_level": "L1",
+    "module": "FloodLeanFaerDirectAccel.Proof.SubtreeDisjointCommutativity",
+    "declarations": [
+      "FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_ops_commute_at",
+      "FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_ops_commute",
+      "FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.disjoint_footprints_symm",
+      "FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.composeOps_disjoint_left",
+      "FloodLeanFaerDirectAccel.SubtreeDisjointCommutativity.execOps_swap_adjacent"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/faer_direct_accel/README.md",
+    "domains/faer_direct_accel/FloodLeanFaerDirectAccel/Spec/SubtreeDisjointCommutativity.lean",
+    "domains/faer_direct_accel/Challenge/SubtreeDisjointCommutativity.lean",
+    "domains/faer_direct_accel/FloodLeanFaerDirectAccel/Proof/SubtreeDisjointCommutativity.lean",
+    "domains/faer_direct_accel/FloodLeanFaerDirectAccel/Witness/SubtreeDisjointCommutativity.lean",
+    "domains/faer_direct_accel/probes/verify_faer_accel_l2.py",
+    "domains/faer_direct_accel/comparator.json"
+  ],
+  "caveat": "Assumes pure deterministic sequential inner supernode kernels with disjoint write/read footprints; does not verify Rust memory safety, Rayon scheduling, or parallel inner-supernode SIMD/BLAS floating-point non-associativity. Python/numpy probes are model-level prototype checks, not compiled-Rust L2 tests."
+}
