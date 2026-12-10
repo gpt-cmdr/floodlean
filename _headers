@@ -1,0 +1,57 @@
+# Cloudflare Pages response headers for floodlean.com
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; manifest-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), microphone=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cache-Control: public, max-age=0, must-revalidate
+
+/style.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/site.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/favicon.svg
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/robots.txt
+  ! Cache-Control
+  Cache-Control: public, max-age=3600
+
+/sitemap.xml
+  ! Cache-Control
+  Cache-Control: public, max-age=3600
+
+/llms.txt
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+  Access-Control-Allow-Origin: *
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+
+/feeds/*
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+  Access-Control-Allow-Origin: *
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+
+/papers/*.pdf
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/papers/*.bib
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/papers/*.md
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate

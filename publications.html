@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ecosystem and publications | FloodLean</title>
+<meta name="description" content="The open-source lineage HEC-Commander, ras-commander and FloodLean, plus Paper 7 (JOSS pull request), the forthcoming Paper 8, credits and licensing.">
+<link rel="canonical" href="https://floodlean.com/publications">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodLean">
+<meta property="og:title" content="Ecosystem and publications | FloodLean">
+<meta property="og:description" content="The open-source lineage HEC-Commander, ras-commander and FloodLean, plus Paper 7 (JOSS pull request), the forthcoming Paper 8, credits and licensing.">
+<meta property="og:url" content="https://floodlean.com/publications">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="index.html" aria-label="FloodLean Paper Hub home">Flood<span>Lean</span></a>
+<span class="ai-tag">AI-NATIVE DEFAULT</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<nav aria-label="Primary">
+<a href="index.html">Paper Hub</a>
+<a href="domains.html">Domains</a>
+<a href="ledger.html">Ledger</a>
+<a href="methodology.html">Methodology</a>
+<a href="collab.html">Collaborate</a>
+<a href="publications.html" aria-current="page">Ecosystem</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</header>
+<main id="main" class="page">
+
+<p class="crumbs"><a href="index.html">Paper Hub</a> / Ecosystem</p>
+<h1>Ecosystem, publications and attribution</h1>
+<p class="lead">FloodLean sits inside a small open-source lineage: <strong>HEC-Commander &rarr; ras-commander &rarr; FloodLean</strong>. Every link below goes to an open-source repository.</p>
+
+<h2>Lineage and repositories</h2>
+<div class="grid">
+<article class="card"><h3><code>gpt-cmdr/HEC-Commander</code></h3><p>The open-source starting point of the LLM-forward workflow tooling that led to the projects below.</p><p class="foot"><a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">github.com/gpt-cmdr/HEC-Commander</a></p></article>
+<article class="card"><h3><code>gpt-cmdr/ras-commander</code></h3><p>Python library for automating HEC-RAS projects with LLM-forward workflows.</p><p class="foot"><a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">github.com/gpt-cmdr/ras-commander</a></p></article>
+<article class="card ok"><h3><code>gpt-cmdr/floodlean</code></h3><p>The framework: Lean domain packs, the 7-skill agent kit, gate runners, pre-PR checks. MIT + CC-BY-4.0 + DCO.</p><p class="foot"><a href="https://github.com/gpt-cmdr/floodlean" rel="noopener noreferrer">github.com/gpt-cmdr/floodlean</a></p></article>
+<article class="card"><h3><code>gpt-cmdr/ras-commander-fast-unsteady</code></h3><p>Experimental fast unsteady-flow engines, the proving ground for FloodLean's verified-acceleration discipline. Experimental; unsteady speed-ups are not claimed on this site.</p><p class="foot"><a href="https://github.com/gpt-cmdr/ras-commander-fast-unsteady" rel="noopener noreferrer">github.com/gpt-cmdr/ras-commander-fast-unsteady</a></p></article>
+<article class="card"><h3>CLB Engineering LLM-Forward</h3><p>The programme behind this work: practitioner-led, agent-assisted hydraulic and hydrologic engineering with a P.E. accountable for the result.</p><p class="foot"><a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">clbengineering.com/llm-forward</a></p></article>
+</div>
+
+<h2 id="papers">Papers</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Paper</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>Paper 7</strong>: <code>ras-commander</code> (JOSS submission, 2026)</td><td><span class="pill info">Open pull request #1005</span></td><td>Software paper modernized to the current release; tracked in the public <a href="https://github.com/gpt-cmdr/ras-commander/pull/1005" rel="noopener noreferrer">pull request #1005</a>. Not yet accepted or published.</td></tr>
+<tr><td><strong>Paper 8</strong>: <a href="papers/floodlean-flagship.html">FloodLean v2.2 flagship living technical report</a></td><td><span class="pill ok">Published living report</span></td><td><code>ACCEPT-FOR-PUBLICATION</code> (Audit 29) at freeze <code>c2efc35</code>: reports 113 Tier-A SLSA theorems, 11 self-dogfooding defects, and Sprint 1&ndash;2 kill-tests &amp; refutations, with <code>CLAIM_MAP</code>, <code>AI_DISCLOSURE</code>, and 64 BibTeX references (<a href="papers/floodlean-flagship.html">HTML reader</a> &middot; <a href="papers/floodlean-flagship.pdf">PDF</a> &middot; <a href="papers/floodlean-flagship.bib">BibTeX</a> &middot; <a href="papers/floodlean-flagship.md">Markdown</a>). Carries <code>MAINTAINER-ATTRIBUTION-HOLD</code>; no external journal or arXiv submission without explicit written consent.</td></tr>
+</tbody></table></div>
+<p class="small muted">Paper 8 is hosted here as a self-published living technical report. Any external-venue submission waits for explicit written consent from the author and all relevant collaborators.</p>
+
+<h2>Credits</h2>
+<ul class="tight">
+<li><strong>William M. Katzenmeyer, P.E., C.F.M.</strong>, CLB Engineering Corporation, ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a> (<code>@gpt-cmdr</code>): author and maintainer of FloodLean.</li>
+<li><strong>Scott Jeffers</strong> (<code>@scott-jeffers</code>): the open Benchmark1D2D verification and validation suite, and the contribution of <code>domains/benchmark1d2d</code>.</li>
+<li><strong>OpenSWMM Engine, developed by HydroCouple</strong>: upstream engine that merged FloodLean's side-orifice (#244) and slot/variable-step (#245) contributions. Citation naming follows the upstream <code>CITATION.cff</code>.</li>
+<li>Model families used as builders and referees are credited per contribution in the repository's attribution file, and no review or endorsement by any person or organization named there is implied. See <a href="https://github.com/gpt-cmdr/floodlean/blob/main/ATTRIBUTION.md" rel="noopener noreferrer"><code>ATTRIBUTION.md</code></a>.</li>
+</ul>
+
+<h2>Licensing</h2>
+<p>Code, scripts, Lean proofs and agent skills: <strong>MIT</strong>. Methodology, guides and documentation: <strong>CC-BY-4.0</strong>. Contributions are accepted under the <strong>Developer Certificate of Origin</strong>; there is no CLA.</p>
+
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodLean</strong>: engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
+<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+</div>
+<div>
+<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodlean" rel="noopener noreferrer">FloodLean</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+</div>
+<div>
+<ul>
+<li><a href="index.html">Paper Hub</a></li>
+<li><a href="papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="domains.html">Domains</a></li>
+<li><a href="ledger.html">Ledger</a></li>
+<li><a href="methodology.html">Methodology</a></li>
+<li><a href="collab.html">Collaborate</a></li>
+<li><a href="publications.html">Ecosystem &amp; attribution</a></li>
+<li><a href="llms.txt">llms.txt</a> &middot; <a href="feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-10.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>

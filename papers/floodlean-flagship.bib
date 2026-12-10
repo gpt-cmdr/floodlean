@@ -1,0 +1,667 @@
+% references.bib -- Paper 8 (FloodLean Flagship Monograph / Living Technical Report)
+% Every DOI, arXiv ID, and URL below was verified live on 2026-12-10 against Crossref, OpenAlex,
+% arXiv, and GitHub APIs (including Charon/Aeneas toolchain checks). Zero fabricated DOIs.
+% Compile with biber / XeLaTeX / LuaLaTeX for UTF-8 author names.
+
+% ==========================================================================
+% Pillar 1: V&V Standards, Hydraulics & Scientific-Software Testing
+% ==========================================================================
+
+@techreport{asme2022vvuq1,
+  author      = {{American Society of Mechanical Engineers}},
+  title       = {{ASME VVUQ 1-2022}: Verification, Validation, and Uncertainty Quantification Terminology in Computational Modeling and Simulation},
+  institution = {American Society of Mechanical Engineers},
+  year        = {2022},
+  note        = {Issued 2022-12-30. Harmonized VVUQ terminology standard; no DOI.}
+}
+
+@book{oberkampf2010,
+  author    = {Oberkampf, William L. and Roy, Christopher J.},
+  title     = {Verification and Validation in Scientific Computing},
+  publisher = {Cambridge University Press},
+  year      = {2010},
+  doi       = {10.1017/CBO9780511760396},
+  url       = {https://doi.org/10.1017/CBO9780511760396}
+}
+
+@techreport{asme2009vv20,
+  author      = {{American Society of Mechanical Engineers}},
+  title       = {{ASME V\&V 20-2009 (R2021)}: Standard for Verification and Validation in Computational Fluid Dynamics and Heat Transfer},
+  institution = {American Society of Mechanical Engineers},
+  year        = {2009},
+  note        = {Reaffirmed 2021. Section 1-2 scopes the standard to quantifying validation accuracy at specified experimental validation points; code and solution verification are prerequisites. No DOI.}
+}
+
+@techreport{nasa2024std7009b,
+  author      = {{National Aeronautics and Space Administration}},
+  title       = {{NASA-STD-7009B}: Standard for Models and Simulations},
+  institution = {NASA Office of the Chief Engineer},
+  year        = {2024},
+  month       = mar,
+  url         = {https://standards.nasa.gov/sites/default/files/standards/NASA/B/1/NASA-STD-7009B-Final-3-5-2024.pdf},
+  note        = {Approved 2024-03-05; accompanied by NASA-HDBK-7009B. No DOI.}
+}
+
+@book{roache1998,
+  author    = {Roache, Patrick J.},
+  title     = {Verification and Validation in Computational Science and Engineering},
+  publisher = {Hermosa Publishers},
+  address   = {Albuquerque, NM},
+  year      = {1998},
+  isbn      = {0913478083},
+  note      = {Confirmed via library catalog records; no DOI.}
+}
+
+@techreport{salariknupp2000,
+  author      = {Salari, K. and Knupp, P.},
+  title       = {Code Verification by the Method of Manufactured Solutions},
+  institution = {Sandia National Laboratories},
+  number      = {SAND2000-1444},
+  year        = {2000},
+  month       = jun,
+  url         = {https://www.osti.gov/biblio/759450},
+  note        = {OSTI record HTTP 200 on 2026-12-10; no DOI.}
+}
+
+@techreport{neelzpender2013,
+  author      = {N{\'e}elz, S. and Pender, G.},
+  title       = {Benchmarking the latest generation of {2D} hydraulic modelling packages},
+  institution = {Environment Agency},
+  address     = {Bristol, UK},
+  number      = {SC120002},
+  year        = {2013},
+  url         = {https://www.gov.uk/government/publications/benchmarking-the-latest-generation-of-2d-hydraulic-flood-modelling-packages},
+  note        = {Landing page HTTP 200 on 2026-12-10; summary states findings are not a fitness-for-purpose verdict for other users. No DOI.}
+}
+
+@article{kanewala2014,
+  author  = {Kanewala, Upulee and Bieman, James M.},
+  title   = {Testing scientific software: A systematic literature review},
+  journal = {Information and Software Technology},
+  volume  = {56},
+  pages   = {1219--1232},
+  year    = {2014},
+  doi     = {10.1016/j.infsof.2014.05.006}
+}
+
+@article{hatton1997,
+  author  = {Hatton, L.},
+  title   = {The {T} experiments: errors in scientific software},
+  journal = {IEEE Computational Science and Engineering},
+  volume  = {4},
+  number  = {2},
+  pages   = {27--38},
+  year    = {1997},
+  doi     = {10.1109/99.609829}
+}
+
+@article{rossman2004,
+  author  = {Rossman, Lewis A. and Dickinson, Robert E. and Schade, Trent and Chan, Carl C. and Burgess, Edward and Sullivan, Daniel and Lai, Fu-Hsiung},
+  title   = {{SWMM 5 - the Next Generation of EPA's Storm Water Management Model}},
+  journal = {Journal of Water Management Modeling},
+  year    = {2004},
+  doi     = {10.14796/jwmm.r220-16}
+}
+
+@misc{openswmm_engine,
+  author       = {Buahin, Caleb and {HydroCouple Developers}},
+  title        = {{OpenSWMM Engine}},
+  year         = {2026},
+  howpublished = {Software repository \texttt{HydroCouple/openswmm.engine} (OpenSWMM Engine, developed by HydroCouple), Version 6.0.0-alpha.4},
+  url          = {https://github.com/HydroCouple/openswmm.engine},
+  note         = {Metadata from CITATION.cff on branch swmm6\_rel (commit 0071c5f4, 2026-11-12). No software-specific DOI.}
+}
+
+@article{buahin2018,
+  author  = {Buahin, Caleb A. and Horsburgh, Jeffery S.},
+  title   = {{Advancing the Open Modeling Interface (OpenMI) for integrated water resources modeling}},
+  journal = {Environmental Modelling \& Software},
+  volume  = {108},
+  pages   = {133--153},
+  year    = {2018},
+  doi     = {10.1016/j.envsoft.2018.07.015}
+}
+
+@misc{benchmark1d2d,
+  author       = {Jeffers, Scott},
+  title        = {{Benchmark1D2D}: open {1D/2D} hydraulic verification and validation benchmarks},
+  year         = {2026},
+  howpublished = {GitHub repository \texttt{scott-jeffers/benchmark1d2d}},
+  url          = {https://github.com/scott-jeffers/benchmark1d2d},
+  note         = {Public repository; HTTP 200 on 2026-12-10. No DOI.}
+}
+
+@article{casulli2009wetdry,
+  author  = {Casulli, Vincenzo},
+  title   = {{A high-resolution wetting and drying algorithm for free-surface hydrodynamics}},
+  journal = {International Journal for Numerical Methods in Fluids},
+  volume  = {60},
+  number  = {4},
+  pages   = {391--408},
+  year    = {2009},
+  doi     = {10.1002/fld.1896}
+}
+
+@article{casullistelling2013urban,
+  author  = {Casulli, Vincenzo and Stelling, Guus S.},
+  title   = {{A semi-implicit numerical model for urban drainage systems}},
+  journal = {International Journal for Numerical Methods in Fluids},
+  volume  = {73},
+  number  = {6},
+  pages   = {600--614},
+  year    = {2013},
+  doi     = {10.1002/fld.3817}
+}
+
+@article{hodges2024swmm5plus,
+  author  = {Hodges, Ben R. and Sharior, Sazzad and Tiernan, Edward D. and Jenkins, Eric and Ria{\~n}o-Brice{\~n}o, Gerardo and Davila-Hernandez, Cesar and Madadi-Kandjani, Ehsan and Yu, Cheng-Wei},
+  title   = {{Introducing SWMM5+}},
+  journal = {Journal of Environmental Engineering},
+  volume  = {150},
+  number  = {10},
+  pages   = {02524003},
+  year    = {2024},
+  doi     = {10.1061/joeedu.eeeng-7680}
+}
+
+% ==========================================================================
+% Pillar 2: Formal Verification of Numerical, Systems & Hydraulic Software
+% ==========================================================================
+
+@incollection{demoura2021lean4,
+  author    = {de Moura, Leonardo and Ullrich, Sebastian},
+  title     = {{The Lean 4 Theorem Prover and Programming Language}},
+  booktitle = {Automated Deduction -- CADE 28},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer International Publishing},
+  pages     = {625--635},
+  year      = {2021},
+  doi       = {10.1007/978-3-030-79876-5_37}
+}
+
+@misc{carneiro2024lean4lean,
+  author        = {Carneiro, Mario},
+  title         = {{Lean4Lean}: Verifying a Typechecker for {Lean}, in {Lean}},
+  year          = {2024},
+  howpublished  = {arXiv preprint},
+  eprint        = {2403.14064},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2403.14064},
+  note          = {arXiv API record checked 2026-12-10 (v3). No DOI.}
+}
+
+@article{leroy2009,
+  author  = {Leroy, Xavier},
+  title   = {Formal verification of a realistic compiler},
+  journal = {Communications of the ACM},
+  volume  = {52},
+  number  = {7},
+  pages   = {107--115},
+  year    = {2009},
+  doi     = {10.1145/1538788.1538814}
+}
+
+@inproceedings{lopes2021alive2,
+  author    = {Lopes, Nuno P. and Lee, Juneyoung and Hur, Chung-Kil and Liu, Zhengyang and Regehr, John},
+  title     = {{Alive2}: bounded translation validation for {LLVM}},
+  booktitle = {Proceedings of the 42nd ACM SIGPLAN International Conference on Programming Language Design and Implementation},
+  pages     = {65--79},
+  year      = {2021},
+  doi       = {10.1145/3453483.3454030}
+}
+
+@inproceedings{boldo2011flocq,
+  author    = {Boldo, Sylvie and Melquiond, Guillaume},
+  title     = {Flocq: A Unified Library for Proving Floating-Point Algorithms in {Coq}},
+  booktitle = {2011 IEEE 20th Symposium on Computer Arithmetic},
+  pages     = {243--252},
+  year      = {2011},
+  doi       = {10.1109/ARITH.2011.40}
+}
+
+@article{boldo2013,
+  author  = {Boldo, Sylvie and Cl{\'e}ment, Fran{\c{c}}ois and Filli{\^a}tre, Jean-Christophe and Mayero, Micaela and Melquiond, Guillaume and Weis, Pierre},
+  title   = {{Wave Equation Numerical Resolution: A Comprehensive Mechanized Proof of a C Program}},
+  journal = {Journal of Automated Reasoning},
+  volume  = {50},
+  number  = {4},
+  pages   = {423--456},
+  year    = {2013},
+  doi     = {10.1007/s10817-012-9255-4}
+}
+
+@inproceedings{appel2024vcfloat2,
+  author    = {Appel, Andrew W. and Kellison, Ariel E.},
+  title     = {{VCFloat2}: Floating-Point Error Analysis in {Coq}},
+  booktitle = {Proceedings of the 13th ACM SIGPLAN International Conference on Certified Programs and Proofs},
+  pages     = {14--29},
+  year      = {2024},
+  doi       = {10.1145/3636501.3636953}
+}
+
+@incollection{kellison2022ode,
+  author    = {Kellison, Ariel E. and Appel, Andrew W.},
+  title     = {Verified Numerical Methods for Ordinary Differential Equations},
+  booktitle = {Numerical Software Verification (NSV 2022)},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  pages     = {147--163},
+  year      = {2022},
+  doi       = {10.1007/978-3-031-21222-2_9}
+}
+
+@incollection{tekriwal2023jacobi,
+  author    = {Tekriwal, Mohit and Appel, Andrew W. and Kellison, Ariel E. and Bindel, David and Jeannin, Jean-Baptiste},
+  title     = {Verified Correctness, Accuracy, and Convergence of a Stationary Iterative Linear Solver: {Jacobi} Method},
+  booktitle = {Intelligent Computer Mathematics (CICM 2023)},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  pages     = {206--221},
+  year      = {2023},
+  doi       = {10.1007/978-3-031-42753-4_14}
+}
+
+@misc{george2026floatlib,
+  author        = {George, Robert Joseph and Adkisson, Will and Anandkumar, Anima},
+  title         = {{FloatLib}: Verified Floating-Point Arithmetic and Numerical Computation in {Lean}},
+  year          = {2026},
+  howpublished  = {arXiv preprint},
+  eprint        = {2609.19352},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2609.19352},
+  note          = {Preprint, v1 posted 2026-09-16, v2 posted 2026-12-04 (title updated in v2); arXiv API record checked 2026-12-10.}
+}
+
+@misc{browne2026gpu,
+  author        = {Browne, Archibald and Lee, Eugene and Salvi, Cristopher},
+  title         = {Proving {LLM}-Generated {GPU} Kernels Correct and Safe: Floating-Point Verification in {Lean} and {VerCors}},
+  year          = {2026},
+  howpublished  = {arXiv preprint},
+  eprint        = {2610.24548},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2610.24548},
+  note          = {Preprint, v1 (posted 2026-10-17); arXiv API record checked 2026-12-10.}
+}
+
+@article{ho2022aeneas,
+  author  = {Ho, Son and Protzenko, Jonathan},
+  title   = {{Aeneas}: {Rust} Verification by Functional Translation},
+  journal = {Proceedings of the ACM on Programming Languages},
+  volume  = {6},
+  number  = {ICFP},
+  pages   = {711--741},
+  year    = {2022},
+  doi     = {10.1145/3547647}
+}
+
+@article{ho2024aeneas,
+  author  = {Ho, Son and Fromherz, Aymeric and Protzenko, Jonathan},
+  title   = {Sound Borrow-Checking for {Rust} via Symbolic Semantics},
+  journal = {Proceedings of the ACM on Programming Languages},
+  volume  = {8},
+  number  = {ICFP},
+  pages   = {426--454},
+  year    = {2024},
+  doi     = {10.1145/3674640}
+}
+
+@incollection{ho2025charon,
+  author    = {Ho, Son and Boisseau, Guillaume and Franceschino, Lucas and Prak, Yoann and Fromherz, Aymeric and Protzenko, Jonathan},
+  title     = {{Charon}: An Analysis Framework for {Rust}},
+  booktitle = {Computer Aided Verification (CAV 2025)},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  pages     = {377--391},
+  year      = {2025},
+  doi       = {10.1007/978-3-031-98685-7_18},
+  note      = {Also available as arXiv:2410.18042.}
+}
+
+@misc{tong2026xinanjiang,
+  author       = {Tong, Haibin and Hao, Ruonan and Ju, Lei and Xin, Liangliang},
+  title        = {Machine-Checked Equivalence and Network Compression for Structure-Preserving Compilation: A {Lean 4} Formalization of the {Xinanjiang} Model},
+  year         = {2026},
+  month        = dec,
+  publisher    = {Preprints.org (MDPI AG)},
+  doi          = {10.20944/preprints202612.0183.v1},
+  url          = {https://doi.org/10.20944/preprints202612.0183.v1},
+  note         = {Unrefereed preprint, v1 (posted 2026-12-02); metadata and abstract verified via Crossref and OpenAlex on 2026-12-10.}
+}
+
+@misc{dickinson2026swmmxsect,
+  author       = {Dickinson, Robert E.},
+  title        = {{SwmmXsect}: {EPA SWMM} 5.2.4 cross-section geometry checked in {Lean} 4},
+  year         = {2026},
+  month        = nov,
+  howpublished = {GitHub repository \texttt{dickinsonre/swmm5-xsect-lean}},
+  url          = {https://github.com/dickinsonre/swmm5-xsect-lean},
+  note         = {78 Lean 4.24.0 kernel-checked theorems and compiled SWMM 5.2.4 engine probes (pushed 2026-12-09; developed with Claude Opus 5.5 per repository AI-use notice). Not peer reviewed; no DOI.}
+}
+
+@misc{shavit2026certifiedwaves,
+  author        = {Shavit, Michal and Wang, Yongji and Buckmaster, Tristan},
+  title         = {Rigorously Certified Neural-Network Computation of Nonlinear Water Waves at Near-Machine Precision},
+  year          = {2026},
+  eprint        = {2611.07395},
+  archivePrefix = {arXiv},
+  primaryClass  = {math.AP},
+  url           = {https://arxiv.org/abs/2611.07395},
+  note          = {Preprint, v1 (posted 2026-11-05); full text audited 2026-12-10.}
+}
+
+% ==========================================================================
+% Pillar 3: AI-Assisted Discovery, Adversarial Agent Governance & 2026 Neighbors
+% ==========================================================================
+
+@misc{sutton2019bitter,
+  author       = {Sutton, Richard S.},
+  title        = {{The Bitter Lesson}},
+  year         = {2019},
+  month        = mar,
+  howpublished = {Online essay (March 13, 2019)},
+  url          = {http://www.incompleteideas.net/IncIdeas/BitterLesson.html},
+  note         = {HTTP 200 verified 2026-12-10; no DOI.}
+}
+
+@misc{alpogefurman2026,
+  author        = {Alp{\"o}ge, Levent and Furman, Ralph},
+  title         = {{More than two thirds of the zeta zeros are simple and on the critical line}},
+  year          = {2026},
+  howpublished  = {arXiv preprint},
+  eprint        = {2608.13637},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2608.13637},
+  note          = {Preprint (posted 2026-08-13); Appendix A--B methodological practices cited.}
+}
+
+@misc{achim2025aristotle,
+  author        = {Achim, Tudor and Best, Alex and Bietti, Alberto and others},
+  title         = {{Aristotle: IMO-level Automated Theorem Proving}},
+  year          = {2025},
+  howpublished  = {arXiv preprint},
+  eprint        = {2510.01346},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2510.01346},
+  note          = {Preprint (posted 2025-10-01); 23 authors in arXiv record.}
+}
+
+@misc{georgiev2025exploration,
+  author        = {Georgiev, Bogdan and G{\'o}mez-Serrano, Javier and Tao, Terence and Wagner, Adam Zsolt},
+  title         = {{Mathematical exploration and discovery at scale}},
+  year          = {2025},
+  howpublished  = {arXiv preprint},
+  eprint        = {2511.02864},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2511.02864},
+  note          = {Preprint (posted 2025-11-03).}
+}
+
+@misc{feng2026aletheia,
+  author        = {Feng, Tony and Trinh, Trieu H. and Bingham, Garrett and others},
+  title         = {{Towards Autonomous Mathematics Research}},
+  year          = {2026},
+  howpublished  = {arXiv preprint},
+  eprint        = {2602.10177},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2602.10177},
+  note          = {Preprint (posted 2026-02-10); 28 authors in arXiv record.}
+}
+
+@misc{feng2026firstproof,
+  author        = {Feng, Tony and Jung, Junehyuk and Kim, Sang-hyun and others},
+  title         = {{Aletheia tackles FirstProof autonomously}},
+  year          = {2026},
+  howpublished  = {arXiv preprint},
+  eprint        = {2602.21201},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2602.21201},
+  note          = {Preprint (posted 2026-02-24); 17 authors in arXiv record.}
+}
+
+@misc{novikov2025alphaevolve,
+  author        = {Novikov, Alexander and V{\~u}, Ng{\^a}n and Eisenberger, Marvin and others},
+  title         = {{AlphaEvolve: A coding agent for scientific and algorithmic discovery}},
+  year          = {2025},
+  howpublished  = {arXiv preprint},
+  eprint        = {2506.13131},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2506.13131},
+  note          = {Preprint (posted 2025-06-16); 18 authors in arXiv record.}
+}
+
+@article{hubert2026alphaproof,
+  author  = {Hubert, Thomas and Mehta, Rishi and Sartran, Laurent and others},
+  title   = {{Olympiad-level formal mathematical reasoning with reinforcement learning}},
+  journal = {Nature},
+  volume  = {651},
+  number  = {8106},
+  pages   = {607--613},
+  year    = {2026},
+  doi     = {10.1038/s41586-025-09833-y},
+  note    = {Published online 2025-11-12 (Crossref issue date); print issue 2026-03-19.}
+}
+
+@misc{panickssery2024selfpref,
+  author        = {Panickssery, Arjun and others},
+  title         = {{LLM} Evaluators Recognize and Favor Their Own Generations},
+  year          = {2024},
+  howpublished  = {arXiv preprint},
+  eprint        = {2404.13076},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2404.13076}
+}
+
+@inproceedings{greshake2023injection,
+  author    = {Greshake, Kai and Abdelnabi, Sahar and Mishra, Shailesh and Endres, Christoph and others},
+  title     = {Not What You've Signed Up For: Compromising Real-World {LLM}-Integrated Applications with Indirect Prompt Injection},
+  booktitle = {Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security},
+  pages     = {79--90},
+  year      = {2023},
+  doi       = {10.1145/3605764.3623985}
+}
+
+@misc{leanfro2026rh,
+  author       = {{Lean FRO} and {Mathlib Initiative}},
+  title        = {{Lean verification of the Riemann Hypothesis}},
+  year         = {2026},
+  howpublished = {Lean community blog (joint statement, 2026-11-21)},
+  url          = {https://leanprover-community.github.io/blog/posts/riemann-hypothesis/},
+  note         = {HTTP 200; no DOI.}
+}
+
+@misc{xena2026,
+  author       = {{Xena Project}},
+  title        = {\ldots and the proof is checked in {Lean}},
+  year         = {2026},
+  howpublished = {Blog post, 2026-11-12},
+  url          = {https://xenaproject.wordpress.com/2026/11/12/and-the-proof-is-checked-in-lean/},
+  note         = {HTTP 200; no DOI.}
+}
+
+@misc{yang2026veriloop,
+  author        = {Yang, Shanglin and Shi, Zhan and Fang, Yi and Liu, Yuhong},
+  title         = {{VeriLoop}: Deterministic Evidence Gates and Path-Isolated Cross-Model Auditing for Autonomous Research},
+  year          = {2026},
+  eprint        = {2611.38363},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2611.38363},
+  note          = {Preprint, v2 (2026-12-08); full text audited 2026-12-10.}
+}
+
+@misc{deng2026physvec,
+  author        = {Deng, Ken and Wang, Xiangfei and Duan, Guijing and Mo, Chen and Huang, Junkun and Zhang, Runqing and Qian, Ling and Huang, Zhiguo and Han, Jize and Luo, Di},
+  title         = {Towards Verifiable and Self-Correcting {AI} Physicists for Quantum Many-Body Simulations},
+  year          = {2026},
+  eprint        = {2604.00149},
+  archivePrefix = {arXiv},
+  primaryClass  = {physics.comp-ph},
+  url           = {https://arxiv.org/abs/2604.00149},
+  note          = {Preprint, v2 (2026-05-10); full text audited 2026-12-10.}
+}
+
+@misc{amster2026claimcheck,
+  author        = {Amster, Martin and An, One and Baker, Holly and Graciolli, Fernanda and Henniger, Simon and Amin, Nada},
+  title         = {claimcheck: Measuring and Improving Specification Faithfulness},
+  year          = {2026},
+  eprint        = {2610.17358},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2610.17358},
+  note          = {Preprint, v1 (2026-10-12); full text audited 2026-12-10.}
+}
+
+@misc{hamdi2026femscicoding,
+  author        = {Hamdi, Erfan and Shor, Joel and Lejeune, Emma},
+  title         = {Scientific Coding with Large Language Models: Evidence from Finite Element Analysis},
+  year          = {2026},
+  eprint        = {2611.21176},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url           = {https://arxiv.org/abs/2611.21176},
+  note          = {Preprint, v2 (2026-11-18); full text audited 2026-12-10.}
+}
+
+@misc{yang2026judgeagent,
+  author        = {Yang, Chengshuai},
+  title         = {A Judge Agent Closes the Reliability Gap in {AI}-Generated Scientific Simulation},
+  year          = {2026},
+  eprint        = {2603.25780},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url           = {https://arxiv.org/abs/2603.25780},
+  note          = {v1 posted 2026-03-26; v2 withdrawn by the author 2026-11-09 on the stated ground that prospective benchmark records could not be verified. Cited strictly as withdrawn; empirical claims are not relied upon.}
+}
+
+% ==========================================================================
+% Pillar 4: Supply-Chain Provenance, Reproducible Publishing & Public Artifacts
+% ==========================================================================
+
+@inproceedings{newman2022sigstore,
+  author    = {Newman, Zachary and Meyers, John Speed and Torres-Arias, Santiago},
+  title     = {Sigstore: Software Signing for Everybody},
+  booktitle = {Proceedings of the 2022 ACM SIGSAC Conference on Computer and Communications Security},
+  pages     = {2353--2367},
+  year      = {2022},
+  doi       = {10.1145/3548606.3560596}
+}
+
+@misc{slsa_spec,
+  author       = {{Open Source Security Foundation}},
+  title        = {Supply-chain Levels for Software Artifacts ({SLSA}) Specification, Version 1.0},
+  year         = {2023},
+  url          = {https://slsa.dev/spec/v1.0/},
+  note         = {HTTP 200 verified 2026-12-10; no DOI.}
+}
+
+@misc{attest_build_provenance,
+  author       = {{GitHub}},
+  title        = {\texttt{actions/attest-build-provenance}},
+  year         = {2026},
+  howpublished = {GitHub Action repository},
+  url          = {https://github.com/actions/attest-build-provenance},
+  note         = {FloodLean pins v2; HTTP 200 verified 2026-12-10. No DOI.}
+}
+
+@misc{bubblewrap,
+  author       = {{Bubblewrap Contributors}},
+  title        = {\texttt{bubblewrap}: unprivileged sandboxing tool},
+  year         = {2026},
+  howpublished = {GitHub repository \texttt{containers/bubblewrap}},
+  url          = {https://github.com/containers/bubblewrap},
+  note         = {HTTP 200 verified 2026-12-10; no DOI.}
+}
+
+@misc{dco11,
+  author       = {{The Linux Foundation}},
+  title        = {Developer Certificate of Origin, Version 1.1},
+  year         = {2004},
+  url          = {https://developercertificate.org/},
+  note         = {HTTP 200 verified 2026-12-10; no DOI.}
+}
+
+@article{smith2018joss,
+  author  = {Smith, Arfon M. and Niemeyer, Kyle E. and Katz, Daniel S. and Barba, Lorena A. and others},
+  title   = {Journal of Open Source Software ({JOSS}): design and first-year review},
+  journal = {PeerJ Computer Science},
+  volume  = {4},
+  pages   = {e147},
+  year    = {2018},
+  doi     = {10.7717/peerj-cs.147}
+}
+
+@article{hutton2016,
+  author  = {Hutton, Christopher and Wagener, Thorsten and Freer, Jim and Han, Dawei and Duffy, Chris and Arheimer, Berit},
+  title   = {Most computational hydrology is not reproducible, so is it really science?},
+  journal = {Water Resources Research},
+  volume  = {52},
+  number  = {10},
+  pages   = {7548--7555},
+  year    = {2016},
+  doi     = {10.1002/2016WR019285}
+}
+
+@article{heroux2015toms,
+  author  = {Heroux, Michael A.},
+  title   = {Editorial: {ACM TOMS} Replicated Computational Results Initiative},
+  journal = {ACM Transactions on Mathematical Software},
+  volume  = {41},
+  number  = {3},
+  pages   = {1--5},
+  year    = {2015},
+  doi     = {10.1145/2743015}
+}
+
+@misc{floodlean_repo,
+  author       = {Katzenmeyer, William M.},
+  title        = {{FloodLean} v2.2: Engine-agnostic {Lean} 4 formal verification and evidence-governance framework for computational hydraulics},
+  year         = {2026},
+  howpublished = {GitHub repository \texttt{gpt-cmdr/floodlean}, \texttt{main} commit \texttt{c2efc35b68aacf9db3ef3f8f94f819794ea975cf}},
+  url          = {https://github.com/gpt-cmdr/floodlean},
+  note         = {MIT (code/proofs/skills) + CC-BY-4.0 (docs) + DCO 1.1. 15/15 registry items and 113/113 Tier-A SLSA kernel-verified theorems across 3 domains; no archival DOI until human release.}
+}
+
+@misc{fastunsteady_repo,
+  author       = {Katzenmeyer, William M.},
+  title        = {\texttt{ras-commander-fast-unsteady}: experimental {Rust} unsteady-flow engine for {HEC-RAS} 7.0.2 plans},
+  year         = {2026},
+  howpublished = {GitHub repository \texttt{gpt-cmdr/ras-commander-fast-unsteady}, branch \texttt{feat/p06-gpu-dw-amg} commit \texttt{ab9d56c8fb8865e42949e31392d6aa3f6a5b4c16}},
+  url          = {https://github.com/gpt-cmdr/ras-commander-fast-unsteady},
+  note         = {Public MIT repository; experimental (not for regulatory use); PR \#33 merged with 0 leak-scan hits and 6/6 CI green. No DOI.}
+}
+
+@misc{katzenmeyer2024ep33,
+  author       = {Katzenmeyer, William M. and Cary, Ben and Goodell, Chris and Micek, Sean and Nichols, Aaron and Price, Krey},
+  title        = {{Full Momentum} Episode 33: The Future of Leveraging {HEC-RAS} with Automation and {AI}},
+  year         = {2024},
+  howpublished = {The RAS Solution / Full Momentum podcast (YouTube video \texttt{uM1Kxkw863c})},
+  url          = {https://www.youtube.com/watch?v=uM1Kxkw863c},
+  note         = {Public broadcast (uploaded 2024-07-17; 1:25:22 / 5121 s); timestamped quotes verified against public video transcript on 2026-12-10. No DOI.}
+}
+
+@misc{openswmm_pr244,
+  author       = {Katzenmeyer, William M.},
+  title        = {Fix submerged side-orifice crown-transition discontinuity ({USEPA}\#248) via 0.25*{D\_eff} linear blend ({Pull Request} \#244)},
+  year         = {2026},
+  howpublished = {GitHub pull request, \texttt{HydroCouple/openswmm.engine} (OpenSWMM Engine, developed by HydroCouple)},
+  url          = {https://github.com/HydroCouple/openswmm.engine/pull/244},
+  note         = {Merged into \texttt{swmm6\_rel} by Caleb Buahin on 2026-12-09 (merge commit \texttt{6113691f}). No DOI.}
+}
+
+@misc{openswmm_pr245,
+  author       = {Katzenmeyer, William M.},
+  title        = {fix(hydraulics): add {SLOT} + {VARIABLE\_STEP} surcharged pressure-step limiter (legacy {C} and v6 {C++}) ({Pull Request} \#245)},
+  year         = {2026},
+  howpublished = {GitHub pull request, \texttt{HydroCouple/openswmm.engine} (OpenSWMM Engine, developed by HydroCouple)},
+  url          = {https://github.com/HydroCouple/openswmm.engine/pull/245},
+  note         = {Merged into \texttt{swmm6\_rel} by Caleb Buahin on 2026-12-10 (merge commit \texttt{b0d6bb6e}). No DOI.}
+}
+
+@misc{openswmm_issue248,
+  author       = {Katzenmeyer, William M.},
+  title        = {Follow-up to \#244: Surcharged-weir scope, pre-existing {SEMI\_IMPLICIT} small-opening notes, and companion Technical Note / {Lean} 4 proof for review ({Issue} \#248)},
+  year         = {2026},
+  howpublished = {GitHub issue, \texttt{HydroCouple/openswmm.engine} (OpenSWMM Engine, developed by HydroCouple)},
+  url          = {https://github.com/HydroCouple/openswmm.engine/issues/248},
+  note         = {Public issue thread containing canonical naming guidance and Robert E. Dickinson's public observation on placeholder blindness. No DOI.}
+}

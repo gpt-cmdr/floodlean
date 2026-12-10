@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger: We publish what died, too | FloodLean</title>
+<meta name="description" content="The FloodLean split campaign ledger: the Ordering::Auto survivor beside the refuted Inner-Sweep Chord-Newton, with denominators for every public campaign.">
+<link rel="canonical" href="https://floodlean.com/ledger">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodLean">
+<meta property="og:title" content="Ledger: We publish what died, too | FloodLean">
+<meta property="og:description" content="The FloodLean split campaign ledger: the Ordering::Auto survivor beside the refuted Inner-Sweep Chord-Newton, with denominators for every public campaign.">
+<meta property="og:url" content="https://floodlean.com/ledger">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="index.html" aria-label="FloodLean Paper Hub home">Flood<span>Lean</span></a>
+<span class="ai-tag">AI-NATIVE DEFAULT</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<nav aria-label="Primary">
+<a href="index.html">Paper Hub</a>
+<a href="domains.html">Domains</a>
+<a href="ledger.html" aria-current="page">Ledger</a>
+<a href="methodology.html">Methodology</a>
+<a href="collab.html">Collaborate</a>
+<a href="publications.html">Ecosystem</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</header>
+<main id="main" class="wide">
+
+<p class="crumbs"><a href="index.html">Paper Hub</a> / Ledger</p>
+<p class="eyebrow">Public campaign ledger &middot; denominators included</p>
+<h1>We publish what died, too.</h1>
+<p class="lead">Every campaign is recorded with its denominator, so success rates are never inflated by logging only the hits. Below: the two sides of faer direct-solver Sprint 1, side by side, then the denominators for every public campaign.</p>
+<ul class="toc"><li><a href="#split">Split ledger</a></li><li><a href="#taught">What it taught us</a></li><li><a href="#denominators">Denominators</a></li><li><a href="#sprint">Sprint 1 records</a></li><li><a href="#read">How to read this</a></li></ul>
+
+<h2 id="split">Split ledger: faer Sprint 1</h2>
+<div class="split">
+<article class="ledger-card" id="survivor">
+<span class="pill ok">SURVIVED CONTROLS &middot; WITH CORRECTION</span>
+<h3><code>Ordering::Auto</code> (AMD at or below 30k, nested dissection above)</h3>
+<p><strong>Measured:</strong> <span class="meas">1.47&times; @ 100k &middot; 1.98&times; @ 250k &middot; 1.64&times; @ 500k</span> unknowns on the sparse direct solve.</p>
+<p><strong>Bit-identical where it was checked:</strong> <span class="meas">24/24</span> linear SHA-256 and <span class="meas">6/6</span> diffusion-wave stage-bit hashes identical at or below 30k.</p>
+<p class="pull">Zero drift where AMD already dominated; a 2&times; reduction where 2D mesh fill-in dominates.</p>
+<h4>Corrected along the way</h4>
+<p>Nested-dissection symbolic analysis costs 4.1&ndash;8.3&times; AMD's, so wet sets that are re-analysed keep the cheaper AMD ordering.</p>
+<h4>Not claimed</h4>
+<p>Measured on a single shared workstation. Real project plans have not been replayed, so no end-to-end claim is made.</p>
+</article>
+<article class="ledger-card refuted" id="refuted">
+<span class="pill refute">REFUTED &middot; DECIDED BY C2 + C8</span>
+<h3>Inner-Sweep Chord-Newton factorization reuse</h3>
+<p><strong>Unguarded:</strong> the literal rule <span class="meas">2-cycles</span> and fails to converge.</p>
+<p><strong>Guarded:</strong> <span class="meas">0.73&ndash;1.07&times;</span> of full-Newton wall time across every measured configuration (seven cases at &rho;<sub>max</sub> = 0.35 plus a three-case &rho;<sub>max</sub> 0.10&ndash;0.50 sweep), i.e. <strong>slower or flat, never faster beyond run-to-run noise</strong>. At the default &rho;<sub>max</sub> = 0.35 the seven cases span <span class="meas">0.74&ndash;0.97&times;</span>, with up to 22% <em>more</em> factorizations on wetting fronts and 1.32&ndash;1.60&times; more linear solves.</p>
+<h4><code>first_unjustified_step</code></h4>
+<p class="pull">Assumed the conductance Jacobian varies slowly across subgrid wetting-front activation.</p>
+<h4>Status</h4>
+<p>Dead end, logged and published. The claim was <em>not</em> promoted to a theorem.</p>
+</article>
+</div>
+
+<div class="callout hold">
+<p><strong>Targets not met.</strong> The pre-registered 4&times; and 8&times; linear-solve targets failed. The 1.47&times; and 1.64&times; measured came entirely from the ordering change. These ratios come from a Sprint 1 benchmark report that is not yet published, so treat them as non-reproducible from public artifacts until it is.</p>
+</div>
+
+<h2 id="taught">What it taught us</h2>
+<ul class="tight">
+<li><strong>Root equivalence at convergence is not contraction across a dry-to-wet jump.</strong> The Lean pack proves the fixed point is the same root; it cannot say a reused factorization contracts toward it when the wetting front moves. That is why the proof and the probe were kept separate.</li>
+<li><strong>Control <code>C8</code> earns its place.</strong> A wetting-front Jacobian jump that trips the refactor trigger is exactly where the speed-up evaporated; the control was written before the experiment, not after.</li>
+<li><strong>A faster-looking lever needs a wall-clock denominator.</strong> Fewer factorizations on paper did not mean fewer seconds, and inflated linear solves ate the saving.</li>
+<li><strong>Pre-register the gate, then report the miss.</strong> Missing 4&times;/8&times; is a result, and the corrected ordering rule is the useful survivor.</li>
+</ul>
+
+<h2 id="denominators">Denominators: every public campaign</h2>
+<p>Counts are ceilings, never quotas. Builder and referee records are AI-generated and are not peer review; the accountable human decides every promotion.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Campaign</th><th>Lane</th><th>Status</th><th>Date</th><th>Denominators</th></tr></thead>
+<tbody>
+<tr><td><strong>domains/swmm: T12 side-orifice blend and T13 SLOT + VARIABLE_STEP limiter (29 frozen theorems)</strong><br><span class="small muted"><code>swmm-t12-t13</code></span></td><td>track1+track2</td><td><span class="pill ok">merged</span></td><td class="num">2026-12-08</td><td class="num">candidates 4 · pass 2 · corrected 1 · fail 1</td></tr>
+<tr><td><strong>domains/benchmark1d2d: 63 frozen L1 theorems over 13 Benchmark1D2D analytical cases</strong><br><span class="small muted"><code>benchmark1d2d-reference-sidecar</code></span></td><td>track2</td><td><span class="pill ok">merged</span></td><td class="num">2026-12-09</td><td class="num">candidates 3 · pass 2 · confirmed 1</td></tr>
+<tr><td><strong>domains/faer_direct_accel: sparse direct-solver acceleration pack (21 frozen L1 theorems)</strong><br><span class="small muted"><code>faer-direct-accel-l1-pack</code></span></td><td>track2</td><td><span class="pill ok">merged</span></td><td class="num">2026-12-10</td><td class="num">candidates 3 · fixed 1 · pass 2</td></tr>
+<tr><td><strong>faer direct-solver Sprint 1 in the unsteady solver: speedup levers and the &gt;= 4x / 8x gate</strong><br><span class="small muted"><code>faer-sprint1</code></span></td><td>track1</td><td><span class="pill info">completed</span></td><td class="num">2026-12-10</td><td class="num">candidates 5 · refuted 2 · corrected 2 · fail 1</td></tr>
+<tr><td><strong>FloodLean run through its own v2.2 lenses (Stage 0 self-dogfooding and Phase A hardening)</strong><br><span class="small muted"><code>floodlean-self-dogfood-2026-12-10</code></span></td><td>core</td><td><span class="pill hold">in-progress</span></td><td class="num">2026-12-10</td><td class="num">candidates 11 · fixed 10 · open 1</td></tr>
+</tbody></table></div>
+<p class="small muted">A further 8 Filter-1 DROP decisions from a private synthesis are counted but not itemised; they are non-reproducible from public artifacts. Snapshot of the public registry file <code>registry/campaign_ledger.json</code> dated 2026-12-10 (<a href="https://github.com/gpt-cmdr/floodlean/blob/main/registry/campaign_ledger.json" rel="noopener noreferrer">source</a>), with one site-side update: the <code>domains/faer_direct_accel</code> record reflects the merge of PR #7 (<code>d89c7c0</code>) and its green Tier A run (<a href="https://github.com/gpt-cmdr/floodlean/actions/runs/48594415568" rel="noopener noreferrer">Actions run 48594415568</a>), which the registry file on <code>main</code> had not yet recorded when this page was built.</p>
+
+<h2 id="sprint">Sprint 1 records, hypothesis by hypothesis</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Record</th><th>Hypothesis</th><th>Outcome</th></tr></thead>
+<tbody>
+<tr><td><code>F1</code></td><td>Inner-sweep Chord-Newton cuts factorizations enough to give 2.2x-2.8x.</td><td><span class="pill refute">REFUTED</span></td></tr>
+<tr><td><code>F2</code></td><td>overflow-checks = false on the faer-fast profile gives a consistent speedup.</td><td><span class="pill refute">REFUTED</span></td></tr>
+<tr><td><code>F3</code></td><td>The O(nnz) pattern compare is a major bottleneck.</td><td><span class="pill hold">CORRECTED</span></td></tr>
+<tr><td><code>F4</code></td><td>Unconditional nested-dissection ordering above 30k unknowns is strictly better.</td><td><span class="pill hold">CORRECTED</span></td></tr>
+<tr><td><code>sprint-gate</code></td><td>Sprint 1 meets the &gt;= 4x / 8x speedup gate.</td><td><span class="pill refute">FAIL</span></td></tr>
+</tbody></table></div>
+
+<h2 id="read">How to read this ledger</h2>
+<ul class="tight">
+<li><span class="pill ok">PASS / FIXED</span> the hypothesis held, or a defect was found and repaired.</li>
+<li><span class="pill hold">CORRECTED / OPEN</span> a claim was narrowed after evidence, or is not yet closed.</li>
+<li><span class="pill refute">REFUTED / FAIL</span> the hypothesis or the gate failed. These stay on the page.</li>
+<li><span class="pill info">CONFIRMED</span> a negative result was confirmed.</li>
+</ul>
+<p>Rungs and labels are defined in the <a href="methodology.html#ladder">claim ladder</a>. Machine-readable denominators are in <a href="feeds/hub.json">feeds/hub.json</a>.</p>
+
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodLean</strong>: engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
+<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+</div>
+<div>
+<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodlean" rel="noopener noreferrer">FloodLean</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+</div>
+<div>
+<ul>
+<li><a href="index.html">Paper Hub</a></li>
+<li><a href="papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="domains.html">Domains</a></li>
+<li><a href="ledger.html">Ledger</a></li>
+<li><a href="methodology.html">Methodology</a></li>
+<li><a href="collab.html">Collaborate</a></li>
+<li><a href="publications.html">Ecosystem &amp; attribution</a></li>
+<li><a href="llms.txt">llms.txt</a> &middot; <a href="feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-10.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>
