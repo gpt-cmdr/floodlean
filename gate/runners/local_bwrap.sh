@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # FloodLean native Linux bubblewrap runner (Tier B local sandbox witness).
-# Exports a clean git archive of the target domain + gate/, runs GATE_SH_VERSION=2
-# with bubblewrap + paranoid multi-kernel checking, and leaves the repo untouched.
+# Exports a clean git archive of the target domain + gate/, runs GATE_SH_VERSION=3
+# with bubblewrap + paranoid multi-checker checking, and leaves the repo untouched.
 #
 # Usage:
 #   bash gate/runners/local_bwrap.sh --domain domains/swmm [--paranoid 1|0] [--mathlib-dir DIR]
@@ -69,7 +69,9 @@ bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all -- /bin/true
 echo "[check] native bubblewrap probe passed"
 
 rc=0
-GATE_PARANOID="$PARANOID" bash "$WORK/src/gate/gate.sh" --domain "$WORK/src/$DOMAIN" || rc=$?
+# Run from the archive root with the repo-relative domain so the log prints DOMAIN=domains/<name>
+# (gate.sh also normalizes absolute paths; DF-B1).
+(cd "$WORK/src" && GATE_PARANOID="$PARANOID" bash gate/gate.sh --domain "$DOMAIN") || rc=$?
 t1=$(date +%s%3N)
 echo "[timing] host=local-sandbox total_ms=$((t1 - t0)) exit_code=${rc}"
 exit "$rc"

@@ -18,17 +18,26 @@ import sys
 import time
 from xml.sax.saxutils import escape, quoteattr
 
+# Script-dir bootstrap: sibling imports must work under `python -I -B` (isolated mode
+# drops the script directory from sys.path).
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
 import lint_docs
 import registry_lib as lib
 from validate_registry import DEFAULT_ROOT
 
 SOURCE_FILES = ("index.html", "app.js", "style.css")
 DOC_ROOTS = ("docs/", "domains/", "registry/")
-ROOT_DOCS = ("README.md", "CONTRIBUTING.md")
+ROOT_DOCS = ("README.md", "CONTRIBUTING.md", "METHODOLOGY.md", "AGENTS.md", "AGENT_COLLAB.md")
 LIBRARY = (
     ("Start here", (
         ("README.md", "FloodLean overview"),
         ("CONTRIBUTING.md", "Contributing & DCO guide"),
+        ("METHODOLOGY.md", "Methodology, claim ladder & trust tiers"),
+        ("AGENTS.md", "Agent operating contract"),
+        ("AGENT_COLLAB.md", "GitHub agent-to-agent collaboration protocol"),
         ("docs/PIPELINE_DECISION_MATRIX.md", "Stage 0-7 pipeline decision matrix"),
         ("registry/schema.md", "Registry schema reference"),
     )),

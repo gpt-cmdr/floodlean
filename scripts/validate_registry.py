@@ -13,6 +13,12 @@ import os
 import sys
 import time
 
+# Script-dir bootstrap: sibling imports must work under `python -I -B` (isolated mode
+# drops the script directory from sys.path).
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
 import lint_docs
 import registry_lib as lib
 
@@ -73,10 +79,10 @@ def main(argv=None):
         issues = reg.issues
         lint_docs.check_claims(args.root, issues, strict=args.strict_docs)
         lint_docs.check_drift(reg, issues, strict=args.strict_docs)
-        summary = "%d items, %d events, %d receipts, %d citations, %d runs, %d ledgers" % (
+        summary = "%d items, %d events, %d receipts, %d citations, %d runs, %d ledgers, %d campaigns" % (
             len(reg.items), sum(map(len, reg.events.values())), len(reg.certificates),
             len(reg.citations), len(reg.runs),
-            sum(1 for r in reg.ledgers.values() for x in r.values() if x is not None))
+            sum(1 for r in reg.ledgers.values() for x in r.values() if x is not None), reg.campaigns)
     report(issues, args.quiet)
     print("%s: %s; %d error(s), %d warning(s) in %.0f ms" % (
         "FAIL" if issues.errors else "OK", summary, len(issues.errors), len(issues.warnings),

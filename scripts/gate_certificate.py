@@ -21,6 +21,12 @@ import os
 import subprocess
 import sys
 
+# Script-dir bootstrap: sibling imports must work under `python -I -B` (isolated mode
+# drops the script directory from sys.path).
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
 import registry_lib as lib
 from validate_registry import DEFAULT_ROOT
 
@@ -53,11 +59,21 @@ def classify(record, current_hash, facts=None):
     return "kernel-verified"
 
 
-def write_certificate(root, formal_dir, log_path, commit=None, dirty=None, paranoid=False,
-                      now=None, domain=None, tier=None):
+def build_certificate_record(formal_dir, log_path, commit=None, dirty=None, paranoid=False,
+                             now=None, domain=None, tier=None):
+    """(stem, record, LF log bytes, facts) for a registry receipt, without writing anything.
+
+    The record carries exactly CERT_REQUIRED plus the optional 'domain', 'tier' and
+    'paranoid_source' keys, so it validates under scripts/validate_registry.py once the record and
+    its log are committed as registry/certificates/<stem>.{json,log}. The Tier A workflow
+    (.github/workflows/verify-domain.yml) calls this function, so CI receipts and locally written
+    receipts share one schema (DF-M2).
+    """
     with open(log_path, "rb") as handle:
         data = lib.lf(handle.read())
     facts = lib.parse_gate_log(data.decode("utf-8", "replace"))
+    if facts.get("domain_error"):
+        raise ValueError("gate log domain binding is invalid: " + facts["domain_error"])
     tree = lib.formal_tree_hash(formal_dir)
     if tree is None:
         raise ValueError("no domain directory at " + formal_dir)
@@ -91,8 +107,6 @@ def write_certificate(root, formal_dir, log_path, commit=None, dirty=None, paran
         toolchain = handle.read().strip()
     now = now or dt.datetime.now(dt.timezone.utc)
     stem = "%s-%s" % (now.strftime("%Y%m%dT%H%M%SZ"), tree[:8])
-    folder = os.path.join(root, "registry", "certificates")
-    os.makedirs(folder, exist_ok=True)
     record = {
         "schema": lib.SCHEMA,
         "created": lib.format_ts(now),
@@ -118,6 +132,16 @@ def write_certificate(root, formal_dir, log_path, commit=None, dirty=None, paran
     leaked = [n for n in lib.scan_secrets(data.decode("utf-8", "replace")) if n != "internal-ip"]
     if leaked:
         raise ValueError("the gate log contains a possible secret: " + ", ".join(leaked))
+    return stem, record, data, facts
+
+
+def write_certificate(root, formal_dir, log_path, commit=None, dirty=None, paranoid=False,
+                      now=None, domain=None, tier=None):
+    stem, record, data, facts = build_certificate_record(
+        formal_dir, log_path, commit=commit, dirty=dirty, paranoid=paranoid,
+        now=now, domain=domain, tier=tier)
+    folder = os.path.join(root, "registry", "certificates")
+    os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, stem + ".log"), "xb") as handle:
         handle.write(data)
     path = os.path.join(folder, stem + ".json")

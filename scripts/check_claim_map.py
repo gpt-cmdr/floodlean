@@ -35,9 +35,11 @@ def _build_line_ref_re(manuscript_basename: str) -> re.Pattern[str]:
     if manuscript_basename and manuscript_basename not in names:
         names.append(manuscript_basename)
     file_alt = "|".join(re.escape(n) for n in names)
+    # Ranges accept an ASCII hyphen or a Unicode en-dash (U+2013), e.g. L183-L191 or L183\u2013L191.
+    dash = r"[-\u2013]"
     return re.compile(
-        r"(?:(?:\b(?:" + file_alt + r"):)|(?:#))L(\d+)(?:\s*-\s*L?(\d+))?\b"
-        r"|\bL(\d+)-L(\d+)\b"
+        r"(?:(?:\b(?:" + file_alt + r"):)|(?:#))L(\d+)(?:\s*" + dash + r"\s*L?(\d+))?\b"
+        r"|\bL(\d+)\s*" + dash + r"\s*L(\d+)\b"
     )
 
 
