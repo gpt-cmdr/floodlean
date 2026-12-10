@@ -69,7 +69,7 @@ Changes to `gate/`, `gate/runners/`, or another domain never invalidate a domain
 An item derives `lean_status = "kernel-verified"` only when a verification receipt for its domain's
 current `FORMAL_TREE_SHA256`:
 - lists all of the item's `lean.declarations` (all present on the comparator's `Exporting #[...] from Solution` line),
-- passed all 7 `GATE_SH_VERSION=2` steps in order,
+- passed all 7 `GATE_SH_VERSION=3` (or legacy `2`) steps in order,
 - ran inside `bubblewrap` from a clean `source=git-archive` commit (`dirty: false`),
 - logged `Lean paranoid kernel accepts` after step `7/7` (`paranoid_source: "log"`), and
 - has no newer failing receipt on the same domain hash.

@@ -19,10 +19,20 @@ import sys
 
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# Script-dir bootstrap: sibling imports must work under `python -I -B` (isolated mode
+# drops the script directory from sys.path).
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
 try:
     import registry_lib as _registry_lib
     scan_secrets = _registry_lib.scan_secrets
 except ImportError:
+    # The fallback is only for the standalone 4-script kit copied WITHOUT registry_lib.py.
+    # Inside a full FloodLean checkout a failed import is a real defect: never degrade silently.
+    if os.path.isfile(os.path.join(_SCRIPT_DIR, "registry_lib.py")):
+        raise
     _OCT = r"(?:25[0-5]|2[0-4]\d|1?\d?\d)"
     _SECRET_PATTERNS = (
         ("github-token", r"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{22,}"),
@@ -59,7 +69,8 @@ except ImportError:
         return [name for name, rx in _SECRET_RES if rx.search(text)]
 
 SKIP_DIRS = {".git", ".lake", "build", "__pycache__", ".pytest_cache", "dist"}
-PUBLIC_DOC_SUFFIXES = (".md", ".yml", ".yaml")
+# Retired public terminology is checked in prose AND in manuscript/Lean sources (DF-M6).
+PUBLIC_DOC_SUFFIXES = (".md", ".yml", ".yaml", ".tex", ".lean")
 
 # Patterns are constructed from fragments so this scanner file never embeds forbidden tokens verbatim.
 def _build_rules():
@@ -70,6 +81,12 @@ def _build_rules():
         ("internal-vm-ct", re.compile(r"\b(?:VM" + "102" + r"|CT\s*" + "210" + r"|CT\s*" + "213" + r")\b")),
         ("internal-certifier", re.compile(r"\blean-" + "certifier" + r"\b", re.I)),
         ("private-local-drive", re.compile(r"(?:[GH]:\\|C:\\Users\\" + "bill" + r"|C:\\Users\\)", re.I)),
+        # Forward-slash drive paths (drive letter, colon, slash) are as private as backslash ones. A single drive
+        # letter must not be preceded by a word character, so URL schemes (https://) never match.
+        ("private-local-drive", re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:/(?!/)")),
+        ("private-local-drive", re.compile(r"(?<![A-Za-z0-9_])/mnt/[a-z]/[A-Za-z0-9_.~-]")),
+        # A local file URI that actually names a path (the bare scheme in prose is fine).
+        ("local-file-uri", re.compile(r"\bfile:///?[A-Za-z0-9_~.%-]", re.I)),
         ("private-portal-or-repo", re.compile(
             r"(?:" + "lean\\." + "rascommander\\." + "info"
             + r"|" + "AGI" + ":" + "AGI"
@@ -104,6 +121,21 @@ def _build_public_terminology_allowlist():
 
 
 INFRA_RULES = _build_rules()
+
+# ORCID iDs carry an ISO 7064 MOD 11-2 check character; an invalid one is a retired or mistyped iD.
+ORCID_RE = re.compile(r"(?<![0-9A-Za-z-])(\d{4})-(\d{4})-(\d{4})-(\d{3}[\dX])(?![0-9A-Za-z-])")
+
+
+def orcid_checksum_ok(orcid):
+    """True iff the 16-character ORCID iD (with or without hyphens) has a valid check character."""
+    digits = orcid.replace("-", "").upper()
+    if len(digits) != 16 or not digits[:15].isdigit() or not (digits[15].isdigit() or digits[15] == "X"):
+        return False
+    total = 0
+    for ch in digits[:15]:
+        total = (total + int(ch)) * 2
+    check = (12 - total % 11) % 11
+    return digits[15] == ("X" if check == 10 else str(check))
 PUBLIC_TERM_RULES = _build_public_terminology_rules()
 PUBLIC_TERM_ALLOWLIST = _build_public_terminology_allowlist()
 
@@ -126,9 +158,13 @@ def scan_repo(root):
             for secret_name in scan_secrets(text):
                 hits.append((rel, 0, "secret:" + secret_name))
             for lineno, line in enumerate(text.splitlines(), 1):
+                labels = []
                 for label, rx in INFRA_RULES:
-                    if rx.search(line):
-                        hits.append((rel, lineno, label))
+                    if label not in labels and rx.search(line):
+                        labels.append(label)
+                if any(not orcid_checksum_ok("".join(m.groups())) for m in ORCID_RE.finditer(line)):
+                    labels.append("invalid-orcid-checksum")
+                hits.extend((rel, lineno, label) for label in labels)
                 if rel.endswith(PUBLIC_DOC_SUFFIXES) and not rel.startswith("tests/"):
                     scrubbed = line
                     for allow_rx in PUBLIC_TERM_ALLOWLIST:

@@ -18,6 +18,12 @@ import re
 import secrets
 import sys
 
+# Script-dir bootstrap: sibling imports must work under `python -I -B` (isolated mode
+# drops the script directory from sys.path).
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
 import registry_lib as lib
 from validate_registry import DEFAULT_ROOT, validate_event_file
 

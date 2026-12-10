@@ -1,9 +1,9 @@
 ---
 name: lean-formalize-and-gate
-description: Author L1 exact-arithmetic Lean 4 (v4.36.0) specs, non-vacuity witnesses, Challenge/Solution separation, comparator.json, SHA256SUMS.txt, bubblewrap --paranoid verification, Tier A SLSA CI, and What Lean Does NOT Prove tables.
+description: Author L1 exact-arithmetic Lean 4 (v4.36.0) specs, non-vacuity witnesses, Challenge/Solution separation, comparator.json, SHA256SUMS.txt, bubblewrap --paranoid verification (official kernel + 5 distributed external checkers), Tier A SLSA CI, proof-plan headers with first_unjustified_step, declared trusted Spec/ statement surface, the documented Tier A+ four-criterion target, and What Lean Does NOT Prove tables.
 ---
 
-# Lean Formalize & Gate (`L1` Exact Arithmetic → Tier A SLSA Attestation)
+# Lean Formalize & Gate (`L1` Exact Arithmetic → Tier A SLSA Attestation) — FloodLean v2.2
 
 Use this skill for **Track 2** and **Track 3** formalizations. Every domain lives in its own isolated Lean `v4.36.0` package under `domains/<name>/` so freezing one domain never invalidates another domain's `FORMAL_TREE_SHA256`.
 
@@ -33,6 +33,25 @@ domains/<name>/
 2. **Allowed axioms only:** `propext`, `Quot.sound`, `Classical.choice`. Zero `sorry`, zero `sorryAx`, zero `axiom`, zero `native_decide`, zero `Lean.ofReduceBool`, zero `implemented_by` / `unsafe` / `partial`.
 3. **Blind Back-Translation before proof freeze:** An independent reviewer from a different model family translates `Spec/` + `Challenge/` back to plain math and diffs line-by-line against the real C/C++/Rust/Fortran solver code.
 4. **Hard budget cap:** If a proof lane fails `> 3` prover rounds or exceeds `15 min` gate wall-time, pause and escalate to a human maintainer rather than weakening the specification.
+5. **Proof-plan header:** Every `Proof/*.lean` file opens with a doc comment stating (a) the proof strategy in ≤ 5 lines, (b) the lemma list with `proved | open` status, and (c) `first_unjustified_step:` — the earliest lemma or modelling step whose truth is not yet kernel-checked or source-anchored. On a failed prover round, classify each open lemma as **strategy-wrong** (rethink) or **too-coarse** (decompose further) before the next round. *(Adapted from the "name the first unjustified step" practice in Alpöge & Furman, arXiv:2608.13637, App. B.2, and the two-cause lemma-revision rule in Harmonic's Aristotle, arXiv:2510.01346.)*
+   ```lean
+   /-! Proof plan — <theorem id> (illustrative template)
+   Strategy: bound Δt by slot celerity, then close the μ-inequality by monotonicity.
+   Lemmas: slot_wave_speed_pos (proved) · <mu_bound_lemma> (open)
+   first_unjustified_step: <mu_bound_lemma> assumes `L > 0` is carried by the validity hypothesis. -/
+   ```
+6. **Disprove-first budget:** Before investing prover rounds in a frozen `Challenge/` theorem, spend a small bounded budget trying to prove its negation or to build a counterexample instance (an exact-rational input or a control object `C1–C8`). A false engineering conjecture caught here costs minutes, not prover rounds.
+7. **Declared trusted statement surface:** `Challenge/` files import project-local `Spec/` definitions (there is no upstream Mathlib definition of a culvert, slot, or limiter). Those `Spec/` files are therefore **trusted statement surface**, not proof surface — unlike a Mathlib-only challenge file. Freeze them in `spec/SHA256SUMS.txt`, list them as trusted in every receipt and public summary, prefer Mathlib definitions wherever one exists, and audit them for Lean total-function conventions (e.g. `x / 0 = 0` on reals) that silently change hydraulic meaning near dry or zero-width states (control `C3`).
+8. **Placeholder blindness & the Abstraction & Placeholder Ledger:** *Lean finds defects only in what is modeled — never in what is left as an abstract parameter or a skipped branch.* A theorem over an abstract coefficient, a stubbed function, or a branch the model never enters says nothing about the real value or the real branch. Every `Spec/*.lean` header MUST therefore carry an **Abstraction & Placeholder Ledger** listing every (a) abstract input or opaque parameter, (b) skipped branch (e.g. a `continue` guard or early-return in the solver), and (c) startup or boundary override, each with its solver source pointer and its paired `L2` probe:
+   ```lean
+   /-! Abstraction & Placeholder Ledger — <spec id> (illustrative template)
+   | Item | Kind (abstract-input / skipped-branch / startup-override) | Source pointer | Paired L2 boundary probe |
+   | `cd` | abstract-input | `<file>:<line>` | `probe_cd_sweep` |
+   | `if (h <= 0) continue` | skipped-branch | `<file>:<line>` | `probe_dry_guard` |
+   -/
+   ```
+   **No abstract placeholder without a paired `L2` boundary probe.** A ledger row with an empty probe column blocks the `Spec/` freeze; lane `R-A` ([`adversarial-referee`](../adversarial-referee/SKILL.md) §1a) audits the ledger line by line.
+9. **Paired sign/magnitude checks:** Every `L1` sign or monotonicity theorem MUST ship with a companion **step-magnitude or extreme-parameter `L2` probe** (for example `|Δy|` at small `dt`, tiny openings, near-zero depths), because a sign proof does not bound the size of a jump. Declare the pair in the proof-plan header and test it against control `C8` (startup / step growth).
 
 ## 2. Claim-Ladder Discipline (`L1–L4`)
 
@@ -53,8 +72,21 @@ Declare the exact rung on every theorem and table:
    bash gate/runners/local_bwrap.sh --domain domains/swmm
    bash gate/runners/docker.sh --domain domains/swmm
    ```
-   Confirm `GATE_SH_VERSION=2`, `mode=bubblewrap`, `rebuilt=1`, `0` `Sandbox disabled` warnings, `leanchecker` pass, and `lake comparator --paranoid` (5 independent kernel implementations, 6 checks) pass.
+   Confirm `GATE_SH_VERSION=3`, `mode=bubblewrap`, `rebuilt=1`, `0` `Sandbox disabled` warnings, `leanchecker` pass, and `lake comparator --paranoid` pass (official Lean kernel + 5 distributed external checkers `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron` — 6 checks; checker diversity varies: `lean4lean` derives from the C++ kernel and is not fully independent, while `con-leche`/`con-ron` come with a formal soundness proof relative to set theory). Report "official kernel + N external checkers", never "N independent kernels".
 3. **Tier A (required for public PRs, releases, and papers):** Run `.github/workflows/verify-domain.yml` on GitHub Actions Linux (`ubuntu-24.04`) with `bubblewrap --paranoid` and `actions/attest-build-provenance@v2` (SLSA Build Provenance). Public label: **`KERNEL-VERIFIED (EXACT ARITHMETIC)`** (`TIER A — PUBLIC ATTESTED`).
+4. **Tier A⁺ four-criterion standard (*documented target* — headline claims / Track 3):** `gate/gate.sh` and `verify-domain.yml` do **not** yet implement the steps below; until they do, never label a result Tier A⁺. The target, adapted from the Xena Project four questions (12 Nov 2026) and the Lean FRO & Mathlib Initiative joint statement (21 Nov 2026) — see [`METHODOLOGY.md`](../../../METHODOLOGY.md) §4:
+   1. **Statement vetted:** emit `statement_dossier.md` — every headline theorem printed with `set_option pp.all true`, its transitive trusted `Spec/` definitions, a plain-language back-translation, and an explicit non-claims list — and have a named human vet it.
+   2. **Reproducible compile:** from a clean sandboxed build, produce NDJSON exports of `Solution` and `Challenge` and publish their **inert-export SHA-256**; an independent environment must reproduce the same hashes.
+   3. **Two independent statement comparisons on the exports:** `lake comparator` with `--challenge-from-export` / `--solution-from-export`, **and** `con-leche --compare`.
+   4. **Multi-checker validity on the inert export:** following the Lean Kernel Arena convention, record every checker separately as `accept` (exit `0`) | `reject` (exit `1`) | `declined` (exit `2`, checker cannot handle this proof). A `declined` checker is not a pass and does not count toward diversity.
+   ```bash
+   # Illustrative only — confirm the exporter invocation and con-leche --compare availability for the pinned toolchain first.
+   lake comparator --paranoid --json \
+     --challenge-from-export=challenge.ndjson --solution-from-export=solution.ndjson > comparator-report.json
+   con-leche --compare challenge.ndjson solution.ndjson
+   sha256sum challenge.ndjson solution.ndjson statement_dossier.md
+   ```
+   **Summary ≤ log:** any public verification sentence must be backed line-for-line by the gate log (if a checker ran on `.olean` files rather than the export, or a step used a stub, say so).
 
 ## 4. Mandatory `"What Lean Does NOT Prove"` Table
 
@@ -66,4 +98,4 @@ Copy and customize this table into every domain `README.md`, Track 2 PR, and Tra
 | Guard tolerances & floor clamps (`FUDGE`, `MinRouteStep`, wet/dry cutoffs) | No (outside modeled branch) | Explicit hypothesis boundary + `L2` boundary unit tests |
 | Unmodeled solver branches & outer nonlinear loops | No | Stage 2 Blind Back-Translation diff against engine source |
 | Convergence on arbitrary real-world meshes | No | Stage 4 empirical `ledger.json` (all runs disclosed) |
-| Physical validation, PE seal, or regulatory approval | No | Out of scope for ASME V&V 20 / NASA-STD-7009B Code Verification |
+| Physical validation, PE seal, or regulatory approval | No | Validation is outside code verification (ASME VVUQ 1-2022; Oberkampf & Roy 2010; NASA-STD-7009B) |

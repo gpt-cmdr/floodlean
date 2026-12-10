@@ -1,6 +1,16 @@
 # Contributing to FloodLean
 
-Thank you for contributing to **FloodLean**! We welcome hydraulicians, hydrologists, numerical analysts, solver maintainers, and formal-methods engineers.
+Thank you for contributing to **FloodLean**! We welcome hydraulicians, hydrologists, numerical analysts, solver maintainers, and formal-methods engineers. All participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md); report security or sandbox issues privately per [`SECURITY.md`](SECURITY.md).
+
+## Quick Path by Contribution Track (FloodLean v2.2)
+
+Not every contribution needs Lean 4 proofs or a manuscript. Pick the lightest track that matches your change (see [`AGENTS.md`](AGENTS.md) §2):
+
+| Track | Scope | Required Local Gate | Explicitly NOT Required |
+| :--- | :--- | :--- | :--- |
+| **Track 1 — Engineering / Docs / CI** | Scripts, skills, docs, tests, bug fixes, or performance work without formal-proof claims | `python -I -B scripts/pre_pr_check.py --root . --base origin/main` + `python -I -B -m unittest discover -s tests` + DCO `Signed-off-by:` | **Zero Lean gate. Zero paper gate.** |
+| **Track 2 — Verified Fix / Invariant (`L1` + `L2`)** | New or updated theorems under `domains/<name>/` backed by compiled-engine differential probes | Track 1 checks + `GATE_PARANOID=1 bash gate/gate.sh --domain domains/<name>` + fresh-context cross-family review receipt (schema 2) | Paper manuscript |
+| **Track 3 — Manuscript / Technical Note** | Human-gated pre-submission paper drafts under `papers/<slug>/` | Track 2 checks (if formal proofs claimed) + `CLAIM_MAP.md` + `--live-dois` + clean PDF scan + co-author consent banner | — |
 
 ---
 
@@ -25,7 +35,7 @@ To preserve clear provenance and peer-review integrity:
 
 ## 3. Public Terminology & Scope Discipline
 
-FloodLean follows **ASME V&V 20-2009 (R2021)** Code Verification and **NASA-STD-7009B** Verification framing:
+FloodLean follows **ASME VVUQ 1-2022** and **Oberkampf & Roy (2010)** terminology with **NASA-STD-7009B** credibility framing: `L1` is formal model-level evidence that supports code verification; `L2` compiled-engine differential tests are code-verification evidence proper; neither is solution verification or validation:
 
 - Use **`KERNEL-VERIFIED (EXACT ARITHMETIC)`** together with the **`L1–L4` Claim Ladder** (`L1 Model-Proved`, `L2 Oracle-Tested`, `L3 Trace-Replayed`, `L4 Float-Verified`).
 - Never claim regulatory approval, PE sealing, physical validation, or broad solver guarantees beyond the exact mechanized hypotheses.
@@ -37,7 +47,7 @@ FloodLean follows **ASME V&V 20-2009 (R2021)** Code Verification and **NASA-STD-
 | Cut-off tolerances & floor clamps (`FUDGE`, `MinRouteStep`, etc.) | No (outside modeled branch) | Explicit `caveat` + boundary unit tests |
 | Unmodeled engine branches & nonlinear outer loops | No | Stage 2 Blind Back-Translation diff against engine source |
 | Convergence on real-world drainage / river networks | No | Stage 4 empirical `ledger.json` (including negative results) |
-| Physical validation or regulatory acceptance | No | Out of scope for mathematical Code Verification |
+| Physical validation or regulatory acceptance | No | Validation is outside code verification (ASME VVUQ 1-2022) |
 
 ---
 
@@ -49,7 +59,7 @@ All contributions follow [`docs/PIPELINE_DECISION_MATRIX.md`](docs/PIPELINE_DECI
 2. **Stage 2 (Spec Freeze):** Author `Spec/`, `Challenge/`, and mandatory `Witness/` non-vacuity proofs. Obtain an independent Blind Back-Translation Audit from a reviewer/model family different from the spec author.
 3. **Stage 3 (Proof — `L1`):** Prove every frozen theorem in `Proof/` with zero `sorry`, zero banned constructs, standard 3 axioms (`propext`, `Quot.sound`, `Classical.choice`), and pass `GATE_PARANOID=1 bash gate/gate.sh --domain domains/<name>`.
 4. **Stage 4 (Engine Parity — `L2`/`L3`):** Test against the compiled upstream engine across all active code paths, record all runs (including unfavorable rows) in `ledger.json`, and run adversarial review on every touched file.
-5. **Stage 5–7 (Claims, Attestation & Submission):** Keep `python scripts/validate_registry.py --strict-docs`, `python scripts/leak_scan.py`, and `python -m pytest tests/test_pipeline.py` green. Public releases require a **Tier A** GitHub Actions run (`verify-domain.yml`) with SLSA provenance attestation.
+5. **Stage 5–7 (Claims, Attestation & Submission):** Keep `python -I -B scripts/pre_pr_check.py --root . --base origin/main`, `python -I -B scripts/validate_registry.py --strict-docs`, `python -I -B scripts/leak_scan.py --root .`, and `python -I -B -m unittest discover -s tests` green. Public releases require a **Tier A** GitHub Actions run (`verify-domain.yml`) with SLSA provenance attestation.
 
 ---
 

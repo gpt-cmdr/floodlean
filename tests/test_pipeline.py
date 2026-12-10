@@ -305,7 +305,8 @@ class MarkdownClaimsAndCitationsTests(unittest.TestCase):
             "--root", repo.root, "--paper", "paper-swmm-demo", "--emit-claims",
         ])
         self.assertEqual(rc, 0)
-        report = json.loads(open(repo.path("papers/demo/generated/claims_report.json"), encoding="utf-8").read())
+        with open(repo.path("papers/demo/generated/claims_report.json"), encoding="utf-8") as handle:
+            report = json.load(handle)
         self.assertEqual(report["theorem_statuses"]["thm-swmm-one"], "kernel-verified")
         self.assertEqual(report["citations_checked"], 1)
         self.assertEqual(report["theorems_checked"], ["FloodLeanSwmm.X.one"])

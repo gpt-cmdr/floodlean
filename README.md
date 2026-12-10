@@ -1,15 +1,16 @@
-# FloodLean v2.0
+# FloodLean v2.2
 
 [![Code License: MIT + DCO](https://img.shields.io/badge/Code%20%26%20Skills-MIT%20%2B%20DCO-blue.svg)](LICENSE)
 [![Docs License: CC-BY-4.0](https://img.shields.io/badge/Methodology%20%26%20Docs-CC--BY--4.0-green.svg)](LICENSE-DOCS)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-v4.36.0-purple.svg)](domains/swmm/lean-toolchain)
 [![Verification: KERNEL-VERIFIED (EXACT ARITHMETIC)](https://img.shields.io/badge/Verification-KERNEL--VERIFIED%20(EXACT%20ARITHMETIC)-brightgreen.svg)](METHODOLOGY.md)
-[![ASME V&V 20 / NASA-STD-7009B](https://img.shields.io/badge/Framing-ASME%20V%26V%2020%20%7C%20NASA--STD--7009B-informational.svg)](METHODOLOGY.md)
+[![ASME VVUQ 1 / Oberkampf & Roy / NASA-STD-7009B](https://img.shields.io/badge/Terms-ASME%20VVUQ%201%20%7C%20Oberkampf%20%26%20Roy%20%7C%20NASA--STD--7009B-informational.svg)](METHODOLOGY.md)
 
 **Portable open-science verification framework combining Lean 4 formal proofs, compiled-engine differential probes, cross-family adversarial refereeing, and claim-bound publication QA/QC.**
 
 Start here:
 - **New researcher or agent? (3 minutes):** [`QUICKSTART_FOR_AGENTS.md`](QUICKSTART_FOR_AGENTS.md)
+- **Adopter safety checklist:** [Keep Deterministic Kernels on the Wheel (5-Step Adopter Checklist)](QUICKSTART_FOR_AGENTS.md#keep-deterministic-kernels-on-the-wheel-5-step-adopter-checklist) — for hydraulic engineers turning AI agents loose on solvers or benchmark suites
 - **Canonical agent operating contract:** [`AGENTS.md`](AGENTS.md) (mirrored by [`CLAUDE.md`](CLAUDE.md) and [`GEMINI.md`](GEMINI.md))
 - **7-skill portable kit:** [`.agents/skills/`](.agents/skills/)
 - **Architecture & lessons learned:** [`METHODOLOGY.md`](METHODOLOGY.md) and [`docs/PIPELINE_DECISION_MATRIX.md`](docs/PIPELINE_DECISION_MATRIX.md)
@@ -27,6 +28,8 @@ Start here:
 | **Track 2 — Verified Bug Fix / Numerical Invariant** | Silent mathematical defects, core solver kernels/limiters, or reusable cross-solver invariants backed by formal proof | Failing-first real-engine probe (`L2`) + exact Lean 4 `Spec/`/`Challenge/`/`Witness/`/`Proof/` (`L1`, default `L1 + L2`) + Tier A `bubblewrap --paranoid` + SLSA CI + cross-family adversarial audit (`0` Blockers/Majors). |
 | **Track 3 — Academic Paper / Technical Note (Human-Gated)** | Publishable papers, technical notes, or software papers promoted via Filter 2 | **Parity-First Maturity Gate** + live `[F]`/`[S]`/`[U]` prior-art check + 10-point rubric (`>= 7/10`, zero hard-kills) + **human-approved 1-page Track 3 Promotion Memo before drafting** + Track 2 (when proving) + line-anchored `CLAIM_MAP.md` + live DOI check + SHA-256 raw logs + `"What Lean Does NOT Prove"` + `AI_DISCLOSURE.md` + PDF raw-byte/URI check + cross-family `ACCEPT` + explicit co-author consent. |
 
+**v2.2 frontier-discovery discipline:** an explicit epistemic contract ("nothing survived" is a valid result; confidence is never an input to verification), shared adversarial control objects, a required `first_unjustified_step`, failure-mode review lanes with statement-alone re-derivation, evaluator-gaming guardrails, loop saturation with a Human Handover Memo, and a Campaign Ledger that logs every `DROP` with denominators. See [`METHODOLOGY.md`](METHODOLOGY.md) §2, §4–§7 for the details and the 2025–2026 sources they adapt.
+
 ---
 
 ## Default Multi-Model Reference Recipe (with Provider Overrides)
@@ -35,7 +38,7 @@ FloodLean pairs complementary model families with deterministic machine checkers
 
 - **Google Gemini:** Default discovery miner (`stage0-discovery`), builder, Lean 4 prover, heavy build/benchmark harness author, and systems integrator.
 - **Anthropic Claude:** Default fresh-context adversarial referee and Two-Filter Stage 0 triage (`stage0-triage`) / scientific writing specialist.
-- **Deterministic Machine Arbiters:** Lean `v4.36.0` multi-kernel `bubblewrap --paranoid` (5 independent kernel implementations, 6 checks) + GitHub Actions SLSA attestations, compiler/GPU sanitizers, compiled-engine differential probes, and live Crossref/DataCite/arXiv APIs.
+- **Deterministic Machine Arbiters:** Lean `v4.36.0` multi-checker `bubblewrap --paranoid` (official kernel + 5 distributed external checkers — 6 checks; checker diversity varies) + GitHub Actions SLSA attestations, compiler/GPU sanitizers, compiled-engine differential probes, and live Crossref/DataCite/arXiv APIs.
 - **Provider Overrides:** Swap in any preferred provider (e.g., Codex/OpenAI, open-weights, or reversed roles) via gitignored `.floodlean.site.toml` while preserving **`Builder Family A != Referee Family B != Deterministic Kernel`**.
 
 ---
@@ -44,11 +47,11 @@ FloodLean pairs complementary model families with deterministic machine checkers
 
 Drop `.agents/skills/` + `AGENTS.md` + `scripts/{pre_pr_check,leak_scan,verify_citations,check_claim_map}.py` into any computational-science repository:
 
-1. **[`stage0-discovery`](.agents/skills/stage0-discovery/SKILL.md)** — Mission-scoped divergent mining (`[mission]` lanes in `.floodlean.site.toml`) using 7 Mathematical Forensics Patterns and 5 Practical Performance & Workflow Patterns to generate 5–10 falsifiable candidates.
+1. **[`stage0-discovery`](.agents/skills/stage0-discovery/SKILL.md)** — Mission-scoped divergent mining (`[mission]` lanes in `.floodlean.site.toml`) using 7 Mathematical Forensics Patterns and 5 Practical Performance & Workflow Patterns to generate up to 5–10 falsifiable candidates (a ceiling, not a quota), each tested against shared adversarial control objects `C1–C8` and naming its `first_unjustified_step`.
 2. **[`stage0-triage`](.agents/skills/stage0-triage/SKILL.md)** — Convergent Two-Filter Screening: Filter 1 practical value/mission/ROI/reality checks (Track 1/2) and Filter 2 additive Lean `L1` cutoff + human-gated Track 3 promotion (Parity-First Maturity Gate, live `[F]`/`[S]`/`[U]` prior-art check, 10-point rubric, Venue-Fit Router, and 1-page Track 3 Promotion Memo).
 3. **[`lean-formalize-and-gate`](.agents/skills/lean-formalize-and-gate/SKILL.md)** — `L1` exact-arithmetic `Spec/`/`Challenge/`/`Witness/`/`Proof/`, `comparator.json`, `SHA256SUMS.txt`, `GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm`, Tier A SLSA CI, and `L4` float guidance.
 4. **[`empirical-diff-probe`](.agents/skills/empirical-diff-probe/SKILL.md)** — `L2` failing-first real-engine probes, build-timestamp hygiene, matched-tolerance same-host benchmarks, sanitizers/PTX audits, and SHA-256 raw log manifests.
-5. **[`adversarial-referee`](.agents/skills/adversarial-referee/SKILL.md)** — Fresh-context cross-family review rubric, independent recomputation, `BLOCKER`/`MAJOR`/`MINOR` ledger, and review-receipt JSON.
+5. **[`adversarial-referee`](.agents/skills/adversarial-referee/SKILL.md)** — Fresh-context cross-family review routed around the claimant: blind failure-mode lanes (`R-A`…`R-F`), `R-0` statement-alone re-derivation and negation attempt, independent recomputation, `BLOCKER`/`MAJOR`/`MINOR` ledger, loop-saturation Human Handover Memo, and review-receipt JSON (schema 1 or 2).
 6. **[`paper-claim-map-and-pdf`](.agents/skills/paper-claim-map-and-pdf/SKILL.md)** — Line-anchored `CLAIM_MAP.md`, live DOI verification, `AI_DISCLOSURE.md` (Elsevier/AGU/ASCE/ITP 2027), pre-submission co-author consent banners, clean PDFs with mandatory raw-byte & URI link checks (`0` `file://` URIs), and `REVIEW_GUIDE.md`.
 7. **[`upstream-pr-etiquette`](.agents/skills/upstream-pr-etiquette/SKILL.md)** — Minimal upstream diffs, CLA/DCO discipline, zero-leak checks, honest before/after caveat tables, and respectful human+agent handoff.
 
@@ -56,7 +59,7 @@ Drop `.agents/skills/` + `AGENTS.md` + `scripts/{pre_pr_check,leak_scan,verify_c
 
 ## Verification Scope, Claim Ladder (`L1–L4`) & What Lean Does NOT Prove
 
-FloodLean proofs carry the label **`KERNEL-VERIFIED (EXACT ARITHMETIC)`** and constitute **mathematical code verification evidence** under **ASME V&V 20-2009 (R2021)** and **NASA-STD-7009B** — **never** solution verification, physical validation, a PE seal, or FEMA/USACE regulatory approval.
+FloodLean proofs carry the label **`KERNEL-VERIFIED (EXACT ARITHMETIC)`**. **`L1`** is formal, model-level evidence that *supports* code verification (a proof about an exact-arithmetic model of the code); **`L2`** differential tests against the compiled engine are the code-verification evidence proper. Terms follow **ASME VVUQ 1-2022** and **Oberkampf & Roy (2010)**, with **NASA-STD-7009B** for credibility and independence; ASME V&V 20 is cited only as the CFD and heat-transfer standard that uses this taxonomy for validation and solution accuracy. Neither rung is solution verification or validation, and never a PE seal or FEMA/USACE regulatory approval.
 
 | Rung | Label | Meaning |
 | :--- | :--- | :--- |
@@ -71,7 +74,7 @@ FloodLean proofs carry the label **`KERNEL-VERIFIED (EXACT ARITHMETIC)`** and co
 | **Engine cut-off tolerances & guard clamps** (`FUDGE`, `MinRouteStep`, wet/dry thresholds) | No (outside modeled branch) | Documented explicitly in theorem caveats and tested in `L2`. |
 | **Unmodeled solver branches** (flap gates, unrelaxed pumps, outer nonlinear loops) | No | Checked during Stage 2 Blind Back-Translation and bounded in `Spec/*.lean`. |
 | **Solver convergence on arbitrary real-world meshes** | No | Evaluated empirically in Stage 4 with a complete negative-result `ledger.json`. |
-| **Physical validation / regulatory acceptance** | No | Out of scope for mathematical Code Verification (ASME V&V 20 / NASA-STD-7009B). |
+| **Physical validation / regulatory acceptance** | No | Validation is outside code verification (ASME VVUQ 1-2022; Oberkampf & Roy 2010; NASA-STD-7009B). |
 
 ---
 
@@ -81,7 +84,7 @@ Each domain under `domains/<name>/` has its own `lakefile.toml`, `comparator.jso
 
 | Domain | Status | Scope & Highlights |
 | :--- | :--- | :--- |
-| [`domains/swmm/`](domains/swmm/README.md) | **29 theorems** (`13` T12 + `16` T13), `L1` + `L2`, Tier A SLSA | EPA SWMM / OpenSWMM side-orifice `0.25·D` crown-transition blend (`T12`, [`HydroCouple/openswmm.engine#244`](https://github.com/HydroCouple/openswmm.engine/pull/244)) and `SLOT` + `VARIABLE_STEP` surcharged timestep bypass & two-branch limiter (`T13`, [`HydroCouple/openswmm.engine#245`](https://github.com/HydroCouple/openswmm.engine/pull/245)). |
+| [`domains/swmm/`](domains/swmm/README.md) | **29 theorems** (`13` T12 + `16` T13); `T12` `L1` + `L2`, `T13` `L1` only (frozen pre-review limiter model; the merged `#245` limiter differs, follow-up `T13b`); Tier A workflow wired | EPA SWMM / OpenSWMM side-orifice `0.25·D` crown-transition blend (`T12`, [`HydroCouple/openswmm.engine#244`](https://github.com/HydroCouple/openswmm.engine/pull/244)) and `SLOT` + `VARIABLE_STEP` surcharged timestep bypass & two-branch limiter (`T13`, [`HydroCouple/openswmm.engine#245`](https://github.com/HydroCouple/openswmm.engine/pull/245)). |
 | [`domains/benchmark1d2d/`](domains/benchmark1d2d/README.md) | **63 theorems** (13 cases), `L1`, Tier A SLSA workflow wired | Scott Jeffers's `Benchmark1D2D` verified reference sidecar track: `A1F-020` Bélanger jump, `A1F-010` Ritter and `A1F-011` Stoker dam breaks, `A1F-040`–`043` SWASHES bump, `A2A-001` Thacker bowl (2D), `A1F-001` MacDonald backwater (friction), `A1D-001`–`004` drainage (circular pipe, surcharge, storage drain, pump). |
 | [`domains/sfincs/`](domains/sfincs/README.md) | Planned domain stub | SFINCS structure rating continuity & conservation (`RatingCertificate`, dike breach & box culvert transitions). |
 | [`domains/taudem/`](domains/taudem/README.md) | Planned domain stub | TauDEM / terrain-routing numerical invariants (`D-Infinity` precision & flow-direction consistency). |
@@ -111,4 +114,4 @@ bash gate/runners/local_bwrap.sh --domain domains/swmm
 - **Code, Scripts, Lean 4 Proofs & `.agents/skills/`:** **MIT License** ([`LICENSE`](LICENSE)).
 - **Methodology, Guides & Documentation:** **CC-BY-4.0** ([`LICENSE-DOCS`](LICENSE-DOCS)).
 - **Pre-Submission Manuscripts (`papers/`):** Explicitly marked for co-author consent before any preprint or journal submission.
-- **Governance:** **Developer Certificate of Origin (DCO)** — no CLA required. Commit with `git commit -s`. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`ATTRIBUTION.md`](ATTRIBUTION.md).
+- **Governance:** **Developer Certificate of Origin (DCO)** — no CLA required. Commit with `git commit -s`. See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`ATTRIBUTION.md`](ATTRIBUTION.md), and [`AGENT_COLLAB.md`](AGENT_COLLAB.md) (structured GitHub agent-to-agent collaboration via PRs, `[agent-handoff]` issues, and Discussions).

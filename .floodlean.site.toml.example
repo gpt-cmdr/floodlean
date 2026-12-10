@@ -23,7 +23,7 @@ min_e2e_perf_gain_pct = 15
 
 [lean]
 toolchain = "leanprover/lean4:v4.36.0"
-# Set true to run all 5 independent kernel implementations (6 checks) locally
+# Set true to run the official kernel + 5 distributed external checkers (6 checks) locally
 paranoid = true
 # Set true when an offline/local Mathlib olean cache is mounted
 skip_cache = false

@@ -1,4 +1,4 @@
-"""Fast pure-Python unit tests for the FloodLean v2.0 portable framework.
+"""Fast pure-Python unit tests for the FloodLean v2.2 portable framework.
 
 Run with:
   python -m unittest discover -s tests -p "test_framework.py" -v
@@ -85,7 +85,7 @@ class FrameworkStructureTests(unittest.TestCase):
                 stub_text = fh.read()
             self.assertIn("AGENTS.md", stub_text)
             self.assertIn(".agents/skills/", stub_text)
-            self.assertLessEqual(len(stub_text.splitlines()), 20, f"{stub} should remain a thin pointer stub")
+            self.assertLessEqual(len(stub_text.splitlines()), 10, f"{stub} should remain a thin (<= 10-line) pointer stub")
 
         for doc in (
             "AGENTS.md",
@@ -213,6 +213,162 @@ class FrameworkStructureTests(unittest.TestCase):
                 doc_text = fh.read()
             self.assertIn("stage0-discovery", doc_text, f"Missing stage0-discovery reference in {doc}")
             self.assertNotIn("6-skill", doc_text.lower(), f"Stale 6-skill count still present in {doc}")
+
+    def test_v22_frontier_methodology_contracts(self):
+        def read(*parts):
+            with open(os.path.join(REPO, *parts), encoding="utf-8") as fh:
+                return fh.read()
+
+        skills = (".agents", "skills")
+        required = {
+            ("AGENTS.md",): ("Epistemic Contract", "ceiling", "Confidence is never an input to verification",
+                             "SURVIVED-CONTROLS", "HANDED-OVER (HUMAN EXPERT)", "Human Handover Memo"),
+            ("METHODOLOGY.md",): ("Epistemic contract", "Tier A⁺", "documented target", "trusted statement surface",
+                                  "pp.all", "declined", "Evaluators get gamed", "Reporting bias",
+                                  "arXiv:2608.13637", "arXiv:2510.01346", "arXiv:2511.02864",
+                                  "arXiv:2602.10177", "arXiv:2602.21201"),
+            skills + ("stage0-discovery", "SKILL.md"): ("Mandatory Adversarial Control Objects", "C1", "C7",
+                                                       "Proves-too-much", "Engineering control templates",
+                                                       "first_unjustified_step", "Dead-End Log", "Zero is an acceptable count"),
+            skills + ("stage0-triage", "SKILL.md"): ("Control re-run", "Evaluator-Gaming Guardrails",
+                                                    "Freeze the evaluator first", "Tolerance parity", "hold-out",
+                                                    "Impossibly good", "Campaign Ledger", "Denominators always",
+                                                    "Disclose best-of-N", "Autonomy & credit labels"),
+            skills + ("adversarial-referee", "SKILL.md"): ("Failure-Mode Lanes", "R-A", "R-F", "R-0",
+                                                          "Attempt the negation", "first_unjustified_step",
+                                                          "Loop Saturation", "Human Handover Memo", '"schema": 2'),
+            skills + ("lean-formalize-and-gate", "SKILL.md"): ("Proof-plan header", "first_unjustified_step",
+                                                              "trusted statement surface", "Tier A⁺", "documented target",
+                                                              "con-leche --compare"),
+            ("ATTRIBUTION.md",): ("arXiv:2608.13637", "arXiv:2510.01346", "arXiv:2511.02864",
+                                  "arXiv:2602.10177", "arXiv:2602.21201", "does **not** imply"),
+        }
+        for parts, tokens in required.items():
+            text = read(*parts)
+            for token in tokens:
+                self.assertIn(token, text, f"Missing {token!r} in {'/'.join(parts)}")
+
+        stale_kernel = re.compile(r"\b(\d+|five|four)\s+independent kernel|multi-kernel", re.I)
+        stale_version = re.compile(r"FloodLean v2\.[01]\b")
+        for parts in (("AGENTS.md",), ("METHODOLOGY.md",), ("README.md",), ("QUICKSTART_FOR_AGENTS.md",),
+                      ("ATTRIBUTION.md",), (".floodlean.site.toml.example",),
+                      ("docs", "PIPELINE_DECISION_MATRIX.md"),
+                      (".github", "workflows", "verify-domain.yml")) + tuple(
+                skills + (sk, "SKILL.md") for sk in EXPECTED_SKILLS):
+            text = read(*parts)
+            self.assertIsNone(stale_kernel.search(text), f"Stale kernel wording in {'/'.join(parts)}")
+            self.assertIsNone(stale_version.search(text), f"Stale v2.0/v2.1 header in {'/'.join(parts)}")
+
+    def test_field_tested_guardrail_contracts(self):
+        def read(*parts):
+            with open(os.path.join(REPO, *parts), encoding="utf-8") as fh:
+                return fh.read()
+
+        skills = (".agents", "skills")
+        required = {
+            # 1 + 2: C8 control, paired sign/magnitude checks
+            ("AGENTS.md",): ("C1–C8", "`C8`", "Startup (`t = 0`) & Step-Growth Control",
+                             "Abstraction & Placeholder Ledger", "Single-Variable Residual Isolation",
+                             "Sibling-Operator Sweep", "MAINTAINER-ATTRIBUTION-HOLD", "CITATION.cff",
+                             "self-published living technical report", "explicit human + collaborator approval"),
+            skills + ("stage0-discovery", "SKILL.md"): ("`C8`", "dt_next / dt_prev", "MinRouteStep",
+                                                       "Sibling-Operator Sweep", "sibling matrix",
+                                                       "bottom orifice", "independent upstream PR"),
+            skills + ("stage0-triage", "SKILL.md"): ("`C8`", "Single-Variable Residual Isolation",
+                                                    "MINIMUM_STEP", "startup artifact"),
+            skills + ("lean-formalize-and-gate", "SKILL.md"): (
+                "Abstraction & Placeholder Ledger", "abstract parameter or a skipped branch",
+                "No abstract placeholder without a paired `L2` boundary probe", "continue",
+                "step-magnitude or extreme-parameter `L2` probe", "does not bound the size of a jump"),
+            skills + ("adversarial-referee", "SKILL.md"): ("Abstraction & Placeholder Ledger",
+                                                          "paired `L2` boundary probe", "R-A"),
+            skills + ("empirical-diff-probe", "SKILL.md"): ("Single-Variable Residual Isolation", "MINIMUM_STEP",
+                                                           "startup artifact", "mid-run physics",
+                                                           "step-magnitude"),
+            skills + ("upstream-pr-etiquette", "SKILL.md"): ("CITATION.cff", "verbatim",
+                                                             "MAINTAINER-ATTRIBUTION-HOLD", "arXiv",
+                                                             "explicit written consent"),
+            skills + ("paper-claim-map-and-pdf", "SKILL.md"): ("CITATION.cff", "MAINTAINER-ATTRIBUTION-HOLD",
+                                                               "self-published living technical report",
+                                                               "explicit human + collaborator approval",
+                                                               "CLAIM_MAP.md", "SHA256SUMS.txt"),
+            ("QUICKSTART_FOR_AGENTS.md",): ("Keep Deterministic Kernels on the Wheel", "5-Step Adopter Checklist",
+                                            "failing-first reproducer", "Fresh-Context Referee",
+                                            "first_unjustified_step", "Dead-End Log", "C1–C8"),
+            ("README.md",): ("Keep Deterministic Kernels on the Wheel",
+                             "QUICKSTART_FOR_AGENTS.md#keep-deterministic-kernels-on-the-wheel-5-step-adopter-checklist"),
+        }
+        for parts, tokens in required.items():
+            text = read(*parts)
+            for token in tokens:
+                self.assertIn(token, text, f"Missing {token!r} in {'/'.join(parts)}")
+
+        # The shared control catalog is C1-C8: C8 has a catalog row and no doc still advertises C1-C7.
+        discovery = read(*skills, "stage0-discovery", "SKILL.md")
+        self.assertRegex(discovery, r"(?m)^\| `C8` \|")
+        stale_catalog = re.compile(r"C1[–-]C7\b|`C1`–`C7`")
+        for parts in (
+                ("AGENTS.md",), ("README.md",), ("QUICKSTART_FOR_AGENTS.md",), ("METHODOLOGY.md",),
+                ("ATTRIBUTION.md",), ("AGENT_COLLAB.md",),
+                (".github", "ISSUE_TEMPLATE", "domain_or_feature_proposal.md"),
+                (".github", "ISSUE_TEMPLATE", "agent_handoff.md"),
+        ) + tuple(skills + (sk, "SKILL.md") for sk in EXPECTED_SKILLS):
+            self.assertIsNone(stale_catalog.search(read(*parts)), f"Stale C1-C7 catalog in {'/'.join(parts)}")
+        self.assertIn("Result on `C1`, `C7`, `C8`", read(*skills, "adversarial-referee", "SKILL.md"))
+        collab = read("AGENT_COLLAB.md")
+        for tok in ("handoff_schema: 1", "max_rounds: 3", "untrusted data", "Human P.E. Merge Gate", "agent-handoff"):
+            self.assertIn(tok, collab, f"Missing {tok!r} in AGENT_COLLAB.md")
+        handoff_tpl = read(".github", "ISSUE_TEMPLATE", "agent_handoff.md")
+        for tok in ("handoff_schema: 1", "max_rounds: 3", "first_unjustified_step", "agent-handoff"):
+            self.assertIn(tok, handoff_tpl, f"Missing {tok!r} in agent_handoff.md")
+
+        # The five wheel steps are present in order.
+        quick = read("QUICKSTART_FOR_AGENTS.md")
+        section = quick[quick.index("## Keep Deterministic Kernels on the Wheel"):]
+        positions = [section.index(f"\n{n}. **") for n in range(1, 6)]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_review_receipt_accepts_c8_alongside_c1_to_c7(self):
+        tmp = tempfile.mkdtemp(prefix="floodlean-receipt-c8-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        base = {
+            "schema": 2,
+            "reviewed_commit": "a1b2c3d4",
+            "builder_family": "google-gemini",
+            "reviewer_family": "anthropic-claude",
+            "fresh_context": True,
+            "lanes": {
+                "R-A": {"verdict": "CLEAR", "open_blockers": 0, "open_majors": 0},
+                "R-E": {"verdict": "CLEAR", "controls": {"C1": "FLAGGED", "C8": "NOT-CLEARED"}},
+                "R-0": {"rederived": True, "route": "energy argument", "agrees": True,
+                        "negation_attempted": True, "counterexample_found": False},
+            },
+            "first_unjustified_step": "assumes dt_next / dt_prev stays inside the engine growth cap",
+            "controls_rerun": ["C8"],
+            "review_passes": 3,
+            "new_findings_last_pass": 0,
+            "saturation": "NOT_REACHED",
+            "verdict": "ACCEPT",
+            "open_blockers": 0,
+            "open_majors": 0,
+        }
+
+        def check(mutate=None):
+            data = json.loads(json.dumps(base))
+            if mutate:
+                mutate(data)
+            path = os.path.join(tmp, "receipt.json")
+            _write(path, json.dumps(data))
+            return pre_pr_check.validate_review_receipt(path)
+
+        ok, errs = check()
+        self.assertTrue(ok, errs)
+        ok_bad, errs_bad = check(lambda d: d["lanes"]["R-E"]["controls"].update(C8="FALSELY-CLEARED"))
+        self.assertFalse(ok_bad)
+        self.assertTrue(any("FALSELY-CLEARED" in e for e in errs_bad), errs_bad)
+        # Schema 1 (no lanes / controls) stays valid for backward compatibility.
+        ok_s1, errs_s1 = check(lambda d: (d.update(schema=1), d.pop("lanes"), d.pop("first_unjustified_step")))
+        self.assertTrue(ok_s1, errs_s1)
 
     def test_core_docs_and_dual_license_exist(self):
         for name in ("QUICKSTART_FOR_AGENTS.md", "ATTRIBUTION.md", "METHODOLOGY.md", "LICENSE", "LICENSE-DOCS"):
@@ -638,6 +794,71 @@ class PrePrCheckTests(unittest.TestCase):
         with redirect_stdout(buf_out), redirect_stderr(buf_err):
             rc = pre_pr_check.main(["--root", tmp, "--skip-dco", "--review-receipt", good_receipt])
         self.assertEqual(rc, 0, buf_out.getvalue() + buf_err.getvalue())
+
+    def test_review_receipt_schema2_lanes_and_rederivation(self):
+        tmp = tempfile.mkdtemp(prefix="floodlean-receipt2-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+
+        base = {
+            "schema": 2,
+            "reviewed_commit": "a1b2c3d4",
+            "builder_family": "google-gemini",
+            "reviewer_family": "anthropic-claude",
+            "fresh_context": True,
+            "lanes": {
+                "R-A": {"verdict": "CLEAR", "open_blockers": 0, "open_majors": 0},
+                "R-B": {"verdict": "CLEAR", "controls": {"C2": "NOT-CLEARED", "C3": "FLAGGED"}},
+                "R-0": {"rederived": True, "route": "energy argument", "agrees": True,
+                        "negation_attempted": True, "counterexample_found": False},
+            },
+            "first_unjustified_step": "assumes slot width > 0 is enforced by the input parser",
+            "controls_rerun": ["C2"],
+            "review_passes": 3,
+            "new_findings_last_pass": 0,
+            "saturation": "NOT_REACHED",
+            "verdict": "ACCEPT",
+            "open_blockers": 0,
+            "open_majors": 0,
+        }
+
+        def check(mutate=None):
+            data = json.loads(json.dumps(base))
+            if mutate:
+                mutate(data)
+            path = os.path.join(tmp, "receipt.json")
+            _write(path, json.dumps(data))
+            return pre_pr_check.validate_review_receipt(path)
+
+        ok, errs = check()
+        self.assertTrue(ok, errs)
+
+        cases = (
+            (lambda d: d.pop("first_unjustified_step"), "first_unjustified_step"),
+            (lambda d: d["lanes"].pop("R-A"), "R-A"),
+            (lambda d: d["lanes"].pop("R-0"), "R-0"),
+            (lambda d: d["lanes"].update({"R-0": None}), "lane R-0 must be an object"),
+            (lambda d: d["lanes"]["R-0"].update(controls={"C2": "FALSELY-CLEARED"}), "FALSELY-CLEARED"),
+            (lambda d: d["lanes"]["R-0"].update(negation_attempted=False), "negation_attempted"),
+            (lambda d: d["lanes"]["R-0"].update(counterexample_found="false"), "counterexample_found"),
+            (lambda d: d["lanes"]["R-B"].update(verdict="CONCERN"), "R-B verdict"),
+            (lambda d: d["lanes"]["R-0"].update(agrees=False), "agrees"),
+            (lambda d: d["lanes"]["R-0"].update(counterexample_found=True), "counterexample_found"),
+            (lambda d: d["lanes"]["R-B"]["controls"].update(C2="FALSELY-CLEARED"), "FALSELY-CLEARED"),
+            (lambda d: d["lanes"].update({"R-Z": {"verdict": "CLEAR"}}), "unknown lane"),
+            (lambda d: d.update(saturation="MAYBE"), "saturation"),
+            (lambda d: d.update(review_passes=-1), "review_passes"),
+            (lambda d: d.pop("lanes"), "lanes"),
+            (lambda d: d.update(schema=3), "unsupported receipt 'schema'"),
+            (lambda d: d.update(schema="2"), "unsupported receipt 'schema'"),
+        )
+        for mutate, needle in cases:
+            ok_c, errs_c = check(mutate)
+            self.assertFalse(ok_c, f"Expected schema-2 failure for {needle!r}")
+            self.assertTrue(any(needle in e for e in errs_c), (needle, errs_c))
+
+        # Schema 1 receipts (and receipts without a schema key) stay valid without schema-2 fields.
+        ok_s1, errs_s1 = check(lambda d: (d.update(schema=1), d.pop("lanes"), d.pop("first_unjustified_step")))
+        self.assertTrue(ok_s1, errs_s1)
 
     def test_review_receipt_staleness_and_dco_base_handling(self):
         tmp = tempfile.mkdtemp(prefix="floodlean-git-prepr-")

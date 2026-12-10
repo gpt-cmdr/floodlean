@@ -7,7 +7,15 @@ Standalone Lean `v4.36.0` package for EPA SWMM / OpenSWMM numerical code verific
 | Suite | Theorems | Claim Ladder | Upstream Issues & PRs |
 | :--- | :---: | :--- | :--- |
 | **`T12` (`SwmmSideOrifice`)** | **13** | **`L1` Model-Proved** + **`L2` Oracle-Tested** | [`USEPA/Stormwater-Management-Model#248`](https://github.com/USEPA/Stormwater-Management-Model/issues/248) · [`HydroCouple/openswmm.engine#244`](https://github.com/HydroCouple/openswmm.engine/pull/244) |
-| **`T13` (`SwmmSlotVarstep`)** | **16** | **`L1` Model-Proved** + **`L2` Oracle-Tested** | [`USEPA/Stormwater-Management-Model#247`](https://github.com/USEPA/Stormwater-Management-Model/issues/247) · [`HydroCouple/openswmm.engine#245`](https://github.com/HydroCouple/openswmm.engine/pull/245) |
+| **`T13` (`SwmmSlotVarstep`)** | **16** | **`L1` Model-Proved** only (frozen pre-review limiter model; see [`T13` scope note](#t13-scope-note-frozen-model-vs-merged-limiter)) | [`USEPA/Stormwater-Management-Model#247`](https://github.com/USEPA/Stormwater-Management-Model/issues/247) · [`HydroCouple/openswmm.engine#245`](https://github.com/HydroCouple/openswmm.engine/pull/245) |
+
+### `T13` scope note: frozen model vs. merged limiter
+
+The frozen `T13` statements describe the limiter as it stood **before upstream review**: a Courant-scaled, capped per-node pressure-step budget that scans every surcharged node, storage nodes included (`FloodLeanSwmm/Spec/T13_SwmmSlotVarstep.lean`). The limiter merged upstream in [`HydroCouple/openswmm.engine#245`](https://github.com/HydroCouple/openswmm.engine/pull/245) (merge commit `b0d6bb6e`) differs: it uses a **fixed, area-proportional budget** and **skips nodes that have a physical storage area**. `T13` is therefore an `L1` result about the frozen model only. It carries **no `L2` claim about the merged code**: the earlier oracle tests ran against the pre-review patch, not the merged engine. Whether the merged budget sits under a proved stability threshold is an open question, not something the old proof shows; it is queued as follow-up **`T13b`** (a re-frozen spec matched to the merged limiter, with control `C8`). The `T13` bypass diagnosis (`unpatched_varstep_*`) is unaffected. *Maintainer-attribution hold: review-derived constants and diagnostics are deliberately not tabulated here.*
+
+### Abstraction & Placeholder Ledger status
+
+`domains/swmm` was frozen before the v2.2 ledger and proof-plan rules. Its `Spec/` and `Proof/` files are hash-frozen and carry neither header, so `scripts/pre_pr_check.py` lists this domain in `LEGACY_FROZEN_LEAN_HEADER_WAIVERS` (a named waiver, not a pattern). The ledgers will be added at the `T13b` re-freeze, after which the waiver is removed.
 
 ### Package Layout
 
@@ -25,7 +33,8 @@ Standalone Lean `v4.36.0` package for EPA SWMM / OpenSWMM numerical code verific
 | **IEEE-754 floating-point rounding** | No | Proofs operate in exact real arithmetic (`ℝ`, `ℂ`); floating-point parity is tested in `L2` unit/differential tests on compiled SWMM binaries. |
 | **SWMM `FUDGE` cut-offs & `MinRouteStep` overrides** | No (outside modeled inequalities) | `T12` excludes flap gates and `FUDGE` guards; `T13` explicitly notes that `dt < MinRouteStep` allows `MinRouteStep` to override the limiter. |
 | **Unmodeled solver paths** | No | `T13` analyzes the frozen-coefficient linearized link-then-node relaxed Picard pass (`ω = 1/2`) excluding unrelaxed pumps (`μ_crit = 6`), unrelaxed pass 0, finite `MaxTrials`, and iterate-dependent `B`/`M`. |
-| **Real-world drainage network convergence or physical validation** | No | Code verification evidence (ASME V&V 20-2009 (R2021) / NASA-STD-7009B) only; never regulatory approval or PE seal. |
+| **Real-world drainage network convergence or physical validation** | No | `L1` is model-level evidence that supports code verification (ASME VVUQ 1-2022; Oberkampf & Roy 2010; NASA-STD-7009B); never validation, regulatory approval or PE seal. |
+| **The merged `#245` limiter** | No | `T13` models the pre-review limiter; the merged budget and storage-node skip are not modeled (follow-up `T13b`). |
 
 ## Verification Commands
 

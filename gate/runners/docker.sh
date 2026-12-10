@@ -57,7 +57,8 @@ docker run --rm \
     if [ -d /cache/packages ]; then
       cp -a /cache/packages "$WORK/$DOMAIN/.lake/packages"
     fi
-    bash "$WORK/gate/gate.sh" --domain "$WORK/$DOMAIN"
+    # Repo-relative --domain so the log prints DOMAIN=domains/<name> (DF-B1).
+    (cd "$WORK" && bash gate/gate.sh --domain "$DOMAIN")
     if [ ! -d /cache/packages ] && [ -d "$WORK/$DOMAIN/.lake/packages" ]; then
       cp -a "$WORK/$DOMAIN/.lake/packages" /cache/packages
     fi

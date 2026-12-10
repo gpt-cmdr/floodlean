@@ -93,6 +93,7 @@ SIZE_LIMITS = {
     "run": 64 * 1024,
     "ledger": 256 * 1024,
     "novelty": 64 * 1024,
+    "campaign_ledger": 256 * 1024,
     "log": 4 * 1024 * 1024,
 }
 MAX_SUMMARY = 200
@@ -591,6 +592,53 @@ def _header(lines, step):
     return next((i for i, line in enumerate(lines) if line.startswith("== %s " % step)), None)
 
 
+_DOMAIN_NAME_RE = re.compile(r"[a-z0-9][a-z0-9_-]{0,40}")
+GATE_VERSIONS = (2, 3)
+
+
+def normalize_domain(raw):
+    """Canonical 'domains/<name>' (or 'formal') for a DOMAIN= value, or None if it has none.
+
+    gate.sh v3 always prints the canonical id. Older runners passed an absolute scratch path such
+    as '/tmp/floodlean-tier-a-x/src/domains/swmm'; its last two components still name the domain,
+    so it is normalized rather than silently dropped (DF-B1). Anything else is not a domain id.
+    """
+    if not isinstance(raw, str):
+        return None
+    value = raw.strip()
+    if DOMAIN_RE.fullmatch(value):
+        return value
+    parts = [p for p in re.split(r"[\\/]+", value) if p not in ("", ".")]
+    if ".." in parts:
+        return None
+    if len(parts) >= 2 and parts[-2] == "domains" and _DOMAIN_NAME_RE.fullmatch(parts[-1]):
+        return "domains/" + parts[-1]
+    if parts and parts[-1] == "formal" and len(parts) >= 2:
+        return "formal"
+    return None
+
+
+def _log_domain(lines):
+    """(canonical domain or None, error or None) from the DOMAIN= line(s) of a gate log.
+
+    No DOMAIN= line gives (None, None). A DOMAIN= line that is duplicated, outside step 1b, or
+    not normalizable is an error, never a silent None.
+    """
+    start, stop = _header(lines, "1b/7"), _header(lines, "2/7")
+    hits = [i for i, line in enumerate(lines) if line.startswith("DOMAIN=")]
+    if not hits:
+        return None, None
+    if len(hits) != 1:
+        return None, "the log has %d DOMAIN= lines" % len(hits)
+    if start is None or stop is None or not start < hits[0] < stop:
+        return None, "the DOMAIN= line is not inside step 1b"
+    raw = lines[hits[0]][len("DOMAIN="):]
+    domain = normalize_domain(raw)
+    if domain is None:
+        return None, "DOMAIN=%r is not a canonical 'domains/<name>' id" % raw.strip()[:120]
+    return domain, None
+
+
 def _binding(lines):
     """(tree hash, theorem names, optional domain) printed by gate.sh in step 1b."""
     start, stop = _header(lines, "1b/7"), _header(lines, "2/7")
@@ -600,12 +648,7 @@ def _binding(lines):
         if len(hits) != 1 or start is None or stop is None or not start < hits[0] < stop:
             return None, [], None
         found[key] = lines[hits[0]][len(key) + 1:]
-    domain = None
-    dom_hits = [i for i, line in enumerate(lines) if line.startswith("DOMAIN=")]
-    if len(dom_hits) == 1 and start is not None and stop is not None and start < dom_hits[0] < stop:
-        raw_dom = lines[dom_hits[0]][len("DOMAIN="):].strip()
-        if DOMAIN_RE.fullmatch(raw_dom):
-            domain = raw_dom
+    domain = _log_domain(lines)[0]
     tree, names = found["FORMAL_TREE_SHA256"], found["COMPARATOR_THEOREMS"].split()
     if (not SHA256_RE.fullmatch(tree) or not names
             or theorem_list_sha256(names) != found["COMPARATOR_THEOREMS_SHA256"]):
@@ -643,10 +686,15 @@ def parse_gate_log(text):
     s7 = step_hits["7/7"][0] if len(step_hits["7/7"]) == 1 else None
 
     tree, theorems, domain = _binding(lines)
+    log_domain, domain_error = _log_domain(lines)
+    if domain is None:
+        domain = log_domain
     ver_hits = [i for i, line in enumerate(lines) if line.startswith("GATE_SH_VERSION=")]
-    gate_version = (2 if len(ver_hits) == 1 and s1b is not None and s2 is not None
-                    and s1b < ver_hits[0] < s2 and lines[ver_hits[0]] == "GATE_SH_VERSION=2"
-                    else 1)
+    gate_version = 1
+    if len(ver_hits) == 1 and s1b is not None and s2 is not None and s1b < ver_hits[0] < s2:
+        for version in GATE_VERSIONS:
+            if lines[ver_hits[0]] == "GATE_SH_VERSION=%d" % version:
+                gate_version = version
 
     pre_step1 = lines[:s1] if s1 is not None else lines
     commit_hits = [m for m in (
@@ -698,6 +746,7 @@ def parse_gate_log(text):
             job = int(match.group(2)) if match.group(2).isdigit() else None
     return {
         "domain": domain,
+        "domain_error": domain_error,
         "tree": tree,
         "theorems": theorems,
         "exported": _exported(lines),
@@ -775,6 +824,10 @@ def validate_certificate(obj, where, issues, root, stem):
     for key in ("result", "sandbox"):
         if facts[key] != obj.get(key):
             issues.error(where, "'%s' is %r but the log shows %r" % (key, obj.get(key), facts[key]))
+    if facts["domain_error"]:
+        issues.error(where, "gate log domain binding is invalid: %s" % facts["domain_error"])
+    elif facts["domain"] is None and facts["gate_version"] >= 3:
+        issues.error(where, "a GATE_SH_VERSION=3 log must print DOMAIN=domains/<name> in step 1b")
     if facts["domain"] is not None and domain is not None and facts["domain"] != domain:
         issues.error(where, "'domain' is %r but the log shows %r" % (domain, facts["domain"]))
     if facts["commit"] is not None and obj.get("commit") != facts["commit"]:
@@ -978,6 +1031,126 @@ def validate_novelty(obj, where, issues, stem):
 # Loading
 # --------------------------------------------------------------------------
 
+# --------------------------------------------------------------------------
+# Campaign Ledger (registry/campaign_ledger.json): one record per campaign, with denominators,
+# so negative results (DROP / REFUTED / FAIL) are first-class public output.
+# --------------------------------------------------------------------------
+
+CAMPAIGN_LEDGER_FILE = "registry/campaign_ledger.json"
+CAMPAIGN_LEDGER_REQUIRED = ("schema", "ledger_id", "updated", "scope", "campaigns")
+CAMPAIGN_LEDGER_OPTIONAL = ("notes",)
+CAMPAIGN_REQUIRED = ("id", "title", "lane", "status", "date", "visibility", "denominators", "records")
+CAMPAIGN_OPTIONAL = ("target", "first_unjustified_step", "evidence", "external", "private_aggregate", "notes")
+CAMPAIGN_LANES = ("core", "track1", "track2", "track3", "track1+track2")
+CAMPAIGN_STATUSES = ("merged", "open-pr", "staged", "completed", "in-progress")
+CAMPAIGN_RECORD_REQUIRED = ("id", "hypothesis", "outcome", "evidence")
+CAMPAIGN_RECORD_OPTIONAL = ("notes",)
+CAMPAIGN_OUTCOMES = ("SHIP", "SHIP+PROVE", "PARK", "DROP", "REFUTED", "CORRECTED", "CONFIRMED",
+                     "FIXED", "OPEN", "DEFERRED", "HUMAN-GATE", "PASS", "FAIL")
+CAMPAIGN_ID_RE = re.compile(r"[a-z0-9][a-z0-9-]{2,60}")
+
+
+def _count(value):
+    return type(value) is int and value >= 0
+
+
+def validate_campaign_ledger(obj, where, issues, root):
+    """Validate the public Campaign Ledger. Returns the number of valid campaigns."""
+    if not check_keys(obj, CAMPAIGN_LEDGER_REQUIRED, CAMPAIGN_LEDGER_OPTIONAL, where, issues):
+        return 0
+    _schema(obj, where, issues)
+    _text(obj, "ledger_id", where, issues, 80, one_line=True)
+    _text(obj, "scope", where, issues, MAX_BODY)
+    _text(obj, "notes", where, issues, MAX_BODY, required=False)
+    if not isinstance(obj.get("updated"), str) or not DATE_RE.fullmatch(obj.get("updated") or ""):
+        issues.error(where, "'updated' must be a YYYY-MM-DD date")
+    campaigns = obj.get("campaigns")
+    if not isinstance(campaigns, list) or not campaigns:
+        issues.error(where, "'campaigns' must be a non-empty list")
+        return 0
+    seen = set()
+    valid = 0
+    for idx, camp in enumerate(campaigns):
+        cw = "%s campaigns[%d]" % (where, idx)
+        before = len(issues.errors)
+        if not check_keys(camp, CAMPAIGN_REQUIRED, CAMPAIGN_OPTIONAL, cw, issues):
+            continue
+        cid = camp.get("id")
+        if not isinstance(cid, str) or not CAMPAIGN_ID_RE.fullmatch(cid):
+            issues.error(cw, "'id' must be a lowercase slug")
+        elif cid in seen:
+            issues.error(cw, "duplicate campaign id %r" % cid)
+        seen.add(cid)
+        _text(camp, "title", cw, issues, MAX_SUMMARY, one_line=True)
+        _text(camp, "target", cw, issues, MAX_SUMMARY, required=False, one_line=True)
+        _text(camp, "first_unjustified_step", cw, issues, 600, required=False)
+        _text(camp, "notes", cw, issues, MAX_BODY, required=False)
+        _enum(camp, "lane", CAMPAIGN_LANES, cw, issues)
+        _enum(camp, "status", CAMPAIGN_STATUSES, cw, issues)
+        if camp.get("visibility") != "public":
+            issues.error(cw, "'visibility' must be 'public': private campaigns appear only as a "
+                         "'private_aggregate' count labelled non-reproducible")
+        if not isinstance(camp.get("date"), str) or not DATE_RE.fullmatch(camp.get("date") or ""):
+            issues.error(cw, "'date' must be a YYYY-MM-DD date")
+        for path in _evidence_list(camp.get("evidence"), cw, issues):
+            if not os.path.exists(os.path.join(root, path)):
+                issues.error(cw, "evidence path %s does not exist" % path)
+        external = camp.get("external")
+        if external is not None and (not isinstance(external, list) or not all(
+                isinstance(u, str) and URL_RE.fullmatch(u) for u in external)):
+            issues.error(cw, "'external' must be a list of https:// URLs")
+        agg = camp.get("private_aggregate")
+        if agg is not None:
+            if (not isinstance(agg, dict) or set(agg) != {"count", "label"} or not _count(agg.get("count"))
+                    or not isinstance(agg.get("label"), str)
+                    or "non-reproducible" not in agg["label"].lower()):
+                issues.error(cw, "'private_aggregate' must be {count, label} with a label saying "
+                             "'non-reproducible'")
+        den = camp.get("denominators")
+        records = camp.get("records")
+        if not isinstance(den, dict) or not _count(den.get("candidates")):
+            issues.error(cw, "'denominators' must be an object with a non-negative 'candidates' count")
+            den = None
+        elif any(not _count(v) for v in den.values()):
+            issues.error(cw, "every 'denominators' value must be a non-negative integer")
+            den = None
+        if not isinstance(records, list):
+            issues.error(cw, "'records' must be a list")
+            records = []
+        outcomes = {}
+        for ridx, rec in enumerate(records):
+            rw = "%s records[%d]" % (cw, ridx)
+            if not check_keys(rec, CAMPAIGN_RECORD_REQUIRED, CAMPAIGN_RECORD_OPTIONAL, rw, issues):
+                continue
+            _text(rec, "id", rw, issues, 40, one_line=True)
+            _text(rec, "hypothesis", rw, issues, 600)
+            _text(rec, "evidence", rw, issues, 600)
+            _text(rec, "notes", rw, issues, MAX_BODY, required=False)
+            _enum(rec, "outcome", CAMPAIGN_OUTCOMES, rw, issues)
+            outcomes[rec.get("outcome")] = outcomes.get(rec.get("outcome"), 0) + 1
+        if den is not None:
+            if len(records) > den["candidates"]:
+                issues.error(cw, "%d records exceed the %d declared candidates"
+                             % (len(records), den["candidates"]))
+            for outcome, n in outcomes.items():
+                key = str(outcome).lower()
+                if key not in den:
+                    if len(den) > 1:
+                        issues.error(cw, "%d record(s) carry outcome %r which is absent from outcome denominators"
+                                     % (n, key))
+                elif den[key] < n:
+                    issues.error(cw, "denominator %r is %d but %d records carry that outcome"
+                                 % (key, den[key], n))
+            split = sum(v for k, v in den.items() if k != "candidates")
+            if split and split != den["candidates"]:
+                issues.error(cw, "outcome denominators sum to %d, not the %d candidates (no silent "
+                             "omissions)" % (split, den["candidates"]))
+        _secrets(camp, cw, issues)
+        if len(issues.errors) == before:
+            valid += 1
+    return valid
+
+
 def _listing(path):
     try:
         with os.scandir(path) as entries:
@@ -1022,6 +1195,7 @@ class Registry:
         self.runs = {}           # run_id -> record
         self.novelty = {}
         self.ledgers = {}        # item -> {round: ledger or None}
+        self.campaigns = 0       # valid campaigns in registry/campaign_ledger.json
         self._inside = {}
 
     def path_exists_inside(self, rel):
@@ -1153,6 +1327,13 @@ def load_registry(root):
             reg.runs[ctx[1]] = obj
         else:
             reg.ledgers[ctx[0]][ctx[1]] = obj
+
+    ledger_path = os.path.join(root, *CAMPAIGN_LEDGER_FILE.split("/"))
+    if os.path.isfile(ledger_path):
+        with open(ledger_path, "rb") as handle:
+            obj = _parse(handle.read(), CAMPAIGN_LEDGER_FILE, "campaign_ledger", issues)
+        if obj is not None:
+            reg.campaigns = validate_campaign_ledger(obj, CAMPAIGN_LEDGER_FILE, issues, root)
 
     for events in reg.events.values():
         events.sort(key=lambda e: (e["ts"], e["event_id"]))
@@ -1420,10 +1601,13 @@ def lean_summary(reg, item, asserted, tree_hash):
     item_domain = lean_rec.get("domain")
     cur_hash = _resolve_item_tree_hash(item, tree_hash)
     warnings = []
+    # A receipt's domain is its declared 'domain' or, if absent, the domain its log binds (DF-B1),
+    # so a receipt without a 'domain' key can never cover an item in a different domain.
     covering = [
         (name, c) for name, c in reg.certificates
         if decls and decls <= set(c["theorems"])
-        and (item_domain is None or c.get("domain") in (None, item_domain))
+        and (item_domain is None
+             or (c.get("domain") or (reg.cert_facts.get(name) or {}).get("domain")) in (None, item_domain))
     ]
     current = [(name, c) for name, c in covering
                if cur_hash is not None and c["formal_tree_sha256"] == cur_hash

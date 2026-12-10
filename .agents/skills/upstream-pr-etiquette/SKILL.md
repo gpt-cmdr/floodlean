@@ -13,6 +13,18 @@ Use this skill before opening or updating any pull request on an external or com
 2. **Keep diffs small and cohesive:** For unsolicited upstream PRs, target `< 250` lines of focused functional change (or split cleanly into independent PRs). Never bundle unrelated formatting sweeps, drive-by refactors, or private research notes.
 3. **Never fabricate review claims against untouched base code:** Only attribute bugs, defects, or performance deltas that were **actually reproduced on the unmodified base commit** with saved logs. Never speculate about bugs in files you did not inspect or test.
 
+4. **Mandatory `CITATION.cff` check — lock the canonical name:** Before naming any upstream project in a PR, paper, or note, read its `CITATION.cff` **verbatim** and lock its canonical project name and preferred citation. Use that exact name everywhere, and describe merged PRs accurately as *contributions merged into* that project — never as a fork, a rewrite, or a rebrand. If no `CITATION.cff` exists, use the name in the project's own README/license header and record that fallback.
+5. **Independent upstream PRs, sibling-aware:** When Stage 0 finds a defect in one operator, the sibling matrix ([`stage0-discovery`](../stage0-discovery/SKILL.md) §2a) may list several defective operators; still ship each as its **own small, independent PR**.
+
+## 1a. Maintainer-Review-Data Consent Gate (`MAINTAINER-ATTRIBUTION-HOLD`)
+
+Numbers, diagnostics, or design trade-offs that **originate in an upstream maintainer's PR review** (a requested sweep, a measured residual, a design argument, a rejected approach) belong to that maintainer's contribution until they say otherwise.
+
+1. **Tag** every such item in notes, `CLAIM_MAP.md`, and drafts as **`MAINTAINER-ATTRIBUTION-HOLD`**, with the PR/comment link and date.
+2. **Hold** every tagged item strictly out of any external journal or preprint (including arXiv) submission until the maintainer gives **explicit written consent** on attribution and co-authorship; record the consent (who, when, scope) beside the tag. Public PR threads remain public, but reusing their data in a paper is a separate act requiring consent.
+3. **Release** the tag only by recording that consent; never infer it from silence, a merged PR, or a friendly comment.
+4. A draft that still contains an unreleased `MAINTAINER-ATTRIBUTION-HOLD` item may live as a self-published living technical report, but is not eligible for formal submission ([`paper-claim-map-and-pdf`](../paper-claim-map-and-pdf/SKILL.md) §0).
+
 ## 2. CLA, DCO & AI-Use Transparency
 
 - **DCO (`Signed-off-by:`):** Always commit with `git commit -s` using a valid contributor identity.

@@ -9,7 +9,7 @@
   "visibility": "public",
   "lean": {
     "domain": "domains/swmm",
-    "claim_level": "L2",
+    "claim_level": "L1",
     "module": "FloodLeanSwmm.Proof.T13_SwmmSlotVarstep",
     "declarations": [
       "FloodLeanSwmm.SwmmSlotVarstep.slot_wave_speed_pos",
@@ -58,8 +58,8 @@
       "number": 245,
       "url": "https://github.com/HydroCouple/openswmm.engine/pull/245",
       "role": "fix",
-      "title": "Two-branch 1-pass surcharged pressure-step limiter under SLOT"
+      "title": "Surcharged pressure-step limiter under SLOT (merged limiter differs from the frozen T13 model)"
     }
   ],
-  "caveat": "Applies to the frozen-coefficient linearized link-then-node relaxed Picard pass (omega = 1/2) on surcharged nodes S (excluding unrelaxed pumps, which have threshold mu = 6) and list models of getVariableStep/getPressureStep. Does not formalize nonlinear dynwave.c dynamics, unrelaxed pass 0, finite MaxTrials, iterate-dependent B/M, or MinRouteStep overrides."
+  "caveat": "L1 only: models the pre-review limiter (capped Courant-scaled budget, storage nodes scanned); merged openswmm.engine#245 (b0d6bb6e) uses a fixed area-proportional budget and skips storage nodes: no L2 claim for merged code (follow-up T13b). Linearized relaxed Picard pass (omega = 1/2); not modeled: nonlinear dynwave.c, unrelaxed pumps/pass 0, finite MaxTrials, iterate-dependent B/M, MinRouteStep."
 }

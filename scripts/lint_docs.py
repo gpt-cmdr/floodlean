@@ -9,13 +9,34 @@ from __future__ import annotations
 import html
 import os
 import re
+import sys
+
+# Script-dir bootstrap: sibling imports must work under `python -I -B` (isolated mode
+# drops the script directory from sys.path).
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
 
 import registry_lib as lib
 
 CLAIM_FILES = ("README.md", "CONTRIBUTING.md")
 CLAIM_DIRS = (("docs", ".md"), ("domains", ".md"), ("portal/src", ".html"))
 FORBIDDEN_ONLY = ("TASKS.md",)
-DRIFT_FILES = ("TASKS.md",)
+# Status-drift pages: an optional TASKS.md tracker plus the real public root and domain READMEs
+# (DF-M6: the check used to read only TASKS.md, which this repository does not have).
+DRIFT_FILES = ("TASKS.md", "README.md")
+
+
+def drift_files(root):
+    """Repo-relative pages the status-drift check reads (existing files only)."""
+    found = [rel for rel in DRIFT_FILES if os.path.isfile(os.path.join(root, rel))]
+    domains_dir = os.path.join(root, "domains")
+    if os.path.isdir(domains_dir):
+        for name in sorted(os.listdir(domains_dir)):
+            rel = "domains/%s/README.md" % name
+            if os.path.isfile(os.path.join(root, rel)):
+                found.append(rel)
+    return found
 
 
 def _gap(n):
@@ -165,7 +186,7 @@ def _agrees(claims, derived):
 
 
 def check_drift(reg, issues, strict=False):
-    pages = [(rel, _read(os.path.join(reg.root, rel))) for rel in DRIFT_FILES]
+    pages = [(rel, _read(os.path.join(reg.root, rel))) for rel in drift_files(reg.root)]
     pages = [(rel, text) for rel, text in pages if text is not None]
     if not pages:
         return

@@ -4,30 +4,30 @@ on:
   workflow_dispatch:
     inputs:
       domain:
-        description: "Domain package name under domains/ (e.g. swmm, benchmark1d2d)"
+        description: "Domain package name under domains/ with a lakefile.toml (e.g. swmm, benchmark1d2d)"
         required: true
         default: "swmm"
-        type: choice
-        options:
-          - swmm
-          - benchmark1d2d
+        type: string
       paranoid:
-        description: "Run all 5 independent kernel implementations (lake comparator --paranoid)"
+        description: "Run the official kernel plus all 5 distributed external checkers (lake comparator --paranoid)"
         required: false
         default: true
         type: boolean
+  # Domains are auto-discovered (domains/*/lakefile.toml) by the select-domains job (DF-M4).
   push:
     branches: [main]
     paths:
-      - "domains/swmm/**"
-      - "domains/benchmark1d2d/**"
+      - "domains/**"
       - "gate/**"
+      - "scripts/gate_certificate.py"
+      - "scripts/registry_lib.py"
       - ".github/workflows/verify-domain.yml"
   pull_request:
     paths:
-      - "domains/swmm/**"
-      - "domains/benchmark1d2d/**"
+      - "domains/**"
       - "gate/**"
+      - "scripts/gate_certificate.py"
+      - "scripts/registry_lib.py"
       - ".github/workflows/verify-domain.yml"
 
 permissions:
@@ -53,7 +53,7 @@ jobs:
           INPUT_DOMAIN: ${{ inputs.domain }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          python3 - <<'PY'
+          python3 -I -B - <<'PY'
           import json, os, pathlib, subprocess
 
           event = os.environ["EVENT_NAME"]
@@ -62,7 +62,12 @@ jobs:
               if p.is_dir() and (p / "lakefile.toml").exists()
           )
           if event == "workflow_dispatch":
-              selected = [os.environ["INPUT_DOMAIN"]]
+              wanted = os.environ["INPUT_DOMAIN"].strip()
+              if wanted.startswith("domains/"):
+                  wanted = wanted[len("domains/"):]
+              if wanted not in all_domains:
+                  raise SystemExit("unknown domain %r (discovered: %s)" % (wanted, ", ".join(all_domains)))
+              selected = [wanted]
           else:
               base = os.environ.get("BASE_SHA", "")
               changed = []
@@ -70,7 +75,8 @@ jobs:
                   r = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD"], capture_output=True, text=True)
                   if r.returncode == 0:
                       changed = [line.strip() for line in r.stdout.splitlines() if line.strip()]
-              if not changed or any(f.startswith("gate/") or f == ".github/workflows/verify-domain.yml" for f in changed):
+              shared = ("gate/", ".github/workflows/verify-domain.yml", "scripts/gate_certificate.py", "scripts/registry_lib.py")
+              if not changed or any(f.startswith(shared) for f in changed):
                   selected = all_domains
               else:
                   selected = [d for d in all_domains if any(f.startswith(f"domains/{d}/") for f in changed)]
@@ -134,7 +140,7 @@ jobs:
           path: /tmp/floodlean-cache/packages
           key: floodlean-mathlib-${{ hashFiles(format('domains/{0}/lean-toolchain', matrix.domain), format('domains/{0}/lake-manifest.json', matrix.domain)) }}
 
-      - name: Run Tier A clean-room GATE_SH_VERSION=2 inside bubblewrap
+      - name: Run Tier A clean-room GATE_SH_VERSION=3 inside bubblewrap
         id: gate
         run: |
           set -euo pipefail
@@ -163,7 +169,8 @@ jobs:
           } | tee "$LOG"
 
           set +e
-          GATE_PARANOID="$GATE_PARANOID" bash "$WORK/src/gate/gate.sh" --domain "$WORK/src/$DOMAIN" 2>&1 | tee -a "$LOG"
+          # Repo-relative --domain from the archive root: the log must print DOMAIN=domains/<name> (DF-B1).
+          (cd "$WORK/src" && GATE_PARANOID="$GATE_PARANOID" bash gate/gate.sh --domain "$DOMAIN") 2>&1 | tee -a "$LOG"
           rc="${PIPESTATUS[0]}"
           set -e
           t1=$(date +%s%3N)
@@ -178,34 +185,28 @@ jobs:
             exit "$rc"
           fi
 
-          python3 - "$LOG" "$DOMAIN" "$GITHUB_SHA" "$ARCHIVE_SHA" "$GITHUB_WORKSPACE/tier-a-artifacts/tier-a-receipt-${DOMAIN_NAME}.json" <<'PY'
-          import datetime as dt, hashlib, json, sys
-          sys.path.insert(0, "scripts")
+          # Registry-valid receipt (DF-M2): exactly the scripts/registry_lib.py CERT_REQUIRED keys plus
+          # domain/tier/paranoid_source, built by the same code as scripts/gate_certificate.py.
+          # Commit both files under registry/certificates/ to make the result derivable.
+          python3 -I -B - "$LOG" "$DOMAIN" "$GITHUB_SHA" "$GITHUB_WORKSPACE/tier-a-artifacts/registry-certificate" <<'PY'
+          import json, os, sys
+          sys.path.insert(0, os.path.abspath("scripts"))
+          import gate_certificate as gc
           import registry_lib as lib
-          log_path, domain, commit, archive_sha, out_path = sys.argv[1:6]
-          raw = lib.lf(open(log_path, "rb").read())
-          facts = lib.parse_gate_log(raw.decode("utf-8", "replace"))
-          receipt = {
-              "schema": 1,
-              "tier": "A",
-              "label": "KERNEL-VERIFIED (TIER A — PUBLIC ATTESTED)",
-              "domain": domain,
-              "created": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-              "commit": commit,
-              "archive_sha256": archive_sha,
-              "formal_tree_sha256": facts["tree"],
-              "result": facts["result"],
-              "sandbox": facts["sandbox"],
-              "paranoid": facts["paranoid"],
-              "gate_version": facts["gate_version"],
-              "theorem_count": len(facts["theorems"]),
-              "theorems": facts["theorems"],
-              "log_sha256": hashlib.sha256(raw).hexdigest(),
-          }
-          with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
-              json.dump(receipt, fh, indent=2)
+          log_path, domain, commit, out_dir = sys.argv[1:5]
+          stem, record, data, facts = gc.build_certificate_record(
+              domain, log_path, commit=commit, dirty=False, domain=domain, tier="A")
+          extra = sorted(set(record) - set(lib.CERT_REQUIRED) - set(lib.CERT_OPTIONAL))
+          missing = sorted(set(lib.CERT_REQUIRED) - set(record))
+          if extra or missing:
+              sys.exit("receipt schema mismatch: extra=%r missing=%r" % (extra, missing))
+          os.makedirs(out_dir, exist_ok=True)
+          with open(os.path.join(out_dir, stem + ".log"), "wb") as fh:
+              fh.write(data)
+          with open(os.path.join(out_dir, stem + ".json"), "w", encoding="utf-8", newline="\n") as fh:
+              json.dump(record, fh, indent=2)
               fh.write("\n")
-          print("Wrote Tier A receipt:", out_path)
+          print("Wrote Tier A registry receipt:", os.path.join(out_dir, stem + ".json"))
           PY
 
       - name: Attest SLSA Build Provenance for Tier A receipt and gate log
@@ -213,7 +214,8 @@ jobs:
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
-            tier-a-artifacts/tier-a-receipt-*.json
+            tier-a-artifacts/registry-certificate/*.json
+            tier-a-artifacts/registry-certificate/*.log
             tier-a-artifacts/gate-*.log
 
       - name: Upload Tier A verification artifacts
