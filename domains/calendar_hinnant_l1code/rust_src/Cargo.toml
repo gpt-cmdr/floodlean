@@ -1,0 +1,20 @@
+# Extraction harness for the FloodLean `L1-code` pack `domains/calendar_hinnant_l1code`.
+# `src/time.rs` is a byte-identical copy of `crates/dss-core/src/time.rs` at
+# gpt-cmdr/ras-commander-fast-dss commit b0615c4045f69315dc8ef9f81d1c7dc14e5d6535;
+# `src/hdf_civil.rs` holds verbatim line ranges of `src/hdf/time.rs` at
+# gpt-cmdr/ras-commander-fast-hdf commit 7e9428b389273554913c019ef89e4c077a1a9bdf
+# (see README.md). No dependencies, no build script: Charon sees exactly this source.
+[package]
+name = "calendar_hinnant"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[profile.release]
+overflow-checks = true

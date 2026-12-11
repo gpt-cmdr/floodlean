@@ -1,0 +1,9 @@
+# Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/calendar_hinnant_l1code.
+# Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
+# All 13 headline triples (H1-H13) and the 10 concrete point checks (P1-P10) are frozen in
+# ../comparator.json.
+
+# L1-code: KERNEL-VERIFIED (EXTRACTED SAFE-RUST, INTEGER SEMANTICS, nightly MIR) over calendar_hinnant.time.* and calendar_hinnant.hdf_civil.* as machine-extracted by Charon 0.1.338 -> Aeneas nightly-2026.12.10-0a8562f
+FloodLeanCalendarHinnant.civil_from_days_days_from_civil  FloodLeanCalendarHinnant.ValidDate       FloodLeanCalendarHinnant.validDate_witness
+FloodLeanCalendarHinnant.days_from_civil_civil_from_days  FloodLeanCalendarHinnant.InDayRange      FloodLeanCalendarHinnant.inDayRange_witness
+FloodLeanCalendarHinnant.ms_since_epoch_roundtrip         FloodLeanCalendarHinnant.ValidTimestamp  FloodLeanCalendarHinnant.validTimestamp_witness
