@@ -101,7 +101,7 @@ Originating in **William M. Katzenmeyer, P.E., C.F.M.**'s *LLM Forward Civil Eng
 
 ---
 
-## 4. Canonical 7-Skill Portable Kit
+## 4. Canonical 10-Skill Portable Kit
 
 Load the matching skill from `.agents/skills/<name>/SKILL.md` before executing its stage:
 
@@ -114,6 +114,9 @@ Load the matching skill from `.agents/skills/<name>/SKILL.md` before executing i
 | **`adversarial-referee`** | [`.agents/skills/adversarial-referee/SKILL.md`](.agents/skills/adversarial-referee/SKILL.md) | Running a fresh-context cross-family audit with blind failure-mode lanes (`R-A`…`R-F`), `R-0` statement-alone re-derivation, independent recomputation, severity ledger, loop-saturation handover, and review-receipt JSON (schema 1 or 2). |
 | **`paper-claim-map-and-pdf`** | [`.agents/skills/paper-claim-map-and-pdf/SKILL.md`](.agents/skills/paper-claim-map-and-pdf/SKILL.md) | Producing `CLAIM_MAP.md`, live DOI receipts, `AI_DISCLOSURE.md`, pre-submission draft headers, clean PDFs with raw-byte/URI link checks, and `REVIEW_GUIDE.md`. |
 | **`upstream-pr-etiquette`** | [`.agents/skills/upstream-pr-etiquette/SKILL.md`](.agents/skills/upstream-pr-etiquette/SKILL.md) | Preparing minimal, respectful upstream PRs with DCO/CLA discipline, `leak_scan.py`, honest caveats, and human+agent handoff. |
+| **`idea-intake`** | [`.agents/skills/idea-intake/SKILL.md`](.agents/skills/idea-intake/SKILL.md) | 30-second zero-friction capture of a hunch, anomaly, screenshot, or paper clue into a validated `IDEA-NNNN` record via `scripts/idea_backlog.py add`. |
+| **`funnel-harvester`** | [`.agents/skills/funnel-harvester/SKILL.md`](.agents/skills/funnel-harvester/SKILL.md) | Scheduled or on-demand idea mining across mission repos, issues/PRs, regressions, literature (`[F]`/`[S]`/`[U]`), and `wanted.json` boards (ceiling of 3–5 deduplicated cards). |
+| **`wave-director`** | [`.agents/skills/wave-director/SKILL.md`](.agents/skills/wave-director/SKILL.md) | Pulling top ranked `IDEA-NNNN` items, running parallel `C1-C8` fast-kill probes, routing survivors to fresh-context cross-family referees, and logging `DROP` denominators under a `<= 3` round cap. |
 
 ---
 

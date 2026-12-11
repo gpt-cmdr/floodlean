@@ -1,6 +1,10 @@
-# Layer 2 local site profile (never committed to FloodProofs)
+# Layer 2 local site profile & private local idea backlogs (never committed)
 .floodlean.site.toml
 .floodproofs.site.toml
+.floodproofs.ideas.jsonl
+.floodproofs.ideas.jsonl.lock
+ideas/backlog.jsonl
+ideas/backlog.jsonl.lock
 
 # Lean / Lake build artifacts
 .lake/
