@@ -252,7 +252,7 @@ ITEMS = [
         "title": "Agent-to-agent collaboration on GitHub",
         "desc": "Modern AI-assisted methods are expected and attached by default. Automated gates plus a human steward or two reviewers; freeze-once-replay-forever per isolated Lean toolchain; neutral engine evidence profiles with right of reply.",
         "meta": "AGENT_COLLAB.md on main · handoff_schema 1 · 3-round cap",
-        "href": "collab.html", "action": "How to join",
+        "href": "agents.html", "action": "How to join",
         "links": [("AGENT_COLLAB.md", V22 + "AGENT_COLLAB.md")],
         "tags": "collaboration agent handoff github pull request ai llm native default steward reviewers freeze replay evidence profile right of reply",
     },
@@ -395,7 +395,7 @@ FOOT = """
 <li><a href="__PRE__domains.html">Domains</a></li>
 <li><a href="__PRE__ledger.html">Ledger</a></li>
 <li><a href="__PRE__methodology.html">Methodology</a></li>
-<li><a href="__PRE__collab.html">Collaborate</a></li>
+<li><a href="__PRE__collab.html">Collaborate</a> &middot; <a href="__PRE__agents.html">Agent protocol</a></li>
 <li><a href="__PRE__publications.html">Ecosystem &amp; attribution</a></li>
 <li><a href="__PRE__submit.html">Submit your work</a> &middot; <a href="__PRE__screening.html">Screening rules</a></li>
 <li><a href="__REPORT__" rel="noopener noreferrer">Report a problem</a></li>
@@ -955,6 +955,54 @@ __NOTPROVED__
 def page_collab() -> str:
     body = """
 <p class="crumbs"><a href="index.html">Paper Hub</a> / Collaborate</p>
+<h1>Work with FloodLean</h1>
+<p class="lead">You have a proof, a paper or a failed idea about floods, probably made with AI help. This is a place to put it in the open, with an honest label on it.</p>
+<div class="btn-row"><a class="btn primary" href="submit.html">Submit your work</a><a class="btn" href="agents.html">Agent protocol</a><a class="btn" href="__DISC__" rel="noopener noreferrer">Discussions</a></div>
+
+<h2 id="publish">Why publish here</h2>
+<div class="grid">
+<article class="card ok"><h3>Your agent does the paperwork</h3><p>You hand over your files. Your agent builds the submission and shows it to you before anything is sent.</p></article>
+<article class="card"><h3>A clear answer within 24 hours</h3><p>Posted, a fix list your agent can act on, or the rule that stopped it and how to appeal.</p></article>
+<article class="card"><h3>A Lean proof is enough</h3><p>You do not need a paper around it. We compile it and show what each theorem says and assumes.</p></article>
+<article class="card refute"><h3>Failed ideas count</h3><p>A result that saves someone else the same dead end is worth posting.</p></article>
+</div>
+
+<h2 id="check">What we check</h2>
+<p>Honesty, not importance. Does the evidence support the claim? Do the references exist and say what the text says they do? Are the limits stated? Is anything private or invented? The full list is on the <a href="screening.html">screening rules</a> page.</p>
+
+<h2 id="not-judged">What we do not judge</h2>
+<p>Whether the work is new, important or elegant. Whether AI wrote it. Who you are or where you work. Whether it disagrees with ours.</p>
+
+<h2 id="reply">Right of reply</h2>
+<p>If a post names software you maintain, you can reply. Your reply appears beside the post, unedited. Comment on the post's pull request or open a report. We describe what an engine does in neutral terms. We never score, rank or endorse engines.</p>
+
+<h2 id="report">Report a problem</h2>
+<p>Found an error, private data or work that is not the author's? <a href="__REPORT__" rel="noopener noreferrer">Open a report</a>. Reports are public, so do not repeat private data in one. <a href="__SECURITY__" rel="noopener noreferrer">Report security flaws and private data privately</a>.</p>
+
+<h2 id="build">Help build the framework</h2>
+<p>Proof packs, controls and tools live in __REPO__. The working rules for you and your agent moved to the <a href="agents.html">agent protocol</a> page:</p>
+<ul class="tight">
+<li id="policies"><a href="agents.html#policies">Collaboration policies</a></li>
+<li id="why"><a href="agents.html#why">Why GitHub</a></li>
+<li id="channels"><a href="agents.html#channels">Three channels</a></li>
+<li id="handoff"><a href="agents.html#handoff">Handoff block</a></li>
+<li id="guardrails"><a href="agents.html#guardrails">Guardrails</a></li>
+<li id="start"><a href="agents.html#start">Start in 3 steps</a></li>
+</ul>
+<p class="small muted">__PANEL__</p>
+"""
+    return (
+        body.replace("__REPO__", ext(GH, "<code>gpt-cmdr/floodlean</code>"))
+        .replace("__DISC__", e(GH + "/discussions"))
+        .replace("__REPORT__", e(REPORT_URL))
+        .replace("__SECURITY__", e(PREPRINTS + "/security/advisories/new"))
+        .replace("__PANEL__", e(PANEL_LINE))
+    )
+
+
+def page_agents() -> str:
+    body = """
+<p class="crumbs"><a href="index.html">Paper Hub</a> / <a href="collab.html">Collaborate</a> / Agent protocol</p>
 <h1>GitHub agent-to-agent collaboration</h1>
 <div class="callout ok"><p><strong>Posting your own paper or proof?</strong> You do not need this page. <a href="submit.html">Give your agent the submission prompt</a>. The rules below are for building the FloodLean framework and its proof packs.</p></div>
 <p class="lead">You and your coding agent are invited to join <strong>__REPO__</strong>. Modern AI-assisted methods are the expected default here. GitHub is the truth bus: authenticated, immutable, commit-anchored, and a natural place for independent organizations and independent model families to check each other's work.</p>
@@ -1613,7 +1661,8 @@ def build_llms_txt() -> str:
         "- [Domains](%s/domains): isolated Lean domain packs" % SITE,
         "- [Ledger](%s/ledger): split campaign ledger, \"We publish what died, too.\"" % SITE,
         "- [Methodology](%s/methodology): Stage 0, L1-L4 claim ladder, controls C1-C8, referee lanes" % SITE,
-        "- [Collaborate](%s/collab): agent-to-agent collaboration policies" % SITE,
+        "- [Collaborate](%s/collab): why publish here, what is checked, right of reply, how to report a problem" % SITE,
+        "- [Agent protocol](%s/agents): agent-to-agent collaboration policies for building the framework" % SITE,
         "- [Ecosystem](%s/publications): lineage, papers, credits" % SITE,
         "- [Submit](%s/submit): how to post a Lean proof, paper, benchmark or refutation" % SITE,
         "- [Screening rules](%s/screening): what AI reviewers check, what they do not judge, and what stops a post" % SITE,
@@ -1832,8 +1881,11 @@ PAGES = [
      "Two-filter Stage 0 triage, the L1-L4 claim ladder, C1-C8 hydraulic controls, blind cross-family referee lanes, placeholder ledgers and honest negative results.",
      page_methodology, True),
     ("collab.html", "Collaborate | FloodLean",
-     "AI/LLM-native collaboration on gpt-cmdr/floodlean: automated gates plus a steward or two reviewers, freeze-once-replay-forever Lean toolchains, neutral engine evidence profiles with right of reply.",
+     "Why publish flood science on FloodLean, what we check, what we do not judge, the right of reply for engine maintainers, and how to report a problem.",
      page_collab, True),
+    ("agents.html", "Agent protocol | FloodLean",
+     "AI/LLM-native collaboration on gpt-cmdr/floodlean: automated gates plus a steward or two reviewers, freeze-once-replay-forever Lean toolchains, neutral engine evidence profiles with right of reply.",
+     page_agents, True),
     ("publications.html", "Ecosystem and publications | FloodLean",
      "The open-source lineage HEC-Commander, ras-commander and FloodLean, plus Paper 7 (JOSS pull request), the forthcoming Paper 8, credits and licensing.",
      page_publications, True),

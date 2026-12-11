@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(ROOT, "dist")
 
 REQUIRED = ["index.html", "domains.html", "ledger.html", "methodology.html", "collab.html", "publications.html",
-            "submit.html", "screening.html",
+            "submit.html", "screening.html", "agents.html",
             "papers/floodlean-flagship.html", "papers/floodlean-flagship.bib", "papers/floodlean-flagship.md",
             "404.html", "style.css", "site.js", "favicon.svg", "robots.txt", "_headers", "sitemap.xml",
             "llms.txt", "feeds/hub.json"]
@@ -353,15 +353,15 @@ def main() -> int:
     check("candidates 4 &middot;" in lg or "candidates 4 ·" in lg, "ledger.html: ledger denominators not rendered")
 
     # Collaboration policies
-    cb = texts["collab.html"]
+    cb = texts["agents.html"]
     for needle in ("AI/LLM-NATIVE DEFAULT", "AUTOMATED GATES + STEWARD OR 2 REVIEWERS", "FREEZE ONCE, REPLAY FOREVER",
                    "NO UPSTREAM HOLD DELAY", "NEUTRAL EVIDENCE PROFILES", "right of reply", "AGENT_COLLAB.md"):
-        check(needle in cb, "collab.html: missing %s" % needle)
-    check("/blob/main/AGENT_COLLAB.md" in cb, "collab.html: AGENT_COLLAB.md must link to main")
+        check(needle in cb, "agents.html: missing %s" % needle)
+    check("/blob/main/AGENT_COLLAB.md" in cb, "agents.html: AGENT_COLLAB.md must link to main")
     # Governance 14a: floodlean Zenodo DOIs for Tier A + Tier R only; Tier B commit-anchored until promoted
     for needle in ("DOIs: TIER A + TIER R ONLY", "strictly for <strong>Tier A</strong>", "<strong>Tier R</strong> (reproducible Refutation Notes)",
                    "<strong>Tier B</strong> technical notes stay commit-anchored living web pages until promoted", "methodology.html#doi-policy"):
-        check(needle in cb, "collab.html: 14a DOI policy missing [%s]" % needle)
+        check(needle in cb, "agents.html: 14a DOI policy missing [%s]" % needle)
     mt = texts["methodology.html"]
     check(THESIS_HEADING in mt, "methodology.html: locked thesis heading missing")
     check('id="doi-policy"' in mt and "strictly for Tier A" in mt.replace("<strong>", "").replace("</strong>", ""),
@@ -376,7 +376,14 @@ def main() -> int:
     check(UPSTREAM in texts["publications.html"] and UPSTREAM in texts["domains.html"] and UPSTREAM in texts["index.html"],
           "exact upstream credit must appear on index, domains and publications")
     check("Paper 7" in texts["publications.html"] and "Paper 8" in texts["publications.html"], "publications.html: Papers 7/8 status rows missing")
-    check("Open Discussions" in cb, "collab.html: discussions link missing")
+    check("Open Discussions" in cb, "agents.html: discussions link missing")
+
+    # The page for people, and the old anchors that now point at the protocol page
+    co = texts["collab.html"]
+    for needle in ("Why publish here", "What we check", "What we do not judge", "Right of reply", "Report a problem", "one human moderator"):
+        check(needle in co, "collab.html: missing %s" % needle)
+    for a in ("policies", "why", "channels", "handoff", "guardrails", "start"):
+        check('id="%s"><a href="agents.html#%s"' % (a, a) in co and 'id="%s"' % a in cb, "collab.html: old anchor #%s lost" % a)
 
     # Ecosystem lineage
     pb = texts["publications.html"]
@@ -419,7 +426,7 @@ def main() -> int:
     sm = read("sitemap.xml")
     for loc in ("https://floodlean.com/", "https://floodlean.com/ledger", "https://floodlean.com/domains",
                 "https://floodlean.com/methodology", "https://floodlean.com/collab", "https://floodlean.com/publications",
-                "https://floodlean.com/submit", "https://floodlean.com/screening",
+                "https://floodlean.com/submit", "https://floodlean.com/screening", "https://floodlean.com/agents",
                 "https://floodlean.com/papers/floodlean-flagship.html"):
         check("<loc>%s</loc>" % loc in sm, "sitemap.xml missing " + loc)
 
