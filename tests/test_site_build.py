@@ -214,6 +214,12 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn("Rendered directly from the public registry file", self.read("ledger.html"))
         self.assertNotIn("in-progress", self.read("ledger.html").split('id="denominators"')[1].split('id="sprint"')[0])
 
+    def test_headless_pdf_uses_as_uri_and_linux_sandbox_fallback(self):
+        src = (REPO / "site" / "build_site.py").read_text(encoding="utf-8")
+        self.assertIn("Path(staged_path).resolve().as_uri()", src)
+        self.assertIn('"--no-sandbox"', src)
+        self.assertIn('"--disable-dev-shm-usage"', src)
+
 
 class DeployWorkflowTests(unittest.TestCase):
     def test_checkout_is_pinned_and_pull_request_target_is_absent(self):

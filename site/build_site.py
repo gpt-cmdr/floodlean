@@ -1562,8 +1562,11 @@ __AIHTML__
 def _find_headless_browser() -> str | None:
     candidates = [
         shutil.which("msedge"),
+        shutil.which("microsoft-edge"),
         shutil.which("chromium"),
+        shutil.which("chromium-browser"),
         shutil.which("google-chrome"),
+        shutil.which("google-chrome-stable"),
         shutil.which("chrome"),
         os.path.join(os.environ.get("PROGRAMFILES(X86)", ""), "Microsoft", "Edge", "Application", "msedge.exe"),
         os.path.join(os.environ.get("PROGRAMFILES", ""), "Microsoft", "Edge", "Application", "msedge.exe"),
@@ -1590,12 +1593,18 @@ def generate_paper8_pdf(html_text: str, out_pdf: str) -> bool:
         staged_path = os.path.join(tmpdir, "floodlean-flagship.html")
         with open(staged_path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(staged_html)
-        file_url = "file:///" + quote(staged_path.replace("\\", "/"), safe="/:")
+        file_url = Path(staged_path).resolve().as_uri()
         out_abs = os.path.normpath(os.path.abspath(out_pdf))
-        for idx, headless_flag in enumerate(("--headless=new", "--headless")):
+        profiles: list[tuple[str, ...]] = [("--headless=new",), ("--headless",)]
+        if os.name != "nt":
+            profiles.extend([
+                ("--headless=new", "--no-sandbox", "--disable-dev-shm-usage"),
+                ("--headless", "--no-sandbox", "--disable-dev-shm-usage"),
+            ])
+        for idx, extra_flags in enumerate(profiles):
             user_data = os.path.join(tmpdir, "profile_%d" % idx)
             args = [
-                headless_flag,
+                *extra_flags,
                 "--disable-gpu",
                 "--disable-background-networking",
                 "--no-pdf-header-footer",
