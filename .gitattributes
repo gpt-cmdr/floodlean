@@ -10,5 +10,10 @@
 *.yaml text eol=lf
 *.txt text eol=lf
 *.bib text eol=lf
+*.cff text eol=lf
 *.example text eol=lf
+.gitattributes text eol=lf
+lean-toolchain text eol=lf
+LICENSE text eol=lf
+LICENSE-DOCS text eol=lf
 Dockerfile text eol=lf

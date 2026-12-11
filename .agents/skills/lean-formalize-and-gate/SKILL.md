@@ -3,7 +3,7 @@ name: lean-formalize-and-gate
 description: Author L1 exact-arithmetic Lean 4 (v4.36.0) specs, non-vacuity witnesses, Challenge/Solution separation, comparator.json, SHA256SUMS.txt, bubblewrap --paranoid verification (official kernel + 5 distributed external checkers), Tier A SLSA CI, proof-plan headers with first_unjustified_step, declared trusted Spec/ statement surface, the documented Tier A+ four-criterion target, and What Lean Does NOT Prove tables.
 ---
 
-# Lean Formalize & Gate (`L1` Exact Arithmetic → Tier A SLSA Attestation) — FloodLean v2.2
+# Lean Formalize & Gate (`L1` Exact Arithmetic → Tier A SLSA Attestation) — FloodProofs v2.2
 
 Use this skill for **Track 2** and **Track 3** formalizations. Every domain lives in its own isolated Lean `v4.36.0` package under `domains/<name>/` so freezing one domain never invalidates another domain's `FORMAL_TREE_SHA256`.
 

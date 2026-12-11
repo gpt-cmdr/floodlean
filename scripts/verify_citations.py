@@ -33,7 +33,7 @@ import xml.etree.ElementTree as ET
 
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHEMA = 1
-USER_AGENT = "floodlean-citation-verifier/2.0 (python-urllib)"
+USER_AGENT = "floodproofs-citation-verifier/2.0 (python-urllib)"
 TITLE_THRESHOLD = 0.90
 ARXIV_BATCH = 50
 UPDATE_FLAGS = (

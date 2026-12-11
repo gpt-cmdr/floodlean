@@ -1,14 +1,14 @@
 # Quickstart for Agents & Researchers (3-Minute Day-1 Onboarding)
 
-Adopt the **FloodLean v2.2** portable verification kit in under three minutes — whether you are contributing to FloodLean itself or bringing its skills and QA/QC checks into your own hydraulic, hydrologic, geospatial, or scientific-computing repository.
+Adopt the **FloodProofs v2.2** (formerly **FloodLean**; portal at [floodlean.com](https://floodlean.com), transitioning to `floodproofs.com` upon Cloudflare DNS cutover) portable verification kit in under three minutes — whether you are contributing to FloodProofs itself or bringing its skills and QA/QC checks into your own hydraulic, hydrologic, geospatial, or scientific-computing repository.
 
 ---
 
 ## Step 1 — Clone & Verify Locally (60 seconds)
 
 ```bash
-git clone https://github.com/gpt-cmdr/floodlean.git
-cd floodlean
+git clone https://github.com/gpt-cmdr/floodproofs.git
+cd floodproofs
 python scripts/pre_pr_check.py
 python -m unittest discover -s tests -v
 ```
@@ -19,7 +19,7 @@ You should see `0` leak-scan hits, clean DCO and registry checks (`pre_pr_check.
 
 ## Step 2 — Replay an Existing Domain Pack (Optional, Tier A or Local)
 
-FloodLean ships isolated Lean `v4.36.0` domain packs under `domains/` (for example `domains/swmm` and `domains/benchmark1d2d`):
+FloodProofs ships isolated Lean `v4.36.0` domain packs under `domains/` (for example `domains/swmm` and `domains/benchmark1d2d`):
 
 - **Public Tier A (GitHub Actions + `bubblewrap --paranoid` + SLSA):** Trigger `.github/workflows/verify-domain.yml` via `workflow_dispatch` on your fork or branch.
 - **Docker (Linux / macOS / Windows WSL2):**
@@ -42,11 +42,11 @@ FloodLean ships isolated Lean `v4.36.0` domain packs under `domains/` (for examp
 Copy these files verbatim into any downstream repository (MIT for code/skills, CC-BY-4.0 for methodology/docs):
 
 ```bash
-cp -r floodlean/.agents/skills/  your-repo/.agents/skills/
-cp floodlean/AGENTS.md floodlean/CLAUDE.md floodlean/GEMINI.md your-repo/
-cp floodlean/scripts/{pre_pr_check,leak_scan,verify_citations,check_claim_map}.py your-repo/scripts/
-# Optional (only if adopting FloodLean's registry/ tracker):
-# cp floodlean/scripts/{registry_lib,validate_registry,lint_docs}.py your-repo/scripts/
+cp -r floodproofs/.agents/skills/  your-repo/.agents/skills/
+cp floodproofs/AGENTS.md floodproofs/CLAUDE.md floodproofs/GEMINI.md your-repo/
+cp floodproofs/scripts/{pre_pr_check,leak_scan,verify_citations,check_claim_map}.py your-repo/scripts/
+# Optional (only if adopting FloodProofs's registry/ tracker):
+# cp floodproofs/scripts/{registry_lib,validate_registry,lint_docs}.py your-repo/scripts/
 ```
 
 All four core scripts are standalone Python 3 standard-library files with zero extra dependencies. Customize `.floodlean.site.toml` (gitignored; start from [`.floodlean.site.toml.example`](.floodlean.site.toml.example)) to configure your `[mission]` lanes (`core_lane`, `adjacent_lanes`, `out_of_lane_policy`, `min_e2e_perf_gain_pct`) and override the default cross-family model pairing (**Google Gemini** for discovery/building/proving + **Anthropic Claude** for fresh-context triage and adversarial refereeing) with your preferred providers — keeping **`Builder Family A != Referee Family B != Deterministic Kernel`**.

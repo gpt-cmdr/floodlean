@@ -1,4 +1,4 @@
-# FloodLean Layer-2 Local Site Profile (template)
+# FloodProofs (formerly FloodLean) Layer-2 Local Site Profile (template)
 # Copy this file to `.floodlean.site.toml` (gitignored) and customize for your machine or cluster.
 # Never commit `.floodlean.site.toml` or any internal hostnames, IPs, credentials, or local paths.
 

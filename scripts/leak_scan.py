@@ -30,7 +30,7 @@ try:
     scan_secrets = _registry_lib.scan_secrets
 except ImportError:
     # The fallback is only for the standalone 4-script kit copied WITHOUT registry_lib.py.
-    # Inside a full FloodLean checkout a failed import is a real defect: never degrade silently.
+    # Inside a full FloodProofs checkout a failed import is a real defect: never degrade silently.
     if os.path.isfile(os.path.join(_SCRIPT_DIR, "registry_lib.py")):
         raise
     _OCT = r"(?:25[0-5]|2[0-4]\d|1?\d?\d)"

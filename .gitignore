@@ -1,5 +1,6 @@
-# Layer 2 local site profile (never committed to FloodLean)
+# Layer 2 local site profile (never committed to FloodProofs)
 .floodlean.site.toml
+.floodproofs.site.toml
 
 # Lean / Lake build artifacts
 .lake/

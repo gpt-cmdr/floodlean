@@ -1,5 +1,7 @@
-# FloodLean v2.2
+# FloodProofs v2.2
 
+[![Portal: floodlean.com](https://img.shields.io/badge/Portal-floodlean.com-0ea5e9.svg)](https://floodlean.com)
+[![Repository: gpt-cmdr/floodproofs](https://img.shields.io/badge/GitHub-gpt--cmdr%2Ffloodproofs-181717.svg)](https://github.com/gpt-cmdr/floodproofs)
 [![Code License: MIT + DCO](https://img.shields.io/badge/Code%20%26%20Skills-MIT%20%2B%20DCO-blue.svg)](LICENSE)
 [![Docs License: CC-BY-4.0](https://img.shields.io/badge/Methodology%20%26%20Docs-CC--BY--4.0-green.svg)](LICENSE-DOCS)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-v4.36.0-purple.svg)](domains/swmm/lean-toolchain)
@@ -8,19 +10,21 @@
 
 **Portable open-science verification framework combining Lean 4 formal proofs, compiled-engine differential probes, cross-family adversarial refereeing, and claim-bound publication QA/QC.**
 
+**FloodProofs** (formerly **FloodLean**) is created and maintained by **William M. Katzenmeyer, P.E., C.F.M.** ([@gpt-cmdr](https://github.com/gpt-cmdr), [ORCID: 0009-0009-3288-8204](https://orcid.org/0009-0009-3288-8204), [CLB Engineering Corporation](https://clbengineering.com/llm-forward)) · Repository: [`https://github.com/gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs) · Portal: [`https://floodlean.com`](https://floodlean.com) *(transitioning to `floodproofs.com` upon Cloudflare DNS cutover)*
+
 Start here:
 - **New researcher or agent? (3 minutes):** [`QUICKSTART_FOR_AGENTS.md`](QUICKSTART_FOR_AGENTS.md)
 - **Adopter safety checklist:** [Machine-Validated Mathematical Exploration (5-Step Adopter Checklist)](QUICKSTART_FOR_AGENTS.md#machine-validated-mathematical-exploration-5-step-adopter-checklist) — for hydraulic engineers turning AI agents loose on solvers or benchmark suites
 - **Canonical agent operating contract:** [`AGENTS.md`](AGENTS.md) (mirrored by [`CLAUDE.md`](CLAUDE.md) and [`GEMINI.md`](GEMINI.md))
 - **7-skill portable kit:** [`.agents/skills/`](.agents/skills/)
 - **Architecture & lessons learned:** [`METHODOLOGY.md`](METHODOLOGY.md) and [`docs/PIPELINE_DECISION_MATRIX.md`](docs/PIPELINE_DECISION_MATRIX.md)
-- **Intellectual lineage, standards & acknowledgments:** [`ATTRIBUTION.md`](ATTRIBUTION.md)
+- **Intellectual lineage, standards & acknowledgments:** [`ATTRIBUTION.md`](ATTRIBUTION.md) and [`CITATION.cff`](CITATION.cff)
 
 ---
 
 ## Two-Filter Stage 0 Discovery & 3-Track Router
 
-**Real practical progress is the goal; a paper is an optional byproduct.** FloodLean separates divergent mission-scoped discovery (`stage0-discovery`, configured via `[mission]` in `.floodlean.site.toml`) from convergent Two-Filter screening (`stage0-triage`): Filter 1 ships practical fixes without ceremony, and Filter 2 additively evaluates optional Lean `L1` proofs or human-gated Track 3 publication (never stalling Track 1):
+**Real practical progress is the goal; a paper is an optional byproduct.** FloodProofs separates divergent mission-scoped discovery (`stage0-discovery`, configured via `[mission]` in `.floodlean.site.toml`) from convergent Two-Filter screening (`stage0-triage`): Filter 1 ships practical fixes without ceremony, and Filter 2 additively evaluates optional Lean `L1` proofs or human-gated Track 3 publication (never stalling Track 1):
 
 | Track | Scope | Required Gate |
 | :--- | :--- | :--- |
@@ -34,7 +38,7 @@ Start here:
 
 ## Default Multi-Model Reference Recipe (with Provider Overrides)
 
-FloodLean pairs complementary model families with deterministic machine checkers:
+FloodProofs pairs complementary model families with deterministic machine checkers:
 
 - **Google Gemini:** Default discovery miner (`stage0-discovery`), builder, Lean 4 prover, heavy build/benchmark harness author, and systems integrator.
 - **Anthropic Claude:** Default fresh-context adversarial referee and Two-Filter Stage 0 triage (`stage0-triage`) / scientific writing specialist.
@@ -59,7 +63,7 @@ Drop `.agents/skills/` + `AGENTS.md` + `scripts/{pre_pr_check,leak_scan,verify_c
 
 ## Verification Scope, Claim Ladder (`L1–L4`) & What Lean Does NOT Prove
 
-FloodLean proofs carry the label **`KERNEL-VERIFIED (EXACT ARITHMETIC)`**. **`L1`** is formal, model-level evidence that *supports* code verification (a proof about an exact-arithmetic model of the code); **`L2`** differential tests against the compiled engine are the code-verification evidence proper. Terms follow **ASME VVUQ 1-2022** and **Oberkampf & Roy (2010)**, with **NASA-STD-7009B** for credibility and independence; ASME V&V 20 is cited only as the CFD and heat-transfer standard that uses this taxonomy for validation and solution accuracy. Neither rung is solution verification or validation, and never a PE seal or FEMA/USACE regulatory approval.
+FloodProofs proofs carry the label **`KERNEL-VERIFIED (EXACT ARITHMETIC)`**. **`L1`** is formal, model-level evidence that *supports* code verification (a proof about an exact-arithmetic model of the code); **`L2`** differential tests against the compiled engine are the code-verification evidence proper. Terms follow **ASME VVUQ 1-2022** and **Oberkampf & Roy (2010)**, with **NASA-STD-7009B** for credibility and independence; ASME V&V 20 is cited only as the CFD and heat-transfer standard that uses this taxonomy for validation and solution accuracy. Neither rung is solution verification or validation, and never a PE seal or FEMA/USACE regulatory approval.
 
 | Rung | Label | Meaning |
 | :--- | :--- | :--- |
@@ -68,7 +72,7 @@ FloodLean proofs carry the label **`KERNEL-VERIFIED (EXACT ARITHMETIC)`**. **`L1
 | **`L3`** | **`Trace-Replayed`** | `L2` + instrumented solver execution emitting exact rational traces replayed directly through `lean --run`. |
 | **`L4`** | **`Float-Verified`** | `L1` + machine-checked IEEE-754 floating-point rounding / interval error bounds (e.g., `Init.Data.Float.Model` or `FloatLib`). |
 
-| Aspect | Covered by `L1` Lean Proof? | How FloodLean Addresses It |
+| Aspect | Covered by `L1` Lean Proof? | How FloodProofs Addresses It |
 | :--- | :---: | :--- |
 | **IEEE-754 floating-point rounding / cancellation** | No | Verified via `L2` compiled-engine tests or `L4` float bounds. |
 | **Engine cut-off tolerances & guard clamps** (`FUDGE`, `MinRouteStep`, wet/dry thresholds) | No (outside modeled branch) | Documented explicitly in theorem caveats and tested in `L2`. |

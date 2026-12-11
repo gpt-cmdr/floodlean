@@ -1,4 +1,4 @@
-# FloodLean Registry Schema Reference (Schema 1)
+# FloodProofs Registry Schema Reference (Schema 1)
 
 Authoritative for every file under `registry/` and every `reviews/<item-id>/round-N/ledger.json`.
 Enforced by [`scripts/validate_registry.py`](../scripts/validate_registry.py); logic in

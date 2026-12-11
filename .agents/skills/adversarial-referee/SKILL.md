@@ -3,7 +3,7 @@ name: adversarial-referee
 description: Run a fresh-context, cross-family adversarial review (Builder Family A != Referee Family B) routed around the claimant, with blind failure-mode lanes R-A to R-F, R-0 statement-alone re-derivation and negation attempt, first_unjustified_step location, independent recomputation, zero-overclaim checks, BLOCKER/MAJOR/MINOR severity ledger, ACCEPT/REVISE/REJECT verdict, loop-saturation Human Handover Memo, and structured review-receipt JSON (schema 1 or 2).
 ---
 
-# Adversarial Referee — Fresh-Context Cross-Family Audit (FloodLean v2.2)
+# Adversarial Referee — Fresh-Context Cross-Family Audit (FloodProofs v2.2)
 
 Use this skill before merging any **Track 2** PR or submitting any **Track 3** manuscript. The referee acts as an uncompromising hostile reviewer whose goal is to find real mathematical, empirical, code-fidelity, or citation flaws **before** external maintainers or journal referees see them.
 
@@ -19,7 +19,7 @@ Use this skill before merging any **Track 2** PR or submitting any **Track 3** m
 
 ## 1a. Failure-Mode Lanes (Replace the Single Generic "Check This")
 
-For every **Track 2** merge and every candidate flagged *extraordinary* under the Epistemic Contract ([`AGENTS.md`](../../../AGENTS.md) §1.7), dispatch **separate** referee instances, each assigned exactly one lane and blind to the others and to the builder. Never ask a referee to "check the PR". *(Adapted from the blind, failure-mode-specific reviewers reported in Alpöge & Furman, arXiv:2608.13637, App. B.3 and B.6; the lane partition below is a FloodLean engineering adaptation.)*
+For every **Track 2** merge and every candidate flagged *extraordinary* under the Epistemic Contract ([`AGENTS.md`](../../../AGENTS.md) §1.7), dispatch **separate** referee instances, each assigned exactly one lane and blind to the others and to the builder. Never ask a referee to "check the PR". *(Adapted from the blind, failure-mode-specific reviewers reported in Alpöge & Furman, arXiv:2608.13637, App. B.3 and B.6; the lane partition below is a FloodProofs engineering adaptation.)*
 
 | Lane | Single failure mode it owns | Must produce |
 | :-- | :--- | :--- |
@@ -70,7 +70,7 @@ Classify every finding strictly:
 
 ## 3a. Loop Saturation & Outward Handover
 
-Internal review is a loop with diminishing returns; the responsible end-state is handing the result outward. *(Adapted from the "stop when the loop saturates" practice reported in Alpöge & Furman, arXiv:2608.13637, App. B.6; the thresholds below are FloodLean choices.)* Declare **`SATURATED`** when any of the following holds:
+Internal review is a loop with diminishing returns; the responsible end-state is handing the result outward. *(Adapted from the "stop when the loop saturates" practice reported in Alpöge & Furman, arXiv:2608.13637, App. B.6; the thresholds below are FloodProofs choices.)* Declare **`SATURATED`** when any of the following holds:
 
 - **Two quiet passes:** two consecutive fresh, lane-assigned review passes add **zero** new `BLOCKER`/`MAJOR` findings and do not change the claim, **and** `R-0` agrees; or
 - **Irreducible disagreement:** two lanes or reviewers disagree on a point that no further in-house computation can settle (e.g. whether a gap is "minor"); or
