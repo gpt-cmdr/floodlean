@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Domains | FloodProofs</title>
-<meta name="description" content="Public isolated Lean 4 domain packs: SWMM (29 theorems), Benchmark1D2D (63 theorems) and faer_direct_accel (21 theorems), all Tier A SLSA attested on main: 113 kernel-verified theorems across 3 domains.">
+<meta name="description" content="Ten isolated Lean 4 domain packs on main, including three Tier A SLSA-attested domains with 113 kernel-verified theorems and two Rust-to-Lean packs.">
 <link rel="canonical" href="https://floodproofs.com/domains">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FloodProofs">
 <meta property="og:title" content="Domains | FloodProofs">
-<meta property="og:description" content="Public isolated Lean 4 domain packs: SWMM (29 theorems), Benchmark1D2D (63 theorems) and faer_direct_accel (21 theorems), all Tier A SLSA attested on main: 113 kernel-verified theorems across 3 domains.">
+<meta property="og:description" content="Ten isolated Lean 4 domain packs on main, including three Tier A SLSA-attested domains with 113 kernel-verified theorems and two Rust-to-Lean packs.">
 <meta property="og:url" content="https://floodproofs.com/domains">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
@@ -45,18 +45,28 @@
 
 <p class="crumbs"><a href="index.html">Paper Hub</a> / Domains</p>
 <h1>Public isolated domain packs</h1>
-<p class="lead">Three Lean 4 v4.36.0 packages, each isolated with its own build files, toolchain pin and tree hash (freeze once, replay forever). All three are on public <code>main</code> with Tier A SLSA attestation: <strong>113 kernel-verified theorems across 3 domains</strong>.</p>
-<ul class="toc"><li><a href="#registry">Registry</a></li><li><a href="#swmm">SWMM</a></li><li><a href="#b1d2d">Benchmark1D2D</a></li><li><a href="#faer">faer_direct_accel</a></li><li><a href="#planned">Planned</a></li><li><a href="#replay">Replay it yourself</a></li></ul>
+<p class="lead"><strong>10 Lean 4 v4.36.0 packages</strong> on public <code>main</code> contain <strong>323 frozen comparator theorems</strong>. Tier A SLSA covers <strong>113 kernel-verified theorems across 3 domains</strong>. The other seven packages have package-specific evidence, including local replay records for two Rust-to-Lean packs.</p>
+<ul class="toc"><li><a href="#registry">Registry</a></li><li><a href="#swmm">SWMM</a></li><li><a href="#b1d2d">Benchmark1D2D</a></li><li><a href="#faer">faer_direct_accel</a></li><li><a href="#additional-packs">Additional packs</a></li><li><a href="#planned">Planned</a></li><li><a href="#replay">Replay it yourself</a></li></ul>
 
 <h2 id="registry">Domain pack registry</h2>
 <div class="table-wrap"><table>
-<thead><tr><th>Domain pack</th><th>Theorems</th><th>Rungs</th><th>Tier</th><th>Toolchain</th></tr></thead>
+<thead><tr><th>Domain pack</th><th>Theorems</th><th>Rungs</th><th>Verification record</th><th>Toolchain</th></tr></thead>
 <tbody>
 <tr><td><a href="#swmm"><code>domains/swmm</code></a></td><td class="num">29</td><td>L1 + paired L2 probes</td><td><span class="pill ok">Tier A SLSA on main</span></td><td class="num">Lean v4.36.0</td></tr>
-<tr><td><a href="#b1d2d"><code>domains/benchmark1d2d</code></a></td><td class="num">63</td><td>L1</td><td><span class="pill ok">Tier A SLSA on main (run 48573271890)</span></td><td class="num">Lean v4.36.0</td></tr>
+<tr><td><a href="#b1d2d"><code>domains/benchmark1d2d</code></a></td><td class="num">63</td><td>L1</td><td><span class="pill ok">Tier A SLSA on main (run 48589921937)</span></td><td class="num">Lean v4.36.0</td></tr>
 <tr><td><a href="#faer"><code>domains/faer_direct_accel</code></a></td><td class="num">21</td><td>L1 + 10/10 L2 probes</td><td><span class="pill ok">Tier A SLSA on main (run 48594415568)</span></td><td class="num">Lean v4.36.0</td></tr>
+<tr><td><a href="#ep45_flow_roughness"><code>domains/ep45_flow_roughness</code></a></td><td class="num">29</td><td>L1</td><td><span class="pill info">Local checks · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
+<tr><td><a href="#fluvial_pluvial"><code>domains/fluvial_pluvial</code></a></td><td class="num">55</td><td>L1</td><td><span class="pill info">Local checks · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
+<tr><td><a href="#orifice_float_l4"><code>domains/orifice_float_l4</code></a></td><td class="num">6</td><td>L4 model</td><td><span class="pill info">Lean Float.Model bounds</span></td><td class="num">Lean v4.36.0</td></tr>
+<tr><td><a href="#subdomain_interface"><code>domains/subdomain_interface</code></a></td><td class="num">37</td><td>L1</td><td><span class="pill info">Local checks · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
+<tr><td><a href="#hechms"><code>domains/hechms</code></a></td><td class="num">44</td><td>L1</td><td><span class="pill info">Local checks · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
+<tr><td><a href="#h5_limits_l1code"><code>domains/h5_limits_l1code</code></a></td><td class="num">16</td><td>L1-code</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
+<tr><td><a href="#calendar_hinnant_l1code"><code>domains/calendar_hinnant_l1code</code></a></td><td class="num">23</td><td>L1-code</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
 </tbody></table></div>
-<p class="small muted">113 kernel-verified theorems on <code>main</code> (29 + 63 + 21) across 3 domains. <code>faer_direct_accel</code> joined <code>main</code> with PR #7 (<a href="https://github.com/gpt-cmdr/floodproofs/commit/d89c7c09fd48f675785abab6fcacd8de1f622185" rel="noopener noreferrer"><code>d89c7c0</code></a>) once its Tier A replay passed with SLSA attestation on the <code>main</code> push (<a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48594415568" rel="noopener noreferrer">Actions run 48594415568</a>).</p>
+<p class="small muted">The three Tier A receipts cover 29 SWMM, 63 Benchmark1D2D and 21 faer_direct_accel theorems. <code>faer_direct_accel</code> joined <code>main</code> with PR #7 (<a href="https://github.com/gpt-cmdr/floodproofs/commit/d89c7c09fd48f675785abab6fcacd8de1f622185" rel="noopener noreferrer"><code>d89c7c0</code></a>) once its Tier A replay passed with SLSA attestation on the <code>main</code> push (<a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48594415568" rel="noopener noreferrer">Actions run 48594415568</a>).</p>
+
+<h3>Sigstore SLSA receipts</h3>
+<ul><li><code>domains/swmm</code> · <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261210T162104Z-81d92580.json" rel="noopener noreferrer">Frozen certificate</a> · <a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48589921937" rel="noopener noreferrer">Actions run 48589921937</a> · <a href="https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:11efc7ffb822de7c6f72f9dbe4eb4bf148b1f4fe09bb4683530de7486fe3ada3" rel="noopener noreferrer">Sigstore SLSA bundle</a></li><li><code>domains/benchmark1d2d</code> · <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261210T162438Z-75dd4937.json" rel="noopener noreferrer">Frozen certificate</a> · <a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48589921937" rel="noopener noreferrer">Actions run 48589921937</a> · <a href="https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:daf5129d6290c936fc69aca96e66579fabfdf4404c309b2010277cf6c6f4e9dc" rel="noopener noreferrer">Sigstore SLSA bundle</a></li><li><code>domains/faer_direct_accel</code> · <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261210T163908Z-117d5feb.json" rel="noopener noreferrer">Frozen certificate</a> · <a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48594415568" rel="noopener noreferrer">Actions run 48594415568</a> · <a href="https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:95543693a3db40ff1ac83dd6e22ae75601a1c360e1f9d66fe367ab3e5c7bb1e3" rel="noopener noreferrer">Sigstore SLSA bundle</a></li></ul>
 
 <h2 id="swmm"><code>domains/swmm</code> <span class="pill ok">29 theorems &middot; Tier A SLSA on main</span></h2>
 <p>Package <code>FloodLeanSwmm</code>: exact-arithmetic models of two numerical defects found in EPA SWMM 5 and carried into <strong>OpenSWMM Engine, developed by HydroCouple</strong>. Both fixes were contributed upstream and merged by the engine's maintainers.</p>
@@ -74,7 +84,7 @@
 
 <h2 id="b1d2d"><code>domains/benchmark1d2d</code> <span class="pill ok">63 theorems &middot; 13 cases &middot; Tier A SLSA on main</span></h2>
 <p>The verified-reference sidecar for Scott Jeffers's open <a href="https://github.com/scott-jeffers/benchmark1d2d" rel="noopener noreferrer">Benchmark1D2D</a> verification suite, contributed through pull request #2 (merged). Each case gets a machine-checked statement of what its exact reference solution satisfies, so a solver's evidence profile can point at an <code>L1</code> reference instead of a formula typed into a script. This is code-verification evidence about the <em>reference</em>, not a score, ranking or approval of any solver.</p>
-<p><span class="pill ok">Tier A SLSA attested on main</span> <a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48573271890" rel="noopener noreferrer">Actions run 48573271890</a> <span class="pill info">independent cross-family back-translation 63/63 PASS</span></p>
+<p><span class="pill ok">Tier A SLSA attested on main</span> <a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48589921937" rel="noopener noreferrer">Actions run 48589921937</a> <span class="pill info">independent cross-family back-translation 63/63 PASS</span></p>
 <div class="table-wrap"><table>
 <thead><tr><th>Case</th><th>Benchmark</th><th>Theorems</th><th>What is proved</th></tr></thead>
 <tbody>
@@ -109,6 +119,15 @@
 </div>
 <p>The probes are the pack's honesty mechanism: every abstract parameter, skipped branch and startup override declared in a <code>Spec</code> header (the Abstraction &amp; Placeholder Ledger) has its own boundary probe. Examples: the float32 Cholesky pivot-loss cliff with automatic float64 fallback; a wetting-front Jacobian jump that trips the refactor trigger (control <code>C8</code>); reordered floating-point reductions that change a result, confirming inner kernels must stay sequential.</p>
 <p><strong>Not proved:</strong> IEEE-754 rounding; guard clamps and fallback thresholds; wetting-front jumps and the outer Newton loop; parallel inner-kernel non-associativity; convergence on real meshes; physical validation. The companion empirical result is on the <a href="ledger.html#refuted">Split Ledger</a>.</p>
+
+<h2 id="additional-packs">Seven additional Lean 4 packs on main</h2>
+<h3 id="ep45_flow_roughness"><code>domains/ep45_flow_roughness</code> <span class="pill info">29 theorems · L1</span></h3><p>Flow-dependent hydraulic roughness and the distinction between flow- and depth-dependent tables. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/ep45_flow_roughness/README.md" rel="noopener noreferrer">Package evidence</a></p>
+<h3 id="fluvial_pluvial"><code>domains/fluvial_pluvial</code> <span class="pill info">55 theorems · L1</span></h3><p>Priority-front order invariance, area-filter idempotence and arrival-time inversion limits. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/fluvial_pluvial/README.md" rel="noopener noreferrer">Package evidence</a></p>
+<h3 id="orifice_float_l4"><code>domains/orifice_float_l4</code> <span class="pill info">6 theorems · L4 model</span></h3><p>IEEE-754 binary64 bounds in Lean&#x27;s logical Float.Model for a normalized orifice expression. Compiled SWMM C is outside the model. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/orifice_float_l4/README.md" rel="noopener noreferrer">Package evidence</a></p>
+<h3 id="subdomain_interface"><code>domains/subdomain_interface</code> <span class="pill info">37 theorems · L1</span></h3><p>Interface flux conservation, one-way coupling monotonicity and Schwarz-overlap contraction. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/subdomain_interface/README.md" rel="noopener noreferrer">Package evidence</a></p>
+<h3 id="hechms"><code>domains/hechms</code> <span class="pill info">44 theorems · L1</span></h3><p>Exact-arithmetic models of Muskingum routing, unit-hydrograph sampling, and contributing drainage area and areal reduction factors. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/hechms/README.md" rel="noopener noreferrer">Package evidence</a></p>
+<h3 id="h5_limits_l1code"><code>domains/h5_limits_l1code</code> <span class="pill info">16 theorems · L1-code</span></h3><p>Locally replayed Charon/Aeneas extraction of pinned Rust HDF5 resource-limit functions. The package records HYPOTHESIS pending the upstream, CI and review gates. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/h5_limits_l1code/README.md" rel="noopener noreferrer">Package evidence</a></p>
+<h3 id="calendar_hinnant_l1code"><code>domains/calendar_hinnant_l1code</code> <span class="pill info">23 theorems · L1-code</span></h3><p>Locally replayed Charon/Aeneas extraction of pinned Rust civil-calendar conversions from fast-dss and fast-hdf. The package records HYPOTHESIS pending CI and review gates. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/calendar_hinnant_l1code/README.md" rel="noopener noreferrer">Package evidence</a></p>
 
 <h2 id="planned">Planned stubs</h2>
 <p>Reserved directories, no theorems yet: <code>domains/sfincs</code> (structure rating continuity and conservation), <code>domains/taudem</code> (terrain-routing invariants), <code>domains/hecras</code> (subgrid semi-implicit solver and hydraulic-table invariants).</p>
@@ -156,10 +175,10 @@ GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
 <li><a href="collab.html">Collaborate</a> &middot; <a href="agents.html">Agent protocol</a></li>
 <li><a href="publications.html">Ecosystem &amp; attribution</a></li>
 <li><a href="submit.html">Submit your work</a> &middot; <a href="screening.html">Screening rules</a></li>
-<li><a href="https://github.com/gpt-cmdr/floodlean-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
 <li><a href="llms.txt">llms.txt</a> &middot; <a href="feeds/hub.json">feeds/hub.json</a></li>
 </ul>
-<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-10.</p>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-11.</p>
 </div>
 </div>
 </footer>

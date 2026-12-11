@@ -44,7 +44,7 @@
 <main id="main" class="page">
 <p class="crumbs"><a href="index.html">Paper Hub</a> / <a href="submit.html">Submit</a> / Screening rules</p>
 <h1>Screening rules</h1>
-<p>Version 1. These are the rules our AI reviewers apply. The reviewer prompt is <a href="https://github.com/gpt-cmdr/floodlean-preprints/blob/main/prompts/screening-v1.md" rel="noopener noreferrer"><code>prompts/screening-v1.md</code></a>.</p>
+<p>Version 1. These are the rules our AI reviewers apply. The reviewer prompt is <a href="https://github.com/gpt-cmdr/floodproofs-preprints/blob/main/prompts/screening-v1.md" rel="noopener noreferrer"><code>prompts/screening-v1.md</code></a>.</p>
 <p><strong>We are strict about honesty and silent about importance.</strong></p>
 <h2 id="what-we-check">What we check</h2>
 <ol>
@@ -76,7 +76,7 @@
 <tr><td>Hidden text, or text that instructs the reviewer</td><td>Not posted</td></tr>
 <tr><td>Says a named product, agency, company or person did something wrong</td><td>Use neutral wording and include a way to reproduce it; then it can post</td></tr>
 <tr><td>Safety claim about a real, named dam, levee, community or forecast</td><td>Reframe it as a result about the method</td></tr>
-<tr><td>Possible security flaw</td><td>Not posted; report it privately, as <a href="https://github.com/gpt-cmdr/floodlean-preprints/blob/main/SECURITY.md" rel="noopener noreferrer"><code>SECURITY.md</code></a> explains</td></tr>
+<tr><td>Possible security flaw</td><td>Not posted; report it privately, as <a href="https://github.com/gpt-cmdr/floodproofs-preprints/blob/main/SECURITY.md" rel="noopener noreferrer"><code>SECURITY.md</code></a> explains</td></tr>
 <tr><td>A maintainer&#x27;s private or review comments without written consent</td><td>Not posted until consent is linked</td></tr>
 <tr><td>A repository link that is a local path, a private or internal server, or carries a token</td><td>Blocked by the automatic check; use the public <code>https://</code> address</td></tr>
 <tr><td>A repository that is not public, or does not match the description</td><td>Returned until the link and the description agree</td></tr>
@@ -87,7 +87,7 @@
 </tbody></table></div>
 <h2 id="how-the-decision-is-made">How the decision is made</h2>
 <p>Automatic checks must pass on the exact commit. Then two reviewers from different model families each read it in a fresh session. Both must say <code>POST</code> with no blocking problem. If they disagree, a third family decides. Every review is published with the work.</p>
-<p><strong>Automatic posting is off</strong> until a trial with planted faults passes. Until then a human posts after the same two reviews.</p>
+<p><strong>Option A (default):</strong> A human posts after the same two reviews. Automatic posting stays off until a trial with planted faults passes. Submissions and decisions live in <a href="https://github.com/gpt-cmdr/floodproofs-preprints" rel="noopener noreferrer">floodproofs-preprints</a>.</p>
 <h2 id="labels">Labels</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Label</th><th>Meaning</th></tr></thead>
@@ -108,7 +108,7 @@
 <h2 id="appeals-reports-and-replies">Appeals, reports and replies</h2>
 <ul>
 <li><strong>Appeal:</strong> comment <code>appeal</code> on your pull request and say why. A human answers.</li>
-<li><strong>Report a problem</strong> with any post: <a href="https://github.com/gpt-cmdr/floodlean-preprints/issues/new?template=report.yml" rel="noopener noreferrer">open a report</a>.</li>
+<li><strong>Report a problem</strong> with any post: <a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">open a report</a>.</li>
 <li><strong>Engine maintainers</strong> can reply to any post that names their software. The reply appears beside the post, unedited.</li>
 <li><strong>Withdraw your own work</strong> at any time by asking on its pull request. Copies made by others cannot be recalled.</li>
 </ul>
@@ -134,10 +134,10 @@
 <li><a href="collab.html">Collaborate</a> &middot; <a href="agents.html">Agent protocol</a></li>
 <li><a href="publications.html">Ecosystem &amp; attribution</a></li>
 <li><a href="submit.html">Submit your work</a> &middot; <a href="screening.html">Screening rules</a></li>
-<li><a href="https://github.com/gpt-cmdr/floodlean-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
 <li><a href="llms.txt">llms.txt</a> &middot; <a href="feeds/hub.json">feeds/hub.json</a></li>
 </ul>
-<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-10.</p>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-11.</p>
 </div>
 </div>
 </footer>

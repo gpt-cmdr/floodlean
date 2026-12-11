@@ -79,8 +79,8 @@
 
 <section aria-label="Receipt-bound snapshot counters">
 <div class="ticker">
-<a class="stat" href="#shelf" data-filter="pack"><span class="stat-num">113</span><span class="stat-lbl">Kernel-verified theorems on main</span><span class="stat-sub">29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel</span></a>
-<a class="stat" href="#shelf" data-filter="pack"><span class="stat-num">3</span><span class="stat-lbl">Tier A SLSA domains on main</span><span class="stat-sub">swmm · benchmark1d2d · faer_direct_accel</span></a>
+<a class="stat" href="#shelf" data-filter="pack"><span class="stat-num">10</span><span class="stat-lbl">Lean 4 packages on main</span><span class="stat-sub">3 Tier A SLSA + 7 additional packages</span></a>
+<a class="stat" href="#shelf" data-filter="pack"><span class="stat-num">113</span><span class="stat-lbl">Tier A SLSA theorems on main</span><span class="stat-sub">29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel</span></a>
 <a class="stat" href="#shelf" data-filter="controls"><span class="stat-num">C1–C8</span><span class="stat-lbl">Adversarial controls</span><span class="stat-sub">sensitivity + proves-too-much</span></a>
 <a class="stat" href="#shelf" data-filter="refutation"><span class="stat-num refute">1</span><span class="stat-lbl">Published refutation</span><span class="stat-sub">Chord-Newton: see the Split Ledger</span></a>
 </div>
@@ -129,7 +129,7 @@
 <div class="pills"><span class="pill ok">DOMAIN PACK · TIER A SLSA ON MAIN</span><span class="pill ok">63 THEOREMS · L1</span></div>
 <h3 class="row-title"><a href="domains.html#b1d2d">domains/benchmark1d2d: analytic 1D/2D shallow-water reference theorems</a></h3>
 <p class="row-desc">Sixty-three frozen Lean 4 v4.36.0 theorems over 13 analytical benchmarks (Ritter, Stoker, Bélanger, MacDonald, Thacker, pipes, storage, pump), including the A1F-010 Ritter dam-break profile shown above. Code-verification evidence about the reference solutions, not a score or ranking of any solver.</p>
-<div class="row-meta"><span>Contributed by Scott Jeffers (PR #2) · Tier A SLSA attested on main · Actions run 48573271890</span><span class="links"><a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48573271890" rel="noopener noreferrer">Actions run 48573271890</a><a href="domains.html#b1d2d">Domain pack detail &rarr;</a></span></div>
+<div class="row-meta"><span>Contributed by Scott Jeffers (PR #2) · Tier A SLSA attested on main · Actions run 48589921937</span><span class="links"><a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48589921937" rel="noopener noreferrer">Actions run 48589921937</a><a href="domains.html#b1d2d">Domain pack detail &rarr;</a></span></div>
 </article>
 <article class="paper-row tone-ok" id="item-pack-swmm" data-cat="pack" data-tags="swmm openswmm hydrocouple t12 t13 side orifice crown slot variable step 29 theorems tier a slsa c1 c4 Domain Packs">
 <div class="pills"><span class="pill ok">DOMAIN PACK · TIER A SLSA ON MAIN</span><span class="pill ok">29 THEOREMS · L1 + L2</span><span class="pill hold">T13 SCOPE DISCLOSED</span></div>
@@ -213,7 +213,7 @@
 </div>
 </section>
 
-<p class="scope-note">Counts as of 2026-12-10: <strong>113 theorems across 3 domains on <code>main</code></strong> (29 SWMM + 63 Benchmark1D2D + 21 <code>faer_direct_accel</code>). Tier A means the clean-room GitHub Actions replay (<code>bubblewrap --paranoid</code>, official Lean kernel plus five external checkers) with SLSA build provenance. Benchmark1D2D is attested on <code>main</code> (Actions run <code>48573271890</code>); <code>faer_direct_accel</code> (PR #7, merged at <code>d89c7c0</code>) is attested on its post-merge <code>main</code> push (Actions run <code>48594415568</code>). Its 10 executable <code>L2</code> probes pass locally; real solver plans were not replayed. Lean results are code-verification evidence about stated models: not solution verification, physical validation, regulatory acceptance or a P.E. seal. <a href="methodology.html#not-proved">What Lean does NOT prove &rarr;</a></p>
+<p class="scope-note">Counts as of 2026-12-11: <strong>10 Lean 4 packages on <code>main</code></strong>. The three Tier A SLSA runs cover <strong>113 kernel-verified theorems</strong> (29 SWMM + 63 Benchmark1D2D + 21 <code>faer_direct_accel</code>). Tier A means the clean-room GitHub Actions replay (<code>bubblewrap --paranoid</code>, official Lean kernel plus five external checkers) with SLSA build provenance. Benchmark1D2D is attested on <code>main</code> (Actions run <code>48589921937</code>); <code>faer_direct_accel</code> (PR #7, merged at <code>d89c7c0</code>) is attested on its post-merge <code>main</code> push (Actions run <code>48594415568</code>). Its 10 executable <code>L2</code> probes pass locally; real solver plans were not replayed. Lean results are code-verification evidence about stated models: not solution verification, physical validation, regulatory acceptance or a P.E. seal. <a href="methodology.html#not-proved">What Lean does NOT prove &rarr;</a></p>
 
 </main>
 <footer class="site">
@@ -236,10 +236,10 @@
 <li><a href="collab.html">Collaborate</a> &middot; <a href="agents.html">Agent protocol</a></li>
 <li><a href="publications.html">Ecosystem &amp; attribution</a></li>
 <li><a href="submit.html">Submit your work</a> &middot; <a href="screening.html">Screening rules</a></li>
-<li><a href="https://github.com/gpt-cmdr/floodlean-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
 <li><a href="llms.txt">llms.txt</a> &middot; <a href="feeds/hub.json">feeds/hub.json</a></li>
 </ul>
-<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-10.</p>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-11.</p>
 </div>
 </div>
 </footer>

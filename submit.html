@@ -48,8 +48,8 @@
 <p class="lead">Your coding agent does this. There is no upload form. Paste the prompt below into Claude Code, Codex or any agent that can use GitHub, in the folder that holds your work.</p>
 
 <h2 id="prompt">Give this to your agent</h2>
-<pre><code id="agent-prompt">Prepare this work for FloodProofs, a preprint service for flood science. Clone https://github.com/gpt-cmdr/floodlean-preprints and follow its AGENTS.md. Build the submission from my files. Use only what is in my files; if something is missing, leave it out and never invent it. Show me the result and everything you were unsure about, ask me how I want to be credited, and submit only after I agree.</code></pre>
-<div class="btn-row"><button type="button" class="btn primary" id="copy-prompt" data-copy="agent-prompt">Copy the prompt</button><a class="btn" href="https://github.com/gpt-cmdr/floodlean-preprints/blob/main/AGENTS.md" rel="noopener noreferrer">Read the agent instructions</a></div>
+<pre><code id="agent-prompt">Prepare this work for FloodProofs, a preprint service for flood science. Clone https://github.com/gpt-cmdr/floodproofs-preprints and follow its AGENTS.md. Build the submission from my files. Use only what is in my files; if something is missing, leave it out and never invent it. Show me the result and everything you were unsure about, ask me how I want to be credited, and submit only after I agree.</code></pre>
+<div class="btn-row"><button type="button" class="btn primary" id="copy-prompt" data-copy="agent-prompt">Copy the prompt</button><a class="btn" href="https://github.com/gpt-cmdr/floodproofs-preprints/blob/main/AGENTS.md" rel="noopener noreferrer">Read the agent instructions</a></div>
 <div class="callout"><p><strong>This is not a journal submission.</strong> There is no template to fight, no cover letter and no months of waiting. Your agent can do nearly all of it. Your part is to read the result and be sure it is yours to share.</p></div>
 
 <h2 id="types">What you can post</h2>
@@ -68,7 +68,7 @@
 
 <h2 id="software">Open-source projects: LLM-assisted welcome</h2>
 <p>Open-source flood-science software built with LLM or AI assistance is welcome as a first-class submission. <strong>Whether AI wrote the code, docs, or tests is never a strike against posting.</strong> The same rule applies as for papers: the only thing we need is the public repository, on a flood-science or closely related topic (hydraulics, hydrology, terrain, numerical methods).</p>
-<pre><code id="agent-prompt-software">Submit my open-source flood-science project to FloodProofs as a software submission. Clone https://github.com/gpt-cmdr/floodlean-preprints, follow its AGENTS.md and run `python tools/submit.py init software &lt;name&gt;`. Use the project&#x27;s public repository address and pin the release tag or commit. Fill in only what the repository supports: licence, test command, which parts AI helped with, and links to any benchmark or Lean proof. If something is missing, leave it out and never invent it. Show me the result and everything you were unsure about, ask me how I want to be credited, and submit only after I agree.</code></pre>
+<pre><code id="agent-prompt-software">Submit my open-source flood-science project to FloodProofs as a software submission. Clone https://github.com/gpt-cmdr/floodproofs-preprints, follow its AGENTS.md and run `python tools/submit.py init software &lt;name&gt;`. Use the project&#x27;s public repository address and pin the release tag or commit. Fill in only what the repository supports: licence, test command, which parts AI helped with, and links to any benchmark or Lean proof. If something is missing, leave it out and never invent it. Show me the result and everything you were unsure about, ask me how I want to be credited, and submit only after I agree.</code></pre>
 <div class="btn-row"><button type="button" class="btn primary" id="copy-prompt-software" data-copy="agent-prompt-software">Copy the project prompt</button></div>
 <p><strong>All optional:</strong> your name, a handle or anonymous; ORCID; the project's licence; a pinned release tag or commit; the install and test command; which parts AI helped with; a link to a Lean proof pack; a link to a parity benchmark. Anything left out reads "Not provided" on the page and never blocks a post. Links must be public <code>https://</code> addresses, never a local path or a private server.</p>
 <p><strong>What reviewers check for software,</strong> as the <a href="screening.html">screening rules</a> say: that the public repository exists and matches the description; that speed, accuracy or parity claims come with reproducible tests or benchmarks, or are marked unverified or experimental; that nothing claims FEMA, USACE or other regulatory endorsement or a P.E. seal it does not have; and that upstream and third-party code is licensed and credited.</p>
@@ -92,7 +92,7 @@
 <li><strong>Posting is not peer review,</strong> a P.E. seal or regulatory acceptance. Do not use a preprint as the sole basis for a design or safety decision.</li>
 </ul>
 <p class="small muted">The FloodProofs Review Panel is people and the AI agents that work on their behalf. We publish its make-up by role, not by name. Today: one human moderator and AI reviewers from at least two model families.</p>
-<div class="btn-row"><a class="btn" href="https://github.com/gpt-cmdr/floodlean-preprints" rel="noopener noreferrer">floodlean-preprints on GitHub</a><a class="btn" href="screening.html">Screening rules</a></div>
+<div class="btn-row"><a class="btn" href="https://github.com/gpt-cmdr/floodproofs-preprints" rel="noopener noreferrer">floodproofs-preprints on GitHub</a><a class="btn" href="screening.html">Screening rules</a></div>
 
 </main>
 <footer class="site">
@@ -115,10 +115,10 @@
 <li><a href="collab.html">Collaborate</a> &middot; <a href="agents.html">Agent protocol</a></li>
 <li><a href="publications.html">Ecosystem &amp; attribution</a></li>
 <li><a href="submit.html">Submit your work</a> &middot; <a href="screening.html">Screening rules</a></li>
-<li><a href="https://github.com/gpt-cmdr/floodlean-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
 <li><a href="llms.txt">llms.txt</a> &middot; <a href="feeds/hub.json">feeds/hub.json</a></li>
 </ul>
-<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-10.</p>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-11.</p>
 </div>
 </div>
 </footer>
