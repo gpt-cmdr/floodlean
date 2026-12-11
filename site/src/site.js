@@ -125,10 +125,40 @@
     if (wired) { root.classList.add('can-copy'); }
   }
 
+  function initArticles() {
+    var grid = document.getElementById('art-grid');
+    if (!grid) { return; }
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.art-card'));
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.art-chip'));
+    var empty = document.getElementById('art-empty');
+    if (!chips.length) { return; }
+
+    function apply(cat) {
+      var shown = 0;
+      cards.forEach(function (card) {
+        var ok = cat === 'all' || card.getAttribute('data-cat') === cat;
+        card.hidden = !ok;
+        if (ok) { shown += 1; }
+      });
+      if (empty) { empty.hidden = shown !== 0; }
+      chips.forEach(function (chip) {
+        chip.setAttribute('aria-pressed', chip.getAttribute('data-cat') === cat ? 'true' : 'false');
+      });
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        apply(chip.getAttribute('data-cat') || 'all');
+      });
+    });
+    apply('all');
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initCopy();
     initTheme();
     initHub();
+    initArticles();
     initPrint();
   });
 }());

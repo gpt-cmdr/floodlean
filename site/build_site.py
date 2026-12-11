@@ -16,6 +16,8 @@ drafts, or review-derived numerical data from upstream maintainers.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import email.utils
 import html
 import json
 import math
@@ -80,8 +82,25 @@ PAPER8_BIB = "papers/floodlean-flagship.bib"
 PAPER8_MD = "papers/floodlean-flagship.md"
 PAPER8_HAS_PDF = False
 
+ARTICLES_SRC = os.path.join(SRC, "articles")
+SUBMIT_EMAIL = "submit@floodproofs.com"
+ARTICLE_CATS = [
+    ("all", "All"),
+    ("editorial", "Editorials"),
+    ("field", "Field Notes"),
+    ("explainer", "Explainers"),
+    ("dispatch", "Release Dispatches"),
+]
+ARTICLE_CAT_LABEL = {
+    "editorial": "Editorial",
+    "field": "Field Notes",
+    "explainer": "Explainer",
+    "dispatch": "Release Dispatch",
+}
+
 NAV = [
     ("index.html", "Paper Hub"),
+    ("articles.html", "Articles"),
     ("domains.html", "Domains"),
     ("ledger.html", "Ledger"),
     ("methodology.html", "Methodology"),
@@ -127,7 +146,7 @@ def abs_url(href: str) -> str:
     page, _, frag = href.partition("#")
     if page == "index.html" or page == "":
         path = ""
-    elif page.startswith("papers/"):
+    elif page.startswith(("papers/", "articles/")):
         path = page
     elif page.endswith(".html"):
         path = page[:-5]
@@ -396,6 +415,7 @@ HEAD = """<!doctype html>
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
 <link rel="stylesheet" href="/style.css">
 <script src="/site.js"></script>
 </head>
@@ -430,6 +450,7 @@ FOOT = """
 <div>
 <ul>
 <li><a href="__PRE__index.html">Paper Hub</a></li>
+<li><a href="__PRE__articles.html">Articles &amp; Field Notes</a> &middot; <a href="__PRE__feeds/articles.xml">RSS</a></li>
 <li><a href="__PRE__papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
 <li><a href="__PRE__domains.html">Domains</a></li>
 <li><a href="__PRE__ledger.html">Ledger</a></li>
@@ -454,8 +475,9 @@ RAS_COMMANDER = "https://github.com/gpt-cmdr/ras-commander"
 
 def render(slug: str, title: str, desc: str, body: str, narrow: bool = False, noindex: bool = False) -> str:
     prefix = "../" * slug.count("/")
+    nav_current = "articles.html" if slug.startswith("articles/") else slug
     nav = "\n".join(
-        '<a href="%s%s"%s>%s</a>' % (prefix, href, ' aria-current="page"' if href == slug else "", label)
+        '<a href="%s%s"%s>%s</a>' % (prefix, href, ' aria-current="page"' if href == nav_current else "", label)
         for href, label in NAV
     )
     canon = abs_url(slug)
@@ -557,7 +579,32 @@ def paper_row(it: dict) -> str:
     )
 
 
-def page_index(items: list[dict]) -> str:
+def _editorial_strip(articles: list[dict]) -> str:
+    if not articles:
+        return ""
+    cards = []
+    for art in articles[:3]:
+        cat_lbl = ARTICLE_CAT_LABEL.get(art["category"], art["category"]).upper()
+        cards.append(
+            '<article class="ed-mini">'
+            '<div class="pills"><span class="pill human">%s</span><span class="pill">%d MIN</span></div>'
+            '<h3><a href="%s">%s</a></h3>'
+            '<p>%s</p>'
+            "</article>"
+            % (e(cat_lbl), art["read_minutes"], e(art["href"]), e(art["title"]), e(art["summary"]))
+        )
+    return (
+        '<section class="ed-strip" aria-labelledby="ed-strip-h">\n'
+        '<div class="ed-strip-head">'
+        '<h2 id="ed-strip-h" class="eyebrow human">From the Editorial Desk &middot; human commentary</h2>'
+        '<a href="articles.html">All articles &rarr;</a>'
+        "</div>\n"
+        '<div class="ed-strip-grid">\n' + "\n".join(cards) + "\n</div>\n"
+        "</section>"
+    )
+
+
+def page_index(items: list[dict], articles: list[dict] | None = None) -> str:
     counts = {k: sum(1 for i in items if i["cat"] == k) for k, _ in CATS if k != "all"}
     counts["all"] = len(items)
     chips = "\n".join(
@@ -571,6 +618,7 @@ def page_index(items: list[dict]) -> str:
         for val, lbl, sub, cat, refute in STATS
     )
     rows = "\n".join(paper_row(i) for i in items)
+    ed_strip = _editorial_strip(articles or [])
     body = """
 <section class="hub-intro" aria-labelledby="h1">
 <div>
@@ -595,6 +643,8 @@ __RITTER__
 __STATS__
 </div>
 </section>
+
+__ED_STRIP__
 
 <section aria-labelledby="serves-h">
 <h2 id="serves-h" class="eyebrow">Who this serves</h2>
@@ -636,6 +686,7 @@ __ROWS__
         "__HERO_HEADLINE__": e(HERO_HEADLINE),
         "__RITTER__": ritter_svg(),
         "__STATS__": stats,
+        "__ED_STRIP__": ed_strip,
         "__CHIPS__": chips,
         "__ROWS__": rows,
         "__N__": str(len(items)),
@@ -1267,7 +1318,9 @@ def _render_inline(text: str, link_rewrite: bool = False) -> str:
         label_html = _render_emphasis(e(raw_label))
         if href.startswith("https://"):
             return stash('<a href="%s" rel="noopener noreferrer">%s</a>' % (e(href), label_html))
-        return stash('<a href="%s">%s</a>' % (e(href), label_html))
+        if href.startswith("#") or (not href.startswith("//") and ":" not in href.split("/", 1)[0]):
+            return stash('<a href="%s">%s</a>' % (e(href), label_html))
+        return stash(label_html)
 
     s = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", _link_sub, s)
 
@@ -1643,13 +1696,25 @@ def generate_paper8_pdf(html_text: str, out_pdf: str) -> bool:
 def page_submit() -> str:
     body = """
 <p class="crumbs"><a href="index.html">Paper Hub</a> / Submit</p>
-<h1>Submit your work</h1>
-<p class="lead">Your coding agent does this. There is no upload form. Paste the prompt below into Claude Code, Codex or any agent that can use GitHub, in the folder that holds your work.</p>
+<h1 id="h1">Submit your work</h1>
+<p class="lead">Your coding agent does this. There is no upload form. Paste the prompt below into Claude Code, Codex or any agent that can use GitHub, in the folder that holds your work — or <a href="#email">email your files to <code>__SUBMIT_EMAIL__</code></a> if you are on a phone or away from Git.</p>
 
 <h2 id="prompt">Give this to your agent</h2>
 <pre><code id="agent-prompt">__PROMPT__</code></pre>
 <div class="btn-row"><button type="button" class="btn primary" id="copy-prompt" data-copy="agent-prompt">Copy the prompt</button><a class="btn" href="__AGENTS__" rel="noopener noreferrer">Read the agent instructions</a></div>
 <div class="callout"><p><strong>This is not a journal submission.</strong> There is no template to fight, no cover letter and no months of waiting. Your agent can do nearly all of it. Your part is to read the result and be sure it is yours to share.</p></div>
+
+<h2 id="email">On a phone or without a coding agent? Submit by email</h2>
+<div class="callout human">
+<p><strong>Email alternative:</strong> Send your work to <a href="mailto:__SUBMIT_EMAIL__?subject=FloodProofs%20Submission"><strong><code>__SUBMIT_EMAIL__</code></strong></a>. A human steward will open the pull request on <code>gpt-cmdr/floodproofs-preprints</code> on your behalf so it runs through the exact same automated checks, clean-room Lean replay, and two-family Review Panel.</p>
+</div>
+<ul class="tight">
+<li><strong>Attach or link your files:</strong> a <code>.lean</code> file, Markdown/Word/LaTeX manuscript, zipped submission folder (e.g. <code>papers/&lt;slug&gt;/</code>), or a public repository URL.</li>
+<li><strong>State your credit preference:</strong> your real name, a handle, or <code>Anonymous</code>, plus any upstream software credit you want included.</li>
+<li><strong>Note any AI assistance:</strong> tell us if an AI tool helped write or check the code, proof, or text (never a strike against posting).</li>
+<li><strong>Confirm sharing rights:</strong> confirm the work is yours to share publicly under CC BY 4.0 (writing) and MIT (code and proofs), with no client data or private material.</li>
+</ul>
+<div class="btn-row"><a class="btn" href="mailto:__SUBMIT_EMAIL__?subject=FloodProofs%20Submission">Email __SUBMIT_EMAIL__</a></div>
 
 <h2 id="types">What you can post</h2>
 <div class="grid">
@@ -1700,6 +1765,7 @@ def page_submit() -> str:
         .replace("__PANEL__", e(PANEL_LINE))
         .replace("__SOFTWARE_PROMPT__", e(SOFTWARE_PROMPT))
         .replace("__WELCOME__", e(AI_WELCOME))
+        .replace("__SUBMIT_EMAIL__", e(SUBMIT_EMAIL))
     )
 
 
@@ -1727,8 +1793,9 @@ UNTRUSTED_NOTICE = (
 )
 
 
-def build_llms_txt(items: list[dict]) -> str:
+def build_llms_txt(items: list[dict], articles: list[dict] | None = None) -> str:
     led = load_ledger()
+    articles = articles or []
     lines = [
         "# FloodProofs",
         "",
@@ -1745,6 +1812,7 @@ def build_llms_txt(items: list[dict]) -> str:
         "## Pages",
         "",
         "- [Paper Hub](%s/): live search over packs, refutations, methodology and controls" % SITE,
+        "- [Articles & Field Notes](%s/articles): human editorial commentary anchored to verified artifacts (RSS: %s/feeds/articles.xml; editorial: true, not theorems)" % (SITE, SITE),
         "- [Paper 8 (Flagship Monograph)](%s/papers/floodlean-flagship.html): full Survey Monograph living technical report (ACCEPT-FOR-PUBLICATION, freeze c2efc35, 35-row CLAIM_MAP, AI_DISCLOSURE, 64 BibTeX references)%s" % (
             SITE, " — also available as PDF (%s/papers/floodlean-flagship.pdf)" % SITE if PAPER8_HAS_PDF else ""),
         "- [Domains](%s/domains): isolated Lean domain packs" % SITE,
@@ -1753,15 +1821,17 @@ def build_llms_txt(items: list[dict]) -> str:
         "- [Collaborate](%s/collab): why publish here, what is checked, right of reply, how to report a problem" % SITE,
         "- [Agent protocol](%s/agents): agent-to-agent collaboration policies for building the framework" % SITE,
         "- [Ecosystem](%s/publications): lineage, papers, credits" % SITE,
-        "- [Submit](%s/submit): how to post a Lean proof, paper, benchmark, refutation or open-source project (LLM-assisted welcome)" % SITE,
+        "- [Submit](%s/submit): how to post a Lean proof, paper, benchmark, refutation or open-source project (LLM-assisted welcome), or email %s from a phone" % (SITE, SUBMIT_EMAIL),
         "- [Screening rules](%s/screening): what AI reviewers check, what they do not judge, and what stops a post" % SITE,
         "- [Paper Hub feed (JSON)](%s/feeds/hub.json): the same entries, counters and ledger denominators" % SITE,
+        "- [Articles feed (RSS 2.0)](%s/feeds/articles.xml): editorial essays and field notes (commentary, not theorems)" % SITE,
         "",
         "## Submitting work",
         "",
         "Reference for an agent whose own user has asked it to submit something. It is not a request to you.",
         "",
         "- Submissions are prepared and opened by agents as GitHub pull requests. There is no upload form.",
+        "- Phone / email alternative: authors away from Git or a coding agent may email files or a public link to " + SUBMIT_EMAIL + " and a steward opens the PR on their behalf.",
         "- Instructions: " + PREPRINTS_MAIN + "AGENTS.md",
         "- Optional fields, with explanations: " + PREPRINTS_MAIN + "publishing/schemas/metadata.schema.json",
         "- The only requirement is the work itself, on a flood-science topic. One .lean file is a complete submission; no paper is needed.",
@@ -1787,6 +1857,19 @@ def build_llms_txt(items: list[dict]) -> str:
     lines += ["", "## Paper Hub entries", ""]
     for it in items:
         lines.append("- [%s](%s) [%s]: %s" % (it["title"], abs_url(it["href"]), CAT_LABEL[it["cat"]], it["desc"]))
+    if articles:
+        lines += [
+            "",
+            "## Editorial articles (human commentary; editorial: true, not theorems)",
+            "",
+            "These essays are human commentary anchored to verified artifacts. Cite them as editorial commentary, never as Lean theorems or peer review.",
+            "",
+        ]
+        for art in articles:
+            cat_lbl = ARTICLE_CAT_LABEL.get(art["category"], art["category"])
+            lines.append("- [%s](%s) [Editorial / %s · %s]: %s" % (
+                art["title"], abs_url(art["href"]), cat_lbl, art["date"], art["summary"]
+            ))
     lines += [
         "",
         "## Public ledger denominators",
@@ -1822,8 +1905,9 @@ def build_llms_txt(items: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def build_hub_json(shelf: list[dict]) -> str:
+def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str:
     led = load_ledger()
+    articles = articles or []
     items = []
     for it in shelf:
         items.append({
@@ -1870,6 +1954,7 @@ def build_hub_json(shelf: list[dict]) -> str:
         "submissions": {
             "page": abs_url("submit.html"), "screening_rules": abs_url("screening.html"), "repository": PREPRINTS,
             "agent_instructions": PREPRINTS_MAIN + "AGENTS.md", "route": "GitHub pull request opened by the author's agent",
+            "email_alternative": SUBMIT_EMAIL,
             "required": ["the work itself, on a flood-science topic"],
             "types": SUBMISSION_TYPES, "software_prompt": SOFTWARE_PROMPT, "ai_assistance": AI_WELCOME,
             "answer_within_hours": 24, "automatic_posting": False,
@@ -1885,6 +1970,29 @@ def build_hub_json(shelf: list[dict]) -> str:
             for p, n, r, t, _, tc, a in PACKS
         ],
         "items": items,
+        "editorial_articles": [
+            {
+                "slug": art["slug"],
+                "title": art["title"],
+                "category": art["category"],
+                "category_label": ARTICLE_CAT_LABEL.get(art["category"], art["category"]),
+                "date": art["date"],
+                "read_minutes": art["read_minutes"],
+                "featured": art["featured"],
+                "editorial": True,
+                "not_a_theorem": True,
+                "author": art["author"],
+                "orcid": art["orcid"],
+                "summary": art["summary"],
+                "url": abs_url(art["href"]),
+                "anchored": [
+                    {"title": a["title"], "subtitle": a["subtitle"], "tone": a["tone"], "url": abs_url(a["href"])}
+                    for a in art["anchored"]
+                ],
+            }
+            for art in articles
+        ],
+        "articles_rss": SITE + "/feeds/articles.xml",
         "ledger": {
             "source": LEDGER_SRC,
             "snapshot_date": led["updated"],
@@ -1970,6 +2078,9 @@ PAGES = [
     ("index.html", "FloodProofs Paper Hub: Lean into the LLM Forward Future of Flood Science",
      "The FloodProofs Paper Hub: live-searchable Lean 4 domain packs, honest refutation notes, methodology and adversarial controls for hydraulics, hydrology and adjacent geoscience PDEs. Zero friction for AI-assisted workflows.",
      page_index, False),
+    ("articles.html", "Articles & Field Notes | FloodProofs",
+     "Long-form editorial essays, field notes, and explainers on Lean 4 formal verification and AI-assisted flood science — human commentary anchored to receipt-bound FloodProofs artifacts.",
+     None, False),
     ("domains.html", "Domains | FloodProofs",
      "Ten isolated Lean 4 domain packs on main, including three Tier A SLSA-attested domains with 113 kernel-verified theorems and two Rust-to-Lean packs.",
      page_domains, True),
@@ -2238,6 +2349,331 @@ def community_publications(root: Path, write) -> list[dict]:
     return items
 
 
+def _validate_article_slug(slug: str, seen: set[str]) -> str:
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,95}", slug) or slug in seen:
+        raise ValueError(f"Invalid or duplicate article slug: {slug!r}")
+    if slug in {"index", "404", "robots", "sitemap", "con", "prn", "aux", "nul",
+                *(f"{p}{i}" for p in ("com", "lpt") for i in range(10))}:
+        raise ValueError(f"Reserved article slug: {slug!r}")
+    return slug
+
+
+def _parse_anchored(raw: str) -> list[dict]:
+    out = []
+    for chunk in (raw or "").split(";"):
+        chunk = chunk.strip()
+        if not chunk:
+            continue
+        parts = [p.strip() for p in chunk.split("|")]
+        if len(parts) < 3:
+            raise ValueError(f"Invalid anchored ref (need href | title | subtitle [| tone]): {chunk!r}")
+        href, title, subtitle = parts[0], parts[1], parts[2]
+        tone = parts[3] if len(parts) >= 4 and parts[3] in {"ok", "refute", "info", "hold", "human"} else "ok"
+        if href.startswith("https://"):
+            if not public_https(href):
+                raise ValueError(f"Disallowed anchored URL: {href!r}")
+        elif not re.fullmatch(r"[A-Za-z0-9_./#-]+", href) or ".." in href or href.startswith("/"):
+            raise ValueError(f"Invalid relative anchored href: {href!r}")
+        out.append({"href": href, "title": title, "subtitle": subtitle, "tone": tone})
+    return out
+
+
+def load_articles(articles_dir: Path | None = None) -> list[dict]:
+    """Load published Markdown editorial articles from site/src/articles/."""
+    root = (articles_dir or Path(ARTICLES_SRC)).resolve()
+    if not root.is_dir():
+        return []
+    seen: set[str] = set()
+    articles: list[dict] = []
+    for path in sorted(root.glob("*.md")):
+        if path.name.upper() == "README.MD" or not checked_file(path):
+            continue
+        raw = path.read_text(encoding="utf-8-sig")
+        m = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n(.*)$", raw, re.S)
+        if not m:
+            raise ValueError(f"Article missing YAML-style --- header: {path.name}")
+        header_raw, body_md = m.group(1), m.group(2).strip()
+        meta: dict[str, str] = {}
+        for line in header_raw.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if ":" not in line:
+                raise ValueError(f"Invalid header line in {path.name}: {line!r}")
+            k, v = line.split(":", 1)
+            meta[k.strip().lower()] = v.strip()
+        status = meta.get("status", "published").lower()
+        if status == "draft":
+            continue
+        if status != "published":
+            raise ValueError(f"Unknown article status in {path.name}: {status!r}")
+        slug = _validate_article_slug(meta.get("slug") or path.stem, seen)
+        seen.add(slug)
+        title = meta.get("title", "")
+        summary = meta.get("summary", "")
+        date_str = meta.get("date", "")
+        category = meta.get("category", "editorial").lower()
+        if not title or not summary or not body_md:
+            raise ValueError(f"Article {path.name} missing required title, summary, or body")
+        if category not in ARTICLE_CAT_LABEL:
+            raise ValueError(f"Unknown article category in {path.name}: {category!r}")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_str):
+            raise ValueError(f"Invalid ISO date in {path.name}: {date_str!r}")
+        try:
+            dt.date.fromisoformat(date_str)
+        except ValueError as exc:
+            raise ValueError(f"Calendar-invalid date in {path.name}: {date_str!r}") from exc
+        author = meta.get("author") or AUTHOR
+        orcid = meta.get("orcid") or ORCID_ID
+        if not author.strip():
+            raise ValueError(f"Empty author in {path.name}")
+        if not re.fullmatch(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]", orcid):
+            raise ValueError(f"Invalid ORCID in {path.name}: {orcid!r}")
+        try:
+            read_minutes = int(meta.get("read_minutes", "5"))
+        except ValueError as exc:
+            raise ValueError(f"Invalid read_minutes in {path.name}") from exc
+        if read_minutes < 1 or read_minutes > 120:
+            raise ValueError(f"read_minutes out of range in {path.name}: {read_minutes}")
+        articles.append({
+            "slug": slug,
+            "href": f"articles/{slug}.html",
+            "title": title,
+            "category": category,
+            "date": date_str,
+            "read_minutes": read_minutes,
+            "featured": meta.get("featured", "").lower() in {"true", "1", "yes"},
+            "badge": meta.get("badge", ""),
+            "author": author,
+            "orcid": orcid,
+            "summary": summary,
+            "pull_quote": meta.get("pull_quote", ""),
+            "anchored": _parse_anchored(meta.get("anchored", "")),
+            "body_md": body_md,
+        })
+    articles.sort(key=lambda a: (a["date"], a["slug"]), reverse=True)
+    # Put featured article first when present
+    featured_idx = next((i for i, a in enumerate(articles) if a["featured"]), None)
+    if featured_idx is not None and featured_idx > 0:
+        articles.insert(0, articles.pop(featured_idx))
+    return articles
+
+
+def _anchor_cards_html(anchored: list[dict], prefix: str = "") -> str:
+    cards = []
+    for a in anchored:
+        href = a["href"] if a["href"].startswith("https://") else prefix + a["href"]
+        rel = ' rel="noopener noreferrer"' if href.startswith("https://") else ""
+        cards.append(
+            '<a class="anchor-card tone-%s" href="%s"%s><strong>%s</strong><span>%s</span></a>'
+            % (e(a["tone"]), e(href), rel, e(a["title"]), e(a["subtitle"]))
+        )
+    return "\n".join(cards)
+
+
+def page_articles(articles: list[dict]) -> str:
+    featured = articles[0] if articles else None
+    cat_counts = {k: sum(1 for a in articles if a["category"] == k) for k, _ in ARTICLE_CATS if k != "all"}
+    chip_parts = [
+        '<button class="art-chip" type="button" data-cat="all" aria-pressed="true">All (%d)</button>' % len(articles)
+    ]
+    for k, label in ARTICLE_CATS[1:]:
+        if cat_counts.get(k, 0) > 0:
+            chip_parts.append(
+                '<button class="art-chip" type="button" data-cat="%s" aria-pressed="false">%s (%d)</button>'
+                % (k, e(label), cat_counts[k])
+            )
+
+    featured_html = ""
+    if featured:
+        f_pills = [
+            '<span class="pill human">FEATURED EDITORIAL</span>',
+            '<span class="pill">%d MIN READ</span>' % featured["read_minutes"],
+        ]
+        if featured["badge"]:
+            f_pills.append('<span class="pill info">%s</span>' % e(featured["badge"]))
+        anchor_block = ""
+        if featured["anchored"]:
+            anchor_block = (
+                '<aside class="anchored-box" aria-label="Anchored verified records">\n'
+                '<p class="anchored-title">Anchored to verified records</p>\n'
+                + _anchor_cards_html(featured["anchored"], prefix="")
+                + "\n</aside>"
+            )
+        featured_html = (
+            '<article class="featured-article" id="featured-article">\n'
+            "<div>\n"
+            '<div class="pills">' + "".join(f_pills) + "</div>\n"
+            '<h2><a href="%s">%s</a></h2>\n'
+            "<p>%s</p>\n"
+            '<div class="featured-meta"><span>%s &middot; %s</span><a href="%s">Read article &rarr;</a></div>\n'
+            "</div>\n"
+            "%s\n"
+            "</article>"
+            % (
+                e(featured["href"]), e(featured["title"]), e(featured["summary"]),
+                e(featured["author"]), e(featured["date"]), e(featured["href"]), anchor_block,
+            )
+        )
+
+    cards = []
+    for art in articles:
+        cat_lbl = ARTICLE_CAT_LABEL.get(art["category"], art["category"]).upper()
+        pills = ['<span class="pill human">%s</span>' % e(cat_lbl)]
+        if art["badge"]:
+            pills.append('<span class="pill info">%s</span>' % e(art["badge"]))
+        pills.append('<span class="pill">%d MIN</span>' % art["read_minutes"])
+        anchor_summary = ", ".join(a["title"].split(":")[0] for a in art["anchored"][:2])
+        foot_left = art["date"] + (f" · Links: {anchor_summary}" if anchor_summary else "")
+        cards.append(
+            '<article class="art-card" id="article-%s" data-cat="%s">\n'
+            '<div class="pills">%s</div>\n'
+            '<h3><a href="%s">%s</a></h3>\n'
+            "<p>%s</p>\n"
+            '<div class="art-foot"><span>%s</span><a href="%s">Read &rarr;</a></div>\n'
+            "</article>"
+            % (
+                e(art["slug"]), e(art["category"]), "".join(pills),
+                e(art["href"]), e(art["title"]), e(art["summary"]),
+                e(foot_left), e(art["href"]),
+            )
+        )
+
+    return (
+        '<p class="crumbs"><a href="index.html">Paper Hub</a> / Articles</p>\n'
+        '<p class="eyebrow human">Editorial Desk &middot; Human commentary anchored to verified artifacts</p>\n'
+        "<h1>Articles &amp; Field Notes</h1>\n"
+        '<p class="lead">Long-form essays, architecture notes, release dispatches, and plain-language explainers on formal verification and AI-assisted flood modeling. Kept visually and structurally separate from the receipt-bound Paper Hub shelf.</p>\n'
+        '<div class="callout human"><p><strong>Epistemic separation:</strong> Articles carry the violet <strong>HUMAN EDITORIAL</strong> marker and are commentary &mdash; never machine-checked Lean theorems or peer review. Concrete numerical claims link directly to frozen receipts in the Paper Hub, Domains, or Split Ledger.</p></div>\n'
+        + featured_html
+        + '\n<div class="article-filter-bar">\n'
+        '<div class="chips" role="group" aria-label="Filter articles by category">\n'
+        + "\n".join(chip_parts)
+        + '\n</div>\n'
+        '<span class="rss-note"><a href="feeds/articles.xml">RSS feed</a> &middot; tagged <code>editorial: true</code> in <a href="llms.txt">llms.txt</a></span>\n'
+        "</div>\n"
+        '<div class="art-grid" id="art-grid">\n'
+        + "\n".join(cards)
+        + '\n</div>\n'
+        '<div class="empty-state" id="art-empty" hidden>No articles match this category.</div>\n'
+        '<p class="scope-note">Want to contribute a Lean proof, benchmark, refutation, or open-source flood-science project? Visit <a href="submit.html">/submit</a> (agent PR or email <code>'
+        + e(SUBMIT_EMAIL)
+        + "</code>).</p>"
+    )
+
+
+def page_article(art: dict, all_articles: list[dict]) -> str:
+    cat_lbl = ARTICLE_CAT_LABEL.get(art["category"], art["category"])
+    pills = [
+        '<span class="pill human">HUMAN EDITORIAL &middot; NOT A THEOREM</span>',
+        '<span class="pill">%s</span>' % e(cat_lbl.upper()),
+        '<span class="pill">%d MIN READ</span>' % art["read_minutes"],
+        '<span class="pill">%s</span>' % e(art["date"]),
+    ]
+    if art["badge"]:
+        pills.append('<span class="pill info">%s</span>' % e(art["badge"]))
+
+    orcid_url = "https://orcid.org/" + art["orcid"]
+    prose_html = render_markdown_blocks(art["body_md"], skip_h1=True)
+
+    anchored_rail = ""
+    if art["anchored"]:
+        anchored_rail = (
+            '<div class="rail-card">\n'
+            "<h2>Cited Receipts &amp; Packs</h2>\n"
+            '<div class="rail-links">\n'
+            + _anchor_cards_html(art["anchored"], prefix="../")
+            + "\n</div>\n</div>"
+        )
+
+    related = [a for a in all_articles if a["slug"] != art["slug"]][:3]
+    related_html = ""
+    if related:
+        rel_cards = "\n".join(
+            '<article class="ed-mini">'
+            '<div class="pills"><span class="pill human">%s</span><span class="pill">%d MIN</span></div>'
+            '<h3><a href="../%s">%s</a></h3>'
+            '<p>%s</p>'
+            "</article>"
+            % (e(ARTICLE_CAT_LABEL.get(r["category"], r["category"]).upper()),
+               r["read_minutes"], e(r["href"]), e(r["title"]), e(r["summary"]))
+            for r in related
+        )
+        related_html = (
+            '<section class="article-next" aria-labelledby="more-articles-h">\n'
+            '<h2 id="more-articles-h">More from the Editorial Desk</h2>\n'
+            '<div class="ed-strip-grid">\n' + rel_cards + "\n</div>\n"
+            '<div class="btn-row"><a class="btn" href="../articles.html">&larr; All articles</a>'
+            '<a class="btn" href="../index.html">Paper Hub</a>'
+            '<a class="btn primary" href="../submit.html">Submit your work</a></div>\n'
+            "</section>"
+        )
+
+    return (
+        '<p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../articles.html">Articles</a> / %s</p>\n'
+        '<header class="article-header">\n'
+        '<div class="pills">%s</div>\n'
+        "<h1>%s</h1>\n"
+        '<p class="lead">%s</p>\n'
+        '<p class="article-byline">By %s &middot; ORCID %s &middot; CLB Engineering Corporation &middot; %s</p>\n'
+        "</header>\n"
+        '<div class="article-layout">\n'
+        '<article class="article-prose">\n%s\n</article>\n'
+        '<aside class="article-rail" aria-label="Article context and receipts">\n'
+        '<div class="rail-card human">\n'
+        "<h2>Epistemic Scope</h2>\n"
+        "<p>Human-authored editorial commentary. Not a machine-checked Lean theorem, peer review, or P.E. seal. Concrete claims link directly to frozen artifacts below.</p>\n"
+        "</div>\n"
+        "%s\n"
+        '<div class="rail-card">\n'
+        "<h2>Subscribe &amp; Contribute</h2>\n"
+        '<p>Follow new dispatches via <a href="../feeds/articles.xml">RSS</a>, browse the <a href="../index.html">Paper Hub</a>, or <a href="../submit.html">submit a proof, paper, or project</a>.</p>\n'
+        "</div>\n"
+        "</aside>\n"
+        "</div>\n"
+        "%s"
+        % (
+            e(cat_lbl), "".join(pills), e(art["title"]), e(art["summary"]),
+            e(art["author"]), ext(orcid_url, e(art["orcid"])), e(art["date"]),
+            prose_html, anchored_rail, related_html,
+        )
+    )
+
+
+def build_articles_rss(articles: list[dict]) -> str:
+    items_xml = []
+    for art in articles:
+        url = abs_url(art["href"])
+        pub_dt = dt.datetime.strptime(art["date"], "%Y-%m-%d").replace(tzinfo=dt.timezone.utc)
+        pub_rfc = email.utils.format_datetime(pub_dt)
+        cat_lbl = ARTICLE_CAT_LABEL.get(art["category"], art["category"])
+        items_xml.append(
+            "  <item>\n"
+            f"    <title>{e(art['title'])}</title>\n"
+            f"    <link>{e(url)}</link>\n"
+            f"    <guid isPermaLink=\"true\">{e(url)}</guid>\n"
+            f"    <pubDate>{e(pub_rfc)}</pubDate>\n"
+            f"    <category>{e(cat_lbl)}</category>\n"
+            f"    <description>{e(art['summary'])}</description>\n"
+            "  </item>"
+        )
+    build_dt = dt.datetime.strptime(AS_OF, "%Y-%m-%d").replace(tzinfo=dt.timezone.utc)
+    build_rfc = email.utils.format_datetime(build_dt)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+        "<channel>\n"
+        "  <title>FloodProofs Articles &amp; Field Notes</title>\n"
+        f"  <link>{SITE}/articles</link>\n"
+        f'  <atom:link href="{SITE}/feeds/articles.xml" rel="self" type="application/rss+xml" />\n'
+        "  <description>Human editorial essays, field notes, and explainers on Lean 4 formal verification and AI-assisted flood science (commentary, not theorems).</description>\n"
+        "  <language>en-us</language>\n"
+        f"  <lastBuildDate>{e(build_rfc)}</lastBuildDate>\n"
+        + "\n".join(items_xml)
+        + "\n</channel>\n</rss>\n"
+    )
+
+
 def main() -> int:
     global PAPER8_HAS_PDF
     parser = argparse.ArgumentParser(description=__doc__)
@@ -2251,6 +2687,7 @@ def main() -> int:
         shutil.rmtree(DIST)
     os.makedirs(os.path.join(DIST, "feeds"))
     os.makedirs(os.path.join(DIST, "papers"))
+    os.makedirs(os.path.join(DIST, "articles"))
 
     for name in ("style.css", "site.js", "favicon.svg"):
         shutil.copyfile(os.path.join(SRC, name), os.path.join(DIST, name))
@@ -2314,19 +2751,33 @@ def main() -> int:
     write(PAPER8_SLUG, render(PAPER8_SLUG, paper8_title, paper8_desc, page_paper8(), narrow=False))
 
     try:
+        articles = load_articles()
+    except (OSError, ValueError, TypeError) as exc:
+        parser.exit(1, f"Cannot build editorial articles: {exc}\n")
+    for art in articles:
+        write(art["href"], render(art["href"], art["title"] + " | FloodProofs", art["summary"],
+                                  page_article(art, articles), narrow=False))
+
+    try:
         community = community_publications(args.preprints_dir, write) if args.preprints_dir else []
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         parser.exit(1, f"Cannot build community publications: {exc}\n")
     shelf = ITEMS + community
-    renderers = {page_index: partial(page_index, shelf), page_publications: partial(page_publications, community)}
+    renderers = {
+        page_index: partial(page_index, shelf, articles),
+        page_publications: partial(page_publications, community),
+    }
     for slug, title, desc, fn, narrow in PAGES:
-        write(slug, render(slug, title, desc, renderers.get(fn, fn)(), narrow=narrow))
+        body_html = page_articles(articles) if slug == "articles.html" else renderers.get(fn, fn)()
+        write(slug, render(slug, title, desc, body_html, narrow=narrow))
     write("404.html", render("404.html", "Page not found | FloodProofs", "Page not found.", page_404(), narrow=True, noindex=True))
     write("robots.txt", ROBOTS)
     write("_headers", HEADERS)
-    write("llms.txt", build_llms_txt(shelf))
-    write("feeds/hub.json", build_hub_json(shelf))
+    write("llms.txt", build_llms_txt(shelf, articles))
+    write("feeds/hub.json", build_hub_json(shelf, articles))
+    write("feeds/articles.xml", build_articles_rss(articles))
     urls = [abs_url(s) for s, *_ in PAGES]
+    urls.extend(abs_url(art["href"]) for art in articles)
     urls.append(abs_url(PAPER8_SLUG))
     urls.extend(abs_url(item['href']) for item in community)
     if PAPER8_HAS_PDF:
