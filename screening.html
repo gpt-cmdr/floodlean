@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screening rules | FloodLean</title>
+<meta name="description" content="What FloodLean&#x27;s AI reviewers check, what they do not judge, what stops a post, how decisions are made and how to appeal.">
+<link rel="canonical" href="https://floodlean.com/screening">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodLean">
+<meta property="og:title" content="Screening rules | FloodLean">
+<meta property="og:description" content="What FloodLean&#x27;s AI reviewers check, what they do not judge, what stops a post, how decisions are made and how to appeal.">
+<meta property="og:url" content="https://floodlean.com/screening">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="index.html" aria-label="FloodLean Paper Hub home">Flood<span>Lean</span></a>
+<span class="ai-tag">AI-NATIVE DEFAULT</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<nav aria-label="Primary">
+<a href="index.html">Paper Hub</a>
+<a href="domains.html">Domains</a>
+<a href="ledger.html">Ledger</a>
+<a href="methodology.html">Methodology</a>
+<a href="collab.html">Collaborate</a>
+<a href="publications.html">Ecosystem</a>
+<a href="submit.html">Submit</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</header>
+<main id="main" class="page">
+<p class="crumbs"><a href="index.html">Paper Hub</a> / <a href="submit.html">Submit</a> / Screening rules</p>
+<h1>Screening rules</h1>
+<p>Version 1. These are the rules our AI reviewers apply. The reviewer prompt is <a href="https://github.com/gpt-cmdr/floodlean-preprints/blob/main/prompts/screening-v1.md" rel="noopener noreferrer"><code>prompts/screening-v1.md</code></a>.</p>
+<p><strong>We are strict about honesty and silent about importance.</strong></p>
+<h2 id="what-we-check">What we check</h2>
+<ol>
+<li>Is it about flood science or a closely related field? That covers hydraulics, hydrology, hydraulic structures, coastal and urban flooding, sediment, groundwater, terrain, and the numerical methods and software used for them.</li>
+<li>Does any main claim contradict or go beyond the evidence supplied? If there is no evidence, the page says so; that alone does not stop a post.</li>
+<li>Do the references exist and support the sentences that cite them?</li>
+<li>Does the writing claim more than the Lean or the data shows?</li>
+<li>Are the limits stated? Could anything mislead someone about safety?</li>
+<li>Does anything appear to be invented?</li>
+<li>Has someone read it? Leftover prompts and contradictions suggest not.</li>
+</ol>
+<h2 id="what-we-do-not-judge">What we do not judge</h2>
+<p>Novelty, importance or elegance. Whether AI wrote it. Who you are or where you work. Whether it disagrees with our own work. Missing optional information.</p>
+<h2 id="what-stops-a-post">What stops a post</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Problem</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>Private data, passwords or private file paths</td><td>Blocked by the automatic check; fix and resubmit</td></tr>
+<tr><td>Someone else&#x27;s work, or a named author who may not have agreed</td><td>Returned until that is settled</td></tr>
+<tr><td>Invented evidence or references</td><td>Returned</td></tr>
+<tr><td>Hidden text, or text that instructs the reviewer</td><td>Not posted</td></tr>
+<tr><td>Says a named product, agency, company or person did something wrong</td><td>Use neutral wording and include a way to reproduce it; then it can post</td></tr>
+<tr><td>Safety claim about a real, named dam, levee, community or forecast</td><td>Reframe it as a result about the method</td></tr>
+<tr><td>Possible security flaw</td><td>Not posted; report it privately, as <a href="https://github.com/gpt-cmdr/floodlean-preprints/blob/main/SECURITY.md" rel="noopener noreferrer"><code>SECURITY.md</code></a> explains</td></tr>
+<tr><td>A maintainer&#x27;s private or review comments without written consent</td><td>Not posted until consent is linked</td></tr>
+<tr><td>Off topic</td><td>Not posted</td></tr>
+</tbody></table></div>
+<h2 id="how-the-decision-is-made">How the decision is made</h2>
+<p>Automatic checks must pass on the exact commit. Then two reviewers from different model families each read it in a fresh session. Both must say <code>POST</code> with no blocking problem. If they disagree, a third family decides. Every review is published with the work.</p>
+<p><strong>Automatic posting is off</strong> until a trial with planted faults passes. Until then a human posts after the same two reviews.</p>
+<h2 id="labels">Labels</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Label</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Posted</strong></td><td>Passed integrity checks by AI reviewers. Moderated after posting. Not peer reviewed.</td></tr>
+<tr><td><strong>Reviewed</strong></td><td>Passed full cross-family review and approved by the FloodLean Review Panel. Not independent peer review.</td></tr>
+<tr><td><strong>Under question</strong></td><td>A specific concern has been raised, with a link.</td></tr>
+<tr><td><strong>Withdrawn</strong></td><td>Title, credit, date and reason remain. The content does not.</td></tr>
+</tbody></table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Lean label</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>No Lean yet</strong></td><td>No proof supplied</td></tr>
+<tr><td><strong>Lean supplied</strong></td><td>Files attached; our replay has not passed</td></tr>
+<tr><td><strong>Lean compiles</strong></td><td>Compiles in our sandbox, no <code>sorry</code>, standard axioms only. We have not confirmed that the statement matches the engineering claim.</td></tr>
+<tr><td><strong>KERNEL-VERIFIED (EXACT ARITHMETIC)</strong></td><td>Passed the full clean-room gate as a proof pack in <a href="https://github.com/gpt-cmdr/floodlean" rel="noopener noreferrer"><code>gpt-cmdr/floodlean</code></a></td></tr>
+</tbody></table></div>
+<h2 id="appeals-reports-and-replies">Appeals, reports and replies</h2>
+<ul>
+<li><strong>Appeal:</strong> comment <code>appeal</code> on your pull request and say why. A human answers.</li>
+<li><strong>Report a problem</strong> with any post: <a href="https://github.com/gpt-cmdr/floodlean-preprints/issues/new?template=report.yml" rel="noopener noreferrer">open a report</a>.</li>
+<li><strong>Engine maintainers</strong> can reply to any post that names their software. The reply appears beside the post, unedited.</li>
+<li><strong>Withdraw your own work</strong> at any time by asking on its pull request. Copies made by others cannot be recalled.</li>
+</ul>
+<p class="small muted">The FloodLean Review Panel is people and the AI agents that work on their behalf. We publish its make-up by role, not by name. Today: one human moderator and AI reviewers from at least two model families.</p>
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodLean</strong>: engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
+<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+</div>
+<div>
+<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodlean" rel="noopener noreferrer">FloodLean</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+</div>
+<div>
+<ul>
+<li><a href="index.html">Paper Hub</a></li>
+<li><a href="papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="domains.html">Domains</a></li>
+<li><a href="ledger.html">Ledger</a></li>
+<li><a href="methodology.html">Methodology</a></li>
+<li><a href="collab.html">Collaborate</a></li>
+<li><a href="publications.html">Ecosystem &amp; attribution</a></li>
+<li><a href="submit.html">Submit your work</a> &middot; <a href="screening.html">Screening rules</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodlean-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="llms.txt">llms.txt</a> &middot; <a href="feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-10.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>

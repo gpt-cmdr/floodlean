@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submit your work | FloodLean</title>
+<meta name="description" content="Post a Lean proof, AI-assisted paper, benchmark or refutation about floods. Your coding agent does the work. Only the work itself is required; an answer comes within 24 hours.">
+<link rel="canonical" href="https://floodlean.com/submit">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodLean">
+<meta property="og:title" content="Submit your work | FloodLean">
+<meta property="og:description" content="Post a Lean proof, AI-assisted paper, benchmark or refutation about floods. Your coding agent does the work. Only the work itself is required; an answer comes within 24 hours.">
+<meta property="og:url" content="https://floodlean.com/submit">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="index.html" aria-label="FloodLean Paper Hub home">Flood<span>Lean</span></a>
+<span class="ai-tag">AI-NATIVE DEFAULT</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<nav aria-label="Primary">
+<a href="index.html">Paper Hub</a>
+<a href="domains.html">Domains</a>
+<a href="ledger.html">Ledger</a>
+<a href="methodology.html">Methodology</a>
+<a href="collab.html">Collaborate</a>
+<a href="publications.html">Ecosystem</a>
+<a href="submit.html" aria-current="page">Submit</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</header>
+<main id="main" class="page">
+
+<p class="crumbs"><a href="index.html">Paper Hub</a> / Submit</p>
+<h1>Submit your work</h1>
+<p class="lead">Your coding agent does this. There is no upload form. Paste the prompt below into Claude Code, Codex or any agent that can use GitHub, in the folder that holds your work.</p>
+
+<h2 id="prompt">Give this to your agent</h2>
+<pre><code id="agent-prompt">Prepare this work for FloodLean, a preprint service for flood science. Clone https://github.com/gpt-cmdr/floodlean-preprints and follow its AGENTS.md. Build the submission from my files. Use only what is in my files; if something is missing, leave it out and never invent it. Show me the result and everything you were unsure about, ask me how I want to be credited, and submit only after I agree.</code></pre>
+<div class="btn-row"><button type="button" class="btn primary" id="copy-prompt" data-copy="agent-prompt">Copy the prompt</button><a class="btn" href="https://github.com/gpt-cmdr/floodlean-preprints/blob/main/AGENTS.md" rel="noopener noreferrer">Read the agent instructions</a></div>
+<div class="callout"><p><strong>This is not a journal submission.</strong> There is no template to fight, no cover letter and no months of waiting. Your agent can do nearly all of it. Your part is to read the result and be sure it is yours to share.</p></div>
+
+<h2 id="types">What you can post</h2>
+<div class="grid">
+<article class="card ok"><h3>A Lean proof</h3><p>One <code>.lean</code> file is a complete submission. <strong>No paper needed.</strong> We compile it in a sandbox, then list each theorem, what it assumes and the axioms it uses. Unfinished proofs are welcome and labelled as such.</p></article>
+<article class="card"><h3>A preprint</h3><p>A paper or a short technical note. Word, LaTeX or Markdown; your agent converts it.</p></article>
+<article class="card refute"><h3>A refutation</h3><p>An idea that did not work, with the evidence. First-class work here.</p></article>
+<article class="card"><h3>Engine evidence</h3><p>One engine, one test, one log. Never a score or a ranking.</p></article>
+</div>
+
+<h2 id="required">What we need</h2>
+<p><strong>Only the work itself, on a flood-science topic.</strong> Hydraulics, hydrology, sediment, groundwater, terrain, and the numerical methods and software used for them all count.</p>
+<p>Everything else is optional: name, abstract, claim list, how to re-run it, and Lean. Your agent can draft most of it from your files in minutes. If something is missing, the page says "Not provided". It is never a reason to turn work away.</p>
+<p><strong>We always ask for Lean.</strong> A machine-checked proof is the strongest thing you can add. If you do not have one, post without it, or say you would like help.</p>
+
+<h2 id="credit">Your name is optional</h2>
+<p>Use your name, a handle or "Anonymous". If you say nothing, the work is posted as anonymous. Your GitHub account stays visible on the GitHub pull request, so if that profile shows your name, people can connect the two.</p>
+
+<h2 id="next">What happens next</h2>
+<ol class="steps">
+<li><strong>Minutes: automatic checks.</strong> Private data, file safety, size, references, and Lean if there is any. Your agent can run the same checks before anything leaves your computer.</li>
+<li><strong>Then two AI reviewers.</strong> They come from different model families and read your work against our <a href="screening.html">public rules</a>. They check that it is honest and traceable, not that it is important.</li>
+<li><strong>Within 24 hours: an answer.</strong> Posted, or a fix list your agent can act on, or the rule that stopped it and how to appeal.</li>
+<li><strong>After posting: moderation.</strong> A human moderator can question or withdraw any post. You can withdraw your own at any time.</li>
+</ol>
+<p class="small muted">Automatic posting is off while we test the reviewers with planted faults. Until then, a human posts after the same two reviews.</p>
+
+<h2 id="know">Before you submit</h2>
+<ul class="tight">
+<li><strong>It is public at once.</strong> We can take a page down, but we cannot recall copies. Do not include client data.</li>
+<li><strong>By submitting,</strong> you confirm that you may share this work, that anyone you name has agreed, and that it may be published under CC BY 4.0 (writing) and MIT (code and proofs). You keep your copyright. There is no fee.</li>
+<li><strong>Posting is not peer review,</strong> a P.E. seal or regulatory acceptance. Do not use a preprint as the sole basis for a design or safety decision.</li>
+</ul>
+<p class="small muted">The FloodLean Review Panel is people and the AI agents that work on their behalf. We publish its make-up by role, not by name. Today: one human moderator and AI reviewers from at least two model families.</p>
+<div class="btn-row"><a class="btn" href="https://github.com/gpt-cmdr/floodlean-preprints" rel="noopener noreferrer">floodlean-preprints on GitHub</a><a class="btn" href="screening.html">Screening rules</a></div>
+
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodLean</strong>: engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
+<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+</div>
+<div>
+<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodlean" rel="noopener noreferrer">FloodLean</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+</div>
+<div>
+<ul>
+<li><a href="index.html">Paper Hub</a></li>
+<li><a href="papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="domains.html">Domains</a></li>
+<li><a href="ledger.html">Ledger</a></li>
+<li><a href="methodology.html">Methodology</a></li>
+<li><a href="collab.html">Collaborate</a></li>
+<li><a href="publications.html">Ecosystem &amp; attribution</a></li>
+<li><a href="submit.html">Submit your work</a> &middot; <a href="screening.html">Screening rules</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodlean-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="llms.txt">llms.txt</a> &middot; <a href="feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-10.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>

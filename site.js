@@ -103,7 +103,25 @@
     });
   }
 
+  function initCopy() {
+    var btn = document.getElementById('copy-prompt');
+    var source = btn && document.getElementById(btn.getAttribute('data-copy'));
+    if (!source || !navigator.clipboard) { return; }
+    var label = btn.textContent;
+    btn.addEventListener('click', function () {
+      navigator.clipboard.writeText(source.textContent).then(function () {
+        btn.textContent = 'Copied';
+      }, function () {
+        btn.textContent = 'Select the text and copy it';
+      }).then(function () {
+        window.setTimeout(function () { btn.textContent = label; }, 2500);
+      });
+    });
+    root.classList.add('can-copy');
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    initCopy();
     initTheme();
     initHub();
     initPrint();
