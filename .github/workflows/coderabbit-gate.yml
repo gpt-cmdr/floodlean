@@ -1,0 +1,47 @@
+# GitHub counts CodeRabbit's `neutral` (rate limited) and `skipped` results as passing, so requiring its own check
+# would let unreviewed PRs merge. This posts a separate `coderabbit-gate` status on the PR's head commit:
+#   - success when CodeRabbit completed a review of that commit;
+#   - success when the repository owner adds the `human-reviewed` label, for when CodeRabbit is rate limited;
+#   - failure otherwise.
+# A new push needs a new CodeRabbit review, or the label removed and added again.
+#
+# No checkout and no PR code: it reads the event and writes one commit status. Fork PRs get a read-only token,
+# so the label route cannot post for them; use a ruleset bypass instead.
+name: coderabbit-gate
+
+on:
+  check_run:
+    types: [completed]
+  pull_request:
+    types: [labeled]
+
+permissions:
+  statuses: write
+
+jobs:
+  gate:
+    if: >-
+      (github.event_name == 'check_run' && github.event.check_run.app.slug == 'coderabbitai') ||
+      (github.event_name == 'pull_request' && github.event.label.name == 'human-reviewed' &&
+       github.event.sender.login == github.repository_owner)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Post the gate status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.event.check_run.head_sha || github.event.pull_request.head.sha }}
+          CONCLUSION: ${{ github.event.check_run.conclusion }}
+          REVIEWER: ${{ github.event.sender.login }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "pull_request" ]; then
+            state=success; text="Reviewed by $REVIEWER (human-reviewed label)"
+          elif [ "$CONCLUSION" = "success" ]; then
+            state=success; text="CodeRabbit reviewed this commit"
+          else
+            state=failure; text="Not reviewed ($CONCLUSION). Comment @coderabbitai review, or the owner reviews and labels human-reviewed"
+          fi
+          gh api "repos/$REPO/statuses/$SHA" -f context=coderabbit-gate -f state="$state" -f description="${text:0:140}"
