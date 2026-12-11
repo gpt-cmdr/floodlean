@@ -10,7 +10,7 @@
 
 Start here:
 - **New researcher or agent? (3 minutes):** [`QUICKSTART_FOR_AGENTS.md`](QUICKSTART_FOR_AGENTS.md)
-- **Adopter safety checklist:** [Keep Deterministic Kernels on the Wheel (5-Step Adopter Checklist)](QUICKSTART_FOR_AGENTS.md#keep-deterministic-kernels-on-the-wheel-5-step-adopter-checklist) — for hydraulic engineers turning AI agents loose on solvers or benchmark suites
+- **Adopter safety checklist:** [Machine-Validated Mathematical Exploration (5-Step Adopter Checklist)](QUICKSTART_FOR_AGENTS.md#machine-validated-mathematical-exploration-5-step-adopter-checklist) — for hydraulic engineers turning AI agents loose on solvers or benchmark suites
 - **Canonical agent operating contract:** [`AGENTS.md`](AGENTS.md) (mirrored by [`CLAUDE.md`](CLAUDE.md) and [`GEMINI.md`](GEMINI.md))
 - **7-skill portable kit:** [`.agents/skills/`](.agents/skills/)
 - **Architecture & lessons learned:** [`METHODOLOGY.md`](METHODOLOGY.md) and [`docs/PIPELINE_DECISION_MATRIX.md`](docs/PIPELINE_DECISION_MATRIX.md)
