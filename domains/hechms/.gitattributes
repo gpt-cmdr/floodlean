@@ -1,0 +1,3 @@
+# Keep every hash-pinned file LF on all platforms so spec/SHA256SUMS.txt verifies on Windows checkouts too.
+lean-toolchain text eol=lf
+*.txt text eol=lf
