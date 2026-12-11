@@ -77,6 +77,44 @@ def probe_mk_startup():
     assert route(coefficients(k, x, dt, 10), inflow, 0)[1] == F(1, 121)
 
 
+def route_cascade(weights, inflow, initial, subreaches):
+    series = list(inflow)
+    for _ in range(subreaches):
+        series = route(weights, series, initial)
+    return series
+
+
+def probe_mk_cascade():
+    # Single-subreach vs. N-subreach cascade boundary checks (Audit 43 M2):
+    # 1. Legacy N=5 at K=2 hr, X=0.2, dt=5 min: 1-subreach O1 = -23/217,
+    #    5-subreach cascade O1 = (-23/217)^5 (still negative, distinct magnitude).
+    k, x, dt = F(2), F(1, 5), F(1, 12)
+    step_in = [0, 1, 0, 0]
+    w5 = coefficients(k, x, dt, 5)
+    assert route(w5, step_in, 0)[1] == F(-23, 217)
+    assert route_cascade(w5, step_in, 0, 5)[1] == F(-23, 217) ** 5
+
+    # 2. Infeasible N=6 (C0 = -3/37 < 0): 1st subreach goes negative at t=1,
+    #    yet 6-subreach cascade O1 = (-3/37)^6 = 729 / 2565726409 > 0.
+    w6 = coefficients(k, x, dt, 6)
+    assert w6[0] == F(-3, 37)
+    assert route_cascade(w6, step_in, 0, 6)[1] == F(729, 2565726409) > 0
+
+    # 3. Feasible N=2 at K=2, X=1/2, dt=1 with pulse [0, 10, 0, 0]:
+    #    pure-delay cascade outputs O3^(2) = 10 > max(I3, I2, O2^(2)) = 0,
+    #    showing MK.13's local one-step upper bound is strictly per-subreach
+    #    while global non-negativity is preserved across every feasible cascade.
+    w2 = coefficients(F(2), F(1, 2), F(1), 2)
+    assert w2 == (0, 1, 0)
+    pulse = [0, 10, 0, 0]
+    casc2 = route_cascade(w2, pulse, 0, 2)
+    assert casc2 == [0, 0, 0, 10]
+    assert casc2[3] > max(pulse[3], pulse[2], casc2[2])
+    for n in range(10, 39):
+        out_n = route_cascade(coefficients(k, x, dt, n), [0, 1, 0, 10, 0], 0, n)
+        assert all(q >= 0 for q in out_n)
+
+
 def convolution(rain, uh):
     if not rain or not uh:
         return []
@@ -198,18 +236,57 @@ def probe_wa_arf_segments():
         assert all(ramp_arf(knots, x) == y for x, y in knots)
 
 
+def dar_lookup_with_guards(knots, area):
+    """Exact-Fraction reference for HmsArf.lookup_arf_from_dar skipped branches."""
+    if not knots:
+        return F(1)
+    ordered = sorted(knots, key=lambda pair: pair[0])
+    # Deduplicate equal areas by keeping the last entry after sorting (guarding 0-width spans)
+    dedup = {}
+    for a, f in ordered:
+        dedup[a] = f
+    clean = sorted(dedup.items(), key=lambda pair: pair[0])
+    if clean[0][0] > 0:
+        clean = [(F(0), F(1)), *clean]
+    if area <= clean[0][0]:
+        val = clean[0][1]
+    elif area >= clean[-1][0]:
+        val = clean[-1][1]
+    else:
+        val = clean[-1][1]
+        for (a, fa), (b, fb) in zip(clean, clean[1:]):
+            if area <= b:
+                val = ((b - area) * fa + (area - a) * fb) / (b - a)
+                break
+    return min(F(1), max(F(0), val))
+
+
 def probe_wa_arf_domain():
+    # Exercises actual skipped-branch behavior rather than only checking admitted_dar:
     assert admitted_dar([(F(1), F(1)), (F(2), F(1))])
-    for unsupported in (
-        [],
-        [(F(0), F(1))],
-        [(F(1), F(1)), (F(1), F(1, 2))],
-        [(F(2), F(1)), (F(1), F(1, 2))],
-        [(F(1), F(0))],
-        [(F(1), F(3, 2))],
-        [(F(1), F(1, 2)), (F(2), F(3, 4))],
-    ):
-        assert not admitted_dar(unsupported)
+    # 1. Empty table -> identity fallback 1.0
+    assert not admitted_dar([])
+    assert dar_lookup_with_guards([], F(5)) == F(1)
+    # 2. Existing zero knot -> avoids duplicate (0, 1) zero-width segment (where Lean uses x/0 = 0)
+    zero_knot = [(F(0), F(1)), (F(10), F(9, 10))]
+    assert not admitted_dar(zero_knot)
+    assert dar_lookup_with_guards(zero_knot, F(5)) == F(19, 20)
+    assert dar_lookup_with_guards(zero_knot, F(5)) == ramp_arf([(F(10), F(9, 10))], F(5))
+    # 3. Duplicate knots -> zero-width span avoided via deduplication
+    dup_knots = [(F(1), F(1)), (F(1), F(1, 2))]
+    assert not admitted_dar(dup_knots)
+    assert dar_lookup_with_guards(dup_knots, F(1)) == F(1, 2)
+    # 4. Unsorted knots -> sorting recovers exact admitted ramp_arf values
+    unsorted = [(F(2), F(1, 2)), (F(1), F(3, 4))]
+    assert not admitted_dar(unsorted)
+    assert dar_lookup_with_guards(unsorted, F(3, 2)) == ramp_arf(sorted(unsorted), F(3, 2)) == F(5, 8)
+    # 5. Out-of-range factors -> clipped to [0, 1]
+    assert not admitted_dar([(F(1), F(0))]) and dar_lookup_with_guards([(F(1), F(0))], F(1)) == F(0)
+    assert not admitted_dar([(F(1), F(3, 2))]) and dar_lookup_with_guards([(F(1), F(3, 2))], F(1)) == F(1)
+    # 6. Non-antitone curve -> violates monotonicity outside AdmittedDar
+    non_antitone = [(F(1), F(1, 2)), (F(2), F(3, 4))]
+    assert not admitted_dar(non_antitone)
+    assert dar_lookup_with_guards(non_antitone, F(2)) > dar_lookup_with_guards(non_antitone, F(1))
 
 
 def probe_wa_arf_transition():
@@ -229,7 +306,7 @@ def probe_wa_arf_transition():
 
 def main():
     probes = (
-        probe_mk_coefficients, probe_mk_feasibility, probe_mk_startup,
+        probe_mk_coefficients, probe_mk_feasibility, probe_mk_startup, probe_mk_cascade,
         probe_uh_convolution, probe_uh_tail, probe_uh_sampling,
         probe_wa_tree, probe_wa_diamond, probe_wa_arf_segments, probe_wa_arf_domain, probe_wa_arf_transition,
     )

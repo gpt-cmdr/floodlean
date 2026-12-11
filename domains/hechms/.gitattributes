@@ -1,3 +1,4 @@
-# Keep every hash-pinned file LF on all platforms so spec/SHA256SUMS.txt verifies on Windows checkouts too.
+# Keep every hash-pinned file and .gitattributes LF on all platforms so spec/SHA256SUMS.txt verifies on Windows checkouts too.
+.gitattributes text eol=lf
 lean-toolchain text eol=lf
 *.txt text eol=lf

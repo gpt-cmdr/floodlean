@@ -16,6 +16,7 @@ The coefficient on the new inflow is named `c0` here and C1 in HMS Commander.
 | Fixed positive travel time and timestep, bounded weighting factor, exact arithmetic | abstract-input | `HmsBasinBuilder.compute_safe_muskingum_steps` | `probe_mk_coefficients` |
 | Finite subreach interval, empty-cone warning, and capped fallback | skipped-branch | `HmsBasinBuilder.compute_safe_muskingum_steps` | `probe_mk_feasibility` |
 | Prescribed inflows and initial outflow, without engine startup or clipping overrides | startup-override | `HmsBasinBuilder.write_basin_scaffold`, F-05 | `probe_mk_startup` |
+| Single-subreach recurrence (`K_s = K / N`) rather than HEC-HMS's `N`-subreach cascade | skipped-branch | HEC-HMS TRM Muskingum cascade, `MK.13`–`MK.17` | `probe_mk_cascade` |
 -/
 
 @[expose] public section
@@ -51,6 +52,8 @@ def upperStep (K X dt : ℝ) : ℤ := min 100 ⌊coneUpper K X dt⌋
 def routeStep (K X dt : ℝ) (N : ℕ) (newIn oldIn oldOut : ℝ) : ℝ :=
   c0 K X dt N * newIn + c1 K X dt N * oldIn + c2 K X dt N * oldOut
 
+/-- Single-subreach Muskingum recurrence with subreach travel time `K / N`.
+This models one subreach, not HEC-HMS's `N`-subreach cascade. -/
 def routed (K X dt : ℝ) (N : ℕ) (inflow : ℕ → ℝ) (initial : ℝ) : ℕ → ℝ
   | 0 => initial
   | t + 1 => routeStep K X dt N (inflow (t + 1)) (inflow t) (routed K X dt N inflow initial t)

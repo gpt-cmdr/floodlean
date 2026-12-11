@@ -8,8 +8,8 @@ Proof plan — L1 MK.1–MK.17
 Strategy: clear the positive denominators, cast the interval endpoints through ceiling and floor,
 and apply the normalized non-negative coefficients at each step of the recurrence.
 Lemmas: MK.1–MK.17 (proved); supporting positive-count and numerator bounds (proved).
-first_unjustified_step: parity with compiled routing startup, warnings, and clipping is pending.
-Paired magnitude probes: `probe_mk_coefficients`, `probe_mk_feasibility`, `probe_mk_startup`.
+first_unjustified_step: `routed` models a single subreach (`K_s = K/N`) rather than HEC-HMS's `N`-subreach cascade, and parity with compiled routing startup, warnings, and clipping is pending.
+Paired magnitude probes: `probe_mk_coefficients`, `probe_mk_feasibility`, `probe_mk_startup`, `probe_mk_cascade`.
 -/
 
 @[expose] public section
