@@ -1,0 +1,17 @@
+# Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/ep45_flow_roughness.
+# Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
+# Hypothesis-free theorems (including the Episode 45 C4 counterexample) are frozen in ../comparator.json.
+
+# Module 1: Flow-roughness elasticity criterion & Episode 45 C4 counterexample
+FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_hasDerivAt                  FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ElasticityPointValid     FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.elasticityPointValid_witness
+FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_deriv_pos_iff_elasticity    FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ElasticityPointValid     FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.elasticityPointValid_witness
+FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_strictMonoOn_of_elasticity  FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ElasticityIntervalValid  FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.elasticityIntervalValid_witness
+FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_strictMonoOn_iff             FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.AffineSegmentValid       FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSegmentValid_witness
+FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_criterion_iff_elasticity     FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.AffineSegmentValid       FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSegmentValid_witness
+FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.laggedFlowMap_hasDerivAt               FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.LaggedFlowValid          FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.laggedFlowValid_witness
+
+# Module 2: Depth-roughness Goodell-vs-Cary dichotomy (implicit table vs lagged update)
+FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.implicit_conveyance_strictMonoOn       FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.ImplicitConveyanceValid  FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.implicitConveyanceValid_witness
+FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepth_multiplier_at_fixedPoint   FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.LaggedDepthValid         FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepthValid_witness
+FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.goodell_cary_dichotomy                 FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.LaggedDepthValid         FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepthValid_witness
+FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.linearized_flip_divergence             FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.FlipValid                FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.flipValid_witness
