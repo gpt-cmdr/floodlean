@@ -39,6 +39,9 @@ EXPECTED_SKILLS = (
     "adversarial-referee",
     "paper-claim-map-and-pdf",
     "upstream-pr-etiquette",
+    "idea-intake",
+    "funnel-harvester",
+    "wave-director",
 )
 
 

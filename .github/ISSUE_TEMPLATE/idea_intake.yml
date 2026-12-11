@@ -1,0 +1,110 @@
+name: "Propose a Research / Verification Idea"
+description: "Drop a 30-second wide-funnel observation, solver bug hunch, benchmark anomaly, or verification idea into the FloodProofs intake queue."
+title: "[idea-intake] "
+labels: ["idea-intake"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### 30-Second Wide-Funnel Idea Intake
+        One crisp observation or falsifiable hunch is enough! Practical engineering fixes (`track1_fix`), benchmark harnesses (`track2_benchmark`), and formalization candidates (`track3_lean_paper`) are all first-class entries. Every triaged idea — shipped or dropped — is logged with honest funnel denominators.
+        > **Public Hygiene:** Do **not** include credentials, internal hostnames, private repository URLs, local filesystem paths, or unconsented maintainer review diagnostics (`MAINTAINER-ATTRIBUTION-HOLD`).
+
+  - type: input
+    id: target_repo
+    attributes:
+      label: "Target Solver or Repository"
+      description: "Upstream or FloodProofs repository where this idea applies."
+      placeholder: "e.g., HydroCouple/openswmm.engine, Deltares/SFINCS, gpt-cmdr/floodproofs"
+    validations:
+      required: true
+
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: "Observation or Testable Hypothesis (1 Sentence Is Fine)"
+      description: "State the concrete bug hunch, branch-boundary suspicion, benchmark anomaly, screenshot observation, or literature link."
+      placeholder: "Conjecture: submerged compound-weir discharge jumps non-monotonically across the crown threshold under reversing tailwater."
+    validations:
+      required: true
+
+  - type: textarea
+    id: rough_falsifier
+    attributes:
+      label: "Rough Falsifier & Candidate Adversarial Controls (C1-C8)"
+      description: "What minutes-scale exact-rational check, unmodified compiled-binary test, or C1-C8 control object could refute this hunch?"
+      placeholder: "Sweep head pairs across [D-1e-6, D+1e-6] in exact rationals + unmodified upstream binary against controls C4 (non-monotone rating), C5 (reversing flow), and C8 (t=0 startup)."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: estimated_track
+    attributes:
+      label: "Estimated Track"
+      description: "Initial routing estimate (Filter 1 / Filter 2 triage may adjust)."
+      options:
+        - "track1_fix — Fast practical solver/tooling fix + L2 failing-first test"
+        - "track2_benchmark — L2 benchmark harness or isolated domains/<name>/ Lean L1+L2 pack"
+        - "track3_lean_paper — Lean pack + human-gated technical note / preprint"
+      default: 0
+    validations:
+      required: false
+
+  - type: dropdown
+    id: roi_score
+    attributes:
+      label: "Estimated Practical ROI Score (1-5, higher = greater impact)"
+      options:
+        - "5 — High correctness, conservation, stability, or >=20% end-to-end workload win"
+        - "4 — Strong practical defect fix or workflow speedup"
+        - "3 — Moderate targeted engineering or verification improvement"
+        - "2 — Narrow edge-case cleanup"
+        - "1 — Exploratory / low immediate payoff"
+      default: 2
+    validations:
+      required: false
+
+  - type: dropdown
+    id: falsifiability_score
+    attributes:
+      label: "Estimated Falsifiability Score (1-5, higher = faster to falsify)"
+      options:
+        - "5 — Decisive exact-rational or binary probe in minutes"
+        - "4 — Same-day standalone reproducer deck"
+        - "3 — Requires multi-deck benchmark comparison"
+        - "2 — Requires multi-day harness setup"
+        - "1 — Hard to isolate cleanly"
+      default: 2
+    validations:
+      required: false
+
+  - type: dropdown
+    id: effort_score
+    attributes:
+      label: "Estimated Effort Score (1-5, lower = easier)"
+      options:
+        - "1 — Quick check / fix (< 0.5 day)"
+        - "2 — Quick win (< 1 day)"
+        - "3 — Focused sprint (1-5 days)"
+        - "4 — Multi-week pack (1-2 weeks)"
+        - "5 — Deep investment (2-4+ weeks)"
+      default: 2
+    validations:
+      required: false
+
+  - type: input
+    id: first_unjustified_step
+    attributes:
+      label: "First Unjustified Step (Optional)"
+      description: "Name the earliest unread code branch or unchecked assumption in your reasoning chain."
+      placeholder: "e.g., Unread tailwater submergence guard in src/link.c; phenomenon may already be clamped."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: hygiene_check
+    attributes:
+      label: "Public Intake Hygiene"
+      options:
+        - label: "I confirm this issue contains zero secrets, internal hostnames, local machine paths, or unconsented maintainer review data."
+          required: true
