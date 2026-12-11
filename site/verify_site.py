@@ -1,0 +1,508 @@
+#!/usr/bin/env python3
+"""Offline verification of ./dist for floodlean.com. Standard library only.
+
+Run:  PYTHONDONTWRITEBYTECODE=1 python -I -B verify_site.py
+Checks: internal links and #anchors, required files, strict-CSP compatibility (no inline script/style,
+no event handlers, no style attributes, no third-party origins for assets), forbidden private/held
+strings across every file, bytecode artifacts, tag balance, duplicate ids, the locked masthead/nav/tagline,
+the Paper Hub (counters, chips, entries vs feed), the ledger and T13 disclosures, llms.txt and
+feeds/hub.json. Exit code 0 iff everything passes.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from html.parser import HTMLParser
+from urllib.parse import unquote, urlparse
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+DIST = os.path.join(ROOT, "dist")
+
+REQUIRED = ["index.html", "domains.html", "ledger.html", "methodology.html", "collab.html", "publications.html",
+            "submit.html", "screening.html",
+            "papers/floodlean-flagship.html", "papers/floodlean-flagship.bib", "papers/floodlean-flagship.md",
+            "404.html", "style.css", "site.js", "favicon.svg", "robots.txt", "_headers", "sitemap.xml",
+            "llms.txt", "feeds/hub.json"]
+
+TAGLINE = "Lean into the LLM Forward Future of Flood Science with Formal Verifications"
+HERO_HEADLINE = "Machine-validated mathematical exploration in pursuit of better flood science."
+THESIS_HEADING = "Core thesis: machine-validated mathematical exploration in pursuit of better flood science"
+NAV_EXPECTED = [("index.html", "Paper Hub"), ("domains.html", "Domains"), ("ledger.html", "Ledger"),
+                ("methodology.html", "Methodology"), ("collab.html", "Collaborate"), ("publications.html", "Ecosystem"),
+                ("submit.html", "Submit")]
+CHIPS_EXPECTED = ["all", "pack", "refutation", "method", "controls"]
+UPSTREAM = "OpenSWMM Engine, developed by HydroCouple"
+
+# Post-merge main facts (gpt-cmdr/floodlean PR #7 merged at d89c7c0) and the Chord-Newton ground truth
+# (faer Sprint 1 benchmark report, section 4): 0.73-1.07x over every measured configuration, 0.74-0.97x at rho_max 0.35.
+B1D2D_RUN_ID = "48573271890"
+FAER_RUN_ID = "48594415568"
+FAER_MERGE_SHA = "d89c7c09fd48f675785abab6fcacd8de1f622185"
+FAER_MERGE = FAER_MERGE_SHA[:7]
+MAIN_THEOREMS, MAIN_DOMAINS = 113, 3
+CHORD_ALL_U, CHORD_DEF_U = "0.73–1.07×", "0.74–0.97×"
+CHORD_ALL_H, CHORD_DEF_H = "0.73&ndash;1.07&times;", "0.74&ndash;0.97&times;"
+
+# Fragments are joined so this file never embeds a forbidden token verbatim in one piece.
+FORBIDDEN = {
+    "retired ORCID": "0009-0003-" + "2907-1906",
+    "drive G": "G:" + "\\",
+    "drive H": "H:" + "\\",
+    "drive C": "C:" + "\\",
+    "drive G fwd": "G:" + "/",
+    "drive H fwd": "H:" + "/",
+    "drive C fwd": "C:" + "/",
+    "retired term hyphen": "cert-" + "ified",
+    "retired term regulatory": "regulatory " + "solvers",
+    "retired slogan": "on the " + "wheel",
+    "stale PR branch": "docs/floodlean-v22-" + "frontier-methodology",
+    "stale awaiting-merge": "awaiting human maintainer " + "merge",
+}
+
+# Names that must not appear on the site but should not be listed in a public repository either. Kept outside it:
+#   FLOODLEAN_PRIVATE_DENYLIST=<path to a JSON object {label: text}>. Deployment requires it (--require-private).
+PRIVATE_DENYLIST = os.environ.get("FLOODLEAN_PRIVATE_DENYLIST", "")
+
+RETIRED_CERT_RE = re.compile(r"\b" + "certi" + "fied\b", re.I)
+RETIRED_CERT_ALLOW = re.compile(r"\b" + "Certi" + r"fied\s+Programs\s+and\s+Proofs\b", re.I)
+OVERFLOW_CHECKS_U = "0.91–1.26×"
+
+
+class Scan(HTMLParser):
+    VOID = {"meta", "link", "br", "hr", "img", "input", "source", "wbr", "col", "area", "base"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.ids, self.hrefs, self.srcs, self.ext_assets = [], [], [], []
+        self.problems, self.stack = [], []
+        self.inline_script = self.inline_style = False
+        self.nav_links = []
+        self.in_nav = False
+        self.articles = []          # (id, data-cat)
+        self.chip_btns = []         # data-cat values
+        self.stats = []
+        self.classes = set()
+        self.svg_titles = 0
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag not in self.VOID:
+            self.stack.append(tag)
+        if "id" in a:
+            self.ids.append(a["id"])
+        if "class" in a:
+            self.classes.update((a["class"] or "").split())
+        if tag == "a" and "href" in a:
+            self.hrefs.append(a["href"])
+        if tag == "link" and "href" in a:
+            self.hrefs.append(a["href"])
+            if (a.get("rel") or "") in ("stylesheet", "icon", "preload", "prefetch", "modulepreload", "manifest") \
+                    and (a["href"] or "").startswith(("http://", "https://", "//")):
+                self.ext_assets.append(a["href"])
+        if tag in ("script", "img") and a.get("src"):
+            self.srcs.append(a["src"])
+            if a["src"].startswith(("http://", "https://", "//")):
+                self.ext_assets.append(a["src"])
+        if tag == "script" and not a.get("src"):
+            self.inline_script = True
+        if tag == "style":
+            self.inline_style = True
+        for k in a:
+            if k.startswith("on"):
+                self.problems.append("inline event handler %s on <%s>" % (k, tag))
+        if "style" in a:
+            self.problems.append("inline style attribute on <%s>" % tag)
+        if tag == "a" and (a.get("href") or "").lower().startswith("javascript:"):
+            self.problems.append("javascript: URL")
+        if tag == "nav" and a.get("aria-label") == "Primary":
+            self.in_nav = True
+        if tag == "a" and self.in_nav:
+            self.nav_links.append((a.get("href"), a.get("aria-current")))
+            self._cur = len(self.nav_links) - 1
+        if tag == "article" and "paper-row" in (a.get("class") or "").split():
+            self.articles.append((a.get("id"), a.get("data-cat")))
+        if tag == "button" and "chip-btn" in (a.get("class") or "").split():
+            self.chip_btns.append(a.get("data-cat"))
+        if tag == "a" and "stat" in (a.get("class") or "").split():
+            self.stats.append(a.get("data-filter"))
+
+    def handle_endtag(self, tag):
+        if tag in self.VOID:
+            return
+        if tag == "nav":
+            self.in_nav = False
+        if not self.stack or self.stack[-1] != tag:
+            self.problems.append("unbalanced </%s> (open: %s)" % (tag, self.stack[-3:]))
+            if tag in self.stack:
+                while self.stack and self.stack.pop() != tag:
+                    pass
+        else:
+            self.stack.pop()
+
+
+def read(rel: str) -> str:
+    with open(os.path.join(DIST, rel), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def main() -> int:
+    fails = []
+    checks = 0
+    if PRIVATE_DENYLIST and os.path.isfile(PRIVATE_DENYLIST):
+        with open(PRIVATE_DENYLIST, encoding="utf-8") as fh:
+            private = json.load(fh)
+        FORBIDDEN.update(private)
+        print("private deny-list: %d entries" % len(private))
+    elif "--require-private" in sys.argv[1:]:
+        print("FAIL private deny-list not found; do not deploy. Set FLOODLEAN_PRIVATE_DENYLIST.", file=sys.stderr)
+        return 1
+    else:
+        print("private deny-list: NOT LOADED (fine for a local check, not for deployment)")
+
+    def check(cond: bool, msg: str) -> None:
+        nonlocal checks
+        checks += 1
+        if not cond:
+            fails.append(msg)
+
+    for name in REQUIRED:
+        check(os.path.isfile(os.path.join(DIST, name)), "missing required file: " + name)
+    if fails:
+        for f in fails:
+            print("FAIL", f, file=sys.stderr)
+        return 1
+
+    pages = []
+    for folder, _, files in os.walk(DIST):
+        for fn in files:
+            if fn.endswith(".html"):
+                pages.append(os.path.relpath(os.path.join(folder, fn), DIST).replace(os.sep, "/"))
+    pages.sort()
+    scans, texts = {}, {}
+    for page in pages:
+        text = read(page)
+        texts[page] = text
+        sc = Scan()
+        sc.feed(text)
+        sc.close()
+        scans[page] = sc
+        fails.extend("%s: %s" % (page, p) for p in sc.problems)
+        check(not sc.stack, "%s: unclosed tags %s" % (page, sc.stack))
+        check(not sc.inline_script, page + ": inline <script> violates CSP")
+        check(not sc.inline_style, page + ": inline <style> violates CSP")
+        check(not sc.ext_assets, "%s: third-party asset origin %s" % (page, sc.ext_assets))
+        dup = {i for i in sc.ids if sc.ids.count(i) > 1}
+        check(not dup, "%s: duplicate ids %s" % (page, sorted(dup)))
+        check('<h1' in text and 'lang="en"' in text and 'name="viewport"' in text, page + ": missing h1 / lang / viewport")
+        check(text.count("<h1") == 1, page + ": must have exactly one h1")
+        # locked masthead
+        check("Flood<span>Lean</span>" in text, page + ": wordmark missing")
+        check("AI-NATIVE DEFAULT" in text, page + ": AI-NATIVE DEFAULT pill missing")
+        check(('<p class="tagline">' + TAGLINE + "</p>") in text, page + ": exact tagline missing under wordmark")
+        check(text.index("Flood<span>Lean</span>") < text.index(TAGLINE) if TAGLINE in text else False,
+              page + ": tagline must follow wordmark")
+        prefix = "../" * page.count("/")
+        nav_hrefs = [h for h, _ in scans[page].nav_links]
+        check(nav_hrefs == [prefix + h for h, _ in NAV_EXPECTED], "%s: primary nav mismatch %s" % (page, nav_hrefs))
+        check('id="theme"' in text, page + ": theme toggle missing")
+        # upstream credit: every prose mention carries the exact credit (BibTeX literal title {{OpenSWMM Engine}} excluded)
+        bare = len(re.findall(r"OpenSWMM Engine(?!, developed by HydroCouple|\}\})", text))
+        check(bare == 0, page + ": 'OpenSWMM Engine' without exact upstream credit x%d" % bare)
+
+    # nav labels (checked on the index markup)
+    for href, label in NAV_EXPECTED:
+        check(('href="%s"' % href) in texts["index.html"] and (">%s</a>" % label) in texts["index.html"],
+              "index.html: nav entry %s (%s) missing" % (label, href))
+    for page, sc in scans.items():
+        if page in dict(NAV_EXPECTED):
+            cur = [h for h, c in sc.nav_links if c == "page"]
+            check(cur == [page], "%s: aria-current mismatch %s" % (page, cur))
+
+    # internal link check
+    linkcount = 0
+    for page, sc in scans.items():
+        for ref in sc.hrefs + sc.srcs:
+            u = urlparse(ref)
+            if u.scheme in ("http", "https"):
+                if u.scheme != "https":
+                    fails.append("%s: non-https link %s" % (page, ref))
+                if u.netloc == "floodlean.com":  # canonical self-links resolve to local files
+                    path = u.path.strip("/") or "index"
+                else:
+                    continue
+            elif u.scheme:
+                fails.append("%s: unexpected scheme %s" % (page, ref))
+                continue
+            else:
+                path = u.path
+            linkcount += 1
+            if path == "":
+                target = page
+            else:
+                p = unquote(path)
+                if p.startswith("/"):
+                    p = p.lstrip("/")
+                elif "/" in page and not (u.scheme in ("http", "https")):
+                    p = os.path.normpath(os.path.join(os.path.dirname(page), p)).replace(os.sep, "/")
+                if p == "":
+                    p = "index.html"
+                if not os.path.splitext(p)[1]:
+                    p += ".html"  # clean URLs (the web server tries {path}.html)
+                target = p
+            if not os.path.isfile(os.path.join(DIST, target)):
+                fails.append("%s: broken link %s -> %s" % (page, ref, target))
+                continue
+            if u.fragment and target.endswith(".html") and u.fragment not in scans[target].ids:
+                fails.append("%s: broken anchor %s in %s" % (page, ref, target))
+    checks += linkcount
+    print("internal links/assets checked: %d" % linkcount)
+
+    # forbidden strings across ALL files, and bytecode
+    pyc = []
+    scanned = 0
+    for folder, dirs, files in os.walk(DIST):
+        for name in files:
+            full = os.path.join(folder, name)
+            rel = os.path.relpath(full, DIST).replace(os.sep, "/")
+            if name.endswith((".pyc", ".pyo")) or "__pycache__" in folder:
+                pyc.append(rel)
+            with open(full, "rb") as fh:
+                raw_bytes = fh.read()
+            if name.endswith(".pdf"):
+                check(raw_bytes.startswith(b"%PDF-") and len(raw_bytes) > 20_000, "%s: invalid PDF artifact" % rel)
+                scanned += 1
+                continue
+            data = raw_bytes.decode("utf-8", "replace")
+            data_lower = data.lower()
+            scanned += 1
+            for label, token in FORBIDDEN.items():
+                checks += 1
+                if label == "retired slogan":
+                    hit = token.lower() in data_lower
+                else:
+                    hit = token in data
+                if hit:
+                    fails.append("%s: forbidden token [%s]" % (rel, label))
+            checks += 1
+            scrubbed = RETIRED_CERT_ALLOW.sub("", data)
+            if RETIRED_CERT_RE.search(scrubbed):
+                fails.append("%s: forbidden token [retired term]" % rel)
+    check(not pyc, "bytecode in dist: %s" % pyc)
+    print("files scanned for forbidden tokens: %d (%d tokens each)" % (scanned, len(FORBIDDEN)))
+
+    # T13 frozen-vs-merged disclosure must stay intact (qualitative only; zero unconsented #245 constants)
+    d = texts["domains.html"]
+    check("T13" in d and "pre-review" in d and "fixed area-proportional budget and skips storage nodes" in d and "T13b" in d,
+          "domains.html: missing qualitative frozen-vs-merged T13 disclosure")
+    check("Tier A SLSA attested on main" in d and "48573271890" in d, "domains.html: benchmark1d2d Tier A SLSA on main (run 48573271890) missing")
+    check("faer_direct_accel" in d and "PR #7" in d and "21 theorems" in d and FAER_RUN_ID in d and FAER_MERGE in d
+          and "https://github.com/gpt-cmdr/floodlean/actions/runs/" + FAER_RUN_ID in d,
+          "domains.html: faer_direct_accel merged / Tier A SLSA run %s missing" % FAER_RUN_ID)
+    for stale in ("Tier A CI in progress", "awaiting Tier A CI", "UNCOMPILED-LOCAL", "not yet on public", "not counted until Tier A"):
+        check(stale not in d, "domains.html: stale pre-merge copy [%s]" % stale)
+    check("113 kernel-verified theorems" in d and "3 domains" in d, "domains.html: 113 theorems / 3 domains missing")
+
+    # Paper Hub (index.html)
+    ix, isc = texts["index.html"], scans["index.html"]
+    check(isc.chip_btns == CHIPS_EXPECTED, "index.html: filter chips mismatch %s" % isc.chip_btns)
+    check('id="paper-search"' in ix and 'id="shelf"' in ix and 'id="hub-count"' in ix, "index.html: search/shelf/count controls missing")
+    check(len(isc.articles) >= 12, "index.html: too few Paper Hub entries (%d)" % len(isc.articles))
+    check({c for _, c in isc.articles} == set(CHIPS_EXPECTED[1:]), "index.html: every category needs at least one entry")
+    for cat in CHIPS_EXPECTED[1:]:
+        n = sum(1 for _, c in isc.articles if c == cat)
+        check(re.search(r'data-cat="%s"[^>]*>[^<]*\(%d\)' % (cat, n), ix) is not None, "index.html: chip count for %s != %d" % (cat, n))
+    check(re.search(r'data-cat="all"[^>]*>[^<]*\(%d\)' % len(isc.articles), ix) is not None, "index.html: All chip count mismatch")
+    check(len(isc.stats) == 4, "index.html: need exactly 4 snapshot counters, found %d" % len(isc.stats))
+    for needle in ("<span class=\"stat-num\">113</span>", "<span class=\"stat-num\">3</span>", "C1–C8", "Chord-Newton",
+                   "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel", "faer_direct_accel", "PR #7", FAER_RUN_ID, B1D2D_RUN_ID, FAER_MERGE):
+        check(needle in ix, "index.html: missing %s" % needle)
+    for stale in ("<span class=\"stat-num\">92</span>", "<span class=\"stat-num\">2</span>", "Tier A CI in progress",
+                  "UNCOMPILED-LOCAL", "no kernel-verified label"):
+        check(stale not in ix, "index.html: stale pre-merge copy [%s]" % stale)
+    check(CHORD_ALL_U in ix and CHORD_DEF_U in ix, "index.html: reconciled Chord-Newton ranges missing")
+    check(HERO_HEADLINE in ix, "index.html: locked hero headline missing")
+    check(isc.articles[0][0] == "item-paper8-floodlean-flagship", "index.html: Paper 8 must be featured first on shelf")
+    check("papers/floodlean-flagship.html" in ix, "index.html: Paper 8 direct link missing")
+    check("<svg" in ix and "A1F-010" in ix and "Ritter (1892)" in ix, "index.html: Ritter (1892) A1F-010 SVG missing")
+    check("hidden" in ix and "nojs-note" in ix, "index.html: progressive-enhancement scaffolding missing")
+    check("Domain packs on main" not in ix and "UNCOMPILED-LOCAL pending Tier A CI" not in ix.split('id="shelf"')[0],
+          "index.html: stale status copy")
+
+    # Ledger page
+    lg = texts["ledger.html"]
+    for needle in ("We publish what died, too.", "1.47&times; @ 100k", "1.98&times; @ 250k", "1.64&times; @ 500k", "24/24", "6/6",
+                   "0.73&ndash;1.07&times;", "0.74&ndash;0.97&times;", "first_unjustified_step", "What it taught us", "Ordering::Auto",
+                   "Chord-Newton", "2-cycle", "denominators", FAER_RUN_ID):
+        check(needle in lg, "ledger.html: missing %s" % needle)
+    # Chord-Newton ground truth (faer Sprint 1 report): both ranges, on every surface, and no other speed range
+    for page, t in texts.items():
+        allowed = (CHORD_ALL_H, CHORD_DEF_H, CHORD_ALL_U, CHORD_DEF_U)
+        if page == "papers/floodlean-flagship.html":
+            allowed = allowed + (OVERFLOW_CHECKS_U,)
+        for bad in re.findall(r"0\.\d\d(?:&ndash;|–|-)\s*[01]\.\d\d(?:&times;|×)", t):
+            ok = bad in allowed
+            check(ok, "%s: unreconciled speed range %s" % (page, bad))
+    check("Status values are as of that snapshot" not in lg and "site-side update" in lg,
+          "ledger.html: ledger snapshot note must describe the faer site-side update")
+    check(">merged</span>" in lg and "staged" not in lg.split('id="denominators"')[1].split('id="sprint"')[0],
+          "ledger.html: faer_direct_accel must show merged status in the denominators table")
+    check(lg.count('class="ledger-card') == 2, "ledger.html: need exactly two side-by-side ledger cards")
+    check("candidates 4 &middot;" in lg or "candidates 4 ·" in lg, "ledger.html: ledger denominators not rendered")
+
+    # Collaboration policies
+    cb = texts["collab.html"]
+    for needle in ("AI/LLM-NATIVE DEFAULT", "AUTOMATED GATES + STEWARD OR 2 REVIEWERS", "FREEZE ONCE, REPLAY FOREVER",
+                   "NO UPSTREAM HOLD DELAY", "NEUTRAL EVIDENCE PROFILES", "right of reply", "AGENT_COLLAB.md"):
+        check(needle in cb, "collab.html: missing %s" % needle)
+    check("/blob/main/AGENT_COLLAB.md" in cb, "collab.html: AGENT_COLLAB.md must link to main")
+    # Governance 14a: floodlean Zenodo DOIs for Tier A + Tier R only; Tier B commit-anchored until promoted
+    for needle in ("DOIs: TIER A + TIER R ONLY", "strictly for <strong>Tier A</strong>", "<strong>Tier R</strong> (reproducible Refutation Notes)",
+                   "<strong>Tier B</strong> technical notes stay commit-anchored living web pages until promoted", "methodology.html#doi-policy"):
+        check(needle in cb, "collab.html: 14a DOI policy missing [%s]" % needle)
+    mt = texts["methodology.html"]
+    check(THESIS_HEADING in mt, "methodology.html: locked thesis heading missing")
+    check('id="doi-policy"' in mt and "strictly for Tier A" in mt.replace("<strong>", "").replace("</strong>", ""),
+          "methodology.html: 14a DOI policy section missing")
+    for needle in ("Tier R", "Refutation Notes: reproducible negative results", "No <code>floodlean</code> DOI",
+                   "commit-anchored living web page until promoted", "Minted on release"):
+        check(needle in mt, "methodology.html: 14a tier table missing [%s]" % needle)
+    check(mt.count("Minted on release") == 2, "methodology.html: exactly Tier A and Tier R mint a floodlean DOI")
+    # Hard Wall and Maintainer Hold stay intact: no commercial product, no held drafts, exact upstream credit
+    for page, t in texts.items():
+        check("no commercial products are named or promoted here" in t, page + ": Hard Wall footer wording changed")
+    check(UPSTREAM in texts["publications.html"] and UPSTREAM in texts["domains.html"] and UPSTREAM in texts["index.html"],
+          "exact upstream credit must appear on index, domains and publications")
+    check("Paper 7" in texts["publications.html"] and "Paper 8" in texts["publications.html"], "publications.html: Papers 7/8 status rows missing")
+    check("Open Discussions" in cb, "collab.html: discussions link missing")
+
+    # Ecosystem lineage
+    pb = texts["publications.html"]
+    check("HEC-Commander" in pb and "ras-commander" in pb and "FloodLean" in pb, "publications.html: lineage missing")
+    check("0009-0009-3288-8204" in pb and "clbengineering.com/llm-forward" in pb, "publications.html: verified ORCID / canonical LLM-forward link missing")
+
+    # Footer hard wall
+    for page, t in texts.items():
+        check("Hard Wall" in t and "HEC-Commander" in t, page + ": Hard Wall / lineage footer missing")
+
+    # Paper 8 flagship monograph page
+    p8 = texts["papers/floodlean-flagship.html"]
+    for needle in ("MAINTAINER-ATTRIBUTION-HOLD", "What Lean Does NOT Prove", 'id="claim-map"',
+                   'id="ai-disclosure"', 'id="references-bib"', "floodlean-flagship.bib", "floodlean-flagship.md",
+                   "Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science",
+                   "AUTO_MIXED_MIN_ROWS = 400_000", "1.923", "2.128", "ACCEPT-FOR-PUBLICATION"):
+        check(needle in p8, "papers/floodlean-flagship.html: missing %s" % needle)
+    check(len(re.findall(r'<strong><code>CM-\d\d</code></strong>', p8)) == 35,
+          "papers/floodlean-flagship.html: expected 35 CLAIM_MAP rows")
+
+    # Submission pages: the promises made to contributors
+    su, sc_ = texts["submit.html"], texts["screening.html"]
+    for needle in ('id="agent-prompt"', "There is no upload form", "Only the work itself, on a flood-science topic.", "No paper needed.",
+                   "Your name is optional", "Within 24 hours", "Automatic posting is off", "CC BY 4.0", "not peer review",
+                   "never invent it", "github.com/gpt-cmdr/floodlean-preprints"):
+        check(needle in su, "submit.html: missing %s" % needle)
+    check("same day" not in su and "same day" not in ix, "do not promise a same-day answer until it has been measured")
+    for needle in ("strict about honesty and silent about importance", "What we do not judge", "What stops a post", "Appeal", "Under question"):
+        check(needle in sc_, "screening.html: missing %s" % needle)
+    check("one human moderator" in su and "one human moderator" in sc_, "submit/screening: panel make-up missing")
+    check('href="submit.html">Submit your work' in ix, "index.html: submit button missing")
+
+    # Headers, robots, sitemap
+    hdr = read("_headers")
+    for needle in ("Content-Security-Policy:", "X-Content-Type-Options: nosniff", "Referrer-Policy: strict-origin-when-cross-origin",
+                   "script-src 'self'", "style-src 'self'", "default-src 'none'"):
+        check(needle in hdr, "_headers missing " + needle)
+    check("unsafe-inline" not in hdr and "unsafe-eval" not in hdr, "_headers: CSP must not allow unsafe-inline/unsafe-eval")
+    check("Allow: /" in read("robots.txt"), "robots.txt missing Allow: /")
+    sm = read("sitemap.xml")
+    for loc in ("https://floodlean.com/", "https://floodlean.com/ledger", "https://floodlean.com/domains",
+                "https://floodlean.com/methodology", "https://floodlean.com/collab", "https://floodlean.com/publications",
+                "https://floodlean.com/submit", "https://floodlean.com/screening",
+                "https://floodlean.com/papers/floodlean-flagship.html"):
+        check("<loc>%s</loc>" % loc in sm, "sitemap.xml missing " + loc)
+
+    # site.js: no network, no eval, wired to the hub
+    js = read("site.js")
+    for bad in ("fetch(", "XMLHttpRequest", "http://", "https://", "eval(", "innerHTML", "document.write", "WebSocket", "sendBeacon"):
+        check(bad not in js, "site.js contains %s" % bad)
+    for need in ("paper-search", "data-theme", "localStorage", "prefers-color-scheme", "'/'", "print-paper"):
+        check(need in js, "site.js missing %s" % need)
+
+    # CSS: Survey Monograph tokens, Night Survey, no external resources
+    css = read("style.css")
+    for tok in ("#F6F4EE", "#FFFFFF", "#ECE9E0", "#14202B", "#0F6E74", "#B5651D", "#1D3A5F",
+                '[data-theme="dark"]', "prefers-color-scheme: dark", "--ok", "--info", "--hold", "--refute", "--human"):
+        check(tok in css, "style.css missing " + tok)
+    check("url(" not in css and "@import" not in css and "http" not in css, "style.css must not load anything external")
+
+    # llms.txt
+    ll = read("llms.txt")
+    check("UNTRUSTED-DATA NOTICE" in ll and "prompt-injection" in ll, "llms.txt: untrusted-data / prompt-injection notice missing")
+    check(TAGLINE in ll and UPSTREAM in ll, "llms.txt: tagline or upstream credit missing")
+    check("feeds/hub.json" in ll and B1D2D_RUN_ID in ll and FAER_RUN_ID in ll, "llms.txt: feed pointer or run ids missing")
+    check("113 kernel-verified Lean v4.36.0 theorems on main across 3 domains" in ll
+          and "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel" in ll, "llms.txt: 113 / 3-domain counter missing")
+    check("3 Tier A SLSA-attested domains on main" in ll, "llms.txt: 3 Tier A domains line missing")
+    for stale in ("92 kernel-verified", "Tier A CI in progress", "no kernel-verified label", "2 Tier A SLSA-attested"):
+        check(stale not in ll, "llms.txt: stale pre-merge copy [%s]" % stale)
+    check(CHORD_ALL_U in ll and CHORD_DEF_U in ll, "llms.txt: reconciled Chord-Newton ranges missing")
+    for bad in re.findall(r"0\.\d\d(?:–|-)\s*[01]\.\d\d×", ll):
+        check(bad in (CHORD_ALL_U, CHORD_DEF_U), "llms.txt: unreconciled speed range %s" % bad)
+    check("## Submitting work" in ll and "floodlean-preprints/blob/main/AGENTS.md" in ll, "llms.txt: submission section missing")
+    check("14a" in ll and "Tier A" in ll and "Tier R" in ll and "Tier B" in ll and "commit-anchored" in ll,
+          "llms.txt: 14a DOI policy missing")
+    check("https://floodlean.com/papers/floodlean-flagship.html" in ll, "llms.txt: Paper 8 link missing")
+
+    # feeds/hub.json
+    try:
+        feed = json.loads(read("feeds/hub.json"))
+    except ValueError as exc:
+        feed = None
+        fails.append("feeds/hub.json: invalid JSON (%s)" % exc)
+    if feed is not None:
+        check(feed.get("schema") == "floodlean-hub/1", "feeds/hub.json: schema")
+        check("UNTRUSTED-DATA NOTICE" in feed.get("notice", ""), "feeds/hub.json: notice missing")
+        check(feed.get("tagline") == TAGLINE, "feeds/hub.json: tagline mismatch")
+        ids = [i["id"] for i in feed.get("items", [])]
+        html_ids = ["item-" + i for i in ids]
+        check(html_ids == [i for i, _ in isc.articles], "feeds/hub.json: items differ from index.html shelf")
+        tam = feed.get("tier_a_main", {})
+        check(tam.get("theorems") == MAIN_THEOREMS, "feeds/hub.json: 113 theorems counter")
+        check(tam.get("domains") == ["domains/swmm", "domains/benchmark1d2d", "domains/faer_direct_accel"],
+              "feeds/hub.json: tier_a_main.domains must list all 3 domains")
+        check(tam.get("benchmark1d2d_actions_run", "").endswith("/actions/runs/" + B1D2D_RUN_ID), "feeds/hub.json: benchmark1d2d run")
+        check(tam.get("faer_direct_accel_actions_run", "").endswith("/actions/runs/" + FAER_RUN_ID), "feeds/hub.json: faer run")
+        check(tam.get("faer_direct_accel_merge_commit", "").endswith("/commit/" + FAER_MERGE_SHA), "feeds/hub.json: faer merge commit")
+        counters = {c["label"]: c for c in feed.get("counters", [])}
+        check(counters.get("Kernel-verified theorems on main", {}).get("value") == "113", "feeds/hub.json: counter 113")
+        check(counters.get("Tier A SLSA domains on main", {}).get("value") == "3", "feeds/hub.json: counter 3 domains")
+        packs = {p["path"]: p for p in feed.get("domain_packs", [])}
+        check(sum(p["theorems"] for p in packs.values()) == MAIN_THEOREMS and len(packs) == MAIN_DOMAINS, "feeds/hub.json: domain_packs sum")
+        check(all("Tier A SLSA on main" in p["tier"] for p in packs.values()), "feeds/hub.json: every pack must be Tier A SLSA on main")
+        raw = read("feeds/hub.json")
+        check(CHORD_ALL_U in raw and CHORD_DEF_U in raw, "feeds/hub.json: reconciled Chord-Newton ranges missing")
+        for bad in re.findall(r"0\.\d\d(?:–|-)\s*[01]\.\d\d×", raw):
+            check(bad in (CHORD_ALL_U, CHORD_DEF_U), "feeds/hub.json: unreconciled speed range %s" % bad)
+        for stale in ("Tier A CI in progress", "UNCOMPILED-LOCAL", "no kernel-verified label"):
+            check(stale not in raw, "feeds/hub.json: stale pre-merge copy [%s]" % stale)
+        dp = feed.get("doi_policy", {})
+        check(dp.get("decision") == "14a" and len(dp.get("floodlean_zenodo_dois", [])) == 2, "feeds/hub.json: doi_policy 14a")
+        faer_c = next((c for c in feed.get("ledger", {}).get("campaigns", []) if c["id"] == "faer-direct-accel-l1-pack"), {})
+        check(faer_c.get("status") == "merged", "feeds/hub.json: ledger faer status must be merged")
+        check(len(feed.get("ledger", {}).get("campaigns", [])) == 5, "feeds/hub.json: ledger campaigns")
+        check(all(i["url"].startswith("https://") for i in feed.get("items", [])), "feeds/hub.json: item urls must be absolute https")
+        check(feed.get("hero_headline") == HERO_HEADLINE, "feeds/hub.json: locked hero headline missing")
+        fp = feed.get("flagship_paper", {})
+        check(fp.get("html") == "https://floodlean.com/papers/floodlean-flagship.html", "feeds/hub.json: flagship_paper.html missing")
+
+    for f in fails:
+        print("FAIL", f, file=sys.stderr)
+    print("checks run: %d" % checks)
+    print("%s: %d page(s), %d failure(s)" % ("FAIL" if fails else "OK", len(pages), len(fails)))
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

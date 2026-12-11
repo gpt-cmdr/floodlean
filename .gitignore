@@ -19,6 +19,7 @@ venv/
 
 # Generated portal & paper outputs
 portal/dist/
+site/dist/
 papers/*/generated/
 
 # Logs & temporary scratch

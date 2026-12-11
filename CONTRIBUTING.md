@@ -2,6 +2,8 @@
 
 Thank you for contributing to **FloodLean**! We welcome hydraulicians, hydrologists, numerical analysts, solver maintainers, and formal-methods engineers. All participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md); report security or sandbox issues privately per [`SECURITY.md`](SECURITY.md).
 
+> **Want to post a paper, a Lean proof or a result that failed?** You do not need this guide. Give your agent the prompt at [floodlean.com/submit](https://floodlean.com/submit), or send it to [`floodlean-preprints`](https://github.com/gpt-cmdr/floodlean-preprints). This repository is for the framework and full proof packs.
+
 ## Quick Path by Contribution Track (FloodLean v2.2)
 
 Not every contribution needs Lean 4 proofs or a manuscript. Pick the lightest track that matches your change (see [`AGENTS.md`](AGENTS.md) §2):
