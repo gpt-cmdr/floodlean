@@ -1,0 +1,95 @@
+{
+  "schema": "floodlean-l1code-extract-lock/1",
+  "pack": "domains/h5_limits_l1code",
+  "label": "KERNEL-VERIFIED (EXTRACTED SAFE-RUST, INTEGER SEMANTICS, nightly MIR)",
+  "source": {
+    "upstream_repository": "https://github.com/gpt-cmdr/ras-commander-fast-unsteady",
+    "upstream_branch": "refactor/h5-limits-aeneas-extractable",
+    "upstream_commit": "697dcfc93c62197e48fbbade95740e3cd7009d55",
+    "upstream_parent": "d1d1cc50bac55b11490d82c5b0ac0351136d88a0",
+    "upstream_path": "crates/fast-unsteady-h5/src/limits.rs",
+    "byte_identical_copy": "rust_src/src/limits.rs",
+    "files": {
+      "rust_src/src/limits.rs": "0c41790e3fade534a016a18194042113bda18d4641fac9c83b3baa86a660b0ee",
+      "rust_src/src/lib.rs": "662c2b30dfcde1cc8dd13d41d662fd2664c4a6b3786997f8b0c2adcc4fa05852",
+      "rust_src/Cargo.toml": "71a451ddb6ccfd8fcea655ca8a23b0a8574a88a6b803d2b7e1fd985e4a619271",
+      "rust_src/Cargo.lock": "a11785f3ede188cef43080a47da70292527a08c4b68c9ef5c039a8cf40a7fc45"
+    }
+  },
+  "toolchain": {
+    "host": "Linux x86_64 (Ubuntu 24.04); Charon and Aeneas ship no Windows build",
+    "aeneas_release": "nightly-2026.12.10-0a8562f",
+    "aeneas_tarball_url": "https://github.com/AeneasVerif/aeneas/releases/download/nightly-2026.12.10-0a8562f/aeneas-linux-x86_64.tar.gz",
+    "aeneas_tarball_sha256": "d6234cb3ce6ed4e634c6983e45defbc9f78003665d1f3a073e0c8428ef3f64c8",
+    "aeneas_version_line": "aeneas nightly-2026.12.10-0a8562f",
+    "aeneas_lean_backend_rev": "0a8562fa5bf989a4ecfd7d89af51f6b70509142b",
+    "charon_version_line": "0.1.338 (3f69bd9f4c823f77943875ae377a43b7e2c3117a)",
+    "charon_origin": "the charon binary bundled in the Aeneas release tarball (NOT the separate charon nightly)",
+    "rustc_toolchain": "nightly-2026-11-25",
+    "rustc_version": "rustc 1.102.0-nightly (739adecd4 2026-11-24)",
+    "rustup_components": ["rustc-dev", "llvm-tools", "rust-src"],
+    "rustup_note": "miri is NOT installed: `charon --preset=aeneas` then prints `cargo miri setup failed ... falling back to rustc's default sysroot`, the configuration in which the hashes below were produced",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "start_from": [
+    "h5_limits::limits::header_body_add",
+    "h5_limits::limits::heap_objects_add",
+    "h5_limits::limits::heap_objects_exceed",
+    "h5_limits::limits::allocatable_len",
+    "h5_limits::limits::element_count",
+    "h5_limits::limits::shape_byte_len"
+  ],
+  "commands": {
+    "cwd": "a copy of rust_src/ (without target/)",
+    "charon": [
+      "charon", "cargo", "--preset=aeneas",
+      "--start-from", "h5_limits::limits::header_body_add",
+      "--start-from", "h5_limits::limits::heap_objects_add",
+      "--start-from", "h5_limits::limits::heap_objects_exceed",
+      "--start-from", "h5_limits::limits::allocatable_len",
+      "--start-from", "h5_limits::limits::element_count",
+      "--start-from", "h5_limits::limits::shape_byte_len",
+      "--dest-file", "h5_limits.llbc"
+    ],
+    "aeneas": [
+      "aeneas", "-backend", "lean", "-split-files",
+      "-subdir", "FloodLeanH5Limits/Extracted",
+      "-dest", "lean", "h5_limits.llbc"
+    ]
+  },
+  "fail_closed_patterns": [
+    "Generated the partial file",
+    "Ignoring the body of",
+    "[Error]"
+  ],
+  "outputs": {
+    "llbc": {
+      "path": "h5_limits.llbc",
+      "sha256": "8b9a5b3734975202fec6e991916b07c108dbb3cb244bded7454f6d651272cd29",
+      "committed": null,
+      "note": "not committed (binary, ~0.9 MB); regenerated and hash-checked by scripts/regen_extract.py"
+    },
+    "lean": {
+      "lean/FloodLeanH5Limits/Extracted/Types.lean": {
+        "committed": "FloodLeanH5Limits/Extracted/Types.lean",
+        "sha256": "d5bb71ef796d1a1d1401744720c9267ced7669c67eb972934dfcfd8dbea111e3"
+      },
+      "lean/FloodLeanH5Limits/Extracted/Funs.lean": {
+        "committed": "FloodLeanH5Limits/Extracted/Funs.lean",
+        "sha256": "6b91dd64193a80714dd82954228da690a2ae02231b37aa21d8aa980238f832c7"
+      },
+      "lean/FloodLeanH5Limits/Extracted/FunsExternal_Template.lean": {
+        "committed": "spec/generated/FunsExternal_Template.lean",
+        "sha256": "1d54d4a931daa40dce936b471984699cc94a8a8b8173129afce59afd2953a5d6"
+      }
+    },
+    "hand_completed": {
+      "FloodLeanH5Limits/Extracted/FunsExternal.lean": "trusted core model surface: the 4 template axioms replaced by definitions with identical names and @[rust_fun] patterns (checked by scripts/check_l1code_hygiene.py); hash pinned in spec/SHA256SUMS.txt"
+    }
+  },
+  "full_crate_probe": {
+    "command": "the same charon command without --start-from (whole crate)",
+    "result": "Aeneas: 'Early returns inside of loops are not supported yet' + 'Ignoring the body of h5_limits::limits::btree_total_bytes' -> partial file with `axiom limits.btree_total_bytes`; every other function of limits.rs (including chunk_grid_count and chunk_ends_fit) translates. btree_total_bytes is outside the proved closure, which is why the pack extracts with --start-from and fails closed on any partial output."
+  }
+}

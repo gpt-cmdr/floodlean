@@ -1,0 +1,27 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanH5Limits.header_body_add_spec",
+    "FloodLeanH5Limits.heap_objects_add_spec",
+    "FloodLeanH5Limits.heap_objects_exceed_spec",
+    "FloodLeanH5Limits.heap_guard_cannot_be_defeated",
+    "FloodLeanH5Limits.allocatable_len_spec",
+    "FloodLeanH5Limits.element_count_spec",
+    "FloodLeanH5Limits.element_count_zero_extent",
+    "FloodLeanH5Limits.shape_byte_len_spec",
+    "FloodLeanH5Limits.shape_byte_len_zero_elem_size",
+    "FloodLeanH5Limits.header_body_add_point_fits",
+    "FloodLeanH5Limits.header_body_add_point_limit",
+    "FloodLeanH5Limits.header_body_add_point_reject",
+    "FloodLeanH5Limits.element_count_point_overflow",
+    "FloodLeanH5Limits.element_count_point_exact",
+    "FloodLeanH5Limits.element_count_point_zero_wins",
+    "FloodLeanH5Limits.heap_guard_point"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
