@@ -104,7 +104,7 @@
   }
 
   function initCopy() {
-    if (!navigator.clipboard) { return; }
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') { return; }
     var buttons = document.querySelectorAll('button[data-copy]');
     var wired = 0;
     Array.prototype.forEach.call(buttons, function (btn) {
