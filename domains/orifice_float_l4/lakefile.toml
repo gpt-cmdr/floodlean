@@ -1,0 +1,27 @@
+name = "FloodLeanOrificeFloatL4"
+defaultTargets = ["FloodLeanOrificeFloatL4"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[require]]
+name = "floatlib"
+git = "https://github.com/lean-dojo/FloatLib.git"
+rev = "6fe207c9044861df3647d27fcdc5c42ef455ccd4"
+
+[[lean_lib]]
+name = "FloodLeanOrificeFloatL4"
+globs = ["FloodLeanOrificeFloatL4.+"]
+
+[[lean_lib]]
+name = "Challenge"
+globs = ["Challenge", "Challenge.+"]
+
+[[lean_lib]]
+name = "Solution"
