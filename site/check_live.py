@@ -68,7 +68,7 @@ def main() -> int:
     if status != 200 or not urls:
         print("FAIL sitemap.xml: %s" % status)
         return 1
-    for url in urls + [site + "/llms.txt", site + "/feeds/hub.json"]:
+    for url in urls + [site + "/llms.txt", site + "/feeds/hub.json", site + "/feeds/articles.xml"]:
         if site == SITE and not url.startswith(SITE + "/"):
             print("FAIL sitemap URL outside %s: %s" % (site, url))
             bad += 1

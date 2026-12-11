@@ -220,6 +220,61 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn('"--no-sandbox"', src)
         self.assertIn('"--disable-dev-shm-usage"', src)
 
+    def test_editorial_articles_build_rss_draft_exclusion_and_email_submit(self):
+        # Drop one published test article and one draft article into temp site/src/articles
+        art_dir = self.site / "src" / "articles"
+        (art_dir / "custom-field-note.md").write_text(
+            "---\n"
+            "slug: custom-field-note\n"
+            "title: Custom Field Note Test\n"
+            "category: field\n"
+            "date: 2026-12-11\n"
+            "read_minutes: 3\n"
+            "summary: Testing isolated editorial article rendering.\n"
+            "anchored: domains.html | Domains | Ten Lean packs | ok\n"
+            "---\n\n"
+            "Body paragraph with `inline_code` and a [ledger link](../ledger.html).\n",
+            encoding="utf-8",
+        )
+        (art_dir / "hidden-draft.md").write_text(
+            "---\n"
+            "slug: hidden-draft\n"
+            "title: Should Never Publish\n"
+            "category: editorial\n"
+            "date: 2026-12-11\n"
+            "status: draft\n"
+            "read_minutes: 2\n"
+            "summary: Draft article must be skipped.\n"
+            "---\n\nDraft text.\n",
+            encoding="utf-8",
+        )
+        self.build_and_verify()
+
+        # Published article renders, appears on /articles, RSS, hub.json editorial_articles (NOT items), and sitemap
+        self.assertTrue((self.dist / "articles" / "custom-field-note.html").is_file())
+        self.assertFalse((self.dist / "articles" / "hidden-draft.html").exists())
+        self.assertNotIn("Should Never Publish", self.read("articles.html"))
+        self.assertIn("Custom Field Note Test", self.read("articles.html"))
+        self.assertIn("Custom Field Note Test", self.read("feeds/articles.xml"))
+        self.assertIn("From the Editorial Desk", self.read("index.html"))
+        self.assertIn("submit@floodproofs.com", self.read("submit.html"))
+
+        feed = json.loads(self.read("feeds/hub.json"))
+        ed_slugs = {a["slug"] for a in feed["editorial_articles"]}
+        self.assertIn("custom-field-note", ed_slugs)
+        self.assertNotIn("hidden-draft", ed_slugs)
+        self.assertTrue(all(a["editorial"] is True and a["not_a_theorem"] is True for a in feed["editorial_articles"]))
+        self.assertNotIn("custom-field-note", [i["id"] for i in feed["items"]])
+        self.assertEqual(feed["submissions"]["email_alternative"], "submit@floodproofs.com")
+
+        # Reserved slug is rejected
+        (art_dir / "bad-slug.md").write_text(
+            "---\nslug: index\ntitle: Bad\ncategory: editorial\ndate: 2026-12-11\nread_minutes: 1\nsummary: Bad.\n---\n\nHi.\n",
+            encoding="utf-8",
+        )
+        out_bad = self.run_python(self.site / "build_site.py", expected=1)
+        self.assertIn("Reserved article slug", out_bad)
+
 
 class DeployWorkflowTests(unittest.TestCase):
     def test_checkout_is_pinned_and_pull_request_target_is_absent(self):

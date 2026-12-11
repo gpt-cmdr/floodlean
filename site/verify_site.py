@@ -15,17 +15,18 @@ import json
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlparse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(ROOT, "dist")
 
-REQUIRED = ["index.html", "domains.html", "ledger.html", "methodology.html", "collab.html", "publications.html",
-            "submit.html", "screening.html", "agents.html",
+REQUIRED = ["index.html", "articles.html", "domains.html", "ledger.html", "methodology.html", "collab.html",
+            "publications.html", "submit.html", "screening.html", "agents.html",
             "papers/floodlean-flagship.html", "papers/floodlean-flagship.bib", "papers/floodlean-flagship.md",
             "404.html", "style.css", "site.js", "favicon.svg", "robots.txt", "_headers", "sitemap.xml",
-            "llms.txt", "feeds/hub.json"]
+            "llms.txt", "feeds/hub.json", "feeds/articles.xml"]
 
 SITE = "https://floodproofs.com"
 SITE_HOST = urlparse(SITE).netloc
@@ -40,9 +41,10 @@ GH = "https://github.com/gpt-cmdr/floodproofs"
 TAGLINE = "Lean into the LLM Forward Future of Flood Science with Formal Verifications"
 HERO_HEADLINE = "Machine-validated mathematical exploration in pursuit of better flood science."
 THESIS_HEADING = "Core thesis: machine-validated mathematical exploration in pursuit of better flood science"
-NAV_EXPECTED = [("index.html", "Paper Hub"), ("domains.html", "Domains"), ("ledger.html", "Ledger"),
-                ("methodology.html", "Methodology"), ("collab.html", "Collaborate"), ("publications.html", "Ecosystem"),
-                ("submit.html", "Submit")]
+NAV_EXPECTED = [("index.html", "Paper Hub"), ("articles.html", "Articles"), ("domains.html", "Domains"),
+                ("ledger.html", "Ledger"), ("methodology.html", "Methodology"), ("collab.html", "Collaborate"),
+                ("publications.html", "Ecosystem"), ("submit.html", "Submit")]
+SUBMIT_EMAIL = "submit@floodproofs.com"
 CHIPS_EXPECTED = ["all", "pack", "refutation", "method", "controls"]
 UPSTREAM = "OpenSWMM Engine, developed by HydroCouple"
 
@@ -214,7 +216,7 @@ def main() -> int:
         check(WORDMARK in text, page + ": wordmark missing")
         canon = SITE + "/"
         if page != "index.html":
-            canon += page if page.startswith("papers/") else page[:-5]
+            canon += page if page.startswith(("papers/", "articles/")) else page[:-5]
         check(re.findall(r'<link rel="canonical" href="([^"]+)">', text) == [canon], page + ": canonical URL")
         check(re.findall(r'<meta property="og:url" content="([^"]+)">', text) == [canon], page + ": og:url")
         check(re.findall(r'<meta property="og:site_name" content="([^"]+)">', text) == [SITE_NAME], page + ": og:site_name")
@@ -253,6 +255,8 @@ def main() -> int:
                     path = u.path.strip("/") or "index"
                 else:
                     continue
+            elif u.scheme == "mailto" and u.path.lower() == SUBMIT_EMAIL:
+                continue
             elif u.scheme:
                 fails.append("%s: unexpected scheme %s" % (page, ref))
                 continue
@@ -451,6 +455,41 @@ def main() -> int:
     check(all("FloodProofs Review Panel" in page for page in (su, sc_)), "submit/screening: panel name")
     check("one human moderator" in su and "one human moderator" in sc_, "submit/screening: panel make-up missing")
     check('href="submit.html">Submit your work' in ix, "index.html: submit button missing")
+    check("From the Editorial Desk" in ix and 'href="articles.html">All articles' in ix,
+          "index.html: homepage editorial strip missing")
+
+    # Editorial Desk (/articles, /articles/<slug>.html, /feeds/articles.xml)
+    art_index = texts["articles.html"]
+    article_pages = sorted(p for p in pages if p.startswith("articles/"))
+    check(len(article_pages) >= 1, "articles/: expected at least one published editorial article")
+    for needle in ("Articles &amp; Field Notes", "HUMAN EDITORIAL", "Epistemic separation",
+                   'id="featured-article"', 'id="art-grid"', 'href="feeds/articles.xml"'):
+        check(needle in art_index, "articles.html: missing %s" % needle)
+    for ap in article_pages:
+        at = texts[ap]
+        check(f'href="{ap}"' in art_index, "articles.html: missing link to %s" % ap)
+        check("HUMAN EDITORIAL" in at and "Epistemic Scope" in at, "%s: missing editorial epistemic scope" % ap)
+        cur_art = [h for h, c in scans[ap].nav_links if c == "page"]
+        check(cur_art == ["../articles.html"], "%s: Articles nav should be aria-current=page (got %s)" % (ap, cur_art))
+
+    # Email submission alternative on /submit
+    check(SUBMIT_EMAIL in su and 'id="email"' in su and f'href="mailto:{SUBMIT_EMAIL}' in su,
+          "submit.html: email submission alternative missing")
+
+    # RSS 2.0 feed for editorial articles
+    rss_raw = read("feeds/articles.xml")
+    try:
+        rss_root = ET.fromstring(rss_raw)
+    except ET.ParseError as exc:
+        rss_root = None
+        fails.append("feeds/articles.xml: invalid XML (%s)" % exc)
+    if rss_root is not None:
+        rss_items = rss_root.findall("./channel/item")
+        rss_links = [el.findtext("link", "") for el in rss_items]
+        check(len(rss_items) == len(article_pages),
+              "feeds/articles.xml: item count %d != article pages %d" % (len(rss_items), len(article_pages)))
+        check(set(rss_links) == {SITE + "/" + ap for ap in article_pages},
+              "feeds/articles.xml: item links mismatch generated article pages")
 
     # Headers, robots, sitemap
     hdr = read("_headers")
@@ -463,8 +502,8 @@ def main() -> int:
     check(re.findall(r"^Sitemap: (.+)$", robots, re.M) == [SITE + "/sitemap.xml"], "robots.txt: sitemap URL")
     locations = re.findall(r"<loc>([^<]+)</loc>", read("sitemap.xml"))
     check(all(loc.startswith(SITE + "/") for loc in locations), "sitemap.xml: noncanonical origin")
-    for path in ("", "ledger", "domains", "methodology", "collab", "publications", "submit", "screening", "agents",
-                 "papers/floodlean-flagship.html"):
+    for path in ("", "articles", "ledger", "domains", "methodology", "collab", "publications", "submit", "screening",
+                 "agents", "papers/floodlean-flagship.html", *article_pages):
         loc = SITE + "/" + path
         check(loc in locations, "sitemap.xml missing " + loc)
 
@@ -499,6 +538,9 @@ def main() -> int:
             for bad in re.findall(r"0\.\d\d(?:–|-)\s*[01]\.\d\d×", line):
                 check(bad in (CHORD_ALL_U, CHORD_DEF_U), "llms.txt: unreconciled speed range %s" % bad)
     check("## Submitting work" in ll and "floodproofs-preprints/blob/main/AGENTS.md" in ll, "llms.txt: submission section missing")
+    check(SUBMIT_EMAIL in ll, "llms.txt: email submission alternative missing")
+    check("## Editorial articles" in ll and "feeds/articles.xml" in ll and "editorial: true" in ll,
+          "llms.txt: editorial articles section or RSS missing")
     check("(type software)" in ll and "LLM-assisted welcome" in ll, "llms.txt: open-source software submissions missing")
     check("14a" in ll and "Tier A" in ll and "Tier R" in ll and "Tier B" in ll and "commit-anchored" in ll,
           "llms.txt: 14a DOI policy missing")
@@ -578,6 +620,14 @@ def main() -> int:
         subm = feed.get("submissions", {})
         check(subm.get("types") == ["lean-proof", "preprint", "refutation", "evidence", "software"], "feeds/hub.json: five submission types")
         check(subm.get("required") == ["the work itself, on a flood-science topic"], "feeds/hub.json: only the work itself is required")
+        check(subm.get("email_alternative") == SUBMIT_EMAIL, "feeds/hub.json: email_alternative missing")
+        ed_articles = feed.get("editorial_articles", [])
+        check(len(ed_articles) == len(article_pages), "feeds/hub.json: editorial_articles count mismatch")
+        check(all(a.get("editorial") is True and a.get("not_a_theorem") is True for a in ed_articles),
+              "feeds/hub.json: editorial_articles must carry editorial=true and not_a_theorem=true")
+        check({a.get("url") for a in ed_articles} == {SITE + "/" + ap for ap in article_pages},
+              "feeds/hub.json: editorial_articles URLs differ from generated article pages")
+        check(feed.get("articles_rss") == SITE + "/feeds/articles.xml", "feeds/hub.json: articles_rss missing")
 
     for f in fails:
         print("FAIL", f, file=sys.stderr)
