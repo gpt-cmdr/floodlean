@@ -3,5 +3,6 @@
 # Hypothesis-free theorems (the three kernel-evaluated point checks) are frozen in ../comparator.json.
 
 # L4: binary64 orifice-regime discharge sqrt (max 0 (x - max r 1/2)) on Lean v4.36.0 native Float (domains/swmm T12 Q_orif)
-FloodLeanOrificeFloatL4.orifice_fl_mixed_error      FloodLeanOrificeFloatL4.OrificeFlValid   FloodLeanOrificeFloatL4.orificeFlValid_witness
-FloodLeanOrificeFloatL4.orifice_fl_numeric_budget   FloodLeanOrificeFloatL4.OrificeFlValid   FloodLeanOrificeFloatL4.orificeFlValid_witness
+FloodLeanOrificeFloatL4.orifice_fl_mixed_error          FloodLeanOrificeFloatL4.OrificeFlValid   FloodLeanOrificeFloatL4.orificeFlValid_witness
+FloodLeanOrificeFloatL4.orifice_fl_numeric_budget       FloodLeanOrificeFloatL4.OrificeFlValid   FloodLeanOrificeFloatL4.orificeFlValid_witness
+FloodLeanOrificeFloatL4.orifice_fl_tight_relative_error FloodLeanOrificeFloatL4.OrificeFlValid   FloodLeanOrificeFloatL4.orificeFlValid_witness

@@ -92,6 +92,11 @@ def check_lean_bound_for_pair(x: float, r: float) -> tuple[bool, decimal.Decimal
 
     u_dec = frac_to_dec(U_BIN64)
     rhs = DEC_CTX.add(DEC_CTX.multiply(u_dec, q_ref), orif_budget_dec(d_dec))
+    tight_coeff = DEC_CTX.multiply(DEC_CTX.add(decimal.Decimal("1.5"), u_dec), u_dec)
+    rhs_tight = DEC_CTX.multiply(tight_coeff, q_ref)
+    assert err <= rhs_tight, (
+        f"tight O(u) bound violated at ({x!r}, {r!r}): err={err:.3e} > {rhs_tight:.3e}"
+    )
     return (err <= rhs), err, rhs
 
 
@@ -362,6 +367,10 @@ def probe_weir_pow_regime() -> str:
                 rel_u = float(DEC_CTX.divide(err, DEC_CTX.multiply(qw_ref, frac_to_dec(U_BIN64))))
                 max_weir_rel_u = max(max_weir_rel_u, rel_u)
             tested += 1
+
+    assert max_weir_rel_u <= 8.0, (
+        f"weir pow relative error exceeded 8.0u upper bound: {max_weir_rel_u:.2f}u"
+    )
 
     # Confirm blend diverges from Q_orif at crown (x = 1, r = 0.97) and merges at x = 1.25
     delta_crown = abs(q_blend_fl(1.0, 0.97) - q_orif_fl(1.0, 0.97))
