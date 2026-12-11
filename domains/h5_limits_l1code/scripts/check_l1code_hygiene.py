@@ -128,23 +128,31 @@ def check_floats(errors: list[str]) -> None:
             errors.append("(i) float type in %s:%d: %s" % (rel(rs), n, line.strip()))
 
 
+def strip_lean_strings(line: str) -> str:
+    return re.sub(r'"(?:\\.|[^"\\])*"', '""', line)
+
+
 def check_banned(errors: list[str]) -> None:
     banned = re.compile(r"(^|[^A-Za-z0-9_.'])(sorry|admit|native_decide|bv_decide)([^A-Za-z0-9_']|$)")
-    axiom_re = re.compile(r"^\s*(private\s+|protected\s+)?axiom\s")
+    axiom_re = re.compile(
+        r"(?:^|\s)(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|unsafe)\s+)*axiom\b"
+    )
     for sub in ("Proof", "Witness", "Spec", "Extracted"):
         files = lean_files(LIB + "/" + sub)
         if sub in ("Proof", "Witness", "Spec", "Extracted") and not files:
             errors.append("(ii) no .lean files under %s/%s" % (LIB, sub))
         for path in files:
             for n, line in enumerate(strip_lean_comments(read(path)).splitlines(), 1):
-                if banned.search(line):
+                code_line = strip_lean_strings(line)
+                if banned.search(code_line):
                     errors.append("(ii) banned token in %s:%d: %s" % (rel(path), n, line.strip()))
-                if axiom_re.search(line):
+                if axiom_re.search(code_line):
                     errors.append("(ii) axiom declaration in %s:%d: %s" % (rel(path), n, line.strip()))
     sol = os.path.join(PACK, "Solution.lean")
     if os.path.exists(sol):
         for n, line in enumerate(strip_lean_comments(read(sol)).splitlines(), 1):
-            if banned.search(line) or axiom_re.search(line):
+            code_line = strip_lean_strings(line)
+            if banned.search(code_line) or axiom_re.search(code_line):
                 errors.append("(ii) banned construct in Solution.lean:%d" % n)
 
 
@@ -212,8 +220,8 @@ def check_axiom_log(errors: list[str], log: str) -> list[str]:
         if bad or hit:
             errors.append("(iv) %s depends on non-allowlisted axioms %r" % (name, sorted(set(bad + hit))))
         report.append("%s: [%s]" % (name, ", ".join(axs)))
-    if "error" in log.lower() and not seen:
-        errors.append("(iv) axiom log contains errors and no results")
+    if re.search(r"(^|\n)[^\n]*:\d+:\d+:\s*error:", log) or ("error" in log.lower() and not seen):
+        errors.append("(iv) axiom log contains Lean error diagnostics")
     return report
 
 

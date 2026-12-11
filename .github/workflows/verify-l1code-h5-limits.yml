@@ -40,6 +40,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Workflow pins agree with spec/extract.lock
         run: |
@@ -96,6 +98,22 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Workflow Lean pin agrees with spec/extract.lock and lean-toolchain
+        run: |
+          python3 -I -B - <<'PY'
+          import json, os, sys
+          pack = os.environ["PACK"]
+          lock = json.load(open(os.path.join(pack, "spec", "extract.lock"), encoding="utf-8"))
+          want = lock["toolchain"]["lean_toolchain"]
+          tc = open(os.path.join(pack, "lean-toolchain"), encoding="utf-8").read().strip()
+          env_tc = os.environ["LEAN_TOOLCHAIN"]
+          if env_tc != want or tc != want:
+              sys.exit(f"LEAN_TOOLCHAIN mismatch: env={env_tc!r}, lean-toolchain={tc!r}, lock={want!r}")
+          print("LEAN_TOOLCHAIN pin OK:", want)
+          PY
 
       - name: Install elan and pinned Lean v4.36.0 toolchain
         run: |

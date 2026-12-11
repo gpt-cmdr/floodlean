@@ -6,17 +6,16 @@ writer (`crates/fast-unsteady-h5/src/limits.rs`) are translated by **Charon `0.1
 `nightly-2026.12.10-0a8562f`** into Lean, and the theorems below are proved over that generated
 code.
 
-**Status label (exact wording):** **`KERNEL-VERIFIED (EXTRACTED SAFE-RUST, INTEGER SEMANTICS, nightly MIR)`**
-for the 16 frozen statements below. This label is about the extracted Lean definitions of six
-functions of one module, through the trust base listed below. It **never** upgrades any `L2`–`L4`
-claim, it is **not** a statement that "the engine is formally verified", and it says nothing about
-any function outside the extracted closure.
+> **Epistemic status: `HYPOTHESIS` (local Tier B + WSL2 `bubblewrap --paranoid` witness; Tier A CI and upstream merge pending).**
+> All 16 frozen theorems compiled locally with Lean `v4.36.0` (both native Windows and WSL2 Linux `bubblewrap --paranoid` with `lake comparator --paranoid`), and `scripts/regen_extract.py` verified byte-identical extraction on Linux. **Status stays `HYPOTHESIS` until (a) upstream `fast-unsteady` branch `refactor/h5-limits-aeneas-extractable` (`697dcfc9`) is merged, (b) Linux Tier A CI (`verify-domain.yml`: clean-room `git archive` + `bubblewrap --paranoid` + SLSA attestation) and `verify-l1code-h5-limits.yml` pass on this package, and (c) the cross-family adversarial audit closes with `0` Blockers and `0` Majors.**
+>
+> **Target public status label (not attached until the gates above pass):** **`KERNEL-VERIFIED (EXTRACTED SAFE-RUST, INTEGER SEMANTICS, nightly MIR)`** for the 16 frozen statements below. That label covers only the extracted Lean definitions of six functions of one module through the trust base listed below. It **never** upgrades any `L2`–`L4` claim, it is **not** a statement that "the engine is formally verified", and it says nothing about any function outside the extracted closure.
 
 ## How the `L1-code` rung is reached
 
 | Step | What happens | Trust |
 | :--- | :--- | :--- |
-| `rust_src/src/limits.rs` | byte-identical copy of the shipping module at upstream commit `697dcfc9` (SHA-256 `0c41790e…`, pinned in `spec/extract.lock`) | the copy is checked by hash, CI-enforced |
+| `rust_src/src/limits.rs` | byte-identical copy of upstream branch `refactor/h5-limits-aeneas-extractable` (`697dcfc9`, shipping source once merged upstream; SHA-256 `0c41790e…`, pinned in `spec/extract.lock`) | the copy is checked by hash, CI-enforced |
 | `rustc nightly-2026-11-25` → MIR | Charon reads the compiler's MIR of the crate | **trusted** (rustc) |
 | Charon `0.1.338` (`3f69bd9f`, the copy bundled in the Aeneas tarball) | MIR → `.llbc`, restricted with `--start-from` to the six proved functions and what they call | **trusted** (translator) |
 | Aeneas `nightly-2026.12.10-0a8562f` | `.llbc` → `FloodLeanH5Limits/Extracted/{Types,Funs}.lean` + `spec/generated/FunsExternal_Template.lean` | **trusted** (translator + its `Std` library models of `checked_*`, `saturating_add`, `Slice`, `usize`) |
@@ -68,7 +67,7 @@ extracted globals are `irreducible` and do not reduce by `rfl`; together they sh
 | Aspect | Covered? | Scope Note |
 | :--- | :---: | :--- |
 | The stable `1.99.1` release binary of the engine computes these functions | No | The theorems are about the `rustc nightly-2026-11-25` **MIR** of `rust_src/src/limits.rs` as translated by Charon/Aeneas. Codegen, LLVM, the stable toolchain the engine ships with, and `overflow-checks` settings of the release profile are outside. The upstream unit tests and `tests/limits_refactor_equivalence.rs` (`L2`-style evidence) run on the shipping toolchain. |
-| Charon and Aeneas translate the MIR faithfully | No (trusted) | Translator correctness is assumed. Mitigations: deterministic byte-identical regeneration in CI, fail-closed on any `Generated the partial file` / `Ignoring the body of` / `[Error]`, and the Wave 10 mutation battery (6/6 mutants of this module killed by the proofs). |
+| Charon and Aeneas translate the MIR faithfully | No (trusted) | Translator correctness is assumed. Mitigations: deterministic byte-identical regeneration in CI, and fail-closed rejection of any `Generated the partial file` / `Ignoring the body of` / `[Error]` output. |
 | Aeneas `Std` models (`checked_add`, `checked_mul`, `saturating_add`, `Slice`, `usize` width, casts) | No (trusted) | Part of the pinned Aeneas Lean library (`lake-manifest.json`, rev `0a8562fa`). |
 | The four `core` models in `Extracted/FunsExternal.lean` | No (trusted) | Hand-written definitions mirroring `core` docs; they add no axiom. Their names and `@[rust_fun]` patterns must match the machine-generated template. |
 | Functions outside the extracted closure: `chunk_grid_count`, `chunk_ends_fit`, `btree_node_size`, `btree_total_bytes`, `dataspace_message_len`, `attribute_message_len`, `link_message_len`, `header_total_len`, `group_reserve`, `materialized_chunk_payload_len`, `file_offset_add`, `attr_value_len`, `attr_bytes_values_len`, `record_array_len` | No | Not extracted into this pack (`--start-from`). `btree_total_bytes` does not extract at all (`?` inside a `loop`); every other function of the module does, but has no theorem here. |
@@ -122,5 +121,5 @@ the archive and does not hit this.
 | `scripts/check_l1code_hygiene.py --axioms-from <log>` | Windows and Linux logs | PASS (i–vi); 7/7 seeded violations (a `sorry`, an `axiom` in `FunsExternal.lean`, a `Float`, a byte edit of `Funs.lean`, CRLF in `limits.rs`, a theorem dropped from `PrintAxioms.lean`, `sorryAx` in the log) each rejected |
 
 Tier A in CI (`verify-domain.yml`: `git archive` source, SLSA attestation) and the
-`verify-l1code-h5-limits.yml` jobs have not run yet. This pack has no Tier A registry receipt
-until they pass.
+`verify-l1code-h5-limits.yml` jobs have not run yet, and upstream commit `697dcfc9` is pending
+merge. This pack remains **`HYPOTHESIS`** with no Tier A registry receipt until those gates pass.

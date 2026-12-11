@@ -19,8 +19,9 @@ Lemmas: `MAX_HEADER_BODY_LEN_eq` · `MESSAGE_PREFIX_LEN_val` · `MAX_HEAP_OBJECT
 first_unjustified_step: that Charon `0.1.338` + Aeneas `nightly-2026.12.10-0a8562f` translate the
 `rustc nightly-2026-11-25` MIR of `rust_src/src/limits.rs` faithfully, and that the four
 hand-written `core` models in `Extracted/FunsExternal.lean` match `core`'s documented behaviour.
-Neither step is kernel-checked. Within the kernel no step is unjustified. The loop refactor is no
-longer a gap: since upstream commit `697dcfc9` the refactored source IS the shipping source.
+Neither step is kernel-checked. Within the kernel no step is unjustified. The loop refactor is
+staged on upstream branch `refactor/h5-limits-aeneas-extractable` (`697dcfc9`, shipping source once
+merged upstream).
 -/
 
 open Aeneas Aeneas.Std Result
