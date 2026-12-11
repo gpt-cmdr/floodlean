@@ -292,11 +292,11 @@ class FrameworkStructureTests(unittest.TestCase):
                                                                "self-published living technical report",
                                                                "explicit human + collaborator approval",
                                                                "CLAIM_MAP.md", "SHA256SUMS.txt"),
-            ("QUICKSTART_FOR_AGENTS.md",): ("Keep Deterministic Kernels on the Wheel", "5-Step Adopter Checklist",
+            ("QUICKSTART_FOR_AGENTS.md",): ("Machine-Validated Mathematical Exploration", "5-Step Adopter Checklist",
                                             "failing-first reproducer", "Fresh-Context Referee",
                                             "first_unjustified_step", "Dead-End Log", "C1–C8"),
-            ("README.md",): ("Keep Deterministic Kernels on the Wheel",
-                             "QUICKSTART_FOR_AGENTS.md#keep-deterministic-kernels-on-the-wheel-5-step-adopter-checklist"),
+            ("README.md",): ("Machine-Validated Mathematical Exploration",
+                             "QUICKSTART_FOR_AGENTS.md#machine-validated-mathematical-exploration-5-step-adopter-checklist"),
         }
         for parts, tokens in required.items():
             text = read(*parts)
@@ -322,9 +322,9 @@ class FrameworkStructureTests(unittest.TestCase):
         for tok in ("handoff_schema: 1", "max_rounds: 3", "first_unjustified_step", "agent-handoff"):
             self.assertIn(tok, handoff_tpl, f"Missing {tok!r} in agent_handoff.md")
 
-        # The five wheel steps are present in order.
+        # The five adopter checklist steps are present in order.
         quick = read("QUICKSTART_FOR_AGENTS.md")
-        section = quick[quick.index("## Keep Deterministic Kernels on the Wheel"):]
+        section = quick[quick.index("## Machine-Validated Mathematical Exploration"):]
         positions = [section.index(f"\n{n}. **") for n in range(1, 6)]
         self.assertEqual(positions, sorted(positions))
 

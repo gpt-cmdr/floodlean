@@ -71,9 +71,9 @@ python scripts/pre_pr_check.py
 
 ---
 
-## Keep Deterministic Kernels on the Wheel (5-Step Adopter Checklist)
+## Machine-Validated Mathematical Exploration (5-Step Adopter Checklist)
 
-For hydraulic engineers turning AI agents loose on a solver or a benchmark suite: the agent may drive, but deterministic kernels — exact arithmetic, compiled-engine parity tests, and Lean — keep the wheel. Never accept "the agent says it works."
+For hydraulic engineers turning AI agents loose on a solver or a benchmark suite: machine-validated mathematical exploration in pursuit of better flood science means deterministic kernels — exact arithmetic, compiled-engine parity tests, and Lean — govern every claim. Never accept "the agent says it works."
 
 1. **Freeze reference inputs and the `C1–C8` controls first.** Commit and SHA-256-hash the benchmark decks, tolerances, and control set (including `C8`, startup / `t = 0` and step growth) *before* any agent edits code.
 2. **Require a failing-first reproducer before any edit.** The defect must reproduce on the unmodified upstream binary, with the raw log saved, before a patch is considered.
