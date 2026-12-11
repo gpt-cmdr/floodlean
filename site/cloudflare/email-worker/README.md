@@ -24,5 +24,6 @@ No personal email address is stored in git; the destination inbox lives strictly
 3. **Bind `submit@floodproofs.com` to the Worker:**
    - Cloudflare Dashboard → `floodproofs.com` → **Email** → **Email Routing** → **Routing rules** → **Create address**.
    - Custom address: `submit@floodproofs.com` → Action: **Send to a Worker** → `floodproofs-submit-email`.
-4. **Filter in Gmail / Outlook:**
-   - Match `X-FloodProofs-Channel: email-submission` (or `to:submit@floodproofs.com`) to auto-label `[FloodProofs Submission]` and star incoming submissions.
+4. **Filter in Gmail / Outlook / Fastmail:**
+   - **Gmail:** filter on `to:submit@floodproofs.com` (Gmail search/filters match `To:`/`Delivered-To:`, not arbitrary custom `X-*` headers) to auto-label `[FloodProofs Submission]` and star incoming submissions.
+   - **Outlook / Fastmail / Sieve:** match either `to:submit@floodproofs.com` or the custom header `X-FloodProofs-Channel: email-submission`.

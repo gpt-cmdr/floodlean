@@ -23,12 +23,21 @@ export default {
       return;
     }
 
+    const safeFrom = String(message.from || "unknown")
+      .replace(/[^\x20-\x7e]/g, "")
+      .trim()
+      .slice(0, 254) || "unknown";
+
     const headers = new Headers();
     headers.set("X-FloodProofs-Channel", "email-submission");
     headers.set("X-FloodProofs-Recipient", expectedTo);
-    headers.set("X-FloodProofs-Envelope-From", (message.from || "unknown").slice(0, 254));
+    headers.set("X-FloodProofs-Envelope-From", safeFrom);
     headers.set("X-FloodProofs-Received-UTC", new Date().toISOString());
 
-    await message.forward(destination, headers);
+    try {
+      await message.forward(destination, headers);
+    } catch (_err) {
+      message.setReject("Temporary forwarding error; please retry or submit via GitHub.");
+    }
   },
 };

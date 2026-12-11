@@ -16,11 +16,12 @@ One group assumes a theorem prover can magically guarantee that a flood map is p
 
 ## Code verification vs. physical validation
 
-Hydraulic modeling rests on at least four distinct layers of trust, and FloodProofs tracks them explicitly through its `L1–L4` ladder:
+Hydraulic modeling rests on distinct layers of verification and validation, which FloodProofs separates cleanly across its `L1–L4` evidence ladder (plus physical validation outside Lean):
 
-- **Mathematical model consistency (`L1`):** Does the discrete equation, rating-curve transition, or timestep limiter satisfy its stated continuity, conservation, or monotonicity invariants for *all* admissible inputs — not just the five test cases you remembered to run?
-- **Extracted code equivalence (`L1-code`) & IEEE-754 bounds (`L4`):** Does the actual source function (or floating-point model) preserve those properties without integer overflow, division-by-zero, or rounding reversals?
+- **Mathematical model consistency (`L1`) and extracted source proofs (`L1-code`):** Does the discrete equation, rating-curve transition, timestep limiter, or extracted pure Rust helper satisfy its stated continuity, conservation, or monotonicity invariants for *all* admissible inputs — not just the five test cases you remembered to run?
 - **Empirical differential reality (`L2`):** Does the unmodified compiled engine binary actually exhibit the defect or speedup on realistic meshes, including dry high-ground cells (`C2`), reversing flow (`C5`), and `t = 0` startup jumps (`C8`)?
+- **Sensitivity, convergence & invariance checks (`L3`):** How do numerical residuals behave under grid/step refinement and parameter perturbations?
+- **IEEE-754 floating-point bounds (`L4`):** Do binary64 rounding error bounds preserve sign, monotonicity, and non-overflow guarantees over logical `Float.Model` semantics?
 - **Physical validation & engineering judgment (outside Lean):** Does the watershed hydrology, bathymetry, roughness calibration, and boundary condition represent the real river during a historic or design storm?
 
 Lean 4 is extraordinarily strong at the first two layers. In `domains/swmm` (covering `OpenSWMM Engine, developed by HydroCouple`), machine-checked proofs pin down exact branch-boundary conditions across all positive heads and depths — catching subtle edge cases that random fuzzing can miss. In `domains/benchmark1d2d`, 63 frozen theorems lock down classical analytical shallow-water solutions (Ritter, Stoker, Bélanger, MacDonald, Thacker) as machine-verified reference benchmarks.

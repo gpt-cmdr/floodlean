@@ -255,7 +255,7 @@ def main() -> int:
                     path = u.path.strip("/") or "index"
                 else:
                     continue
-            elif u.scheme == "mailto" and u.path.lower() == SUBMIT_EMAIL:
+            elif u.scheme == "mailto" and u.path.lower() == SUBMIT_EMAIL and u.query in ("", "subject=FloodProofs%20Submission"):
                 continue
             elif u.scheme:
                 fails.append("%s: unexpected scheme %s" % (page, ref))

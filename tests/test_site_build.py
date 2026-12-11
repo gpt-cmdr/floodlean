@@ -274,6 +274,15 @@ class SiteBuildTests(unittest.TestCase):
         )
         out_bad = self.run_python(self.site / "build_site.py", expected=1)
         self.assertIn("Reserved article slug", out_bad)
+        (art_dir / "bad-slug.md").unlink()
+
+        # Calendar-invalid date is rejected cleanly at load time (Audit 55 M1)
+        (art_dir / "bad-date.md").write_text(
+            "---\nslug: bad-date\ntitle: Bad Date\ncategory: editorial\ndate: 2026-13-45\nread_minutes: 1\nsummary: Bad.\n---\n\nHi.\n",
+            encoding="utf-8",
+        )
+        out_date = self.run_python(self.site / "build_site.py", expected=1)
+        self.assertIn("Calendar-invalid date", out_date)
 
 
 class DeployWorkflowTests(unittest.TestCase):

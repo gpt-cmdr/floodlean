@@ -1318,7 +1318,9 @@ def _render_inline(text: str, link_rewrite: bool = False) -> str:
         label_html = _render_emphasis(e(raw_label))
         if href.startswith("https://"):
             return stash('<a href="%s" rel="noopener noreferrer">%s</a>' % (e(href), label_html))
-        return stash('<a href="%s">%s</a>' % (e(href), label_html))
+        if href.startswith("#") or (not href.startswith("//") and ":" not in href.split("/", 1)[0]):
+            return stash('<a href="%s">%s</a>' % (e(href), label_html))
+        return stash(label_html)
 
     s = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", _link_sub, s)
 
@@ -1710,6 +1712,7 @@ def page_submit() -> str:
 <li><strong>Attach or link your files:</strong> a <code>.lean</code> file, Markdown/Word/LaTeX manuscript, zipped submission folder (e.g. <code>papers/&lt;slug&gt;/</code>), or a public repository URL.</li>
 <li><strong>State your credit preference:</strong> your real name, a handle, or <code>Anonymous</code>, plus any upstream software credit you want included.</li>
 <li><strong>Note any AI assistance:</strong> tell us if an AI tool helped write or check the code, proof, or text (never a strike against posting).</li>
+<li><strong>Confirm sharing rights:</strong> confirm the work is yours to share publicly under CC BY 4.0 (writing) and MIT (code and proofs), with no client data or private material.</li>
 </ul>
 <div class="btn-row"><a class="btn" href="mailto:__SUBMIT_EMAIL__?subject=FloodProofs%20Submission">Email __SUBMIT_EMAIL__</a></div>
 
@@ -2417,6 +2420,16 @@ def load_articles(articles_dir: Path | None = None) -> list[dict]:
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_str):
             raise ValueError(f"Invalid ISO date in {path.name}: {date_str!r}")
         try:
+            dt.date.fromisoformat(date_str)
+        except ValueError as exc:
+            raise ValueError(f"Calendar-invalid date in {path.name}: {date_str!r}") from exc
+        author = meta.get("author") or AUTHOR
+        orcid = meta.get("orcid") or ORCID_ID
+        if not author.strip():
+            raise ValueError(f"Empty author in {path.name}")
+        if not re.fullmatch(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]", orcid):
+            raise ValueError(f"Invalid ORCID in {path.name}: {orcid!r}")
+        try:
             read_minutes = int(meta.get("read_minutes", "5"))
         except ValueError as exc:
             raise ValueError(f"Invalid read_minutes in {path.name}") from exc
@@ -2431,8 +2444,8 @@ def load_articles(articles_dir: Path | None = None) -> list[dict]:
             "read_minutes": read_minutes,
             "featured": meta.get("featured", "").lower() in {"true", "1", "yes"},
             "badge": meta.get("badge", ""),
-            "author": meta.get("author") or AUTHOR,
-            "orcid": meta.get("orcid") or ORCID_ID,
+            "author": author,
+            "orcid": orcid,
             "summary": summary,
             "pull_quote": meta.get("pull_quote", ""),
             "anchored": _parse_anchored(meta.get("anchored", "")),
