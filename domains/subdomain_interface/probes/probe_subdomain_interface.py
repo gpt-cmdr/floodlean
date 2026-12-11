@@ -144,22 +144,28 @@ def probe_if_nonskew_interface_mass_creation():
     ok = ex == -1 and defect == -dt * defect_expected and defect != 0
     record("probe_if_nonskew_interface_mass_creation", ok,
            "IF.10 replica total volume=%s (expected -1); lagged-interface mesh mass defect=%s "
-           "= -dt*sum(q_A - q_B lag) (nonzero; skew-symmetry is necessary)" % (ex, float(defect)))
+           "= -dt*sum(q_A - q_B lag) (nonzero; skew-symmetry is needed to guarantee pairwise cancellation)" % (ex, float(defect)))
 
 
 def probe_if_async_dt_interface_defect():
     # Subdomain A sub-cycles 2 half steps with interface flux q0 then q1; B takes one full step
     # with q0. Without a flux register the interface books different volumes on both sides.
     q0, q1, dt = Fr(2), Fr(3), Fr(1)
+    V_A0, V_B0 = Fr(10), Fr(10)
     out_A = dt / 2 * q0 + dt / 2 * q1
-    in_B = dt * q0
-    defect = in_B - out_A
-    # Flux-register correction: B receives A's accumulated (time-integrated) flux.
-    defect_reg = out_A - out_A
+    in_B_unreg = dt * q0
+    defect = (V_A0 - out_A) + (V_B0 + in_B_unreg) - (V_A0 + V_B0)
+    # Bookkeeping illustration: B applies the separately accumulated register volume from A's two substeps.
+    reg_volume = Fr(0)
+    for q_sub in (q0, q1):
+        reg_volume += (dt / 2) * q_sub
+    V_A1 = V_A0 - out_A
+    V_B1 = V_B0 + reg_volume
+    defect_reg = (V_A1 + V_B1) - (V_A0 + V_B0)
     ok = defect == Fr(-1, 2) and defect_reg == 0
     record("probe_if_async_dt_interface_defect", ok,
            "sub-cycled interface without flux register: mass defect=%s (= dt/2*(q0-q1)); "
-           "with time-integrated flux register: %s (outside L1 model: single shared dt)"
+           "with separately accumulated time-integrated register: %s (outside L1 model: single shared dt)"
            % (defect, defect_reg))
 
 
@@ -241,12 +247,12 @@ def probe_ow_perturbation_magnitude_bound():
         rise = solve_exact(A, [b[0] * delta for b in B])
         bound = beta * delta / gamma
         tight = max(rise) / bound
-        ok &= min(rise) >= 0 and max(rise) <= bound
+        ok &= min(rise) >= 0 and max(rise) <= bound and tight == Fr(1)
         rows.append("gamma=1e-%d: max dh=%.3e bound=%.3e ratio=%s" % (k, float(max(rise)),
                                                                      float(bound), tight))
     record("probe_ow_perturbation_magnitude_bound", ok,
            "uniform-coupling reach (A row sums = gamma): " + "; ".join(rows[:2] + rows[-1:])
-           + " -> bound is attained (ratio 1) and scales as 1/gamma")
+           + " -> bound is attained exactly (ratio == 1 asserted) and scales as 1/gamma")
 
 
 def probe_ow_nonmonotone_operator_falsifier():
@@ -353,12 +359,25 @@ def probe_sc_overlap_width_sweep():
             k += 1
         rows.append("w=%d/40: rho=%.4f sweeps_to_1e-10=%d" % (2 * half, float(r), k))
     record("probe_sc_overlap_width_sweep", ok,
-           "; ".join(rows) + " -> rho strictly decreasing in overlap width (SC.9-SC.12)")
+           "centered nested overlaps at x=1/2: " + "; ".join(rows)
+           + " -> rho strictly decreasing under nested widening (SC.9-SC.12)")
+
+
+def nonlinear_step_residual(h_old, h, left, right, dt, dx):
+    n = len(h_old)
+    full = [left] + h + [right]
+    K = [((full[i] + full[i + 1]) / 2) ** (5.0 / 3.0) for i in range(n + 1)]
+    lam = dt / dx ** 2
+    max_res = 0.0
+    for i in range(n):
+        r = (h[i] - h_old[i]) - lam * (K[i + 1] * (full[i + 2] - full[i + 1]) - K[i] * (full[i + 1] - full[i]))
+        max_res = max(max_res, abs(r))
+    return max_res
 
 
 def nonlinear_step_solve(h_old, left, right, dt, dx, tol=1e-14, maxit=200):
     """Implicit-Euler diffusive-wave step (h - h_old)/dt = (K(h) h_x)_x, K(h) = h^(5/3),
-    Dirichlet ends; Picard iteration with lagged face conductance."""
+    Dirichlet ends; Picard iteration with lagged face conductance. Returns (h, converged, res)."""
     n = len(h_old)
     h = list(h_old)
     for _ in range(maxit):
@@ -382,9 +401,9 @@ def nonlinear_step_solve(h_old, left, right, dt, dx, tol=1e-14, maxit=200):
                 rhs[i] += lam * K[i + 1] * right
         hn = thomas(sub, diag, sup, rhs)
         if max(abs(a - b) for a, b in zip(hn, h)) < tol:
-            return hn
+            return hn, True, nonlinear_step_residual(h_old, hn, left, right, dt, dx)
         h = hn
-    return h
+    return h, False, nonlinear_step_residual(h_old, h, left, right, dt, dx)
 
 
 def probe_sc_nonlinear_diffusive_wave_rate():
@@ -393,23 +412,30 @@ def probe_sc_nonlinear_diffusive_wave_rate():
     x = [i / N for i in range(N + 1)]
     h_old_full = [1.5 - 0.7 * xi + 0.2 * (xi * (1 - xi)) for xi in x]
     left, right = 1.5, 0.8
-    mono = [left] + nonlinear_step_solve(h_old_full[1:-1], left, right, dt, dx) + [right]
+    mono_in, mono_conv, mono_res = nonlinear_step_solve(h_old_full[1:-1], left, right, dt, dx)
+    mono = [left] + mono_in + [right]
     g = h_old_full[ib]  # initial interface guess
     errs = []
+    all_conv = mono_conv
+    max_res = mono_res
     for _ in range(25):
-        u1 = [left] + nonlinear_step_solve(h_old_full[1:ib], left, g, dt, dx) + [g]
+        u1_in, c1, r1 = nonlinear_step_solve(h_old_full[1:ib], left, g, dt, dx)
+        u1 = [left] + u1_in + [g]
         ga = u1[ia]
-        u2 = [ga] + nonlinear_step_solve(h_old_full[ia + 1:N], ga, right, dt, dx) + [right]
+        u2_in, c2, r2 = nonlinear_step_solve(h_old_full[ia + 1:N], ga, right, dt, dx)
+        u2 = [ga] + u2_in + [right]
+        all_conv &= c1 and c2
+        max_res = max(max_res, r1, r2)
         g = u2[ib - ia]
         errs.append(abs(g - mono[ib]))
     rates = [errs[k + 1] / errs[k] for k in range(3) if errs[k] > 0]
     r_lin = float(rho(Fr(ia, N), Fr(ib, N)))
-    ok = errs[-1] < 1e-12 and all(rr < 1 for rr in rates)
+    ok = all_conv and max_res < 1e-12 and errs[-1] < 1e-12 and all(rr < 1 for rr in rates)
     record("probe_sc_nonlinear_diffusive_wave_rate", ok,
-           "IEEE-754 float, K(h)=h^(5/3), implicit step dt=0.05: observed sweep rates %s vs "
-           "linear-Laplace rho=%.4f; final interface error %.2e (nonlinear/transient rate is NOT "
-           "covered by the L1 theorem; float magnitude probe only)"
-           % (", ".join("%.3e" % rr for rr in rates), r_lin, errs[-1]))
+           "IEEE-754 float, K(h)=h^(5/3), implicit step dt=0.05: Picard converged=%s max_res=%.2e; "
+           "observed sweep rates %s vs linear-Laplace rho=%.4f; final interface error %.2e "
+           "(nonlinear/transient rate is NOT covered by the L1 theorem; float magnitude probe only)"
+           % (all_conv, max_res, ", ".join("%.3e" % rr for rr in rates), r_lin, errs[-1]))
 
 
 def coupled_profile(N, hU, hT):

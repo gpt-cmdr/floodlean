@@ -128,9 +128,10 @@ theorem partition_global_conservation {n σ : Type*} [Fintype n] [Fintype σ] [D
   unfold subdomainForcing cellsOf
   exact (Finset.sum_fiberwise Finset.univ part b).symm
 
-/-- IF.10 Necessity of skew-symmetry: a one-sided (mismatched) interface hand-off, where
-cell `0` books an outflow of `1` towards cell `1` but cell `1` books no matching inflow,
-destroys one unit of volume in one unit step with zero storage and zero forcing. -/
+/-- IF.10 Counterexample showing loss of the conservation guarantee without skew-symmetry:
+a one-sided (mismatched) interface hand-off, where cell `0` books an outflow of `1` towards
+cell `1` but cell `1` books no matching inflow, destroys one unit of volume in one unit step
+with zero storage and zero forcing. -/
 theorem nonskew_interface_creates_mass :
     ∃ q : Fin 2 → Fin 2 → ℝ, ¬ SkewInterfaceExchange q 1 ∧
       totalVolume (stepVolume (fun _ => 0) (fun _ => 0) q 1) = -1 := by

@@ -29,12 +29,12 @@ Definitions only. Trusted statement surface; provers never edit this file.
 
 ## Abstraction & Placeholder Ledger — `SchwarzOverlapContraction`
 
-| Item | Kind | Source pointer | Paired L2 boundary probe |
-| :--- | :--- | :--- | :--- |
-| 1D linear (Laplace) error equation with exact subdomain solves; 2D geometry, nonlinear diffusive-wave conductance, and inexact inner solves NOT modelled | abstract-input | Alternating Schwarz subdomain iteration (model-level; Lions 1988) | `probe_sc_discrete_schwarz_rate_exact` (standalone L1 model probe; compiled-engine L2 pending) |
-| Overlap endpoints `0 < a < b < 1` (zero overlap `a = b` gives `ρ = 1`, no contraction) | abstract-input | Overlap width choice (model-level) | `probe_sc_overlap_width_sweep` (standalone L1 model probe; compiled-engine L2 pending) |
-| Nonlinear diffusive-wave conductance `K(h)` (contraction factor no longer exactly `ρ`) | skipped-branch | Nonlinear diffusive-wave subdomain iteration (model-level) | `probe_sc_nonlinear_diffusive_wave_rate` (standalone L1 model probe; compiled-engine L2 pending) |
-| `C5` steady linear stage profile, uniform conductance `K`, interface at `xΓ ∈ (0, 1)`, design tailwater `hT₀` frozen by the one-way breakout | abstract-input / startup-override | One-way breakout tailwater assumption (model-level) | `probe_c5_flow_reversal_backwater_counterexample` (standalone L1 model probe; compiled-engine L2 pending) |
+| Item | Kind | Source pointer | `L1` model probe | `L2` compiled-engine status |
+| :--- | :--- | :--- | :--- | :--- |
+| 1D linear (Laplace) error equation with exact subdomain solves; 2D geometry, nonlinear diffusive-wave conductance, and inexact inner solves NOT modelled | abstract-input | Alternating Schwarz subdomain iteration (analytical L1 model; Lions 1988, ISBN 0-89871-220-3) | `probe_sc_discrete_schwarz_rate_exact` | Pending |
+| Overlap endpoints `0 < a < b < 1` (zero overlap `a = b` gives `ρ = 1`, no contraction; nested widening reduces `ρ`) | abstract-input | Overlap interval choice (analytical L1 model) | `probe_sc_overlap_width_sweep` | Pending |
+| Nonlinear diffusive-wave conductance `K(h)` (contraction factor no longer exactly `ρ`) | skipped-branch | Nonlinear diffusive-wave subdomain iteration (analytical L1 model) | `probe_sc_nonlinear_diffusive_wave_rate` | Pending |
+| `C5` steady linear stage profile, uniform conductance `K`, interface at `xΓ ∈ (0, 1)`, design tailwater `hT₀` frozen by the one-way breakout | abstract-input / startup-override | One-way breakout tailwater assumption (analytical L1 model) | `probe_c5_flow_reversal_backwater_counterexample` | Pending |
 -/
 
 @[expose] public section

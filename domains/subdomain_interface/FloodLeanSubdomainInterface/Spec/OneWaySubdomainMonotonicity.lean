@@ -9,10 +9,9 @@ Formal specification of a subdomain interior solve of a semi-implicit (subgrid /
 linearised) 2D model, `A h = r + B hΓ`, where
 
 * `A : n → n → ℝ` is the interior operator, assumed to be a **monotone Z-matrix with strictly
-  positive row sums** (`A i j ≤ 0` for `i ≠ j`, `γ ≤ ∑ j, A i j` with `γ > 0`), i.e. a strictly
-  row-diagonally-dominant M-matrix as produced by two-point-flux / subgrid semi-implicit
-  discretisations with positive storage terms (cf. Casulli 2009, subgrid semi-implicit
-  finite-volume shallow-water model);
+  positive row sums** (`A i j ≤ 0` for `i ≠ j`, `γ ≤ ∑ j, A i j` with `γ > 0`) — this pack's
+  own linear-operator hypotheses motivated by subgrid semi-implicit shallow-water background
+  (cf. Casulli 2009, DOI 10.1002/fld.1896);
 * `B : n → m → ℝ` couples interior cells to the interface (boundary) stage vector `hΓ : m → ℝ`
   and is entrywise non-negative with row sums bounded by `β`;
 * `r` is the remaining right-hand side (previous-step storage, rainfall, upstream inflow).
@@ -20,21 +19,22 @@ linearised) 2D model, `A h = r + B hΓ`, where
 The frozen theorems state the discrete maximum principle (`A x ≥ 0 → x ≥ 0`), the induced
 `l_inf` stability bound `|x i| ≤ M / γ`, uniqueness, the comparison principle for interface
 stage perturbations `δhΓ ≥ 0` with exact bound `0 ≤ δh ≤ β δ / γ`, and exact one-way
-(downstream-to-upstream) decoupling when the backwater coupling vanishes, in particular when
-the backwater coupling is the negative-characteristic part `κ * max 0 (c - u)` and the interface
-outflow is supercritical (`c ≤ u`, Froude number `u / c ≥ 1`).
+(downstream-to-upstream) decoupling at fixed `A`, `r`, and coupling inputs when the backwater
+weight vanishes — in particular, for the directional model weight `κ * max 0 (c - u)` (`c > 0`,
+`κ ≥ 0`), `u ≥ c` (including the critical endpoint `u = c` with one stationary characteristic)
+yields vanishing weight, while `κ > 0` and `u < c` yield strictly positive weight.
 
 Definitions only. Trusted statement surface; provers never edit this file.
 
 ## Abstraction & Placeholder Ledger — `OneWaySubdomainMonotonicity`
 
-| Item | Kind | Source pointer | Paired L2 boundary probe |
-| :--- | :--- | :--- | :--- |
-| Interior operator `A` (linearised, frozen-coefficient; nonlinear conveyance / wetting updates between Picard iterations NOT modelled) | abstract-input | Semi-implicit subgrid / diffusive-wave interior system assembly (model-level; no engine source pinned) | `probe_ow_mmatrix_comparison_exact` (standalone L1 model probe; compiled-engine L2 pending) |
-| M-matrix property (`A i j ≤ 0` off-diagonal, strictly positive row sums `≥ γ`); fails for non-monotone higher-order or non-orthogonal-mesh corrections | abstract-input | Two-point-flux / subgrid operator sign structure (model-level) | `probe_ow_nonmonotone_operator_falsifier` (standalone L1 model probe; compiled-engine L2 pending) |
-| Interface coupling `B ≥ 0` with row sums `≤ β` | abstract-input | Interface boundary-stage coupling (model-level) | `probe_ow_perturbation_magnitude_bound` (standalone L1 model probe; compiled-engine L2 pending) |
-| Zero-backwater / supercritical interface (`c ≤ u`): backwater coupling `κ * max 0 (c - u)` vanishes; subcritical, transcritical, and flow-reversal interfaces leave this branch | skipped-branch | One-way breakout interface condition (model-level) | `probe_c5_flow_reversal_backwater_counterexample` (standalone L1 model probe; compiled-engine L2 pending) |
-| Characteristic speeds `u ± c` taken as given interface data (`c = sqrt(g h)` evaluation, dry interface `c = 0` NOT modelled) | abstract-input | Interface Froude-number evaluation (model-level) | `probe_ow_froude_threshold_sweep` (standalone L1 model probe; compiled-engine L2 pending) |
+| Item | Kind | Source pointer | `L1` model probe | `L2` compiled-engine status |
+| :--- | :--- | :--- | :--- | :--- |
+| Interior operator `A` (linearised, frozen-coefficient; nonlinear conveyance / wetting updates between Picard iterations NOT modelled) | abstract-input | Semi-implicit subgrid / diffusive-wave interior system assembly (analytical L1 model; no engine source pinned) | `probe_ow_mmatrix_comparison_exact` | Pending |
+| M-matrix property (`A i j ≤ 0` off-diagonal, strictly positive row sums `≥ γ`); fails for non-monotone higher-order or non-orthogonal-mesh corrections | abstract-input | Two-point-flux / subgrid operator sign structure (analytical L1 model) | `probe_ow_nonmonotone_operator_falsifier` | Pending |
+| Interface coupling `B ≥ 0` with row sums `≤ β` | abstract-input | Interface boundary-stage coupling (analytical L1 model) | `probe_ow_perturbation_magnitude_bound` | Pending |
+| Directional zero-backwater model weight `κ * max 0 (c - u)`: vanishes when `u ≥ c > 0` (including critical `u = c`), strictly positive when `κ > 0` and `u < c`; engine-specific subcritical/reversal branches excluded | skipped-branch | One-way breakout interface condition (analytical L1 model; `A`, `r`, and coupling inputs held fixed in OW.9) | `probe_c5_flow_reversal_backwater_counterexample` | Pending |
+| Characteristic speeds `u ± c` taken as given interface data (`c = sqrt(g h)` evaluation, dry interface `c = 0` NOT modelled) | abstract-input | Interface Froude-number evaluation (analytical L1 model) | `probe_ow_froude_threshold_sweep` | Pending |
 -/
 
 @[expose] public section
@@ -75,9 +75,9 @@ structure OneWayBreakoutValid {n m : Type*} [Fintype n] [Fintype m] (A : n → n
 def backwaterCoupling (κ u c : ℝ) : ℝ :=
   κ * max 0 (c - u)
 
-/-- Validity bundle for a supercritical (zero-backwater) interface outflow face:
-positive celerity `c > 0`, outward velocity with Froude number `u / c ≥ 1` (`c ≤ u`), and a
-non-negative coupling scale `κ`. -/
+/-- Validity bundle for a directional zero-backwater interface outflow face:
+positive celerity `c > 0`, outward velocity `u ≥ c` (supercritical `u > c` or critical endpoint
+`u = c` where one characteristic is stationary), and a non-negative coupling scale `κ ≥ 0`. -/
 structure SupercriticalOutflow (κ u c : ℝ) : Prop where
   hCelerityPos : 0 < c
   hFroude : c ≤ u

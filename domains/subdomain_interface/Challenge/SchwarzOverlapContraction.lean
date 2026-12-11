@@ -89,8 +89,10 @@ theorem one_way_breakout_fails_explicit :
       1 ≤ |coupledInterfaceStage hU hT xΓ - oneWayInterfaceStage hU hT₀ xΓ| := sorry
 
 /-- C5.5 Iterated (overlapping Schwarz) coupling recovers what one-way breakout cannot: for any
-overlap and any initial interface error, finitely many Schwarz sweeps drive the interface error
-below the one-way breakout's irreducible flow-reversal stage error. -/
+overlap and any initial trace error `g₀`, finitely many Schwarz sweeps drive the Schwarz
+interface trace error at `x = b` (`|schwarzIter a b g₀ k|`, and hence the reconstructed
+two-subdomain field error everywhere via `SC.7`) below the one-way breakout's irreducible
+flow-reversal stage error at physical cut `xΓ`. -/
 theorem schwarz_beats_one_way_breakout (a b : ℝ) (hS : OverlapValid a b)
     (K hU hT₀ hT xΓ : ℝ) (hC : FlowReversalScenario K hU hT₀ hT xΓ) (g₀ : ℝ) :
     ∃ k : ℕ, |schwarzIter a b g₀ k| <

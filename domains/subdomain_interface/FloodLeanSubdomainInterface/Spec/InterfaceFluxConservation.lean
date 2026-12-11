@@ -20,23 +20,27 @@ are partitioned into subdomains `σ` by a labelling `part : n → σ`:
 The frozen theorems state that skew-symmetry makes total volume change equal external forcing
 exactly (zero mass created or destroyed on any interior face, including subdomain interfaces),
 that each subdomain balance closes using only its own forcing and its interface fluxes, and
-that a non-skew (mismatched one-sided) interface hand-off does create mass.
+that a non-skew (mismatched one-sided) interface hand-off can destroy mass (losing the
+conservation guarantee; skew-symmetry is necessary for pairwise face cancellation, though
+aggregate global mass can still balance on three or more cells when face mismatches cancel).
 
 Definitions only. Trusted statement surface; provers never edit this file.
 
-Literature context (public): conservative interface exchange between coupled 2D subdomains,
-e.g. Hariri et al. (2022, two-way coupled sub-domain breakout of a 2D shallow-water model) and
-Yu (2010, parallel 2D flood inundation model with domain decomposition).
+Literature context (public): domain-decomposition flood modeling — Yu (2010, DOI
+10.1016/j.envsoft.2010.03.003, parallel 2D flood inundation model with domain decomposition)
+and Hariri, Weill, Gustedt, & Charpentier (2022, DOI 10.2166/hydro.2022.078, balanced
+watershed decomposition for HEC-RAS rain-on-grid simulations combining 2D subunit meshes with
+1D channels and passing outflow from upstream to downstream units).
 
 ## Abstraction & Placeholder Ledger — `InterfaceFluxConservation`
 
-| Item | Kind | Source pointer | Paired L2 boundary probe |
-| :--- | :--- | :--- | :--- |
-| Face flux `q i j` (exact real face flux; no numerical flux function, no wet/dry face limiter modelled) | abstract-input | Generic finite-volume face-flux assembly of a 2D shallow-water / diffusive-wave model (model-level; no engine source pinned) | `probe_if_skew_conservation_exact` (standalone L1 model probe; compiled-engine L2 pending) |
-| Skew-symmetry `q i j = -q j i` across a subdomain interface (requires both subdomains to use one shared interface flux value per face per step) | abstract-input | Subdomain interface exchange step (model-level) | `probe_if_nonskew_interface_mass_creation` (standalone L1 model probe; compiled-engine L2 pending) |
-| Time-step `dt` and lagged/asynchronous subdomain time-stepping (different `dt` per subdomain is NOT modelled) | skipped-branch | Local time-stepping / sub-cycling across interfaces (model-level) | `probe_if_async_dt_interface_defect` (standalone L1 model probe; compiled-engine L2 pending) |
-| Negative-depth / dry-cell clamping after the update (`V' i < 0 → 0`) | skipped-branch | Wet/dry positivity guard (model-level) | `probe_if_dry_clamp_mass_defect` (standalone L1 model probe; compiled-engine L2 pending) |
-| External forcing `b` (boundary hydrographs, rainfall, outfalls) | abstract-input | Boundary-condition assembly (model-level) | `probe_if_skew_conservation_exact` (standalone L1 model probe; compiled-engine L2 pending) |
+| Item | Kind | Source pointer | `L1` model probe | `L2` compiled-engine status |
+| :--- | :--- | :--- | :--- | :--- |
+| Face flux `q i j` (exact real face flux; no numerical flux function, no wet/dry face limiter modelled) | abstract-input | Generic finite-volume face-flux assembly of a 2D shallow-water / diffusive-wave model (analytical L1 model; no engine source pinned) | `probe_if_skew_conservation_exact` | Pending |
+| Skew-symmetry `q i j = -q j i` across a subdomain interface (requires both subdomains to use one shared interface flux value per face per step) | abstract-input | Subdomain interface exchange step (analytical L1 model) | `probe_if_nonskew_interface_mass_creation` | Pending |
+| Time-step `dt` and lagged/asynchronous subdomain time-stepping (different `dt` per subdomain is NOT modelled) | skipped-branch | Local time-stepping / sub-cycling across interfaces (analytical L1 model) | `probe_if_async_dt_interface_defect` | Pending |
+| Negative-depth / dry-cell clamping after the update (`V' i < 0 → 0`) | skipped-branch | Wet/dry positivity guard (analytical L1 model) | `probe_if_dry_clamp_mass_defect` | Pending |
+| External forcing `b` (boundary hydrographs, rainfall, outfalls) | abstract-input | Boundary-condition assembly (analytical L1 model) | `probe_if_skew_conservation_exact` | Pending |
 -/
 
 @[expose] public section

@@ -1,7 +1,8 @@
 # Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/subdomain_interface.
 # Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
-# Hypothesis-free theorems (subdomain_sum_volume, netOutflow_fiberwise, nonskew_interface_creates_mass,
-# subcritical_backwater_active, schwarzRho_no_overlap, one_way_breakout_fails_explicit) are frozen in ../comparator.json.
+# Theorems without a named hypothesis bundle (subdomain_sum_volume, netOutflow_fiberwise,
+# nonskew_interface_creates_mass, subcritical_backwater_active, schwarzRho_no_overlap,
+# one_way_breakout_fails_explicit; note OW.10 and SC.12 carry explicit hypotheses) are frozen in ../comparator.json.
 
 # Module 1: Interface-flux conservation across subdomain partitions
 FloodLeanSubdomainInterface.InterfaceFluxConservation.flux_double_sum_zero             FloodLeanSubdomainInterface.InterfaceFluxConservation.SkewInterfaceExchange      FloodLeanSubdomainInterface.InterfaceFluxConservation.skewInterfaceExchange_witness
