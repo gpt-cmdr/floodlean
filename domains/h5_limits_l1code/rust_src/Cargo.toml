@@ -1,0 +1,18 @@
+# Extraction harness for the FloodLean `L1-code` pack `domains/h5_limits_l1code`.
+# `src/limits.rs` is a byte-identical copy of `crates/fast-unsteady-h5/src/limits.rs` at
+# gpt-cmdr/ras-commander-fast-unsteady commit 697dcfc93c62197e48fbbade95740e3cd7009d55
+# (see README.md). No dependencies, no build script: Charon sees exactly this source.
+[package]
+name = "h5_limits"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[profile.release]
+overflow-checks = true

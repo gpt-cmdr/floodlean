@@ -1,0 +1,8 @@
+# Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/h5_limits_l1code.
+# Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
+# The seven hypothesis-free headline triples (H1-H3, H5, H6, H8, H9) and the seven concrete
+# point checks (P1-P7) are frozen in ../comparator.json.
+
+# L1-code: KERNEL-VERIFIED (EXTRACTED SAFE-RUST, INTEGER SEMANTICS, nightly MIR) over h5_limits.limits.* as machine-extracted by Charon 0.1.338 -> Aeneas nightly-2026.12.10-0a8562f
+FloodLeanH5Limits.element_count_zero_extent      FloodLeanH5Limits.HasZeroExtent   FloodLeanH5Limits.hasZeroExtent_witness
+FloodLeanH5Limits.heap_guard_cannot_be_defeated  FloodLeanH5Limits.HeapSumAtLimit  FloodLeanH5Limits.heapSumAtLimit_witness
