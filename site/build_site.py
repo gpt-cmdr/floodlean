@@ -96,6 +96,15 @@ AGENT_PROMPT = (
     "Build the submission from my files. Use only what is in my files; if something is missing, leave it out and never invent it. "
     "Show me the result and everything you were unsure about, ask me how I want to be credited, and submit only after I agree."
 )
+SOFTWARE_PROMPT = (
+    "Submit my open-source flood-science project to FloodLean as a software submission. Clone " + PREPRINTS + ", "
+    "follow its AGENTS.md and run `python tools/submit.py init software <name>`. "
+    "Use the project's public repository address and pin the release tag or commit. Fill in only what the repository supports: "
+    "licence, test command, which parts AI helped with, and links to any benchmark or Lean proof. If something is missing, leave it out "
+    "and never invent it. Show me the result and everything you were unsure about, ask me how I want to be credited, and submit only after I agree."
+)
+AI_WELCOME = "Whether AI wrote the code, docs, or tests is never a strike against posting."
+SUBMISSION_TYPES = ["lean-proof", "preprint", "refutation", "evidence", "software"]
 PANEL_LINE = ("The FloodLean Review Panel is people and the AI agents that work on their behalf. We publish its make-up by role, not by name. "
               "Today: one human moderator and AI reviewers from at least two model families.")
 
@@ -1581,12 +1590,20 @@ def page_submit() -> str:
 <article class="card"><h3>A preprint</h3><p>A paper or a short technical note. Word, LaTeX or Markdown; your agent converts it.</p></article>
 <article class="card refute"><h3>A refutation</h3><p>An idea that did not work, with the evidence. First-class work here.</p></article>
 <article class="card"><h3>Engine evidence</h3><p>One engine, one test, one log. Never a score or a ranking.</p></article>
+<article class="card ok"><h3>An open-source project</h3><p><strong>LLM-assisted welcome.</strong> Flood-science software in a public repository. __WELCOME__ The repository link is a complete submission. <a href="#software">How to post a project</a>.</p></article>
 </div>
 
 <h2 id="required">What we need</h2>
-<p><strong>Only the work itself, on a flood-science topic.</strong> Hydraulics, hydrology, sediment, groundwater, terrain, and the numerical methods and software used for them all count.</p>
+<p><strong>Only the work itself, on a flood-science topic.</strong> Hydraulics, hydrology, sediment, groundwater, terrain, and the numerical methods and software used for them all count. For an open-source project, the work itself is its public repository.</p>
 <p>Everything else is optional: name, abstract, claim list, how to re-run it, and Lean. Your agent can draft most of it from your files in minutes. If something is missing, the page says "Not provided". It is never a reason to turn work away.</p>
 <p><strong>We always ask for Lean.</strong> A machine-checked proof is the strongest thing you can add. If you do not have one, post without it, or say you would like help.</p>
+
+<h2 id="software">Open-source projects: LLM-assisted welcome</h2>
+<p>Open-source flood-science software built with LLM or AI assistance is welcome as a first-class submission. <strong>__WELCOME__</strong> The same rule applies as for papers: the only thing we need is the public repository, on a flood-science or closely related topic (hydraulics, hydrology, terrain, numerical methods).</p>
+<pre><code id="agent-prompt-software">__SOFTWARE_PROMPT__</code></pre>
+<div class="btn-row"><button type="button" class="btn primary" id="copy-prompt-software" data-copy="agent-prompt-software">Copy the project prompt</button></div>
+<p><strong>All optional:</strong> your name, a handle or anonymous; ORCID; the project's licence; a pinned release tag or commit; the install and test command; which parts AI helped with; a link to a Lean proof pack; a link to a parity benchmark. Anything left out reads "Not provided" on the page and never blocks a post. Links must be public <code>https://</code> addresses, never a local path or a private server.</p>
+<p><strong>What reviewers check for software,</strong> as the <a href="screening.html">screening rules</a> say: that the public repository exists and matches the description; that speed, accuracy or parity claims come with reproducible tests or benchmarks, or are marked unverified or experimental; that nothing claims FEMA, USACE or other regulatory endorsement or a P.E. seal it does not have; and that upstream and third-party code is licensed and credited.</p>
 
 <h2 id="credit">Your name is optional</h2>
 <p>Use your name, a handle or "Anonymous". If you say nothing, the work is posted as anonymous. Your GitHub account stays visible on the GitHub pull request, so if that profile shows your name, people can connect the two.</p>
@@ -1614,6 +1631,8 @@ def page_submit() -> str:
         .replace("__AGENTS__", e(PREPRINTS_MAIN + "AGENTS.md"))
         .replace("__REPO__", e(PREPRINTS))
         .replace("__PANEL__", e(PANEL_LINE))
+        .replace("__SOFTWARE_PROMPT__", e(SOFTWARE_PROMPT))
+        .replace("__WELCOME__", e(AI_WELCOME))
     )
 
 
@@ -1664,7 +1683,7 @@ def build_llms_txt() -> str:
         "- [Collaborate](%s/collab): why publish here, what is checked, right of reply, how to report a problem" % SITE,
         "- [Agent protocol](%s/agents): agent-to-agent collaboration policies for building the framework" % SITE,
         "- [Ecosystem](%s/publications): lineage, papers, credits" % SITE,
-        "- [Submit](%s/submit): how to post a Lean proof, paper, benchmark or refutation" % SITE,
+        "- [Submit](%s/submit): how to post a Lean proof, paper, benchmark, refutation or open-source project (LLM-assisted welcome)" % SITE,
         "- [Screening rules](%s/screening): what AI reviewers check, what they do not judge, and what stops a post" % SITE,
         "- [Paper Hub feed (JSON)](%s/feeds/hub.json): the same entries, counters and ledger denominators" % SITE,
         "",
@@ -1676,6 +1695,8 @@ def build_llms_txt() -> str:
         "- Instructions: " + PREPRINTS_MAIN + "AGENTS.md",
         "- Optional fields, with explanations: " + PREPRINTS_MAIN + "publishing/schemas/metadata.schema.json",
         "- The only requirement is the work itself, on a flood-science topic. One .lean file is a complete submission; no paper is needed.",
+        "- Open-source flood-science software built with LLM assistance is welcome as a first-class submission (type software). " + AI_WELCOME
+        + " The public https:// repository address is a complete submission; licence, pinned tag or commit, test command, AI-assistance details, proof-pack and benchmark links are optional.",
         "- Leave out what is missing. Never invent a reference, number, log or author.",
         "- Ask the user how they want to be credited (name, handle or anonymous) and get their agreement before submitting. It is public at once.",
         "- An answer within 24 hours: posted, a fix list, or the rule that stopped it. Automatic posting is off during the reviewer trial.",
@@ -1772,7 +1793,7 @@ def build_hub_json() -> str:
             "page": abs_url("submit.html"), "screening_rules": abs_url("screening.html"), "repository": PREPRINTS,
             "agent_instructions": PREPRINTS_MAIN + "AGENTS.md", "route": "GitHub pull request opened by the author's agent",
             "required": ["the work itself, on a flood-science topic"],
-            "types": ["lean-proof", "preprint", "refutation", "evidence"],
+            "types": SUBMISSION_TYPES, "software_prompt": SOFTWARE_PROMPT, "ai_assistance": AI_WELCOME,
             "answer_within_hours": 24, "automatic_posting": False,
         },
         "doi_policy": {
@@ -1890,7 +1911,7 @@ PAGES = [
      "The open-source lineage HEC-Commander, ras-commander and FloodLean, plus Paper 7 (JOSS pull request), the forthcoming Paper 8, credits and licensing.",
      page_publications, True),
     ("submit.html", "Submit your work | FloodLean",
-     "Post a Lean proof, AI-assisted paper, benchmark or refutation about floods. Your coding agent does the work. Only the work itself is required; an answer comes within 24 hours.",
+     "Post a Lean proof, AI-assisted paper, benchmark, refutation or open-source project (LLM-assisted welcome) about floods. Your coding agent does the work. Only the work itself is required; an answer comes within 24 hours.",
      page_submit, True),
     ("screening.html", "Screening rules | FloodLean",
      "What FloodLean's AI reviewers check, what they do not judge, what stops a post, how decisions are made and how to appeal.",

@@ -408,10 +408,16 @@ def main() -> int:
     su, sc_ = texts["submit.html"], texts["screening.html"]
     for needle in ('id="agent-prompt"', "There is no upload form", "Only the work itself, on a flood-science topic.", "No paper needed.",
                    "Your name is optional", "Within 24 hours", "Automatic posting is off", "CC BY 4.0", "not peer review",
-                   "never invent it", "github.com/gpt-cmdr/floodlean-preprints"):
+                   "never invent it", "github.com/gpt-cmdr/floodlean-preprints",
+                   'id="agent-prompt-software"', "An open-source project", "LLM-assisted welcome", 'href="#software"',
+                   "Whether AI wrote the code, docs, or tests is never a strike against posting.", "init software",
+                   "Not provided", "P.E. seal", "reproducible tests or benchmarks"):
         check(needle in su, "submit.html: missing %s" % needle)
+    check(su.count('<article class="card') == 5, "submit.html: need exactly five contribution paths")
     check("same day" not in su and "same day" not in ix, "do not promise a same-day answer until it has been measured")
-    for needle in ("strict about honesty and silent about importance", "What we do not judge", "What stops a post", "Appeal", "Under question"):
+    for needle in ("strict about honesty and silent about importance", "What we do not judge", "What stops a post", "Appeal", "Under question",
+                   "Open-source software", "Whether AI wrote the code, docs, or tests is never a strike against posting.",
+                   "Does the public repository exist", "properly licensed and credited"):
         check(needle in sc_, "screening.html: missing %s" % needle)
     check("one human moderator" in su and "one human moderator" in sc_, "submit/screening: panel make-up missing")
     check('href="submit.html">Submit your work' in ix, "index.html: submit button missing")
@@ -458,6 +464,7 @@ def main() -> int:
     for bad in re.findall(r"0\.\d\d(?:–|-)\s*[01]\.\d\d×", ll):
         check(bad in (CHORD_ALL_U, CHORD_DEF_U), "llms.txt: unreconciled speed range %s" % bad)
     check("## Submitting work" in ll and "floodlean-preprints/blob/main/AGENTS.md" in ll, "llms.txt: submission section missing")
+    check("(type software)" in ll and "LLM-assisted welcome" in ll, "llms.txt: open-source software submissions missing")
     check("14a" in ll and "Tier A" in ll and "Tier R" in ll and "Tier B" in ll and "commit-anchored" in ll,
           "llms.txt: 14a DOI policy missing")
     check("https://floodlean.com/papers/floodlean-flagship.html" in ll, "llms.txt: Paper 8 link missing")
@@ -503,6 +510,9 @@ def main() -> int:
         check(feed.get("hero_headline") == HERO_HEADLINE, "feeds/hub.json: locked hero headline missing")
         fp = feed.get("flagship_paper", {})
         check(fp.get("html") == "https://floodlean.com/papers/floodlean-flagship.html", "feeds/hub.json: flagship_paper.html missing")
+        subm = feed.get("submissions", {})
+        check(subm.get("types") == ["lean-proof", "preprint", "refutation", "evidence", "software"], "feeds/hub.json: five submission types")
+        check(subm.get("required") == ["the work itself, on a flood-science topic"], "feeds/hub.json: only the work itself is required")
 
     for f in fails:
         print("FAIL", f, file=sys.stderr)

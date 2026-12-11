@@ -233,7 +233,7 @@ ul.tight li { margin: 5px 0; }
 .monograph-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
 .monograph-actions button.btn { font-family: var(--sans); cursor: pointer; }
 html:not(.js) #print-paper { display: none; }
-html:not(.can-copy) #copy-prompt { display: none; }
+html:not(.can-copy) button[data-copy] { display: none; }
 button.btn { font-family: var(--sans); line-height: inherit; cursor: pointer; }
 #agent-prompt { white-space: pre-wrap; overflow-wrap: anywhere; }
 .monograph-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; }

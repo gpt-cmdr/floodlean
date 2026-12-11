@@ -19,6 +19,7 @@ PYTHONDONTWRITEBYTECODE=1 python -I -B ../scripts/leak_scan.py --root dist
 | :--- | :--- |
 | `ITEMS`, `STATS`, `PACKS` in `build_site.py` | The shelf, counters, `llms.txt` and `feeds/hub.json`, together |
 | `AGENT_PROMPT` in `build_site.py` | The submission prompt. Keep it the same as the one in the `floodlean-preprints` README. |
+| `SOFTWARE_PROMPT` in `build_site.py` | The open-source project prompt (LLM-assisted welcome). Keep it the same as the one in the `floodlean-preprints` README. |
 | `src/data/SCREENING.md` | Nothing here. Copy it from [`floodlean-preprints`](https://github.com/gpt-cmdr/floodlean-preprints/blob/main/SCREENING.md), which is the original. |
 | `src/data/campaign_ledger.json` | A snapshot of `registry/campaign_ledger.json`; it differs only as `site_snapshot_note` says |
 

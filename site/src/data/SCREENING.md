@@ -14,9 +14,18 @@ Version 1. These are the rules our AI reviewers apply. The reviewer prompt is [`
 6. Does anything appear to be invented?
 7. Has someone read it? Leftover prompts and contradictions suggest not.
 
+### Open-source software
+
+Open-source flood-science software built with LLM or AI assistance is welcome as a first-class submission. Whether AI wrote the code, docs, or tests is never a strike against posting. The public repository is the work itself; every other field is optional. For software we also check:
+
+1. Does the public repository exist, and does it match what the submission describes? When a commit or tag is given, we read that one.
+2. Are performance, accuracy or native-parity claims supported by reproducible tests or benchmarks? If not, they must be marked unverified or experimental.
+3. Are safety and regulatory boundaries honest? The software must not claim FEMA, USACE or other regulatory endorsement, or a P.E. seal, that it does not have.
+4. Is third-party and upstream code properly licensed and credited, in the maintainers' own wording?
+
 ## What we do not judge
 
-Novelty, importance or elegance. Whether AI wrote it. Who you are or where you work. Whether it disagrees with our own work. Missing optional information.
+Novelty, importance or elegance. Whether AI wrote it, including the code, docs or tests of software. Who you are or where you work. Whether it disagrees with our own work. Missing optional information.
 
 ## What stops a post
 
@@ -30,6 +39,11 @@ Novelty, importance or elegance. Whether AI wrote it. Who you are or where you w
 | Safety claim about a real, named dam, levee, community or forecast | Reframe it as a result about the method |
 | Possible security flaw | Not posted; report it privately, as [`SECURITY.md`](SECURITY.md) explains |
 | A maintainer's private or review comments without written consent | Not posted until consent is linked |
+| A repository link that is a local path, a private or internal server, or carries a token | Blocked by the automatic check; use the public `https://` address |
+| A repository that is not public, or does not match the description | Returned until the link and the description agree |
+| A speed, accuracy or parity claim with no reproducible test or benchmark | Mark it unverified or experimental, or link the benchmark; then it can post |
+| Claims regulatory endorsement or a P.E. seal the software does not have | Remove the claim; then it can post |
+| Third-party code without its licence or credit | Returned until the licence and credit are stated |
 | Off topic | Not posted |
 
 ## How the decision is made
