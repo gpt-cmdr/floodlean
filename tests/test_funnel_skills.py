@@ -423,10 +423,27 @@ class IdeaBacklogCliTests(unittest.TestCase):
             raw_export = fh.read()
         exported = json.loads(raw_export)
         self.assertEqual(exported["schema"], "floodlean-wanted/1")
+        self.assertIn("note", exported)
+        self.assertIn("wanted", exported)
+        self.assertNotIn("items", exported)
+        self.assertNotIn("private_excluded", raw_export)
+        self.assertNotIn("backlog_total", raw_export)
         self.assertEqual(exported["count"], 1)
-        self.assertEqual([i["id"] for i in exported["items"]], ["IDEA-0001"])
-        self.assertEqual(exported["denominators"]["private_excluded"], 1)
-        self.assertEqual(exported["denominators"]["dropped_total"], 1)
+        self.assertEqual(len(exported["wanted"]), 1)
+        w0 = exported["wanted"][0]
+        # Exact floodlean-wanted/1 contract keys matching publishing/wanted.json
+        for req_key in ("id", "title", "type", "lean", "why", "answer"):
+            self.assertIn(req_key, w0)
+        self.assertRegex(w0["id"], r"^W\d{2,}$")
+        self.assertEqual(w0["id"], "W01")
+        self.assertEqual(w0["source_idea_id"], "IDEA-0001")
+        self.assertIn(w0["type"], ("evidence", "lean-proof"))
+        self.assertEqual(w0["type"], "evidence")
+        self.assertEqual(w0["lean"], "either")
+        self.assertIn("culvert inlet", w0["why"])
+        self.assertIn("Exact-rational sweep", w0["answer"])
+        self.assertEqual(exported["public_denominators"]["public_dropped"], 1)
+        self.assertEqual(exported["public_denominators"]["public_exported"], 1)
         self.assertNotIn("Strictly private", raw_export)
         self.assertNotIn("private_workspace", raw_export)
 
@@ -435,6 +452,18 @@ class IdeaBacklogCliTests(unittest.TestCase):
             ("github-token", "Token leak " + "ghp_" + "A" * 36),
             ("internal-ip", "Host IP " + "192.168." + "1.42"),
             ("local-drive", "Path leak " + "G" + ":/scratch/model.inp"),
+            ("unc-backslash", "UNC leak " + "\\\\fileserver\\share\\decks"),
+            ("unc-slash", "UNC slash " + "//fileserver/share/decks"),
+            ("internal-hostname-local", "Check box.corp.local for deck"),
+            ("internal-hostname-tsnet", "Check node.tailnet.ts.net for deck"),
+            ("internal-hostname-localhost", "Proxy at localhost:8080"),
+            ("internal-host-nas", "Mounted from clb-nas01"),
+            ("unquoted-secret", "Used password: hunter2hunter2"),
+            ("unquoted-apikey", "Used api_key=abcd1234abcd1234"),
+            ("private-email", "Contact engineer@acme-hydrology.org"),
+            ("encoded-path", "Encoded C%3A%5CUsers%5Cdev%5Cdeck.inp"),
+            ("env-path", "Path %USERPROFILE%\\Documents\\deck.inp"),
+            ("tilde-path", "Look in ~/secrets/creds.txt"),
             ("file-uri", "URI leak " + "file" + ":///tmp/deck.inp"),
             ("internal-host", "Cluster node " + "CLB" + "12"),
             ("private-nick", "Tested with " + "Ne" + "on model"),
@@ -452,12 +481,38 @@ class IdeaBacklogCliTests(unittest.TestCase):
                 "--rough-falsifier", "Run C1.",
                 "--public",
             )
+            # validate scans public records by default (MINOR-6)
+            rc_val_bad, _, err_val_bad = self.run_cli_inproc("validate", bad_backlog)
+            self.assertEqual(rc_val_bad, 1, f"Expected default validate refusal for {label}")
+            self.assertIn("public hygiene rule", err_val_bad, label)
+            # export-wanted refuses and writes nothing
             rc_bad, _, err_bad = self.run_cli_inproc(
                 "export-wanted", bad_backlog, "--output", bad_out
             )
             self.assertEqual(rc_bad, 1, f"Expected export-wanted refusal for {label}")
             self.assertIn("LEAK REFUSED", err_bad, label)
             self.assertFalse(os.path.exists(bad_out), f"Leaky output file must not be written for {label}")
+
+        # Verify optional --denylist blocks client names
+        deny_file = os.path.join(self.tmp, "denylist.txt")
+        _write(deny_file, "# Private client names\nAcmeWatershedDistrict\n")
+        deny_backlog = os.path.join(self.tmp, "deny_client.jsonl")
+        deny_out = os.path.join(self.tmp, "deny_wanted.json")
+        shutil.copy2(self.backlog, deny_backlog)
+        self.run_cli_inproc(
+            "add", "--file", deny_backlog,
+            "--title", "Client deck check",
+            "--target-repo", "gpt-cmdr/floodproofs",
+            "--hypothesis", "Deck from AcmeWatershedDistrict triggers solver stall.",
+            "--rough-falsifier", "Run C1.",
+            "--public",
+        )
+        rc_deny, _, err_deny = self.run_cli_inproc(
+            "export-wanted", deny_backlog, "--output", deny_out, "--denylist", deny_file
+        )
+        self.assertEqual(rc_deny, 1)
+        self.assertIn("denylist-term", err_deny)
+        self.assertFalse(os.path.exists(deny_out))
 
         # Verify standalone fallback (idea_backlog.py copied without leak_scan.py) STILL refuses leaks!
         standalone_dir = os.path.join(self.tmp, "standalone")
@@ -466,12 +521,106 @@ class IdeaBacklogCliTests(unittest.TestCase):
         shutil.copy2(os.path.join(SCRIPTS, "idea_backlog.py"), standalone_script)
         bad_standalone_out = os.path.join(standalone_dir, "wanted.json")
         proc_standalone = self.run_cli_subproc(
-            "export-wanted", os.path.join(self.tmp, "bad_local-drive.jsonl"), "--output", bad_standalone_out,
+            "export-wanted", os.path.join(self.tmp, "bad_unc-backslash.jsonl"), "--output", bad_standalone_out,
             script_path=standalone_script,
         )
         self.assertEqual(proc_standalone.returncode, 1)
         self.assertIn("LEAK REFUSED", proc_standalone.stderr)
         self.assertFalse(os.path.exists(bad_standalone_out))
+
+    def test_audit54_hardening_concurrency_bom_numeric_tiebreak_and_force_cleanup(self):
+        # 1. UTF-8 BOM file loads cleanly (MINOR-4)
+        bom_path = os.path.join(self.tmp, "bom.jsonl")
+        rec_a = {
+            "id": "IDEA-9999",
+            "title": "Tiebreak 9999 ≈ check",
+            "target_repo": "gpt-cmdr/floodproofs",
+            "hypothesis": "Conjecture A ≈ 1.",
+            "rough_falsifier": "Check C1.",
+            "estimated_track": "track3_lean_paper",
+            "roi_score": 4,
+            "falsifiability_score": 4,
+            "effort_score": 2,
+            "status": "intake",
+            "source": "unit-test",
+            "created_at": "2026-12-11T00:00:00Z",
+            "mission_lane": "core",
+            "public": True,
+        }
+        rec_b = dict(rec_a, id="IDEA-10000", title="Tiebreak 10000 ≈ check")
+        with open(bom_path, "wb") as fh:
+            fh.write(b"\xef\xbb\xbf" + (json.dumps(rec_b) + "\n" + json.dumps(rec_a) + "\n").encode("utf-8"))
+
+        rc_bom, out_bom, err_bom = self.run_cli_inproc("validate", bom_path)
+        self.assertEqual(rc_bom, 0, err_bom)
+        self.assertIn("OK: validated 2 record(s)", out_bom)
+
+        # 2. Numeric ID tie-break: IDEA-9999 sorts BEFORE IDEA-10000 (MINOR-3)
+        rc_rk, out_rk, err_rk = self.run_cli_inproc("rank", "--file", bom_path, "--json")
+        self.assertEqual(rc_rk, 0, err_rk)
+        self.assertEqual([r["id"] for r in json.loads(out_rk)], ["IDEA-9999", "IDEA-10000"])
+
+        # 3. Non-ASCII stdout export succeeds cleanly even on Windows cp1252 consoles (MINOR-2)
+        proc_uni = self.run_cli_subproc("export-wanted", bom_path)
+        self.assertEqual(proc_uni.returncode, 0, proc_uni.stderr)
+        exported_uni = json.loads(proc_uni.stdout)
+        self.assertEqual([w["id"] for w in exported_uni["wanted"]], ["W01", "W02"])
+        self.assertEqual(exported_uni["wanted"][0]["type"], "lean-proof")
+        self.assertEqual(exported_uni["wanted"][0]["lean"], "yes")
+
+        # 4. transition --force clears BOTH drop_reason and drop_control, records force_note,
+        #    and refuses overwriting an existing drop_reason via re-drop (MINOR-1)
+        rc_d, _, err_d = self.run_cli_inproc(
+            "drop", "IDEA-9999", "--file", bom_path, "--reason", "Refuted by C2.", "--control", "C2"
+        )
+        self.assertEqual(rc_d, 0, err_d)
+        rc_redrop, _, err_redrop = self.run_cli_inproc(
+            "drop", "IDEA-9999", "--file", bom_path, "--reason", "Overwrite attempt", "--force"
+        )
+        self.assertEqual(rc_redrop, 1)
+        self.assertIn("immutable", err_redrop)
+
+        rc_rev, _, err_rev = self.run_cli_inproc(
+            "transition", "IDEA-9999", "--to", "intake", "--force", "--file", bom_path
+        )
+        self.assertEqual(rc_rev, 0, err_rev)
+        reloaded, errs = idea_backlog.load_backlog(bom_path)
+        self.assertEqual(errs, [])
+        rev_rec = next(r for r in reloaded if r["id"] == "IDEA-9999")
+        self.assertEqual(rev_rec["status"], "intake")
+        self.assertNotIn("drop_reason", rev_rec)
+        self.assertNotIn("drop_control", rev_rec)
+        self.assertIn("forced dropped->intake", rev_rec.get("force_note", ""))
+
+        # 5. Concurrent 8-process add race safety: all 8 succeed, 8 unique IDs persisted (MAJOR-3)
+        race_path = os.path.join(self.tmp, "race.jsonl")
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+        script = os.path.join(SCRIPTS, "idea_backlog.py")
+        procs = [
+            subprocess.Popen(
+                [
+                    sys.executable, "-I", "-B", script, "add",
+                    "--file", race_path,
+                    "--title", f"Concurrent idea {i}",
+                    "--target-repo", "gpt-cmdr/floodproofs",
+                    "--hypothesis", f"Concurrent hypothesis {i}.",
+                    "--rough-falsifier", "Run C1.",
+                ],
+                cwd=self.tmp,
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            for i in range(8)
+        ]
+        results = [p.communicate(timeout=60) + (p.returncode,) for p in procs]
+        for idx, (sout, serr, rc_p) in enumerate(results):
+            self.assertEqual(rc_p, 0, f"Worker {idx} failed: stdout={sout!r} stderr={serr!r}")
+        race_records, race_errors = idea_backlog.load_backlog(race_path)
+        self.assertEqual(race_errors, [])
+        self.assertEqual(len(race_records), 8)
+        self.assertEqual(len({r["id"] for r in race_records}), 8)
 
     def test_validate_rejects_malformed_records(self):
         valid_base = {

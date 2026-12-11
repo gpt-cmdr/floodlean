@@ -44,7 +44,7 @@ Dispatch isolated parallel probe workers (Builder Family A, separate worktrees o
 4. **Adversarial controls `C1-C8` + Sibling-Operator Sweep:**
    - Run named controls from `C1-C8` (both sensitivity `FLAGGED` and proves-too-much `NOT-CLEARED`; mandatory `C8` startup `t = 0` & step-growth check for transient solvers).
    - If a branch-boundary or regime-switch discontinuity is confirmed in one hydraulic operator, automatically run the **Sibling-Operator Sweep** ([`stage0-discovery`](../stage0-discovery/SKILL.md) §2a) across sibling structures and queue confirmed siblings via [`idea-intake`](../idea-intake/SKILL.md) as independent PR items.
-5. **Fast-Kill on Refutation:** Any candidate hitting `FALSELY-CLEARED`, failing live binary reproduction, or landing in a Low-ROI Trap is terminated on the spot — zero sunk-cost rationalization — and logged with its failure reason:
+5. **Fast-Kill on Refutation:** Any candidate hitting `FALSELY-CLEARED`, failing live binary reproduction, or landing in a Low-ROI Trap is terminated on the spot — zero sunk-cost rationalization — and logged with its failure reason (`scripts/idea_backlog.py` serializes concurrent writes via an advisory `.lock` file and unique atomic temp files, or workers may report verdicts back to the orchestrator to record):
    ```bash
    PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/idea_backlog.py drop IDEA-NNNN \
      --file ideas/backlog.jsonl \

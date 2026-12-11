@@ -74,7 +74,7 @@ body:
         - "3 — Requires multi-deck benchmark comparison"
         - "2 — Requires multi-day harness setup"
         - "1 — Hard to isolate cleanly"
-      default: 1
+      default: 2
     validations:
       required: false
 

@@ -12,19 +12,23 @@ Usage:
   python -I -B scripts/idea_backlog.py validate [PATH] [--file PATH]
 
 Portable standalone Python 3 standard-library script: uses sibling leak_scan.py
-rules when present in scripts/ and falls back to an equivalent built-in secret,
-local-path, and retired-terminology scanner when copied standalone.
+rules when present in scripts/ and layers built-in best-effort secret, local-path,
+UNC/internal-hostname, email, optional deny-list, and retired-terminology checks.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as dt
+import errno
 import json
 import os
 import re
 import sys
-from typing import Any
+import tempfile
+import time
+from typing import Any, Iterator
 
 sys.dont_write_bytecode = True
 
@@ -41,6 +45,18 @@ except ImportError:
 
 DEFAULT_BACKLOG_REL = "ideas/backlog.jsonl"
 WANTED_SCHEMA = "floodlean-wanted/1"
+WANTED_NOTE = "Recognition only. A refutation counts as an answer."
+
+TRACK_TO_WANTED_TYPE: dict[str, str] = {
+    "track1_fix": "evidence",
+    "track2_benchmark": "evidence",
+    "track3_lean_paper": "lean-proof",
+}
+TRACK_TO_WANTED_LEAN: dict[str, str] = {
+    "track1_fix": "no",
+    "track2_benchmark": "either",
+    "track3_lean_paper": "yes",
+}
 
 IDEA_ID_RE = re.compile(r"^IDEA-(\d{4,})$")
 ISO_DATE_RE = re.compile(
@@ -94,6 +110,7 @@ OPTIONAL_FIELDS = (
     "updated_at",
     "drop_reason",
     "drop_control",
+    "force_note",
     "controls",
     "first_unjustified_step",
     "outcome_ref",
@@ -129,6 +146,14 @@ def _build_fallback_leak_rules() -> tuple[tuple[str, re.Pattern[str]], ...]:
             ),
         ),
         (
+            "secret:unquoted-assigned-secret",
+            re.compile(
+                r"(?i:\b(?:password|passwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token))"
+                r"\s{0,3}[:=]\s{0,3}"
+                r"(?!true\b|false\b|null\b|none\b|redacted\b|\*\*\*|xxx)[^\s\"',;{}()\[\]]{8,}"
+            ),
+        ),
+        (
             "secret:internal-ip",
             re.compile(
                 r"(?<![\d.])(?:10(?:\." + oct_pat + r"){3}"
@@ -142,14 +167,45 @@ def _build_fallback_leak_rules() -> tuple[tuple[str, re.Pattern[str]], ...]:
             "secret:credential-file",
             re.compile(r"(?i:gh " + r"pat\.txt|pypi " + r"token\.txt|id_" + r"ed25519|id_" + r"rsa)"),
         ),
-        ("internal-host", re.compile(r"\b(?:" + c_tok + r"|" + c_tok.upper() + r")-?(?:0[1-9]|[1-9]\d)\b")),
+        (
+            "internal-host",
+            re.compile(r"\b(?:" + c_tok + r"|" + c_tok.upper() + r")-?(?:0[1-9]|[1-9]\d|nas\d+|hpc\d*|srv\d*|dev\d*)\b", re.I),
+        ),
         ("internal-host-slug", re.compile(r"\b" + c_tok + r"(?:12-fim-hpc|13-slurm)\b", re.I)),
+        (
+            "internal-hostname",
+            re.compile(
+                r"\b(?:localhost(?::\d+)?|[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:local|lan|internal|ts\.net))\b",
+                re.I,
+            ),
+        ),
         ("internal-vm-ct", re.compile(r"\b(?:VM" + "102" + r"|CT\s*" + "210" + r"|CT\s*" + "213" + r")\b")),
         ("internal-certifier", re.compile(r"\blean-" + "certifier" + r"\b", re.I)),
+        ("private-unc-path", re.compile(r"\\\\[A-Za-z0-9_.-]+\\[A-Za-z0-9_.$-]+")),
+        ("private-unc-path", re.compile(r"(?<![A-Za-z0-9:/])//[A-Za-z0-9_.-]+/[A-Za-z0-9_.$-]+")),
         ("private-local-drive", re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:\\")),
         ("private-local-drive", re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:/(?!/)")),
         ("private-local-drive", re.compile(r"(?<![A-Za-z0-9_])/mnt/[a-z]/[A-Za-z0-9_.~-]")),
         ("private-unix-home", re.compile(r"(?<![A-Za-z0-9_])/(?:home|Users)/[A-Za-z0-9_.-]+/")),
+        (
+            "private-encoded-or-env-path",
+            re.compile(
+                r"(?:[A-Za-z]%3[Aa]%5[Cc]|%2[Ff](?:home|Users)%2[Ff]"
+                r"|%(?:USERPROFILE|APPDATA|LOCALAPPDATA|HOMEDRIVE|HOMEPATH)%[\\/]"
+                r"|(?<![A-Za-z0-9_])~/[A-Za-z0-9_.~-]+/)",
+                re.I,
+            ),
+        ),
+        (
+            "private-email",
+            re.compile(
+                r"\b[A-Za-z0-9._%+-]+@"
+                r"(?!example\.com\b|example\.org\b|example\.net\b|floodlean\.invalid\b"
+                r"|floodproofs\.invalid\b|users\.noreply\.github\.com\b)"
+                r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\b",
+                re.I,
+            ),
+        ),
         ("local-file-uri", re.compile(r"\bfile:///?[A-Za-z0-9_~.%-]", re.I)),
         (
             "private-portal-or-repo",
@@ -185,7 +241,35 @@ def _is_strict_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def scan_text_for_leaks(text: str) -> list[str]:
+def _load_denylist_terms(denylist_arg: str | None = None) -> list[str]:
+    """Load optional client/hostname deny-list terms from --denylist or env var."""
+    sources: list[str] = []
+    if denylist_arg:
+        sources.append(denylist_arg)
+    for env_key in ("FLOODPROOFS_LEAK_DENYLIST", "FLOODPROOFS_PRIVATE_DENYLIST"):
+        val = os.environ.get(env_key, "").strip()
+        if val and val not in sources:
+            sources.append(val)
+
+    terms: list[str] = []
+    for src in sources:
+        if os.path.isfile(src):
+            with open(src, "r", encoding="utf-8-sig") as fh:
+                for line in fh:
+                    cleaned = line.strip()
+                    if cleaned and not cleaned.startswith("#") and cleaned not in terms:
+                        terms.append(cleaned)
+        elif src == denylist_arg:
+            raise OSError(f"denylist file not found: {src}")
+        else:
+            for tok in re.split(r"[\r\n,]+", src):
+                cleaned = tok.strip()
+                if cleaned and not cleaned.startswith("#") and cleaned not in terms:
+                    terms.append(cleaned)
+    return terms
+
+
+def scan_text_for_leaks(text: str, denylist: list[str] | None = None) -> list[str]:
     """Return deduplicated leak labels found in *text*."""
     hits: list[str] = []
     scrubbed = _CPP_ALLOW_RE.sub("", text)
@@ -210,6 +294,17 @@ def scan_text_for_leaks(text: str) -> list[str]:
         target = scrubbed if label.startswith("retired-term-") else text
         if label not in hits and rx.search(target):
             hits.append(label)
+
+    for term in denylist or ():
+        escaped = re.escape(term)
+        if re.fullmatch(r"[A-Za-z0-9_]+", term):
+            pat = re.compile(r"\b" + escaped + r"\b", re.I)
+        else:
+            pat = re.compile(escaped, re.I)
+        if pat.search(text):
+            lbl = "denylist-term"
+            if lbl not in hits:
+                hits.append(lbl)
     return hits
 
 
@@ -227,12 +322,12 @@ def _iter_record_strings(value: Any, prefix: str = "") -> list[tuple[str, str]]:
     return out
 
 
-def scan_record_for_leaks(record: dict[str, Any]) -> list[str]:
+def scan_record_for_leaks(record: dict[str, Any], denylist: list[str] | None = None) -> list[str]:
     """Scan all string fields in a record; return human-readable error messages."""
     rid = str(record.get("id", "<unknown>"))
     problems: list[str] = []
     for field_name, text in _iter_record_strings(record):
-        labels = scan_text_for_leaks(text)
+        labels = scan_text_for_leaks(text, denylist=denylist)
         for label in labels:
             problems.append(f"{rid}: field '{field_name}' triggered public hygiene rule [{label}]")
     return problems
@@ -308,7 +403,7 @@ def validate_record(record: Any, lineno: int, seen_ids: set[str] | None = None) 
     elif drop_reason is not None and not isinstance(drop_reason, str):
         errors.append(f"{loc}: 'drop_reason' must be a string or null")
 
-    for opt_str in ("drop_control", "first_unjustified_step", "outcome_ref"):
+    for opt_str in ("drop_control", "force_note", "first_unjustified_step", "outcome_ref"):
         if opt_str in record and record[opt_str] is not None:
             if not isinstance(record[opt_str], str) or not record[opt_str].strip():
                 errors.append(f"{loc}: '{opt_str}' must be a non-empty string when present")
@@ -334,7 +429,7 @@ def load_backlog(path: str, allow_missing: bool = False) -> tuple[list[dict[str,
     seen_ids: set[str] = set()
 
     try:
-        with open(path, "r", encoding="utf-8") as fh:
+        with open(path, "r", encoding="utf-8-sig") as fh:
             raw_lines = fh.readlines()
     except OSError as exc:
         return [], [f"cannot read {path}: {exc}"]
@@ -355,16 +450,80 @@ def load_backlog(path: str, allow_missing: bool = False) -> tuple[list[dict[str,
     return records, errors
 
 
-def write_backlog(path: str, records: list[dict[str, Any]]) -> None:
-    """Atomically write LF-normalized JSONL records to *path*."""
-    parent = os.path.dirname(os.path.abspath(path))
+@contextlib.contextmanager
+def _backlog_lock(path: str, timeout: float = 15.0, stale_seconds: float = 60.0) -> Iterator[None]:
+    """Advisory cross-platform exclusive lockfile around read-modify-write mutations."""
+    abs_path = os.path.abspath(path)
+    parent = os.path.dirname(abs_path)
     if parent:
         os.makedirs(parent, exist_ok=True)
-    tmp_path = path + ".tmp"
-    with open(tmp_path, "w", encoding="utf-8", newline="\n") as fh:
-        for rec in records:
-            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
-    os.replace(tmp_path, path)
+    lock_path = abs_path + ".lock"
+    deadline = time.monotonic() + timeout
+    fd: int | None = None
+    attempt = 0
+    while True:
+        try:
+            fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, f"{os.getpid()}\n".encode("ascii"))
+            os.close(fd)
+            fd = None
+            break
+        except OSError as exc:
+            if fd is not None:
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+                fd = None
+            if exc.errno != errno.EEXIST:
+                raise
+            try:
+                age = time.time() - os.path.getmtime(lock_path)
+                if age > stale_seconds:
+                    os.unlink(lock_path)
+                    continue
+            except OSError:
+                pass
+            if time.monotonic() >= deadline:
+                raise OSError(f"timed out acquiring backlog lock {lock_path}") from exc
+            attempt += 1
+            time.sleep(min(0.05, 0.005 * attempt))
+    try:
+        yield
+    finally:
+        try:
+            os.unlink(lock_path)
+        except OSError:
+            pass
+
+
+def write_backlog(path: str, records: list[dict[str, Any]]) -> None:
+    """Atomically write LF-normalized JSONL records to *path* using a unique temp file + fsync."""
+    abs_path = os.path.abspath(path)
+    parent = os.path.dirname(abs_path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".idea_backlog_", suffix=".tmp", dir=parent or ".")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+            for rec in records:
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        for attempt in range(20):
+            try:
+                os.replace(tmp_path, abs_path)
+                break
+            except PermissionError:
+                if attempt == 19:
+                    raise
+                time.sleep(0.01 * (attempt + 1))
+    except BaseException:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
 
 
 def next_idea_id(records: list[dict[str, Any]]) -> str:
@@ -397,13 +556,20 @@ def _matches_repo(record: dict[str, Any], repo_query: str | None) -> bool:
     return target == q or q in target
 
 
-def _sort_key_ranked(record: dict[str, Any]) -> tuple[float, int, int, int, str]:
+def _idea_id_sort_key(idea_id: str) -> tuple[int, str]:
+    m = IDEA_ID_RE.fullmatch(idea_id)
+    if m:
+        return (int(m.group(1)), idea_id)
+    return (sys.maxsize, idea_id)
+
+
+def _sort_key_ranked(record: dict[str, Any]) -> tuple[float, int, int, int, tuple[int, str]]:
     return (
         -priority_score(record),
         -int(record["roi_score"]),
         -int(record["falsifiability_score"]),
         int(record["effort_score"]),
-        str(record["id"]),
+        _idea_id_sort_key(str(record["id"])),
     )
 
 
@@ -487,49 +653,50 @@ def _normalize_controls(raw_controls: list[str] | None) -> list[str]:
 
 def cmd_add(args: argparse.Namespace) -> int:
     path = _resolve_backlog_path(args)
-    records, errors = load_backlog(path, allow_missing=True)
-    if errors:
-        for err in errors:
-            print(f"ERROR {path}: {err}", file=sys.stderr)
-        return 1
+    with _backlog_lock(path):
+        records, errors = load_backlog(path, allow_missing=True)
+        if errors:
+            for err in errors:
+                print(f"ERROR {path}: {err}", file=sys.stderr)
+            return 1
 
-    seen_ids = {str(r["id"]) for r in records}
-    idea_id = args.id.strip() if args.id else next_idea_id(records)
-    created = args.created_at.strip() if args.created_at else utc_now_iso()
+        seen_ids = {str(r["id"]) for r in records}
+        idea_id = args.id.strip() if args.id else next_idea_id(records)
+        created = args.created_at.strip() if args.created_at else utc_now_iso()
 
-    record: dict[str, Any] = {
-        "id": idea_id,
-        "title": args.title.strip(),
-        "target_repo": args.target_repo.strip(),
-        "hypothesis": args.hypothesis.strip(),
-        "rough_falsifier": args.rough_falsifier.strip(),
-        "estimated_track": args.track,
-        "roi_score": args.roi,
-        "falsifiability_score": args.falsifiability,
-        "effort_score": args.effort,
-        "status": args.status,
-        "source": args.source.strip(),
-        "created_at": created,
-        "mission_lane": args.mission_lane.strip(),
-        "public": bool(args.public),
-    }
+        record: dict[str, Any] = {
+            "id": idea_id,
+            "title": args.title.strip(),
+            "target_repo": args.target_repo.strip(),
+            "hypothesis": args.hypothesis.strip(),
+            "rough_falsifier": args.rough_falsifier.strip(),
+            "estimated_track": args.track,
+            "roi_score": args.roi,
+            "falsifiability_score": args.falsifiability,
+            "effort_score": args.effort,
+            "status": args.status,
+            "source": args.source.strip(),
+            "created_at": created,
+            "mission_lane": args.mission_lane.strip(),
+            "public": bool(args.public),
+        }
 
-    controls = _normalize_controls(args.controls)
-    if controls:
-        record["controls"] = controls
-    if args.first_unjustified_step:
-        record["first_unjustified_step"] = args.first_unjustified_step.strip()
-    if args.drop_reason:
-        record["drop_reason"] = args.drop_reason.strip()
+        controls = _normalize_controls(args.controls)
+        if controls:
+            record["controls"] = controls
+        if args.first_unjustified_step:
+            record["first_unjustified_step"] = args.first_unjustified_step.strip()
+        if args.drop_reason:
+            record["drop_reason"] = args.drop_reason.strip()
 
-    rec_errors = validate_record(record, len(records) + 1, seen_ids)
-    if rec_errors:
-        for err in rec_errors:
-            print(f"ERROR {err}", file=sys.stderr)
-        return 1
+        rec_errors = validate_record(record, len(records) + 1, seen_ids)
+        if rec_errors:
+            for err in rec_errors:
+                print(f"ERROR {err}", file=sys.stderr)
+            return 1
 
-    records.append(record)
-    write_backlog(path, records)
+        records.append(record)
+        write_backlog(path, records)
 
     if args.json:
         out = dict(record)
@@ -658,76 +825,94 @@ def _apply_transition(
     force: bool = False,
     as_json: bool = False,
 ) -> int:
-    records, errors = load_backlog(path, allow_missing=False)
-    if errors:
-        for err in errors:
-            print(f"ERROR {path}: {err}", file=sys.stderr)
-        return 1
+    with _backlog_lock(path):
+        records, errors = load_backlog(path, allow_missing=False)
+        if errors:
+            for err in errors:
+                print(f"ERROR {path}: {err}", file=sys.stderr)
+            return 1
 
-    if to_status not in VALID_STATUSES:
-        print(
-            f"ERROR invalid target status {to_status!r} (allowed: {', '.join(VALID_STATUSES)})",
-            file=sys.stderr,
-        )
-        return 1
+        if to_status not in VALID_STATUSES:
+            print(
+                f"ERROR invalid target status {to_status!r} (allowed: {', '.join(VALID_STATUSES)})",
+                file=sys.stderr,
+            )
+            return 1
 
-    cleaned_reason = reason.strip() if isinstance(reason, str) else ""
-    if to_status == "dropped" and not cleaned_reason:
-        print(
-            "ERROR transitioning to 'dropped' requires a non-empty --reason "
-            "(record failure mode and denominator discipline)",
-            file=sys.stderr,
-        )
-        return 1
+        cleaned_reason = reason.strip() if isinstance(reason, str) else ""
+        if to_status == "dropped" and not cleaned_reason:
+            print(
+                "ERROR transitioning to 'dropped' requires a non-empty --reason "
+                "(record failure mode and denominator discipline)",
+                file=sys.stderr,
+            )
+            return 1
 
-    target: dict[str, Any] | None = None
-    target_idx = -1
-    for idx, rec in enumerate(records):
-        if rec["id"] == idea_id:
-            target = rec
-            target_idx = idx
-            break
+        target: dict[str, Any] | None = None
+        target_idx = -1
+        for idx, rec in enumerate(records):
+            if rec["id"] == idea_id:
+                target = rec
+                target_idx = idx
+                break
 
-    if target is None:
-        print(f"ERROR idea {idea_id!r} not found in {path}", file=sys.stderr)
-        return 1
+        if target is None:
+            print(f"ERROR idea {idea_id!r} not found in {path}", file=sys.stderr)
+            return 1
 
-    old_status = str(target["status"])
-    if old_status == to_status and not force:
-        print(f"ERROR {idea_id} is already in status '{to_status}'", file=sys.stderr)
-        return 1
+        old_status = str(target["status"])
+        if old_status == "dropped" and to_status == "dropped":
+            print(
+                f"ERROR {idea_id} is already 'dropped'; existing drop_reason is immutable "
+                "to preserve DROP denominator auditability",
+                file=sys.stderr,
+            )
+            return 1
 
-    allowed_next = ALLOWED_TRANSITIONS.get(old_status, ())
-    if to_status not in allowed_next and not force:
-        allowed_str = ", ".join(allowed_next) if allowed_next else "(terminal state)"
-        print(
-            f"ERROR invalid status transition for {idea_id}: '{old_status}' -> '{to_status}' "
-            f"(allowed from '{old_status}': {allowed_str})",
-            file=sys.stderr,
-        )
-        return 1
+        if old_status == to_status and not force:
+            print(f"ERROR {idea_id} is already in status '{to_status}'", file=sys.stderr)
+            return 1
 
-    target["status"] = to_status
-    target["updated_at"] = utc_now_iso()
-    if to_status == "dropped":
-        target["drop_reason"] = cleaned_reason
-        if control and control.strip():
-            target["drop_control"] = control.strip()
-    elif cleaned_reason and to_status != "dropped":
-        # Clear any stale drop_reason if forced out of dropped; store outcome note if provided.
-        target.pop("drop_reason", None)
-    if outcome_ref and outcome_ref.strip():
-        target["outcome_ref"] = outcome_ref.strip()
+        allowed_next = ALLOWED_TRANSITIONS.get(old_status, ())
+        forced_jump = to_status not in allowed_next
+        if forced_jump and not force:
+            allowed_str = ", ".join(allowed_next) if allowed_next else "(terminal state)"
+            print(
+                f"ERROR invalid status transition for {idea_id}: '{old_status}' -> '{to_status}' "
+                f"(allowed from '{old_status}': {allowed_str})",
+                file=sys.stderr,
+            )
+            return 1
 
-    seen_other = {str(r["id"]) for i, r in enumerate(records) if i != target_idx}
-    rec_errors = validate_record(target, target_idx + 1, seen_other)
-    if rec_errors:
-        for err in rec_errors:
-            print(f"ERROR {err}", file=sys.stderr)
-        return 1
+        target["status"] = to_status
+        target["updated_at"] = utc_now_iso()
+        if to_status == "dropped":
+            target["drop_reason"] = cleaned_reason
+            if control and control.strip():
+                target["drop_control"] = control.strip()
+        else:
+            # Always clear stale drop metadata when transitioning to any non-dropped status.
+            target.pop("drop_reason", None)
+            target.pop("drop_control", None)
 
-    write_backlog(path, records)
-    stats = compute_stats(records)
+        if forced_jump and force:
+            note = f"forced {old_status}->{to_status}"
+            if cleaned_reason:
+                note += f": {cleaned_reason}"
+            target["force_note"] = note
+
+        if outcome_ref and outcome_ref.strip():
+            target["outcome_ref"] = outcome_ref.strip()
+
+        seen_other = {str(r["id"]) for i, r in enumerate(records) if i != target_idx}
+        rec_errors = validate_record(target, target_idx + 1, seen_other)
+        if rec_errors:
+            for err in rec_errors:
+                print(f"ERROR {err}", file=sys.stderr)
+            return 1
+
+        write_backlog(path, records)
+        stats = compute_stats(records)
 
     if as_json:
         print(
@@ -737,6 +922,7 @@ def _apply_transition(
                     "from_status": old_status,
                     "to_status": to_status,
                     "drop_reason": target.get("drop_reason"),
+                    "force_note": target.get("force_note"),
                     "denominators": stats["denominators"],
                 },
                 ensure_ascii=False,
@@ -836,12 +1022,13 @@ def cmd_export_wanted(args: argparse.Namespace) -> int:
             print(f"ERROR {path}: {err}", file=sys.stderr)
         return 1
 
+    denylist = _load_denylist_terms(getattr(args, "denylist", None))
     allowed_statuses = OPEN_WANTED_STATUSES + (("shipped",) if args.include_shipped else ())
     public_records = [r for r in records if r.get("public") is True]
 
     leak_errors: list[str] = []
     for rec in public_records:
-        leak_errors.extend(scan_record_for_leaks(rec))
+        leak_errors.extend(scan_record_for_leaks(rec, denylist=denylist))
 
     if leak_errors:
         for lerr in leak_errors:
@@ -856,19 +1043,24 @@ def cmd_export_wanted(args: argparse.Namespace) -> int:
         (r for r in public_records if r["status"] in allowed_statuses),
         key=_sort_key_ranked,
     )
-    stats = compute_stats(records)
+    public_stats = compute_stats(public_records)
 
-    items_out: list[dict[str, Any]] = []
-    for rec in exportable:
+    wanted_out: list[dict[str, Any]] = []
+    for idx, rec in enumerate(exportable, 1):
+        track = str(rec["estimated_track"])
+        width = max(2, len(str(len(exportable))))
         item: dict[str, Any] = {
-            "id": rec["id"],
+            "id": f"W{idx:0{width}d}",
             "title": rec["title"],
+            "type": TRACK_TO_WANTED_TYPE.get(track, "evidence"),
+            "lean": TRACK_TO_WANTED_LEAN.get(track, "either"),
+            "why": rec["hypothesis"],
+            "answer": rec["rough_falsifier"],
+            "source_idea_id": rec["id"],
             "target_repo": rec["target_repo"],
             "mission_lane": rec["mission_lane"],
-            "estimated_track": rec["estimated_track"],
+            "estimated_track": track,
             "status": rec["status"],
-            "hypothesis": rec["hypothesis"],
-            "rough_falsifier": rec["rough_falsifier"],
             "priority_score": round(priority_score(rec), 4),
             "roi_score": rec["roi_score"],
             "falsifiability_score": rec["falsifiability_score"],
@@ -882,24 +1074,24 @@ def cmd_export_wanted(args: argparse.Namespace) -> int:
             item["first_unjustified_step"] = rec["first_unjustified_step"]
         if rec.get("tags"):
             item["tags"] = list(rec["tags"])
-        items_out.append(item)
+        wanted_out.append(item)
 
     payload = {
         "schema": WANTED_SCHEMA,
+        "note": WANTED_NOTE,
         "generated_by": "scripts/idea_backlog.py export-wanted",
-        "count": len(items_out),
-        "denominators": {
-            "backlog_total": stats["total"],
-            "public_exported": len(items_out),
-            "private_excluded": stats["private_count"],
-            "dropped_total": stats["drop_count"],
-            "shipped_total": stats["shipped_count"],
+        "count": len(wanted_out),
+        "public_denominators": {
+            "public_total": public_stats["total"],
+            "public_exported": len(wanted_out),
+            "public_dropped": public_stats["drop_count"],
+            "public_shipped": public_stats["shipped_count"],
         },
-        "items": items_out,
+        "wanted": wanted_out,
     }
 
     rendered = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
-    final_leaks = scan_text_for_leaks(rendered)
+    final_leaks = scan_text_for_leaks(rendered, denylist=denylist)
     if final_leaks:
         for lbl in final_leaks:
             print(f"LEAK REFUSED rendered export triggered [{lbl}]", file=sys.stderr)
@@ -912,8 +1104,8 @@ def cmd_export_wanted(args: argparse.Namespace) -> int:
         with open(args.output, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(rendered)
         print(
-            f"OK: exported {len(items_out)} public wanted item(s) to {args.output} "
-            f"(excluded {stats['private_count']} private, {stats['drop_count']} dropped)"
+            f"OK: exported {len(wanted_out)} public wanted item(s) to {args.output} "
+            f"(public dropped={public_stats['drop_count']}, public shipped={public_stats['shipped_count']})"
         )
     else:
         sys.stdout.write(rendered)
@@ -923,10 +1115,11 @@ def cmd_export_wanted(args: argparse.Namespace) -> int:
 def cmd_validate(args: argparse.Namespace) -> int:
     path = _resolve_backlog_path(args)
     records, errors = load_backlog(path, allow_missing=False)
-    if args.check_leaks:
+    if not getattr(args, "no_leak_check", False):
+        denylist = _load_denylist_terms(getattr(args, "denylist", None))
         for rec in records:
             if rec.get("public") is True:
-                errors.extend(scan_record_for_leaks(rec))
+                errors.extend(scan_record_for_leaks(rec, denylist=denylist))
 
     if errors:
         for err in errors:
@@ -1075,32 +1268,63 @@ def build_parser() -> argparse.ArgumentParser:
     # export-wanted
     p_exp = sub.add_parser(
         "export-wanted",
-        help="Export public-flagged ideas to floodlean-wanted/1 JSON with leak refusal checks",
+        help="Export public-flagged ideas to floodlean-wanted/1 JSON with best-effort leak refusal checks",
     )
     add_file_opt(p_exp)
     p_exp.add_argument("backlog_path", nargs="?", help="Optional positional backlog JSONL path")
     p_exp.add_argument("--output", "-o", help="Write floodlean-wanted/1 JSON to path (default: stdout)")
     p_exp.add_argument("--include-shipped", action="store_true", help="Include public shipped ideas in export")
+    p_exp.add_argument(
+        "--denylist",
+        help="Optional newline-separated client/hostname deny-list file (also reads $FLOODPROOFS_LEAK_DENYLIST)",
+    )
     p_exp.set_defaults(func=cmd_export_wanted)
 
     # validate
-    p_val = sub.add_parser("validate", help="Validate JSONL schema, unique IDs, enums, and 1..5 score ranges")
+    p_val = sub.add_parser(
+        "validate",
+        help="Validate JSONL schema, unique IDs, enums, 1..5 score ranges, and public leak hygiene",
+    )
     add_file_opt(p_val)
     p_val.add_argument("backlog_path", nargs="?", help="Optional positional backlog JSONL path")
     p_val.add_argument(
         "--check-leaks",
         action="store_true",
-        help="Also run public leak/path hygiene checks on public=true records",
+        help="Compatibility alias (public leak/path hygiene checks now run by default)",
+    )
+    p_val.add_argument(
+        "--no-leak-check",
+        action="store_true",
+        help="Skip public leak/path hygiene checks during validation",
+    )
+    p_val.add_argument(
+        "--denylist",
+        help="Optional newline-separated client/hostname deny-list file (also reads $FLOODPROOFS_LEAK_DENYLIST)",
     )
     p_val.set_defaults(func=cmd_validate)
 
     return parser
 
 
+def _configure_utf8_streams() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        reconfig = getattr(stream, "reconfigure", None)
+        if callable(reconfig):
+            try:
+                reconfig(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main(argv: list[str] | None = None) -> int:
+    _configure_utf8_streams()
     parser = build_parser()
     args = parser.parse_args(argv)
-    return int(args.func(args))
+    try:
+        return int(args.func(args))
+    except OSError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
