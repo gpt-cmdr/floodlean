@@ -13,7 +13,7 @@ authors:
     orcid: "https://orcid.org/0009-0009-3288-8204"
     website: "https://clbengineering.com/llm-forward"
 repository-code: "https://github.com/gpt-cmdr/floodproofs"
-url: "https://floodproofs.com"
+url: "https://floodlean.com"
 abstract: >-
   Portable open-science verification framework (formerly FloodLean) combining
   Lean 4 formal proofs, compiled-engine differential probes, cross-family

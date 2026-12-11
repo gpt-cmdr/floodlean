@@ -1,6 +1,6 @@
 # Contributing to FloodProofs
 
-Thank you for contributing to **FloodProofs** (formerly **FloodLean** / `floodlean.com`, hosted at [floodproofs.com](https://floodproofs.com) and [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs))! We welcome hydraulicians, hydrologists, numerical analysts, solver maintainers, and formal-methods engineers. All participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md); report security or sandbox issues privately per [`SECURITY.md`](SECURITY.md).
+Thank you for contributing to **FloodProofs** (formerly **FloodLean**; hosted at [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs) and [floodlean.com](https://floodlean.com), transitioning to `floodproofs.com` upon DNS cutover)! We welcome hydraulicians, hydrologists, numerical analysts, solver maintainers, and formal-methods engineers. All participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md); report security or sandbox issues privately per [`SECURITY.md`](SECURITY.md).
 
 ## Quick Path by Contribution Track (FloodProofs v2.2)
 

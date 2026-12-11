@@ -1,4 +1,4 @@
-# FloodProofs Domain: `domains/hecras` (Stub)
+# FloodLean Domain: `domains/hecras` (Stub)
 
 **Status:** Planned public domain pack (Stage 0–2 staging).
 
@@ -7,7 +7,7 @@
 Standalone Lean `v4.36.0` package for open subgrid 2D semi-implicit hydraulic solver and hydraulic-table invariants:
 
 - Symmetric Stieltjes / M-matrix edge-weight assembly, Casulli-style monotone Newton well-posedness, safeguarded inexact Newton convergence, and hypsometric storage-table bounds.
-- Isolated `lakefile.toml`, `comparator.json`, `spec/SHA256SUMS.txt`, and `FORMAL_TREE_SHA256` independent of `domains/swmm/` and all other FloodProofs domains.
+- Isolated `lakefile.toml`, `comparator.json`, `spec/SHA256SUMS.txt`, and `FORMAL_TREE_SHA256` independent of `domains/swmm/` and all other FloodLean domains.
 
 ## What Lean Does NOT Prove
 

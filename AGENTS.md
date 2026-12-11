@@ -1,6 +1,6 @@
 # AGENTS.md — FloodProofs v2.2 Portable Open-Science Verification Framework
 
-Canonical operating contract for all AI coding agents and human contributors working in **FloodProofs** — formerly **FloodLean** (`floodlean.com`), now hosted at [floodproofs.com](https://floodproofs.com) and [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs) — or adopting the FloodProofs kit in a downstream repository. Keep `CLAUDE.md` and `GEMINI.md` as thin pointers to this file so instructions never drift.
+Canonical operating contract for all AI coding agents and human contributors working in **FloodProofs** — formerly **FloodLean**, hosted at [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs) and [floodlean.com](https://floodlean.com) (transitioning to `floodproofs.com` upon Cloudflare DNS cutover) — or adopting the FloodProofs kit in a downstream repository. Keep `CLAUDE.md` and `GEMINI.md` as thin pointers to this file so instructions never drift.
 
 ---
 

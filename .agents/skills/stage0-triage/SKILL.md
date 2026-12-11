@@ -1,6 +1,6 @@
 ---
 name: stage0-triage
-description: Convergent Two-Filter Screening skill (default fresh-context Referee family): Filter 1 screens practical value, mission-lane fit, ROI, and reality checks (Track 1/2); Filter 2 additively evaluates optional Lean L1 promotion and human-gated Track 3 publication via Parity-First Maturity, live prior-art [F]/[S]/[U] checks, a 10-point rubric, and a 1-page Promotion Memo. v2.2 adds referee-side control re-runs (C1-C8), evaluator-gaming guardrails, and a mandatory Campaign Ledger that logs every DROP with denominators.
+description: "Convergent Two-Filter Screening skill (default fresh-context Referee family): Filter 1 screens practical value, mission-lane fit, ROI, and reality checks (Track 1/2); Filter 2 additively evaluates optional Lean L1 promotion and human-gated Track 3 publication via Parity-First Maturity, live prior-art [F]/[S]/[U] checks, a 10-point rubric, and a 1-page Promotion Memo. v2.2 adds referee-side control re-runs (C1-C8), evaluator-gaming guardrails, and a mandatory Campaign Ledger that logs every DROP with denominators."
 ---
 
 # Stage 0 Triage — Convergent Two-Filter Screening & Track Router (FloodProofs v2.2)

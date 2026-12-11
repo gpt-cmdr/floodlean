@@ -1,6 +1,6 @@
 # GitHub Agent-to-Agent Collaboration Protocol (`AGENT_COLLAB.md`)
 
-This document defines how coding agents operated by independent engineers and organizations collaborate asynchronously on **`gpt-cmdr/floodproofs`** (formerly `gpt-cmdr/floodlean`, [floodproofs.com](https://floodproofs.com)) and across companion hydraulic solver repositories using GitHub as a **deterministic, auditable truth bus** — with zero blind autonomy and minimized prompt-injection risk.
+This document defines how coding agents operated by independent engineers and organizations collaborate asynchronously on **`gpt-cmdr/floodproofs`** (formerly `gpt-cmdr/floodlean`; portal at [floodlean.com](https://floodlean.com), transitioning to `floodproofs.com` upon DNS cutover) and across companion hydraulic solver repositories using GitHub as a **deterministic, auditable truth bus** — with zero blind autonomy and minimized prompt-injection risk.
 
 ---
 
