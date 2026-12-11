@@ -15,7 +15,8 @@ Standalone Lean `v4.36.0` package with its own `lakefile.toml`, `comparator.json
 | :--- | :--- | :--- |
 | Lean core `Float` / `Float.Model` (lean4 PR `#14079`) | Kernel-visible IEEE-754 binary64 `+ - * /`, `sqrt`, `fma`, `maximum`; `pow`, `exp`, `log` stay opaque | the Lean kernel |
 | FloatLib (`lean-dojo/FloatLib`, MIT, pinned in `lakefile.toml`) | `ExecFloat.Binary.ofFloat` import, per-operation rounding laws, and the `roundoff mixed theorem` generator for native `Float` programs | proved with Lean's three standard axioms (FloatLib `TRUST.md`) |
-| This pack | Restates the generated theorem over frozen `Spec/` names, adds the numeric budget, three kernel-evaluated point checks, a non-vacuity witness, and standalone binary64 boundary model probes | `gate/gate.sh` |
+| Project-local `Spec` (`FloodLeanOrificeFloatL4/Spec/OrificeFloatL4.lean`) | Frozen normalized orifice formula (`Q_orif_fl`), real reference (`Q_orif_ref`), and validity predicate (`OrificeFlValid`) | **trusted statement surface** (pinned in `spec/SHA256SUMS.txt`) |
+| This pack | Restates the generated theorem over frozen `Spec/` names, adds the numeric budget, tight `O(u)` relative bound, three kernel-evaluated point checks, a non-vacuity witness, and standalone binary64 boundary model probes | `gate/gate.sh` |
 
 FloatLib builds cleanly on `v4.36.0` (`lake build` of `FloatLib.Floats.Formats.IEEE754` and `FloatLib.Tactic.Roundoff`, 8215 jobs against the Mathlib `v4.36.0` cache). The core-to-FloatLib bridge for `Float.sub`, `Float.sqrt` and `Float.maximum` exists in FloatLib (`FloatLib.Floats.Formats.IEEE754.Native.Roundoff`); no bridge gap was hit for this kernel. The gap that remains is `Float.pow` (opaque), which keeps the Villemonte weir regime `(1 - (r / x) ^ (3 / 2)) ^ 0.385` out of reach.
 
@@ -89,8 +90,8 @@ PYTHONDONTWRITEBYTECODE=1 python -I -B domains/orifice_float_l4/probes/probe_ori
 
 # Local gate (Mathlib cache + FloatLib build first; GATE_UNSANDBOXED runs are non-attesting):
 GATE_PARANOID=1 GATE_REQUIRE_PINNED_SUMS=1 bash gate/gate.sh --domain domains/orifice_float_l4
-cd domains/orifice_float_l4 && lake build --wfail FloodLeanOrificeFloatL4
-cd domains/orifice_float_l4 && lake env lean --run ../../gate/AxiomAudit.lean FloodLeanOrificeFloatL4
+(cd domains/orifice_float_l4 && lake build --wfail FloodLeanOrificeFloatL4)
+(cd domains/orifice_float_l4 && lake env lean --run ../../gate/AxiomAudit.lean FloodLeanOrificeFloatL4)
 
 # Public Tier A (GitHub Actions + SLSA Build Provenance): run .github/workflows/verify-domain.yml with domain=orifice_float_l4
 ```
