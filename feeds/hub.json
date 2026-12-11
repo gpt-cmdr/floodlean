@@ -80,6 +80,7 @@
     "repository": "https://github.com/gpt-cmdr/floodproofs-preprints",
     "agent_instructions": "https://github.com/gpt-cmdr/floodproofs-preprints/blob/main/AGENTS.md",
     "route": "GitHub pull request opened by the author's agent",
+    "email_alternative": "submit@floodproofs.com",
     "required": [
       "the work itself, on a flood-science topic"
     ],
@@ -445,6 +446,149 @@
       "links": []
     }
   ],
+  "editorial_articles": [
+    {
+      "slug": "why-we-publish-what-died",
+      "title": "Why We Publish What Died: Honest Denominators in AI-Assisted Flood Science",
+      "category": "editorial",
+      "category_label": "Editorial",
+      "date": "2026-12-11",
+      "read_minutes": 6,
+      "featured": true,
+      "editorial": true,
+      "not_a_theorem": true,
+      "author": "William M. Katzenmeyer, P.E., C.F.M.",
+      "orcid": "0009-0009-3288-8204",
+      "summary": "Every AI coding wave can generate ten plausible hydraulic optimizations before lunch. Without pre-registered controls and a public graveyard for refuted ideas, benchmarks quietly turn into survivorship bias.",
+      "url": "https://floodproofs.com/articles/why-we-publish-what-died.html",
+      "anchored": [
+        {
+          "title": "Split Ledger: Chord-Newton Refuted",
+          "subtitle": "0.73–1.07× wall time · decided by C2 + C8",
+          "tone": "refute",
+          "url": "https://floodproofs.com/ledger#refuted"
+        },
+        {
+          "title": "Paper 8: Flagship Technical Report",
+          "subtitle": "113 Tier A SLSA theorems · 35-row CLAIM_MAP",
+          "tone": "ok",
+          "url": "https://floodproofs.com/papers/floodlean-flagship.html"
+        },
+        {
+          "title": "Wide-Funnel Skills 8–10",
+          "subtitle": "idea-intake · funnel-harvester · wave-director",
+          "tone": "info",
+          "url": "https://github.com/gpt-cmdr/floodproofs/blob/main/AGENTS.md"
+        }
+      ]
+    },
+    {
+      "slug": "zero-friction-preprints-for-coding-agents",
+      "title": "Zero-Friction Preprints Built for Coding Agents (and Why AI Assistance Is Never a Strike)",
+      "category": "editorial",
+      "category_label": "Editorial",
+      "date": "2026-12-11",
+      "read_minutes": 5,
+      "featured": false,
+      "editorial": true,
+      "not_a_theorem": true,
+      "author": "William M. Katzenmeyer, P.E., C.F.M.",
+      "orcid": "0009-0009-3288-8204",
+      "summary": "Why flood researchers should not fight LaTeX templates to share a 200-line reproducer or Lean proof, and how our GitHub-native screening workflow keeps friction low while keeping quality high.",
+      "url": "https://floodproofs.com/articles/zero-friction-preprints-for-coding-agents.html",
+      "anchored": [
+        {
+          "title": "Submit Your Work",
+          "subtitle": "One prompt for your coding agent · 24-hour Review Panel answer",
+          "tone": "info",
+          "url": "https://floodproofs.com/submit"
+        },
+        {
+          "title": "Screening Rules",
+          "subtitle": "Two independent model families + human editor + Option A default",
+          "tone": "human",
+          "url": "https://floodproofs.com/screening"
+        },
+        {
+          "title": "Collaborate on FloodProofs",
+          "subtitle": "Right of reply for engine maintainers and open-source software welcome",
+          "tone": "ok",
+          "url": "https://floodproofs.com/collab"
+        }
+      ]
+    },
+    {
+      "slug": "extracting-rust-hydraulics-into-lean4",
+      "title": "Extracting Real Rust Hydraulics into Lean 4 with Charon & Aeneas",
+      "category": "field",
+      "category_label": "Field Notes",
+      "date": "2026-12-11",
+      "read_minutes": 7,
+      "featured": false,
+      "editorial": true,
+      "not_a_theorem": true,
+      "author": "William M. Katzenmeyer, P.E., C.F.M.",
+      "orcid": "0009-0009-3288-8204",
+      "summary": "Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.",
+      "url": "https://floodproofs.com/articles/extracting-rust-hydraulics-into-lean4.html",
+      "anchored": [
+        {
+          "title": "domains/h5_limits_l1code",
+          "subtitle": "16 theorems extracted from pinned Rust HDF5 limits · HYPOTHESIS",
+          "tone": "info",
+          "url": "https://floodproofs.com/domains#h5_limits_l1code"
+        },
+        {
+          "title": "domains/calendar_hinnant_l1code",
+          "subtitle": "23 theorems extracted from Rust civil-calendar code · HYPOTHESIS",
+          "tone": "info",
+          "url": "https://floodproofs.com/domains#calendar_hinnant_l1code"
+        },
+        {
+          "title": "All 10 Lean 4 Domains",
+          "subtitle": "3 Tier A SLSA + 7 additional isolated packages on main",
+          "tone": "ok",
+          "url": "https://floodproofs.com/domains"
+        }
+      ]
+    },
+    {
+      "slug": "what-lean-does-and-does-not-prove",
+      "title": "What Lean 4 Does (and Does Not) Prove About a Flood Model",
+      "category": "explainer",
+      "category_label": "Explainer",
+      "date": "2026-12-10",
+      "read_minutes": 4,
+      "featured": false,
+      "editorial": true,
+      "not_a_theorem": true,
+      "author": "William M. Katzenmeyer, P.E., C.F.M.",
+      "orcid": "0009-0009-3288-8204",
+      "summary": "A plain-English guide for hydraulic engineers, researchers, and agency reviewers on code verification versus physical validation — and why a theorem is never a P.E. seal.",
+      "url": "https://floodproofs.com/articles/what-lean-does-and-does-not-prove.html",
+      "anchored": [
+        {
+          "title": "What Lean Does NOT Prove",
+          "subtitle": "Full scope boundary register on /methodology",
+          "tone": "hold",
+          "url": "https://floodproofs.com/methodology#not-proved"
+        },
+        {
+          "title": "domains/swmm (Tier A SLSA)",
+          "subtitle": "29 theorems + L2 probes on OpenSWMM Engine, developed by HydroCouple",
+          "tone": "ok",
+          "url": "https://floodproofs.com/domains#swmm"
+        },
+        {
+          "title": "domains/benchmark1d2d",
+          "subtitle": "63 analytic 1D/2D shallow-water reference theorems",
+          "tone": "ok",
+          "url": "https://floodproofs.com/domains#b1d2d"
+        }
+      ]
+    }
+  ],
+  "articles_rss": "https://floodproofs.com/feeds/articles.xml",
   "ledger": {
     "source": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/campaign_ledger.json",
     "snapshot_date": "2026-12-10",

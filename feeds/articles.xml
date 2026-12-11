@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>FloodProofs Articles &amp; Field Notes</title>
+  <link>https://floodproofs.com/articles</link>
+  <atom:link href="https://floodproofs.com/feeds/articles.xml" rel="self" type="application/rss+xml" />
+  <description>Human editorial essays, field notes, and explainers on Lean 4 formal verification and AI-assisted flood science (commentary, not theorems).</description>
+  <language>en-us</language>
+  <lastBuildDate>Fri, 11 Dec 2026 00:00:00 +0000</lastBuildDate>
+  <item>
+    <title>Why We Publish What Died: Honest Denominators in AI-Assisted Flood Science</title>
+    <link>https://floodproofs.com/articles/why-we-publish-what-died.html</link>
+    <guid isPermaLink="true">https://floodproofs.com/articles/why-we-publish-what-died.html</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+    <category>Editorial</category>
+    <description>Every AI coding wave can generate ten plausible hydraulic optimizations before lunch. Without pre-registered controls and a public graveyard for refuted ideas, benchmarks quietly turn into survivorship bias.</description>
+  </item>
+  <item>
+    <title>Zero-Friction Preprints Built for Coding Agents (and Why AI Assistance Is Never a Strike)</title>
+    <link>https://floodproofs.com/articles/zero-friction-preprints-for-coding-agents.html</link>
+    <guid isPermaLink="true">https://floodproofs.com/articles/zero-friction-preprints-for-coding-agents.html</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+    <category>Editorial</category>
+    <description>Why flood researchers should not fight LaTeX templates to share a 200-line reproducer or Lean proof, and how our GitHub-native screening workflow keeps friction low while keeping quality high.</description>
+  </item>
+  <item>
+    <title>Extracting Real Rust Hydraulics into Lean 4 with Charon &amp; Aeneas</title>
+    <link>https://floodproofs.com/articles/extracting-rust-hydraulics-into-lean4.html</link>
+    <guid isPermaLink="true">https://floodproofs.com/articles/extracting-rust-hydraulics-into-lean4.html</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+    <category>Field Notes</category>
+    <description>Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.</description>
+  </item>
+  <item>
+    <title>What Lean 4 Does (and Does Not) Prove About a Flood Model</title>
+    <link>https://floodproofs.com/articles/what-lean-does-and-does-not-prove.html</link>
+    <guid isPermaLink="true">https://floodproofs.com/articles/what-lean-does-and-does-not-prove.html</guid>
+    <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+    <category>Explainer</category>
+    <description>A plain-English guide for hydraulic engineers, researchers, and agency reviewers on code verification versus physical validation — and why a theorem is never a P.E. seal.</description>
+  </item>
+</channel>
+</rss>

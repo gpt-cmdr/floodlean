@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extracting Real Rust Hydraulics into Lean 4 with Charon &amp; Aeneas | FloodProofs</title>
+<meta name="description" content="Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.">
+<link rel="canonical" href="https://floodproofs.com/articles/extracting-rust-hydraulics-into-lean4.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodProofs">
+<meta property="og:title" content="Extracting Real Rust Hydraulics into Lean 4 with Charon &amp; Aeneas | FloodProofs">
+<meta property="og:description" content="Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.">
+<meta property="og:url" content="https://floodproofs.com/articles/extracting-rust-hydraulics-into-lean4.html">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="../index.html" aria-label="FloodProofs Paper Hub home">Flood<span>Proofs</span></a>
+<span class="ai-tag">AI-NATIVE DEFAULT</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<nav aria-label="Primary">
+<a href="../index.html">Paper Hub</a>
+<a href="../articles.html" aria-current="page">Articles</a>
+<a href="../domains.html">Domains</a>
+<a href="../ledger.html">Ledger</a>
+<a href="../methodology.html">Methodology</a>
+<a href="../collab.html">Collaborate</a>
+<a href="../publications.html">Ecosystem</a>
+<a href="../submit.html">Submit</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</header>
+<main id="main" class="wide">
+<p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../articles.html">Articles</a> / Field Notes</p>
+<header class="article-header">
+<div class="pills"><span class="pill human">HUMAN EDITORIAL &middot; NOT A THEOREM</span><span class="pill">FIELD NOTES</span><span class="pill">7 MIN READ</span><span class="pill">2026-12-11</span><span class="pill info">L1-CODE</span></div>
+<h1>Extracting Real Rust Hydraulics into Lean 4 with Charon &amp; Aeneas</h1>
+<p class="lead">Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.</p>
+<p class="article-byline">By William M. Katzenmeyer, P.E., C.F.M. &middot; ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a> &middot; CLB Engineering Corporation &middot; 2026-12-11</p>
+</header>
+<div class="article-layout">
+<article class="article-prose">
+<p>One of the sharpest criticisms of formal verification in scientific computing is the <strong>transcription gap</strong>: you can prove a gorgeous Lean 4 theorem about a shallow-water formula or an orifice rating curve, yet still ship a subtle integer overflow, sign flip, or boundary clamp bug in the production C, Fortran, or Rust implementation.</p>
+<p>For our first wave of domain packs (<code>domains/swmm</code>, <code>domains/benchmark1d2d</code>, and <code>domains/faer_direct_accel</code>), we closed as much of that gap as possible by pairing handwritten <code>L1</code> Lean models with <code>L2</code> empirical differential probes against unmodified compiled binaries, plus explicit Abstraction &amp; Placeholder Ledgers documenting every simplification.</p>
+<p>With <strong>Charon and Aeneas</strong>, we can now take the next step for pure Rust engine modules: <strong>extracting the shipping Rust source directly into Lean 4 (<code>L1-code</code>)</strong>.</p>
+<h2 id="our-first-two-live-l1-code-domain-packs">Our first two live <code>L1-code</code> domain packs</h2>
+<p>Ten isolated Lean 4 packages now live on <code>main</code> in <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">gpt-cmdr/floodproofs</a>, including our first two Charon/Aeneas <code>L1-code</code> packs:</p>
+<ol>
+<li><strong><code>domains/h5_limits_l1code</code> (16 theorems):</strong> Extracts pinned Rust HDF5 resource-limit guard functions directly from shipping code, proving overflow safety, cap monotonicity, and non-zero bound preservation over exact machine integer semantics.</li>
+<li><strong><code>domains/calendar_hinnant_l1code</code> (23 theorems):</strong> Extracts pinned Rust civil-calendar conversion routines shared across hydrological time-series readers, proving leap-year invariants and exact round-trip bijections across century boundaries.</li>
+</ol>
+<p>Both packs are currently labeled <strong><code>HYPOTHESIS</code></strong> on <a href="../domains.html">/domains</a> because they have passed clean local Lean <code>v4.36.0</code> replay and cross-family review but have not yet completed the full Tier A SLSA clean-room GitHub Actions attestation pipeline. Saying that plainly on the label is part of the discipline.</p>
+<h2 id="what-changes-when-you-verify-real-rust-instead-of-a-math-sketch">What changes when you verify real Rust instead of a math sketch</h2>
+<p>Extracting real Rust teaches three immediate engineering lessons:</p>
+<ul>
+<li><strong>Pure boundary helpers are the sweet spot.</strong> Start with deterministic, allocation-free numerical guards, index bounds, calendar math, and regime-switch selectors rather than trying to extract a 10,000-line parallel solver loop on day one.</li>
+<li><strong>Small, behavior-preserving refactors unlock extraction.</strong> Replacing an opaque iterator chain or macro-generated match arm with a clean, branch-explicit helper function often makes the Rust <em>easier</em> for human reviewers to read while keeping compiled behavior byte-identical.</li>
+<li><strong>Freeze the source SHA alongside the Lean proof.</strong> Every <code>L1-code</code> pack records the exact upstream Rust commit and SHA-256 of the extracted file so anyone can check whether the proof still matches the shipping crate.</li>
+</ul>
+<blockquote>
+<p>An L1 mathematical proof verifies the equations you wrote down in Lean. An L1-code proof verifies the actual Rust functions your users compile and run.</p>
+</blockquote>
+<p>We are still early on the <code>L1-code</code> ladder, and floating-point PDE kernels remain a much harder frontier than integer guards and exact-rational models. Even so, seeing real hydraulic-tooling Rust functions pass the Lean 4 kernel without a hand-written middleman is a genuine milestone for trustworthy flood software.</p>
+</article>
+<aside class="article-rail" aria-label="Article context and receipts">
+<div class="rail-card human">
+<h2>Epistemic Scope</h2>
+<p>Human-authored editorial commentary. Not a machine-checked Lean theorem, peer review, or P.E. seal. Concrete claims link directly to frozen artifacts below.</p>
+</div>
+<div class="rail-card">
+<h2>Cited Receipts &amp; Packs</h2>
+<div class="rail-links">
+<a class="anchor-card tone-info" href="../domains.html#h5_limits_l1code"><strong>domains/h5_limits_l1code</strong><span>16 theorems extracted from pinned Rust HDF5 limits · HYPOTHESIS</span></a>
+<a class="anchor-card tone-info" href="../domains.html#calendar_hinnant_l1code"><strong>domains/calendar_hinnant_l1code</strong><span>23 theorems extracted from Rust civil-calendar code · HYPOTHESIS</span></a>
+<a class="anchor-card tone-ok" href="../domains.html"><strong>All 10 Lean 4 Domains</strong><span>3 Tier A SLSA + 7 additional isolated packages on main</span></a>
+</div>
+</div>
+<div class="rail-card">
+<h2>Subscribe &amp; Contribute</h2>
+<p>Follow new dispatches via <a href="../feeds/articles.xml">RSS</a>, browse the <a href="../index.html">Paper Hub</a>, or <a href="../submit.html">submit a proof, paper, or project</a>.</p>
+</div>
+</aside>
+</div>
+<section class="article-next" aria-labelledby="more-articles-h">
+<h2 id="more-articles-h">More from the Editorial Desk</h2>
+<div class="ed-strip-grid">
+<article class="ed-mini"><div class="pills"><span class="pill human">EDITORIAL</span><span class="pill">6 MIN</span></div><h3><a href="../articles/why-we-publish-what-died.html">Why We Publish What Died: Honest Denominators in AI-Assisted Flood Science</a></h3><p>Every AI coding wave can generate ten plausible hydraulic optimizations before lunch. Without pre-registered controls and a public graveyard for refuted ideas, benchmarks quietly turn into survivorship bias.</p></article>
+<article class="ed-mini"><div class="pills"><span class="pill human">EDITORIAL</span><span class="pill">5 MIN</span></div><h3><a href="../articles/zero-friction-preprints-for-coding-agents.html">Zero-Friction Preprints Built for Coding Agents (and Why AI Assistance Is Never a Strike)</a></h3><p>Why flood researchers should not fight LaTeX templates to share a 200-line reproducer or Lean proof, and how our GitHub-native screening workflow keeps friction low while keeping quality high.</p></article>
+<article class="ed-mini"><div class="pills"><span class="pill human">EXPLAINER</span><span class="pill">4 MIN</span></div><h3><a href="../articles/what-lean-does-and-does-not-prove.html">What Lean 4 Does (and Does Not) Prove About a Flood Model</a></h3><p>A plain-English guide for hydraulic engineers, researchers, and agency reviewers on code verification versus physical validation — and why a theorem is never a P.E. seal.</p></article>
+</div>
+<div class="btn-row"><a class="btn" href="../articles.html">&larr; All articles</a><a class="btn" href="../index.html">Paper Hub</a><a class="btn primary" href="../submit.html">Submit your work</a></div>
+</section>
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
+<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+</div>
+<div>
+<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">FloodProofs</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+</div>
+<div>
+<ul>
+<li><a href="../index.html">Paper Hub</a></li>
+<li><a href="../articles.html">Articles &amp; Field Notes</a> &middot; <a href="../feeds/articles.xml">RSS</a></li>
+<li><a href="../papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="../domains.html">Domains</a></li>
+<li><a href="../ledger.html">Ledger</a></li>
+<li><a href="../methodology.html">Methodology</a></li>
+<li><a href="../collab.html">Collaborate</a> &middot; <a href="../agents.html">Agent protocol</a></li>
+<li><a href="../publications.html">Ecosystem &amp; attribution</a></li>
+<li><a href="../submit.html">Submit your work</a> &middot; <a href="../screening.html">Screening rules</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="../llms.txt">llms.txt</a> &middot; <a href="../feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-11.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>

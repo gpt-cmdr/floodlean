@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Lean 4 Does (and Does Not) Prove About a Flood Model | FloodProofs</title>
+<meta name="description" content="A plain-English guide for hydraulic engineers, researchers, and agency reviewers on code verification versus physical validation — and why a theorem is never a P.E. seal.">
+<link rel="canonical" href="https://floodproofs.com/articles/what-lean-does-and-does-not-prove.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodProofs">
+<meta property="og:title" content="What Lean 4 Does (and Does Not) Prove About a Flood Model | FloodProofs">
+<meta property="og:description" content="A plain-English guide for hydraulic engineers, researchers, and agency reviewers on code verification versus physical validation — and why a theorem is never a P.E. seal.">
+<meta property="og:url" content="https://floodproofs.com/articles/what-lean-does-and-does-not-prove.html">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="../index.html" aria-label="FloodProofs Paper Hub home">Flood<span>Proofs</span></a>
+<span class="ai-tag">AI-NATIVE DEFAULT</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<nav aria-label="Primary">
+<a href="../index.html">Paper Hub</a>
+<a href="../articles.html" aria-current="page">Articles</a>
+<a href="../domains.html">Domains</a>
+<a href="../ledger.html">Ledger</a>
+<a href="../methodology.html">Methodology</a>
+<a href="../collab.html">Collaborate</a>
+<a href="../publications.html">Ecosystem</a>
+<a href="../submit.html">Submit</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</header>
+<main id="main" class="wide">
+<p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../articles.html">Articles</a> / Explainer</p>
+<header class="article-header">
+<div class="pills"><span class="pill human">HUMAN EDITORIAL &middot; NOT A THEOREM</span><span class="pill">EXPLAINER</span><span class="pill">4 MIN READ</span><span class="pill">2026-12-10</span><span class="pill info">C1–C8</span></div>
+<h1>What Lean 4 Does (and Does Not) Prove About a Flood Model</h1>
+<p class="lead">A plain-English guide for hydraulic engineers, researchers, and agency reviewers on code verification versus physical validation — and why a theorem is never a P.E. seal.</p>
+<p class="article-byline">By William M. Katzenmeyer, P.E., C.F.M. &middot; ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a> &middot; CLB Engineering Corporation &middot; 2026-12-10</p>
+</header>
+<div class="article-layout">
+<article class="article-prose">
+<p>Whenever &quot;formal verification&quot; or &quot;Lean 4 proofs&quot; enters a flood-modeling conversation, two opposite misunderstandings show up almost immediately.</p>
+<p>One group assumes a theorem prover can magically guarantee that a flood map is physically accurate and ready for regulatory submittal. The other assumes theorem provers are purely theoretical exercises disconnected from real engineering software. Both views miss what formal verification actually does well.</p>
+<h2 id="code-verification-vs-physical-validation">Code verification vs. physical validation</h2>
+<p>Hydraulic modeling rests on distinct layers of verification and validation, which FloodProofs separates cleanly across its <code>L1–L4</code> evidence ladder (plus physical validation outside Lean):</p>
+<ul>
+<li><strong>Mathematical model consistency (<code>L1</code>) and extracted source proofs (<code>L1-code</code>):</strong> Does the discrete equation, rating-curve transition, timestep limiter, or extracted pure Rust helper satisfy its stated continuity, conservation, or monotonicity invariants for <em>all</em> admissible inputs — not just the five test cases you remembered to run?</li>
+<li><strong>Empirical differential reality (<code>L2</code>):</strong> Does the unmodified compiled engine binary actually exhibit the defect or speedup on realistic meshes, including dry high-ground cells (<code>C2</code>), reversing flow (<code>C5</code>), and <code>t = 0</code> startup jumps (<code>C8</code>)?</li>
+<li><strong>Sensitivity, convergence &amp; invariance checks (<code>L3</code>):</strong> How do numerical residuals behave under grid/step refinement and parameter perturbations?</li>
+<li><strong>IEEE-754 floating-point bounds (<code>L4</code>):</strong> Do binary64 rounding error bounds preserve sign, monotonicity, and non-overflow guarantees over logical <code>Float.Model</code> semantics?</li>
+<li><strong>Physical validation &amp; engineering judgment (outside Lean):</strong> Does the watershed hydrology, bathymetry, roughness calibration, and boundary condition represent the real river during a historic or design storm?</li>
+</ul>
+<p>Lean 4 is extraordinarily strong at the first two layers. In <code>domains/swmm</code> (covering <code>OpenSWMM Engine, developed by HydroCouple</code>), machine-checked proofs pin down exact branch-boundary conditions across all positive heads and depths — catching subtle edge cases that random fuzzing can miss. In <code>domains/benchmark1d2d</code>, 63 frozen theorems lock down classical analytical shallow-water solutions (Ritter, Stoker, Bélanger, MacDonald, Thacker) as machine-verified reference benchmarks.</p>
+<h2 id="five-things-a-lean-proof-never-does">Five things a Lean proof never does</h2>
+<p>Every FloodProofs domain pack and paper ships with an explicit <strong>&quot;What Lean Does NOT Prove&quot;</strong> table because overclaiming destroys trust faster than a bug:</p>
+<ol>
+<li><strong>It is not physical validation.</strong> Proving a 1D/2D shallow-water formula is mathematically consistent does not validate terrain survey quality, Manning&#x27;s <em>n</em> calibration, or storm meteorology.</li>
+<li><strong>It is not a Professional Engineer (P.E.) seal.</strong> Engineering responsibility, site-specific judgment, and regulatory compliance remain strictly human duties.</li>
+<li><strong>It is not agency endorsement or regulatory acceptance.</strong> FloodProofs publishes neutral, reproducible technical evidence — never a solver ranking or pass/fail seal for FEMA, USACE, or any agency.</li>
+<li><strong>An <code>L1</code> model does not automatically cover modified upstream code.</strong> When an upstream maintainer adopts a refined version of a fix (as documented on our <code>T13</code> disclosure), the frozen proof still proves only the frozen pre-review specification until a fresh <code>T13b</code> pack is written.</li>
+<li><strong>It does not replace compiled-binary testing (<code>L2</code>).</strong> As our Sprint 1 Chord-Newton refutation showed, a formula can be algebraically root-equivalent in Lean and still lose wall-clock time on real wetting fronts.</li>
+</ol>
+<blockquote>
+<p>Lean 4 proves that your stated mathematical logic holds without gaps. It never measures a single drop of rain in a watershed.</p>
+</blockquote>
+<p>Used honestly, formal verification is neither magic nor ivory-tower theater. It is a sharp, permanent engineering caliper: it eliminates entire classes of algebraic, boundary, and overflow bugs so hydraulic engineers can spend their judgment on the physics, data, and communities that actually matter.</p>
+</article>
+<aside class="article-rail" aria-label="Article context and receipts">
+<div class="rail-card human">
+<h2>Epistemic Scope</h2>
+<p>Human-authored editorial commentary. Not a machine-checked Lean theorem, peer review, or P.E. seal. Concrete claims link directly to frozen artifacts below.</p>
+</div>
+<div class="rail-card">
+<h2>Cited Receipts &amp; Packs</h2>
+<div class="rail-links">
+<a class="anchor-card tone-hold" href="../methodology.html#not-proved"><strong>What Lean Does NOT Prove</strong><span>Full scope boundary register on /methodology</span></a>
+<a class="anchor-card tone-ok" href="../domains.html#swmm"><strong>domains/swmm (Tier A SLSA)</strong><span>29 theorems + L2 probes on OpenSWMM Engine, developed by HydroCouple</span></a>
+<a class="anchor-card tone-ok" href="../domains.html#b1d2d"><strong>domains/benchmark1d2d</strong><span>63 analytic 1D/2D shallow-water reference theorems</span></a>
+</div>
+</div>
+<div class="rail-card">
+<h2>Subscribe &amp; Contribute</h2>
+<p>Follow new dispatches via <a href="../feeds/articles.xml">RSS</a>, browse the <a href="../index.html">Paper Hub</a>, or <a href="../submit.html">submit a proof, paper, or project</a>.</p>
+</div>
+</aside>
+</div>
+<section class="article-next" aria-labelledby="more-articles-h">
+<h2 id="more-articles-h">More from the Editorial Desk</h2>
+<div class="ed-strip-grid">
+<article class="ed-mini"><div class="pills"><span class="pill human">EDITORIAL</span><span class="pill">6 MIN</span></div><h3><a href="../articles/why-we-publish-what-died.html">Why We Publish What Died: Honest Denominators in AI-Assisted Flood Science</a></h3><p>Every AI coding wave can generate ten plausible hydraulic optimizations before lunch. Without pre-registered controls and a public graveyard for refuted ideas, benchmarks quietly turn into survivorship bias.</p></article>
+<article class="ed-mini"><div class="pills"><span class="pill human">EDITORIAL</span><span class="pill">5 MIN</span></div><h3><a href="../articles/zero-friction-preprints-for-coding-agents.html">Zero-Friction Preprints Built for Coding Agents (and Why AI Assistance Is Never a Strike)</a></h3><p>Why flood researchers should not fight LaTeX templates to share a 200-line reproducer or Lean proof, and how our GitHub-native screening workflow keeps friction low while keeping quality high.</p></article>
+<article class="ed-mini"><div class="pills"><span class="pill human">FIELD NOTES</span><span class="pill">7 MIN</span></div><h3><a href="../articles/extracting-rust-hydraulics-into-lean4.html">Extracting Real Rust Hydraulics into Lean 4 with Charon &amp; Aeneas</a></h3><p>Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.</p></article>
+</div>
+<div class="btn-row"><a class="btn" href="../articles.html">&larr; All articles</a><a class="btn" href="../index.html">Paper Hub</a><a class="btn primary" href="../submit.html">Submit your work</a></div>
+</section>
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
+<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+</div>
+<div>
+<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">FloodProofs</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+</div>
+<div>
+<ul>
+<li><a href="../index.html">Paper Hub</a></li>
+<li><a href="../articles.html">Articles &amp; Field Notes</a> &middot; <a href="../feeds/articles.xml">RSS</a></li>
+<li><a href="../papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="../domains.html">Domains</a></li>
+<li><a href="../ledger.html">Ledger</a></li>
+<li><a href="../methodology.html">Methodology</a></li>
+<li><a href="../collab.html">Collaborate</a> &middot; <a href="../agents.html">Agent protocol</a></li>
+<li><a href="../publications.html">Ecosystem &amp; attribution</a></li>
+<li><a href="../submit.html">Submit your work</a> &middot; <a href="../screening.html">Screening rules</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="../llms.txt">llms.txt</a> &middot; <a href="../feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-11.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>

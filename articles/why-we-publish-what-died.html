@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why We Publish What Died: Honest Denominators in AI-Assisted Flood Science | FloodProofs</title>
+<meta name="description" content="Every AI coding wave can generate ten plausible hydraulic optimizations before lunch. Without pre-registered controls and a public graveyard for refuted ideas, benchmarks quietly turn into survivorship bias.">
+<link rel="canonical" href="https://floodproofs.com/articles/why-we-publish-what-died.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodProofs">
+<meta property="og:title" content="Why We Publish What Died: Honest Denominators in AI-Assisted Flood Science | FloodProofs">
+<meta property="og:description" content="Every AI coding wave can generate ten plausible hydraulic optimizations before lunch. Without pre-registered controls and a public graveyard for refuted ideas, benchmarks quietly turn into survivorship bias.">
+<meta property="og:url" content="https://floodproofs.com/articles/why-we-publish-what-died.html">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="../index.html" aria-label="FloodProofs Paper Hub home">Flood<span>Proofs</span></a>
+<span class="ai-tag">AI-NATIVE DEFAULT</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<nav aria-label="Primary">
+<a href="../index.html">Paper Hub</a>
+<a href="../articles.html" aria-current="page">Articles</a>
+<a href="../domains.html">Domains</a>
+<a href="../ledger.html">Ledger</a>
+<a href="../methodology.html">Methodology</a>
+<a href="../collab.html">Collaborate</a>
+<a href="../publications.html">Ecosystem</a>
+<a href="../submit.html">Submit</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</header>
+<main id="main" class="wide">
+<p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../articles.html">Articles</a> / Editorial</p>
+<header class="article-header">
+<div class="pills"><span class="pill human">HUMAN EDITORIAL &middot; NOT A THEOREM</span><span class="pill">EDITORIAL</span><span class="pill">6 MIN READ</span><span class="pill">2026-12-11</span><span class="pill info">LAUNCH DISPATCH</span></div>
+<h1>Why We Publish What Died: Honest Denominators in AI-Assisted Flood Science</h1>
+<p class="lead">Every AI coding wave can generate ten plausible hydraulic optimizations before lunch. Without pre-registered controls and a public graveyard for refuted ideas, benchmarks quietly turn into survivorship bias.</p>
+<p class="article-byline">By William M. Katzenmeyer, P.E., C.F.M. &middot; ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a> &middot; CLB Engineering Corporation &middot; 2026-12-11</p>
+</header>
+<div class="article-layout">
+<article class="article-prose">
+<p>Modern coding agents have changed the bottleneck in computational hydraulics. Generating a plausible sparse-solver shortcut, a clever wet/dry clamp, or a vectorized loop rewrite no longer takes a month; an agent can propose five of them in an afternoon and write a benchmark script where every single one looks promising.</p>
+<p>That speed creates a quieter danger: <strong>survivorship bias at machine scale</strong>. When a team runs twenty solver experiments, quietly discards the nineteen that failed or stalled on a tricky wetting front, and publishes only the one that won on a cherry-picked mesh, the literature fills up with brittle claims that nobody can reproduce on real watersheds.</p>
+<h2 id="keeping-the-proof-and-the-probe-in-separate-courtrooms">Keeping the proof and the probe in separate courtrooms</h2>
+<p>In our first sparse direct-solver sprint (<code>faer_direct_accel</code>), we tested an Inner-Sweep Chord-Newton rule that reused an existing sparse factorization across inner Newton iterations. On paper — and in a frozen Lean 4 fixed-point model — the algebra looked clean: if the iteration converges, it converges to the exact same root as full Newton.</p>
+<blockquote>
+<p>Root equivalence at convergence is not contraction across a dry-to-wet jump. That is why the proof and the empirical probe must never share a courtroom.</p>
+</blockquote>
+<p>Before touching production solver code, we ran our pre-registered hydraulic control suite, including <code>C2</code> (dry high-ground cell) and <code>C8</code> (startup <code>t = 0</code> and wetting-front step-growth jump). The unguarded reuse rule 2-cycled and failed to converge. Even after adding guards, the measured wall-time ratio across every configuration landed at <code>0.73–1.07×</code> of full Newton (<code>0.74–0.97×</code> at the default <code>rho_max = 0.35</code>), with up to 22% <em>more</em> factorizations on active wetting fronts and <code>1.32–1.60×</code> more linear solves.</p>
+<p>The math model had not lied; it had simply answered a narrower question than the empirical wall-clock benchmark. Because we refused to merge the two claims, the reuse hypothesis was rejected by the pre-registered controls before promotion instead of surviving into a misleading paper.</p>
+<h2 id="why-dead-ends-sit-beside-winners-on-the-split-ledger">Why dead ends sit beside winners on the Split Ledger</h2>
+<p>Traditional publication channels bury refuted hypotheses in a drawer, guaranteeing that the next engineer — or the next autonomous coding agent — burns compute rediscovering the same trap.</p>
+<p>On FloodProofs, the <a href="../ledger.html">Split Ledger</a> gives refuted ideas first-class real estate right next to the survivors:</p>
+<ul>
+<li><strong>The survivor (<code>Ordering::Auto</code>)</strong> stays visible with its measured sparse-solve ratios (<code>1.47×</code> at 100k, <code>1.98×</code> at 250k, <code>1.64×</code> at 500k unknowns from our Sprint 1 benchmark report, which is not yet publicly released — treated as non-reproducible from public artifacts until published, with no end-to-end project-plan claim).</li>
+<li><strong>The refutation (Inner-Sweep Chord-Newton)</strong> sits beside it with its exact <code>first_unjustified_step</code> and the pre-registered controls (<code>C2</code> and <code>C8</code>) that killed it.</li>
+<li><strong>The campaign denominators</strong> (<code>registry/campaign_ledger.json</code>) record how many hypotheses entered the funnel and how many were dropped, so hit rates can never be silently inflated.</li>
+</ul>
+<h2 id="honest-denominators-make-optimistic-exploration-safe">Honest denominators make optimistic exploration safe</h2>
+<p>Publishing what died is not pessimism — it is what makes wide, optimistic exploration sustainable. When every <code>DROP</code> is logged cleanly with a reason and a denominator, teams and coding agents can swing at hard hydraulic problems aggressively, test them fast against <code>C1–C8</code>, route survivors through an independent cross-family referee, and ship practical engineering fixes without pretending every hunch was a breakthrough.</p>
+<p>Real practical progress is the goal; a paper is an optional byproduct. And when a promising idea hits a physical or numerical wall, writing down <em>why</em> it broke is often the most valuable gift you can hand the next flood scientist.</p>
+</article>
+<aside class="article-rail" aria-label="Article context and receipts">
+<div class="rail-card human">
+<h2>Epistemic Scope</h2>
+<p>Human-authored editorial commentary. Not a machine-checked Lean theorem, peer review, or P.E. seal. Concrete claims link directly to frozen artifacts below.</p>
+</div>
+<div class="rail-card">
+<h2>Cited Receipts &amp; Packs</h2>
+<div class="rail-links">
+<a class="anchor-card tone-refute" href="../ledger.html#refuted"><strong>Split Ledger: Chord-Newton Refuted</strong><span>0.73–1.07× wall time · decided by C2 + C8</span></a>
+<a class="anchor-card tone-ok" href="../papers/floodlean-flagship.html"><strong>Paper 8: Flagship Technical Report</strong><span>113 Tier A SLSA theorems · 35-row CLAIM_MAP</span></a>
+<a class="anchor-card tone-info" href="https://github.com/gpt-cmdr/floodproofs/blob/main/AGENTS.md" rel="noopener noreferrer"><strong>Wide-Funnel Skills 8–10</strong><span>idea-intake · funnel-harvester · wave-director</span></a>
+</div>
+</div>
+<div class="rail-card">
+<h2>Subscribe &amp; Contribute</h2>
+<p>Follow new dispatches via <a href="../feeds/articles.xml">RSS</a>, browse the <a href="../index.html">Paper Hub</a>, or <a href="../submit.html">submit a proof, paper, or project</a>.</p>
+</div>
+</aside>
+</div>
+<section class="article-next" aria-labelledby="more-articles-h">
+<h2 id="more-articles-h">More from the Editorial Desk</h2>
+<div class="ed-strip-grid">
+<article class="ed-mini"><div class="pills"><span class="pill human">EDITORIAL</span><span class="pill">5 MIN</span></div><h3><a href="../articles/zero-friction-preprints-for-coding-agents.html">Zero-Friction Preprints Built for Coding Agents (and Why AI Assistance Is Never a Strike)</a></h3><p>Why flood researchers should not fight LaTeX templates to share a 200-line reproducer or Lean proof, and how our GitHub-native screening workflow keeps friction low while keeping quality high.</p></article>
+<article class="ed-mini"><div class="pills"><span class="pill human">FIELD NOTES</span><span class="pill">7 MIN</span></div><h3><a href="../articles/extracting-rust-hydraulics-into-lean4.html">Extracting Real Rust Hydraulics into Lean 4 with Charon &amp; Aeneas</a></h3><p>Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.</p></article>
+<article class="ed-mini"><div class="pills"><span class="pill human">EXPLAINER</span><span class="pill">4 MIN</span></div><h3><a href="../articles/what-lean-does-and-does-not-prove.html">What Lean 4 Does (and Does Not) Prove About a Flood Model</a></h3><p>A plain-English guide for hydraulic engineers, researchers, and agency reviewers on code verification versus physical validation — and why a theorem is never a P.E. seal.</p></article>
+</div>
+<div class="btn-row"><a class="btn" href="../articles.html">&larr; All articles</a><a class="btn" href="../index.html">Paper Hub</a><a class="btn primary" href="../submit.html">Submit your work</a></div>
+</section>
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
+<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+</div>
+<div>
+<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">FloodProofs</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+</div>
+<div>
+<ul>
+<li><a href="../index.html">Paper Hub</a></li>
+<li><a href="../articles.html">Articles &amp; Field Notes</a> &middot; <a href="../feeds/articles.xml">RSS</a></li>
+<li><a href="../papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="../domains.html">Domains</a></li>
+<li><a href="../ledger.html">Ledger</a></li>
+<li><a href="../methodology.html">Methodology</a></li>
+<li><a href="../collab.html">Collaborate</a> &middot; <a href="../agents.html">Agent protocol</a></li>
+<li><a href="../publications.html">Ecosystem &amp; attribution</a></li>
+<li><a href="../submit.html">Submit your work</a> &middot; <a href="../screening.html">Screening rules</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="../llms.txt">llms.txt</a> &middot; <a href="../feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-11.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>

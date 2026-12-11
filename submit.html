@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
 <link rel="stylesheet" href="/style.css">
 <script src="/site.js"></script>
 </head>
@@ -32,6 +33,7 @@
 </div>
 <nav aria-label="Primary">
 <a href="index.html">Paper Hub</a>
+<a href="articles.html">Articles</a>
 <a href="domains.html">Domains</a>
 <a href="ledger.html">Ledger</a>
 <a href="methodology.html">Methodology</a>
@@ -44,13 +46,25 @@
 <main id="main" class="page">
 
 <p class="crumbs"><a href="index.html">Paper Hub</a> / Submit</p>
-<h1>Submit your work</h1>
-<p class="lead">Your coding agent does this. There is no upload form. Paste the prompt below into Claude Code, Codex or any agent that can use GitHub, in the folder that holds your work.</p>
+<h1 id="h1">Submit your work</h1>
+<p class="lead">Your coding agent does this. There is no upload form. Paste the prompt below into Claude Code, Codex or any agent that can use GitHub, in the folder that holds your work — or <a href="#email">email your files to <code>submit@floodproofs.com</code></a> if you are on a phone or away from Git.</p>
 
 <h2 id="prompt">Give this to your agent</h2>
 <pre><code id="agent-prompt">Prepare this work for FloodProofs, a preprint service for flood science. Clone https://github.com/gpt-cmdr/floodproofs-preprints and follow its AGENTS.md. Build the submission from my files. Use only what is in my files; if something is missing, leave it out and never invent it. Show me the result and everything you were unsure about, ask me how I want to be credited, and submit only after I agree.</code></pre>
 <div class="btn-row"><button type="button" class="btn primary" id="copy-prompt" data-copy="agent-prompt">Copy the prompt</button><a class="btn" href="https://github.com/gpt-cmdr/floodproofs-preprints/blob/main/AGENTS.md" rel="noopener noreferrer">Read the agent instructions</a></div>
 <div class="callout"><p><strong>This is not a journal submission.</strong> There is no template to fight, no cover letter and no months of waiting. Your agent can do nearly all of it. Your part is to read the result and be sure it is yours to share.</p></div>
+
+<h2 id="email">On a phone or without a coding agent? Submit by email</h2>
+<div class="callout human">
+<p><strong>Email alternative:</strong> Send your work to <a href="mailto:submit@floodproofs.com?subject=FloodProofs%20Submission"><strong><code>submit@floodproofs.com</code></strong></a>. A human steward will open the pull request on <code>gpt-cmdr/floodproofs-preprints</code> on your behalf so it runs through the exact same automated checks, clean-room Lean replay, and two-family Review Panel.</p>
+</div>
+<ul class="tight">
+<li><strong>Attach or link your files:</strong> a <code>.lean</code> file, Markdown/Word/LaTeX manuscript, zipped submission folder (e.g. <code>papers/&lt;slug&gt;/</code>), or a public repository URL.</li>
+<li><strong>State your credit preference:</strong> your real name, a handle, or <code>Anonymous</code>, plus any upstream software credit you want included.</li>
+<li><strong>Note any AI assistance:</strong> tell us if an AI tool helped write or check the code, proof, or text (never a strike against posting).</li>
+<li><strong>Confirm sharing rights:</strong> confirm the work is yours to share publicly under CC BY 4.0 (writing) and MIT (code and proofs), with no client data or private material.</li>
+</ul>
+<div class="btn-row"><a class="btn" href="mailto:submit@floodproofs.com?subject=FloodProofs%20Submission">Email submit@floodproofs.com</a></div>
 
 <h2 id="types">What you can post</h2>
 <div class="grid">
@@ -108,6 +122,7 @@
 <div>
 <ul>
 <li><a href="index.html">Paper Hub</a></li>
+<li><a href="articles.html">Articles &amp; Field Notes</a> &middot; <a href="feeds/articles.xml">RSS</a></li>
 <li><a href="papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
 <li><a href="domains.html">Domains</a></li>
 <li><a href="ledger.html">Ledger</a></li>

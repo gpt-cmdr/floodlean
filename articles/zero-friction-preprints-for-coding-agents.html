@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero-Friction Preprints Built for Coding Agents (and Why AI Assistance Is Never a Strike) | FloodProofs</title>
+<meta name="description" content="Why flood researchers should not fight LaTeX templates to share a 200-line reproducer or Lean proof, and how our GitHub-native screening workflow keeps friction low while keeping quality high.">
+<link rel="canonical" href="https://floodproofs.com/articles/zero-friction-preprints-for-coding-agents.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodProofs">
+<meta property="og:title" content="Zero-Friction Preprints Built for Coding Agents (and Why AI Assistance Is Never a Strike) | FloodProofs">
+<meta property="og:description" content="Why flood researchers should not fight LaTeX templates to share a 200-line reproducer or Lean proof, and how our GitHub-native screening workflow keeps friction low while keeping quality high.">
+<meta property="og:url" content="https://floodproofs.com/articles/zero-friction-preprints-for-coding-agents.html">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="../index.html" aria-label="FloodProofs Paper Hub home">Flood<span>Proofs</span></a>
+<span class="ai-tag">AI-NATIVE DEFAULT</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<nav aria-label="Primary">
+<a href="../index.html">Paper Hub</a>
+<a href="../articles.html" aria-current="page">Articles</a>
+<a href="../domains.html">Domains</a>
+<a href="../ledger.html">Ledger</a>
+<a href="../methodology.html">Methodology</a>
+<a href="../collab.html">Collaborate</a>
+<a href="../publications.html">Ecosystem</a>
+<a href="../submit.html">Submit</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</header>
+<main id="main" class="wide">
+<p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../articles.html">Articles</a> / Editorial</p>
+<header class="article-header">
+<div class="pills"><span class="pill human">HUMAN EDITORIAL &middot; NOT A THEOREM</span><span class="pill">EDITORIAL</span><span class="pill">5 MIN READ</span><span class="pill">2026-12-11</span><span class="pill info">SUBMISSION MODEL</span></div>
+<h1>Zero-Friction Preprints Built for Coding Agents (and Why AI Assistance Is Never a Strike)</h1>
+<p class="lead">Why flood researchers should not fight LaTeX templates to share a 200-line reproducer or Lean proof, and how our GitHub-native screening workflow keeps friction low while keeping quality high.</p>
+<p class="article-byline">By William M. Katzenmeyer, P.E., C.F.M. &middot; ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a> &middot; CLB Engineering Corporation &middot; 2026-12-11</p>
+</header>
+<div class="article-layout">
+<article class="article-prose">
+<p>Most flood-science breakthroughs do not start as a 25-page formatted journal manuscript. They start as a failing culvert reproducer, a 90-line Python parity check, a Lean 4 proof of a unit-hydrograph conservation identity, or an open-source Rust crate that speeds up terrain preprocessing without drifting from the reference engine.</p>
+<p>Historically, sharing that work meant either dropping it in an unindexed repository where nobody could verify its scope, or spending three weekends wrestling with LaTeX formatting and paywalled peer-review queues just to share a concrete, reproducible finding.</p>
+<h2 id="ask-only-for-the-work-itself">Ask only for the work itself</h2>
+<p>We designed <a href="https://github.com/gpt-cmdr/floodproofs-preprints" rel="noopener noreferrer">FloodProofs Preprints</a> around a single rule: <strong>the only thing required from an author is the work itself, on a flood-science topic.</strong></p>
+<ul>
+<li>A single <code>.lean</code> file is a complete submission; no prose manuscript is required.</li>
+<li>A short Markdown note with a reproducible table or differential probe is a complete submission.</li>
+<li>An open-source flood-science software repository — including projects built with LLM assistance — is a first-class submission (<code>type: software</code>), where the public <code>https://</code> repository URL is enough to start.</li>
+<li>Optional fields (<code>CLAIM_MAP.md</code>, <code>references.bib</code>, pinned commit SHAs, test commands) stay optional. Leaving out what you do not have is always preferred over inventing boilerplate.</li>
+</ul>
+<h2 id="built-for-your-coding-agent-to-open-the-pull-request">Built for your coding agent to open the pull request</h2>
+<p>Instead of building a bespoke upload portal with twenty mandatory dropdowns, submissions flow directly through GitHub pull requests. You copy one short prompt from <a href="../submit.html">/submit</a> into your coding agent; the agent clones the preprints repository, packs only the files you already have, runs the offline checks (<code>tools/check_submission.py</code>), shows you anything it was unsure about, asks how you want to be credited (real name, handle, or anonymous), and opens the PR only after you approve.</p>
+<p>On GitHub, free public CI runners execute the read-only floor checks, reference verification, and clean-room Lean 4 replay — and a zero-checkout sticky bot posts the exact check table directly onto your pull request.</p>
+<h2 id="why-option-a-revision-rounds-are-the-default">Why Option A revision rounds are the default</h2>
+<p>When automated checks pass, the FloodProofs Review Panel screens the submission using AI reviewers from at least two independent model families alongside a human editor.</p>
+<p>If a screener spots a concrete blocker — for example, a prose sentence that overstates what a Lean model covers, or a table whose input file was left out — we default to <strong>Option A</strong>: one low-friction revision round with an explicit, agent-actionable checklist directly in the PR thread. You can hand that checklist straight back to your coding agent, push one clean commit to the same pull request, and get a fresh rescreen without restarting from scratch.</p>
+<blockquote>
+<p>Whether AI wrote the code, docs, or tests is never a strike against posting. What matters is whether the claims match the attached evidence.</p>
+</blockquote>
+<p>Transparency beats gatekeeping. Disclose how AI helped, attach the code or proof that backs the claim, state plainly what the work does <em>not</em> prove, and let the verification artifacts speak for themselves.</p>
+</article>
+<aside class="article-rail" aria-label="Article context and receipts">
+<div class="rail-card human">
+<h2>Epistemic Scope</h2>
+<p>Human-authored editorial commentary. Not a machine-checked Lean theorem, peer review, or P.E. seal. Concrete claims link directly to frozen artifacts below.</p>
+</div>
+<div class="rail-card">
+<h2>Cited Receipts &amp; Packs</h2>
+<div class="rail-links">
+<a class="anchor-card tone-info" href="../submit.html"><strong>Submit Your Work</strong><span>One prompt for your coding agent · 24-hour Review Panel answer</span></a>
+<a class="anchor-card tone-human" href="../screening.html"><strong>Screening Rules</strong><span>Two independent model families + human editor + Option A default</span></a>
+<a class="anchor-card tone-ok" href="../collab.html"><strong>Collaborate on FloodProofs</strong><span>Right of reply for engine maintainers and open-source software welcome</span></a>
+</div>
+</div>
+<div class="rail-card">
+<h2>Subscribe &amp; Contribute</h2>
+<p>Follow new dispatches via <a href="../feeds/articles.xml">RSS</a>, browse the <a href="../index.html">Paper Hub</a>, or <a href="../submit.html">submit a proof, paper, or project</a>.</p>
+</div>
+</aside>
+</div>
+<section class="article-next" aria-labelledby="more-articles-h">
+<h2 id="more-articles-h">More from the Editorial Desk</h2>
+<div class="ed-strip-grid">
+<article class="ed-mini"><div class="pills"><span class="pill human">EDITORIAL</span><span class="pill">6 MIN</span></div><h3><a href="../articles/why-we-publish-what-died.html">Why We Publish What Died: Honest Denominators in AI-Assisted Flood Science</a></h3><p>Every AI coding wave can generate ten plausible hydraulic optimizations before lunch. Without pre-registered controls and a public graveyard for refuted ideas, benchmarks quietly turn into survivorship bias.</p></article>
+<article class="ed-mini"><div class="pills"><span class="pill human">FIELD NOTES</span><span class="pill">7 MIN</span></div><h3><a href="../articles/extracting-rust-hydraulics-into-lean4.html">Extracting Real Rust Hydraulics into Lean 4 with Charon &amp; Aeneas</a></h3><p>Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.</p></article>
+<article class="ed-mini"><div class="pills"><span class="pill human">EXPLAINER</span><span class="pill">4 MIN</span></div><h3><a href="../articles/what-lean-does-and-does-not-prove.html">What Lean 4 Does (and Does Not) Prove About a Flood Model</a></h3><p>A plain-English guide for hydraulic engineers, researchers, and agency reviewers on code verification versus physical validation — and why a theorem is never a P.E. seal.</p></article>
+</div>
+<div class="btn-row"><a class="btn" href="../articles.html">&larr; All articles</a><a class="btn" href="../index.html">Paper Hub</a><a class="btn primary" href="../submit.html">Submit your work</a></div>
+</section>
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
+<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+</div>
+<div>
+<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">FloodProofs</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+</div>
+<div>
+<ul>
+<li><a href="../index.html">Paper Hub</a></li>
+<li><a href="../articles.html">Articles &amp; Field Notes</a> &middot; <a href="../feeds/articles.xml">RSS</a></li>
+<li><a href="../papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="../domains.html">Domains</a></li>
+<li><a href="../ledger.html">Ledger</a></li>
+<li><a href="../methodology.html">Methodology</a></li>
+<li><a href="../collab.html">Collaborate</a> &middot; <a href="../agents.html">Agent protocol</a></li>
+<li><a href="../publications.html">Ecosystem &amp; attribution</a></li>
+<li><a href="../submit.html">Submit your work</a> &middot; <a href="../screening.html">Screening rules</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="../llms.txt">llms.txt</a> &middot; <a href="../feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-11.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>
