@@ -4,15 +4,12 @@ public import FloodLeanFluvialPluvial.Spec.AreaFilterIdempotency
 
 /-!
 Proof plan — `AreaFilterIdempotency` (`AF.1`–`AF.16`)
-Strategy: On a frozen component partition, `flipFilter` applies the involution `Label.swap`
-exactly on the sub-threshold components, a set that does not depend on the labels, so
-`flip ∘ flip = id`; hence the filter is idempotent iff it changes nothing, and any sub-threshold
-`fluvial`/`pluvial` component makes it oscillate (`C4`). The explicit 2-component witness and a
-2-cell re-dissolved mesh (equal-label reachability computed exactly) show the oscillation
-concretely. The absorption filter reads labels only from qualifying components, which it never
-changes, so the qualifying-neighbour areas — and therefore its decision — are the same on its
-own output (`qualNbrArea_absorb`), giving `F ∘ F = F`; non-negativity of areas turns a strict
-majority into an actual qualifying neighbour carrying the adopted label.
+Strategy (<= 5 lines):
+  On a frozen partition, legacy `flipFilter` applies `Label.swap` on a label-independent small
+  mask, giving `flip ∘ flip = id`, so any sub-threshold `fluvial`/`pluvial` component oscillates
+  (`C4`, witnessed on 2 components and a 2-cell re-dissolved mesh). `absorbFilter` reads only
+  qualifying components, which it fixes, leaving `qualNbrArea` invariant (`F ∘ F = F`), and
+  area non-negativity turns any strict majority into an actual adjacent qualifying witness.
 Lemmas: `swap_swap` · `flipFilter_involutive` · `flipFilter_changes_small` ·
   `flipFilter_not_idempotent` · `flipFilter_idempotent_iff` · `flip_two_component_oscillation` ·
   `flipCells_two_cell_oscillation` · `absorb_preserves_qualifying` · `absorb_exempts_nonFP` ·
@@ -21,7 +18,7 @@ Lemmas: `swap_swap` · `flipFilter_involutive` · `flipFilter_changes_small` ·
 Paired probes (standalone L1 model probes; compiled-engine L2 pending):
   `probe_af_flip_oscillation_c4`, `probe_af_absorb_idempotency_random`,
   `probe_af_redissolve_absorption_iteration`, `probe_af_ambiguous_exempt`
-first_unjustified_step: Idempotency of the absorption filter is proved for one pass on a frozen component partition; after re-dissolution components merge and areas grow, so a single cell-level pass need not be idempotent and convergence of the iterated re-dissolved filter is only probed numerically, not kernel-checked.
+first_unjustified_step: Bridging frozen-graph majority `absorbFilter` to one pass of the production eligibility rule requires a maximally dissolved shared-edge partition (no same-label adjacent components) with `A > 0`; beyond that single pass, polygon geometry, CRS acreage, and convergence of the multi-pass re-dissolved production loop are outside the Lean model.
 -/
 
 @[expose] public section

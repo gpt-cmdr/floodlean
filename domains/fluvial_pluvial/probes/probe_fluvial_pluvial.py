@@ -105,6 +105,7 @@ def grow_python(adj, times, tol, labels):
     ff = {c for c in range(len(lab)) if lab[c] == F}
     pf = {c for c in range(len(lab)) if lab[c] == P}
     iters = 0
+    waves = []
     while ff or pf:
         iters += 1
         nf = {n for c in ff for n in adj[c] if lab[n] == U and abs(times[c] - times[n]) <= tol}
@@ -116,8 +117,9 @@ def grow_python(adj, times, tol, labels):
             lab[c] = F
         for c in np_ - amb:
             lab[c] = P
+        waves.append(list(lab))
         ff, pf = nf - amb, np_ - amb
-    return lab, iters
+    return lab, iters, waves
 
 
 def grow_queue(adj, times, tol, labels, rng):
@@ -126,6 +128,7 @@ def grow_queue(adj, times, tol, labels, rng):
     lab = list(labels)
     ff = [c for c in range(len(lab)) if lab[c] == F]
     pf = [c for c in range(len(lab)) if lab[c] == P]
+    waves = []
     while ff or pf:
         snap = list(lab)
         props = []
@@ -139,10 +142,11 @@ def grow_queue(adj, times, tol, labels, rng):
         new = list(snap)
         for n, tag in props:
             new[n] = join(new[n], tag)
+        waves.append(list(new))
         ff = [c for c in range(len(lab)) if snap[c] == U and new[c] == F]
         pf = [c for c in range(len(lab)) if snap[c] == U and new[c] == P]
         lab = new
-    return lab
+    return lab, waves
 
 
 def finalize(lab):
@@ -165,7 +169,7 @@ def probe_pf_join_semilattice_exact() -> None:
                 canon = fold_join(x, sorted(set(ls)))
                 ok &= fold_join(x, ls) == canon
     record("probe_pf_join_semilattice_exact", ok,
-           "comm/assoc/idem/identity exhaustive over 4 labels; fold = fold over member set on %d lists" % n_lists)
+           "comm/assoc/idem/identity exhaustive over 4 labels; fold = fold over member set on %d (start, list) cases (341 lists x 4 starts)" % n_lists)
 
 
 def probe_pf_queue_order_permutation_sweep() -> None:
@@ -196,7 +200,18 @@ def probe_pf_queue_order_permutation_sweep() -> None:
 
 def probe_pf_python_vs_queue_equivalence() -> None:
     rng = random.Random(7)
-    ok, total_cells, total_amb = True, 0, 0
+    ok, total_cells, total_amb, contested_growth = True, 0, 0, 0
+    # Deterministic contested-growth control: raw pre-finalized growth must yield [F, A, P]
+    # (catches any A -> U mutation that finalization alone would mask).
+    c_adj = {0: [1], 1: [0, 2], 2: [1]}
+    c_times = [10, 10, 10]
+    c_init = [F, U, P]
+    c_py, _, c_py_waves = grow_python(c_adj, c_times, 1, c_init)
+    ok &= c_py == [F, A, P]
+    c_rng = random.Random(700)
+    for _rep in range(3):
+        c_q, c_q_waves = grow_queue(c_adj, c_times, 1, c_init, c_rng)
+        ok &= c_q == c_py and c_q_waves == c_py_waves and finalize(c_q) == finalize(c_py)
     for trial in range(150):
         n = rng.randint(4, 40)
         adj = random_graph(rng, n, 0.08)
@@ -204,14 +219,17 @@ def probe_pf_python_vs_queue_equivalence() -> None:
         pairs = boundary_pairs(adj, times, delta_t=12)
         seeds = seed_reference(pairs, times)
         labels = [seeds.get(c, U) for c in range(n)]
-        py, _ = grow_python(adj, times, 1, labels)
+        py, _, py_waves = grow_python(adj, times, 1, labels)
+        contested_growth += sum(1 for s, r in zip(labels, py) if s == U and r == A)
         for _rep in range(3):
-            q = grow_queue(adj, times, 1, labels, rng)
-            ok &= finalize(q) == finalize(py)
+            q, q_waves = grow_queue(adj, times, 1, labels, rng)
+            ok &= q == py and q_waves == py_waves and finalize(q) == finalize(py)
         total_cells += n
         total_amb += finalize(py).count(A)
+    ok &= contested_growth > 0
     record("probe_pf_python_vs_queue_equivalence", ok,
-           "150 random meshes (%d cells, %d ambiguous): set-based and 3 shuffled queue runs identical" % (total_cells, total_amb))
+           "contested-growth control + 150 random meshes (%d cells, %d contested U->A growth cells, %d finalized ambiguous): raw pre-finalized states and per-wave traces identical across 3 shuffled queue runs"
+           % (total_cells, contested_growth, total_amb))
 
 
 def probe_pf_seed_pair_order_invariance() -> None:
@@ -242,7 +260,7 @@ def probe_pf_partition_completeness() -> None:
         adj = random_graph(rng, n, 0.05)
         times = [rng.randrange(0, 49) for _ in range(n)]
         seeds = seed_reference(boundary_pairs(adj, times, 12), times)
-        lab, iters = grow_python(adj, times, 2, [seeds.get(c, U) for c in range(n)])
+        lab, iters, _ = grow_python(adj, times, 2, [seeds.get(c, U) for c in range(n)])
         fin = finalize(lab)
         counts = [fin.count(l) for l in (F, P, A)]
         ok &= U not in fin and sum(counts) == n and iters <= n + 1
@@ -375,8 +393,18 @@ def probe_af_flip_oscillation_c4() -> None:
 
 
 def probe_af_absorb_idempotency_random() -> None:
+    # Active deterministic oracle: strict majority flip, exact tie, and area == A_min boundary.
+    g_oracle = {0: [1, 2], 1: [0], 2: [0]}
+    strict_flip = absorb_components(g_oracle, [Fr(1), Fr(5), Fr(2)], Fr(2), [F, P, F])
+    exact_tie = absorb_components(g_oracle, [Fr(1), Fr(4), Fr(4)], Fr(2), [F, P, F])
+    exact_thresh = absorb_components({0: [1], 1: [0]}, [Fr(2), Fr(10)], Fr(2), [F, P])
+    ok = (
+        strict_flip == [P, P, F]
+        and exact_tie == [F, P, F]
+        and exact_thresh == [F, P]
+    )
     rng = random.Random(23)
-    ok, changed, trials = True, 0, 0
+    changed, trials = 0, 0
     for _ in range(400):
         k = rng.randint(1, 12)
         g = random_graph(rng, k, 0.25)
@@ -388,13 +416,19 @@ def probe_af_absorb_idempotency_random() -> None:
         ok &= L2 == L1
         for c in range(k):
             if area[c] >= A_min or lab[c] not in (F, P):
-                ok &= L1[c] == lab[c]
+                expected = lab[c]
+            else:
+                af = sum((area[d] for d in g[c] if area[d] >= A_min and lab[d] == F), Fr(0))
+                ap = sum((area[d] for d in g[c] if area[d] >= A_min and lab[d] == P), Fr(0))
+                expected = F if af > ap else (P if ap > af else lab[c])
+            ok &= L1[c] == expected
             if L1[c] != lab[c]:
                 changed += 1
                 ok &= area[c] < A_min and any(area[d] >= A_min and lab[d] == L1[c] for d in g[c])
         trials += 1
+    ok &= changed > 0
     record("probe_af_absorb_idempotency_random", ok,
-           "%d random component graphs: F(F(L)) = F(L), qualifying/ambiguous kept, %d changes all backed by a qualifying neighbour" % (trials, changed))
+           "active strict-flip/tie/area=A oracle + %d random component graphs: F(F(L)) = F(L), exact majority oracle match, %d changes all backed by a qualifying neighbour" % (trials, changed))
 
 
 def probe_af_redissolve_absorption_iteration() -> None:
@@ -487,14 +521,14 @@ def probe_at_pairwise_delta_t_vs_threshold() -> None:
     adj = {i: [j for j in (i - 1, i + 1) if 0 <= j < n] for i in range(n)}
     times = [1 + (i % 2) for i in range(10)] + [20 + (i % 2) for i in range(10)]
     seeds = seed_reference(boundary_pairs(adj, times, 12), times)
-    grown, _ = grow_python(adj, times, 2, [seeds.get(c, U) for c in range(n)])
+    grown, _, _ = grow_python(adj, times, 2, [seeds.get(c, U) for c in range(n)])
     thresh = [classify(12, t) for t in times]
     agree_two_zone = finalize(grown) == thresh
     # Gradual 1 h/cell gradient: no adjacent pair differs by delta_t, so pairwise seeding finds
     # nothing while a single threshold still splits the strip.
     times_g = list(range(n))
     seeds_g = seed_reference(boundary_pairs(adj, times_g, 12), times_g)
-    grown_g, _ = grow_python(adj, times_g, 2, [seeds_g.get(c, U) for c in range(n)])
+    grown_g, _, _ = grow_python(adj, times_g, 2, [seeds_g.get(c, U) for c in range(n)])
     diverge = finalize(grown_g) == [A] * n and len(set(classify(Fr(19, 2), t) for t in times_g)) == 2
     ok = agree_two_zone and diverge
     record("probe_at_pairwise_delta_t_vs_threshold", ok,

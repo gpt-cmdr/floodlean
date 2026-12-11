@@ -8,9 +8,10 @@ public import FloodLeanFluvialPluvial.Spec.Labels
 Formal specification of seeded region growing (Adams & Bischof 1994; Mehnert & Jackway 1997)
 as used for fluvial–pluvial flood-source delineation on a finite cell adjacency graph `ι`.
 
-* `G c n = true` means a front at cell `c` may claim cell `n` (adjacent, wet, and within the
-  temporal growth tolerance); the reference implementation computes this from mesh topology
-  and peak-time differences, here it is abstract data.
+* `G c n = true` means a front at cell `c` may claim cell `n` (adjacent, valid peak timestamp
+  present, and within the temporal growth tolerance); the production Python/native paths derive
+  this from mesh topology, timestamp-presence / `wet_policy` rules, and millisecond tolerances,
+  whereas here `G` is abstract data.
 * `frontCands G L F` is the set of currently `unclassified` cells claimed by the frontier `F`.
 * `growStep` is the simultaneous (set-based) growth step of the reference implementation: a cell
   claimed by both fronts in the same iteration is `ambiguous`, otherwise it takes the claiming
@@ -33,12 +34,12 @@ Definitions only. Trusted statement surface; provers never edit this file.
 
 | Item | Kind | Source pointer | Paired L2 boundary probe |
 | :--- | :--- | :--- | :--- |
-| Growth relation `G` (adjacency, wetness, temporal tolerance) as abstract Boolean data; mesh topology extraction and timestamp parsing NOT modelled | abstract-input | Region-growth neighbour test (model-level; `HdfFluvialPluvial` public API) | `probe_pf_python_vs_queue_equivalence` (standalone L1 model probe; compiled-engine L2 pending) |
-| Proposal list order (queue / priority-queue / sorted iteration order of an implementation) | abstract-input | Implementation iteration order (model-level) | `probe_pf_queue_order_permutation_sweep` (standalone L1 model probe; compiled-engine L2 pending) |
-| First-come-first-served queue (pre-order-invariant behaviour: the first or last proposal wins) | skipped-branch | Superseded order-dependent seeding rule (model-level) | `probe_pf_fcfs_order_dependence_falsifier` (standalone L1 model probe; compiled-engine L2 pending) |
-| Boundary-pair detection `abs(t1 - t2) >= delta_t` on peak times; equal times seed nothing | abstract-input | Seed-pair detection (model-level) | `probe_pf_seed_pair_order_invariance` (standalone L1 model probe; compiled-engine L2 pending) |
-| Remaining `unclassified` cells finalised as `ambiguous` (isolated or unreached cells) | startup-override | Finalisation of unreached cells (model-level) | `probe_pf_partition_completeness` (standalone L1 model probe; compiled-engine L2 pending) |
-| Canonical priority key `key : α → ℕ` (deterministic tie-break of a priority queue) | abstract-input | Deterministic-priority seeded region growing (model-level; Mehnert & Jackway 1997) | `probe_pf_priority_key_tiebreak` (standalone L1 model probe; compiled-engine L2 pending) |
+| Growth relation `G` (adjacency, timestamp presence / `wet_policy`, temporal tolerance) as abstract Boolean data; mesh topology extraction, missing/dry/invalid cell states, millisecond threshold guards, and native `delta_t = 0` / override boundaries NOT modelled | abstract-input | `HdfFluvialPluvial.py` (`_grow_regions`, native wrapper) & `fast-hdf` `fluvial.rs` | `probe_pf_python_vs_queue_equivalence` (raw pre-finalized & contested-growth check; standalone L1; compiled-engine L2 pending) |
+| Proposal list order (queue / priority-queue / sorted iteration order of an implementation) | abstract-input | Implementation iteration order (`_grow_regions` / `fluvial.rs` wave loop) | `probe_pf_queue_order_permutation_sweep` (standalone L1 model probe; compiled-engine L2 pending) |
+| First-come-first-served queue (order-dependent counterexample: the first proposal wins) | skipped-branch | Order-dependent FCFS queue falsifier (model-level) | `probe_pf_fcfs_order_dependence_falsifier` (standalone L1 model probe; compiled-engine L2 pending) |
+| Boundary-pair detection `abs(t1 - t2) >= delta_t` on positive `delta_t` with all timestamps present; equal-time dual voting at `delta_t = 0` in raw Rust and native `delta_t = 0` refusal NOT modelled | abstract-input | `HdfFluvialPluvial.py` (`_find_boundary_pairs`, native wrapper) & `fluvial.rs` | `probe_pf_seed_pair_order_invariance` (standalone L1 model probe; compiled-engine L2 pending) |
+| Remaining `unclassified` cells finalised as `ambiguous` (and native wrapper mapping raw `Unclassified`/`MissingTime` to `Ambiguous`) | startup-override | `HdfFluvialPluvial.py` finalisation & native adapter | `probe_pf_partition_completeness` (standalone L1 model probe; compiled-engine L2 pending) |
+| Generic injective canonical priority key `key : α → ℕ` (prior context: Mehnert & Jackway 1997 simultaneous processing of tied priorities) | abstract-input | Generic deterministic-priority selection (model-level; Mehnert & Jackway 1997 context) | `probe_pf_priority_key_tiebreak` (standalone L1 model probe; compiled-engine L2 pending) |
 -/
 
 @[expose] public section

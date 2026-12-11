@@ -8,9 +8,12 @@ public import FloodLeanFluvialPluvial.Spec.Labels
 Formal specification of the arrival-time flood-source rule against a physical two-source depth
 decomposition on a finite set of cells `ι`.
 
-* `dF c t`, `dP c t` are the fluvial and pluvial contributions to the depth of cell `c` at time
-  `t` (for example from a tracer or differential two-run decomposition); `totalDepth` is their
-  sum and `IsPeakTime h t` says `t` is a global maximiser of `h`.
+* `dF c t`, `dP c t` are idealised additive fluvial and pluvial depth contributions of cell `c` at
+  time `t`; `totalDepth` is their sum and `IsPeakTime h t` says `t` is a global maximiser of `h`.
+  (By contrast, Perrini et al. 2024/2025 use a passive tracer for model-based source-presence
+  mapping rather than an additive peak-depth decomposition; validating `physLabel` against a
+  hydrodynamic model requires an explicit peak-time depth decomposition or bounded-interaction
+  differential runs.)
 * `tpk c` is the observed peak time of cell `c`. The single-threshold arrival-time classifier
   `arrivalClassify τ tpk` labels a cell `fluvial` iff `τ < tpk c` (later peak) and `pluvial`
   otherwise.
@@ -30,12 +33,13 @@ Definitions only. Trusted statement surface; provers never edit this file.
 
 | Item | Kind | Source pointer | Paired L2 boundary probe |
 | :--- | :--- | :--- | :--- |
-| Two-source depth decomposition `dF`, `dP` as exact given data; the tracer / two-run hydraulic computation that produces it NOT modelled | abstract-input | Tracer-aided fluvial / pluvial attribution (model-level; Perrini et al. 2024) | `probe_at_separated_regime_exact` (standalone L1 model probe; compiled-engine L2 pending) |
-| Single global threshold `τ` on peak time; the reference implementation instead seeds on pairwise peak-time differences `>= delta_t` and grows regions | abstract-input | Arrival-time separation rule (model-level; `HdfFluvialPluvial` public API) | `probe_at_pairwise_delta_t_vs_threshold` (standalone L1 model probe; compiled-engine L2 pending) |
-| Ground truth = source dominating the depth at the observed peak (ties go to `pluvial`); volume- or duration-weighted attribution NOT modelled | abstract-input | Dominant-source definition (model-level) | `probe_at_separated_regime_exact` (standalone L1 model probe; compiled-engine L2 pending) |
+| Two-source additive depth decomposition `dF`, `dP` as exact given data; nonlinear hydrodynamic interaction and tracer-presence vs peak-depth mapping (cf. Perrini et al. 2024/2025 source-presence framework) NOT modelled | abstract-input | Model-level additive depth decomposition (not directly produced by Perrini tracer presence) | `probe_at_separated_regime_exact` (standalone L1 model probe; compiled-engine L2 pending) |
+| Single global threshold `τ` on peak time; the reference implementation instead seeds on pairwise peak-time differences `>= delta_t` and grows regions | abstract-input | `HdfFluvialPluvial.py` pairwise seeding & region growth (`_find_boundary_pairs`, `_grow_regions`) | `probe_at_pairwise_delta_t_vs_threshold` (standalone L1 model probe; compiled-engine L2 pending) |
+| Reference label `physLabel` = source strictly dominating depth at observed peak (ties go to `pluvial`); tracer-presence, volume- or duration-weighted attribution NOT modelled | abstract-input | Peak-depth dominance definition (model-level) | `probe_at_separated_regime_exact` (standalone L1 model probe; compiled-engine L2 pending) |
 | Slow-draining pluvial depression peaking after `τ` | skipped-branch | `C5` timing inversion (model-level) | `probe_c5_timing_inversion_counterexample` (standalone L1 model probe; compiled-engine L2 pending) |
 | Fast tributary peaking before local ponding | skipped-branch | `C5` timing inversion (model-level) | `probe_c5_timing_inversion_counterexample` (standalone L1 model probe; compiled-engine L2 pending) |
-| Triangular unit hydrographs `bump t₀` for the explicit witnesses | abstract-input | Idealised hydrograph shape (model-level) | `probe_at_threshold_sweep_error_floor` (standalone L1 model probe; compiled-engine L2 pending) |
+| Triangular unit hydrographs `bump t₀` for the explicit `C5` witnesses | abstract-input | Idealised hydrograph shape (model-level) | `probe_c5_timing_inversion_counterexample` (instantiates `bump` triangles & checks peaks/labels; standalone L1) |
+| Exact threshold-separability criterion `AT.8` across general finite binary peak-time fields | abstract-input | Finite-field threshold sweep (model-level) | `probe_at_threshold_sweep_error_floor` (standalone L1 model probe; compiled-engine L2 pending) |
 -/
 
 @[expose] public section
@@ -58,8 +62,8 @@ def totalDepth {ι : Type*} (dF dP : ι → ℝ → ℝ) (c : ι) (t : ℝ) : �
 def IsPeakTime (h : ℝ → ℝ) (t : ℝ) : Prop :=
   ∀ s, h s ≤ h t
 
-/-- Physical ground truth: the source that strictly dominates the depth at the observed peak
-(`fluvial`), otherwise `pluvial`. -/
+/-- Model-level reference label: `fluvial` iff the additive fluvial depth strictly dominates
+pluvial depth at the observed peak, otherwise `pluvial`. -/
 def physLabel {ι : Type*} (dF dP : ι → ℝ → ℝ) (tpk : ι → ℝ) (c : ι) : Label :=
   if dP c (tpk c) < dF c (tpk c) then .fluvial else .pluvial
 

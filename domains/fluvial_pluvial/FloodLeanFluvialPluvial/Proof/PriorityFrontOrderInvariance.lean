@@ -4,15 +4,12 @@ public import FloodLeanFluvialPluvial.Spec.PriorityFrontOrderInvariance
 
 /-!
 Proof plan — `PriorityFrontOrderInvariance` (`PF.1`–`PF.25`)
-Strategy: `Label.join` is a commutative, associative, idempotent merge with neutral element
-`unclassified` (finite case split), so folding proposals into a label is determined by the *set*
-of proposed labels (`evidenceFold_eq_join`). A queue's result at one cell is the fold of the
-proposals addressed to that cell (`queueStep_apply`), hence any two proposal lists with the same
-membership — any order, any multiplicity — give the same map, and a list that enumerates exactly
-the candidate claims reproduces the simultaneous step. Induction lifts this to whole iterations
-and to the seeded pipeline. Termination counts `unclassified` cells, which drop by at least the
-new frontier size each step; partition completeness counts fibres of `finalize`. Priority
-winners use the same permutation lemma for `min`, and injectivity of the key for uniqueness.
+Strategy (<= 5 lines):
+  `Label.join` is a commutative, associative, idempotent merge with neutral `unclassified`, so
+  folding proposals depends only on membership (`evidenceFold_eq_join`). A queue step folds
+  cell-addressed proposals (`queueStep_apply`), making any exact enumerator equal `growStep` per
+  step, by induction over iterations, and end to end; `unclassified` count drops by frontier size
+  (`card + 1` bound), `finalize` partitions cells, and `min` / injectivity yield priority winners.
 Lemmas: `join_comm` · `join_assoc` · `join_idem` · `join_unclassified_right` ·
   `foldl_perm_invariant` · `evidenceFold_eq_join` · `evidence_membership_invariant` ·
   `queueStep_apply` · `queue_membership_invariant` · `queue_perm_invariant` ·
@@ -27,7 +24,7 @@ Paired probes (standalone L1 model probes; compiled-engine L2 pending):
   `probe_pf_python_vs_queue_equivalence`, `probe_pf_seed_pair_order_invariance`,
   `probe_pf_partition_completeness`, `probe_pf_fcfs_order_dependence_falsifier`,
   `probe_pf_priority_key_tiebreak`
-first_unjustified_step: That a deployed implementation's work-list really enumerates exactly the candidate claims of the snapshot (the `CanonicalEnumerator` contract), and that its growth relation `G` equals the reference adjacency / wetness / tolerance test, is assumed rather than kernel-checked; compiled-engine L2 parity is pending.
+first_unjustified_step: That deployed Python and native Rust paths share the same active-cell set, timestamp-presence/`wet_policy`, positive-`delta_t` guards, seed-override policy, and `CanonicalEnumerator` contract (beyond abstract `G`) is assumed rather than kernel-checked; compiled-engine L2 parity is pending.
 -/
 
 @[expose] public section
@@ -368,9 +365,9 @@ theorem finalize_partition_card (L : ι → Label) :
         cases h : L x <;> simp
     _ = Fintype.card ι := by simp
 
-/-- PF.23 Necessity of the merge rule: a naive first-come-first-served queue is order-dependent
-(the same two proposals in swapped order give `fluvial` versus `pluvial`), while the
-`Label.join` queue gives `ambiguous` in both orders. -/
+/-- PF.23 Order-dependence counterexample for FCFS: a naive first-come-first-served queue is
+order-dependent (the same two proposals in swapped order give `fluvial` versus `pluvial`), while
+the `Label.join` queue gives `ambiguous` in both orders. -/
 theorem fcfs_queue_order_dependent :
     ∃ props₁ props₂ : List (Fin 1 × Label), props₁.Perm props₂ ∧
       fcfsQueue (fun _ => Label.unclassified) props₁ 0 = .fluvial ∧

@@ -4,15 +4,12 @@ public import FloodLeanFluvialPluvial.Spec.ArrivalTimeInversionLimit
 
 /-!
 Proof plan — `ArrivalTimeInversionLimit` (`AT.1`–`AT.14`)
-Strategy: In a separated regime at most one source is active at any time, so a cell peaking
-after `τ` has only fluvial depth (positive, because it is wet) and a cell peaking at or before
-`τ` has only pluvial depth: the threshold classifier reproduces the physical label exactly, and
-pluvial peaks strictly precede fluvial peaks. Conversely, for a two-valued labelling a perfect
-threshold exists iff every pluvial peak precedes every fluvial peak (take `τ` as the latest
-pluvial peak, or below every peak when there is none); a timing inversion therefore forces at
-least one misclassified cell for every `τ` (`C5`). Explicit triangular hydrographs give the
-slow-draining depression, the fast tributary, and a two-cell field on which every threshold
-fails and no separated regime exists.
+Strategy (<= 5 lines):
+  In `SeparatedRegime` at most one source is active at any time, so wet peaks after `τ` have
+  only fluvial depth and peaks at/before `τ` have only pluvial depth, yielding exact recovery
+  and strict peak ordering. Conversely, a finite binary labelling admits a zero-error threshold
+  iff every pluvial peak precedes every fluvial peak (`AT.8`), so any `TimingInversion` forces
+  error `≥ 1` (`C5`, witnessed concretely by unit triangular hydrographs `bump`).
 Lemmas: `separated_one_source_active` · `arrival_sound` · `arrival_zero_error` ·
   `separated_peak_order` · `timing_inversion_misclassifies` · `timing_inversion_error_pos` ·
   `no_perfect_threshold_of_inversion` · `perfect_threshold_iff` · `bump_self` · `bump_le_one` ·
@@ -21,7 +18,7 @@ Lemmas: `separated_one_source_active` · `arrival_sound` · `arrival_zero_error`
 Paired probes (standalone L1 model probes; compiled-engine L2 pending):
   `probe_at_separated_regime_exact`, `probe_at_pairwise_delta_t_vs_threshold`,
   `probe_at_threshold_sweep_error_floor`, `probe_c5_timing_inversion_counterexample`
-first_unjustified_step: That a hydraulic model's tracer or two-run differential output equals an exact additive decomposition `dF + dP` of the simulated depth (nonlinear interaction of the two sources ignored), and that the reference pairwise `delta_t` seeding behaves like a single global threshold on the cells concerned, is assumed rather than kernel-checked.
+first_unjustified_step: That a hydrodynamic model produces an exact additive peak-time depth decomposition `dF + dP` validating `physLabel` (unlike tracer-presence mapping in Perrini et al. 2024/2025, which includes minor fluvial influence), and that the deployed pairwise `delta_t` seeding + growth rule matches a single global threshold, is assumed rather than kernel-checked.
 -/
 
 @[expose] public section

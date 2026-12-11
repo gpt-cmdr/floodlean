@@ -1,8 +1,8 @@
-# Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/fluvial_pluvial.
-# Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
-# Hypothesis-free theorems (label-lattice laws, fold / queue / seed order invariance, termination,
-# partition completeness, the FCFS and C5 explicit counterexamples, absorption idempotency) are frozen
-# in ../comparator.json.
+# Selected theorem–hypothesis-bundle–witness triples (22 rows across 18 distinct theorems covering
+# all 7 named hypothesis bundles) for gate/AxiomAudit.lean in domains/fluvial_pluvial.
+# Format: theorem  hypothesis-bundle  non-vacuity-witness
+# Full comparator coverage freezes all 55 theorems in ../comparator.json (including hypothesis-free
+# lattice/order/termination/absorption theorems and C5 existentials whose conclusions carry WetAtPeak).
 
 # Family 1: PriorityFrontOrderInvariance (seed / queue-order invariance, Python <-> queue equivalence)
 FloodLeanFluvialPluvial.PriorityFrontOrderInvariance.queue_eq_growStep               FloodLeanFluvialPluvial.PriorityFrontOrderInvariance.ProposalEnumeration  FloodLeanFluvialPluvial.PriorityFrontOrderInvariance.proposalEnumeration_witness

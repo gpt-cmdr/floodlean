@@ -10,16 +10,19 @@ to the dissolved flood-source components of a fluvial–pluvial delineation.
 
 Component level (frozen partition): `κ` is the finite set of dissolved components, `area c` the
 component area and `A` the threshold.
-* `flipFilter` is the unconditional simultaneous flip of the reference post-filter: every
-  sub-threshold `fluvial` or `pluvial` component swaps label; `ambiguous` and `unclassified` are
-  exempt.
+* `flipFilter` models the historical/legacy unconditional simultaneous blind-flip post-filter
+  (`C4` counterexample): every sub-threshold `fluvial` or `pluvial` component swaps label;
+  `ambiguous` and `unclassified` are exempt.
 * `qualNbrArea adj area A L c lab` is the total area of qualifying (`area ≥ A`) neighbours of `c`
   that carry label `lab`.
-* `absorbFilter` is the monotone qualifying-neighbour (majority) absorption filter: a
+* `absorbFilter` is the frozen-graph monotone qualifying-neighbour (majority) absorption filter: a
   sub-threshold `fluvial`/`pluvial` component takes the label with the strictly larger
   qualifying-neighbour area, and keeps its own label on a tie (including when it has no
-  qualifying neighbour). Qualifying components and `ambiguous`/`unclassified` components are
-  never changed.
+  qualifying neighbour). On a maximally dissolved shared-edge partition (no same-label adjacent
+  components) with `A > 0`, own-label qualifying-neighbour area is `0`, so a single exact pass of
+  `absorbFilter` reduces to existence of a qualifying opposite-class edge neighbour (matching one
+  pass of the production eligibility rule before re-dissolution). Qualifying components and
+  `ambiguous`/`unclassified` components are never changed.
 * `AreaFilterValid area A` (positive threshold, non-negative areas) and `SmallFPComponent`
   (a sub-threshold `fluvial`/`pluvial` component exists) are the hypothesis bundles.
 
@@ -34,12 +37,12 @@ Definitions only. Trusted statement surface; provers never edit this file.
 
 | Item | Kind | Source pointer | Paired L2 boundary probe |
 | :--- | :--- | :--- | :--- |
-| Component partition and areas frozen during one filter pass (`flipFilter`, `absorbFilter`); polygon geometry, CRS unit conversion and acreage arithmetic NOT modelled | abstract-input | Minimum-area post-filter on exploded dissolved polygons (model-level; `HdfFluvialPluvial` public API) | `probe_af_flip_oscillation_c4` (standalone L1 model probe; compiled-engine L2 pending) |
-| Re-dissolution after a pass (components merge, areas change) for the absorption filter | skipped-branch | Re-dissolve after reclassification (model-level) | `probe_af_redissolve_absorption_iteration` (standalone L1 model probe; compiled-engine L2 pending) |
-| Cell-level re-dissolved flip on an explicit 2-cell mesh (`flipCells`) | abstract-input | Flip then re-dissolve (model-level) | `probe_af_flip_oscillation_c4` (standalone L1 model probe; compiled-engine L2 pending) |
-| Qualifying-neighbour adjacency `adj` between components as abstract Boolean data | abstract-input | Polygon adjacency after dissolve (model-level) | `probe_af_absorb_idempotency_random` (standalone L1 model probe; compiled-engine L2 pending) |
-| Tie rule of the majority filter (keep own label on equal qualifying area) | abstract-input | Deterministic tie-break choice (model-level) | `probe_af_absorb_idempotency_random` (standalone L1 model probe; compiled-engine L2 pending) |
-| `ambiguous` components exempt from area filtering | skipped-branch | Ambiguous polygons not filtered (model-level) | `probe_af_ambiguous_exempt` (standalone L1 model probe; compiled-engine L2 pending) |
+| Component partition and areas frozen during one filter pass (`flipFilter`, `absorbFilter`); polygon geometry, CRS unit conversion, maximally-dissolved shared-edge partition assumption, and acreage arithmetic NOT modelled | abstract-input | `HdfFluvialPluvial.py` (`_find_reclassifiable_small_polygons`, `_swap_small_polygons`) | `probe_af_flip_oscillation_c4` (standalone L1 model probe; compiled-engine L2 pending) |
+| Re-dissolution after a pass (components merge, areas change; production iterates to a fixed point) for the absorption filter | skipped-branch | `HdfFluvialPluvial.py` (`_swap_small_polygons` multi-pass dissolve loop) | `probe_af_redissolve_absorption_iteration` (standalone L1 model probe; compiled-engine L2 pending) |
+| Cell-level re-dissolved flip on an explicit 2-cell mesh (`flipCells`) | abstract-input | Legacy blind-flip then re-dissolve (model-level) | `probe_af_flip_oscillation_c4` (standalone L1 model probe; compiled-engine L2 pending) |
+| Qualifying-neighbour adjacency `adj` between components as abstract Boolean data (shared-edge only in production) | abstract-input | `HdfFluvialPluvial.py` (`relate_pattern(..., "F***1****")`, same-mesh guard) | `probe_af_absorb_idempotency_random` (includes active strict-flip, tie, and `area = A` oracle checks; standalone L1; compiled-engine L2 pending) |
+| Tie rule of the majority filter (keep own label on equal qualifying area) | abstract-input | Deterministic tie-break choice (reduces to opposite-class existence on maximally dissolved partitions) | `probe_af_absorb_idempotency_random` (active tie & strict-majority oracle; standalone L1; compiled-engine L2 pending) |
+| `ambiguous` components exempt from area filtering | skipped-branch | `HdfFluvialPluvial.py` (`_find_reclassifiable_small_polygons` ambiguous exemption) | `probe_af_ambiguous_exempt` (standalone L1 model probe; compiled-engine L2 pending) |
 -/
 
 @[expose] public section
