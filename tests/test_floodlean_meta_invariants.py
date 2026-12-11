@@ -51,8 +51,8 @@ import validate_registry  # noqa: E402
 SEED = 20261210
 ALL_SCRIPTS = (
     "build_claims.py", "build_portal_manifest.py", "check_claim_map.py", "gate_certificate.py",
-    "leak_scan.py", "lint_docs.py", "pre_pr_check.py", "registry_lib.py", "submit.py",
-    "validate_registry.py", "verify_citations.py",
+    "idea_backlog.py", "leak_scan.py", "lint_docs.py", "pre_pr_check.py", "registry_lib.py",
+    "submit.py", "validate_registry.py", "verify_citations.py",
 )
 GATE_STATUSES = {"gate-passed-unsandboxed", "kernel-verified", "stale"}
 DRIVE = "G" + ":"  # assembled so the live leak scan never sees a literal drive path here
