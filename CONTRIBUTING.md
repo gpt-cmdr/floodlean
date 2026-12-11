@@ -1,6 +1,8 @@
 # Contributing to FloodProofs
 
-Thank you for contributing to **FloodProofs** (formerly **FloodLean**; hosted at [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs) and [floodlean.com](https://floodlean.com), transitioning to `floodproofs.com` upon DNS cutover)! We welcome hydraulicians, hydrologists, numerical analysts, solver maintainers, and formal-methods engineers. All participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md); report security or sandbox issues privately per [`SECURITY.md`](SECURITY.md).
+Thank you for contributing to **FloodProofs** (formerly **FloodLean**; hosted at [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs) and [floodproofs.com](https://floodproofs.com) (formerly `floodlean.com`))! We welcome hydraulicians, hydrologists, numerical analysts, solver maintainers, and formal-methods engineers. All participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md); report security or sandbox issues privately per [`SECURITY.md`](SECURITY.md).
+
+> To post a paper, stand-alone Lean proof, software project, or negative result, use [floodproofs.com/submit](https://floodproofs.com/submit) and [`floodproofs-preprints`](https://github.com/gpt-cmdr/floodproofs-preprints). This repository hosts the framework and full proof packs.
 
 ## Quick Path by Contribution Track (FloodProofs v2.2)
 

@@ -1,7 +1,7 @@
 # FloodProofs End-to-End Pipeline Decision Matrix (Concept → PR / Journal Paper)
 
 **Status:** Owner-Locked v1.0 (synthesized from Owner Decisions D1–D12, adversarial pipeline audit, `Benchmark1D2D` synergy analysis, and ASME V&V / NASA-STD-7009B / journal policy review).
-**Scope:** Engine-agnostic formal verification, adversarial QA/QC, benchmark evidence, upstream PR, and academic publication factory (`floodproofs`, formerly `floodlean`, [floodlean.com](https://floodlean.com) transitioning to `floodproofs.com` upon DNS cutover, **MIT + DCO**).
+**Scope:** Engine-agnostic formal verification, adversarial QA/QC, benchmark evidence, upstream PR, and academic publication factory (`floodproofs`, formerly `floodlean`, [floodproofs.com](https://floodproofs.com) (formerly `floodlean.com`), **MIT + DCO**).
 
 ---
 

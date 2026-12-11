@@ -1,0 +1,207 @@
+"""Exercise the site commands in an isolated copy with and without community content."""
+
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+
+
+REPO = Path(__file__).resolve().parents[1]
+SITE = "https://floodproofs.com"
+PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII="
+)
+
+
+class SiteBuildTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix=".site-test-", dir=REPO)
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.site = self.root / "site"
+        shutil.copytree(REPO / "site", self.site, ignore=shutil.ignore_patterns("dist"))
+        self.dist = self.site / "dist"
+        self.preprints = self.root / "preprints"
+
+    def run_python(self, *args, expected=0):
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", *map(str, args)], cwd=self.root,
+            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
+        )
+        self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+        return result.stdout + result.stderr
+
+    def build_and_verify(self, *args):
+        self.run_python(self.site / "build_site.py", *args)
+        result = self.run_python(self.site / "verify_site.py")
+        self.assertIn("0 failure(s)", result)
+        result = self.run_python(REPO / "scripts" / "leak_scan.py", "--root", self.dist)
+        self.assertIn("0 hit(s)", result)
+        return json.loads(self.read("feeds/hub.json"))
+
+    def read(self, name):
+        return (self.dist / name).read_text(encoding="utf-8")
+
+    def put(self, name, content):
+        path = self.preprints / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(content) if isinstance(content, dict) else content, encoding="utf-8")
+
+    def test_offline_build_verifies_and_matches_frozen_domain_records(self):
+        feed = self.build_and_verify()
+        packs = {
+            p.parent.name: len(json.loads(p.with_name("comparator.json").read_text(encoding="utf-8"))["theorem_names"])
+            for p in (REPO / "domains").glob("*/lakefile.toml")
+        }
+        self.assertEqual({p["path"].split("/")[1]: p["theorems"] for p in feed["domain_packs"]}, packs)
+        self.assertEqual(len(packs), 10)
+        receipts = feed["tier_a_main"]["receipts"]
+        self.assertEqual(set(receipts), {"domains/swmm", "domains/benchmark1d2d", "domains/faer_direct_accel"})
+        for domain, receipt in receipts.items():
+            with self.subTest(domain=domain):
+                path = REPO / "registry" / "certificates" / receipt["certificate"].rsplit("/", 1)[1]
+                raw = path.read_bytes().replace(b"\r\n", b"\n")
+                data = json.loads(raw)
+                self.assertEqual(data["domain"], domain)
+                self.assertEqual(receipt["sha256"], hashlib.sha256(raw).hexdigest())
+                self.assertTrue(receipt["actions_run"].endswith("/" + str(data["job_id"])))
+        self.assertEqual([p.name for p in (self.dist / "papers").glob("*.html")], ["floodlean-flagship.html"])
+
+    def test_community_preprint_and_software_are_safe_and_listed(self):
+        slug = "rainfall-note"
+        software = "rainfall-tools"
+        withdrawn = "withdrawn-note"
+        attack = "<script>alert(1)</script>"
+        self.put("publishing/publications.json", {"publications": [
+            {"slug": "floodlean-flagship", "title": "Never replace the built-in flagship"},
+            {"slug": "unavailable"},
+            {"slug": slug, "type": "preprint", "title": "Runoff <Study> __NAV__",
+             "source_repo": "example/rainfall", "source_pr": 7, "posted": "2026-12-11",
+             "review_label": "posted", "lean_label": "lean-compiles"},
+            {"slug": software, "type": "software", "lean_label": "no-lean"},
+            {"slug": withdrawn, "status": "withdrawn", "status_reason": "Withdrawn by author."},
+            {"slug": "held-draft", "type": "preprint"},
+            {"slug": "indexed-draft", "type": "preprint", "status": "draft"},
+        ]})
+        self.put(f"papers/{slug}/metadata.json", {
+            "credit": "named", "authors": [{"name": "R. Flood & Co.", "orcid": "0009-0009-3288-8204"}],
+            "does_not_show": "No forecast skill " + attack, "abstract": "A bounded runoff example.",
+            "ai_assistance": {"used": True, "statement": "AI assisted with editing " + attack},
+        })
+        self.put(f"papers/{slug}/manuscript.md", "\n".join((
+            "# Runoff", "## Methods", "", "**Rainfall** inflows and " + attack,
+            '<style>body { display: none }</style><img src=x onerror="alert(2)">',
+            "[unsafe](javascript:alert(1)) [also unsafe](data:text/html,evil) [bad](//example.org)",
+            "[wrong origin](https://floodproofs.com/missing) [missing](missing.md)",
+            "[source](https://example.org/source) ![Rainfall](figures/rain.png)",
+            "![disallowed](figures/disguised.jpg) ![remote](https://example.org/remote.png)",
+        )))
+        figures = self.preprints / "papers" / slug / "figures"
+        figures.mkdir()
+        (figures / "rain.png").write_bytes(PNG)
+        (figures / "disguised.jpg").write_bytes(b"<svg/>")
+        self.put(f"papers/{slug}/references.bib", "@misc{rain, title={" + attack + "}}")
+        self.put(f"papers/{slug}/screening/one.json", {
+            "model_family": "Family One", "decision": "POST",
+            "findings": [{"severity": "SUGGESTION", "problem": "Clarify range " + attack}],
+        })
+        self.put(f"papers/{slug}/screening/two.json", {
+            "model_family": "Family Two", "decision": "POST", "findings": [],
+        })
+        self.put(f"papers/{software}/metadata.json", {
+            "title": "Rainfall Tools", "credit": "handle", "credit_name": "@rain-tools",
+            "authors": [{"name": "Private byline"}],
+            "ai_assistance": {"used": None, "statement": None},
+            "software": {"repository_url": "https://github.com/example/tools",
+                         "experimental_or_regulatory_scope": "Experimental runoff model.",
+                         "llm_assistance": {"statement": "AI helped with Rust tests."}},
+        })
+        self.put(f"papers/{withdrawn}/metadata.json", {"title": "Withdrawn note", "abstract": "Removed abstract"})
+        self.put(f"papers/{withdrawn}/manuscript.md", "Removed manuscript")
+        self.put("papers/held-draft/metadata.json", {"hold": ["attribution"]})
+        self.put("papers/unlisted/metadata.json", {"title": "Unlisted draft"})
+        self.put("papers/indexed-draft/metadata.json", {"title": "Indexed draft"})
+
+        feed = self.build_and_verify("--preprints-dir", self.preprints)
+        text = self.read(f"papers/{slug}.html")
+        for token in (
+            "Runoff &lt;Study&gt; __NAV__", "R. Flood &amp; Co.", "href=\"https://orcid.org/0009-0009-3288-8204\"",
+            "preprint</span>", "lean-compiles</span>", "What This Does NOT Show",
+            "AI-assistance disclosure", "https://github.com/example/rainfall/pull/7", "BibTeX",
+            "<details><summary>Review Panel Screening</summary>", "Family One · POST", "Family Two · POST",
+            "&lt;script&gt;alert(1)&lt;/script&gt;", "<strong>Rainfall</strong>",
+            f'<img src="{slug}/figures/rain.png"', "&lt;style&gt;",
+        ):
+            self.assertIn(token, text)
+        for token in ("<script>", "<style>", "href=\"javascript:", "href=\"data:", 'href="//',
+                      'href="missing.md"', 'src="https:', '<img src=x'):
+            self.assertNotIn(token, text)
+        self.assertEqual((self.dist / f"papers/{slug}/figures/rain.png").read_bytes(), PNG)
+        self.assertIn('&lt;img src=x onerror=&quot;alert(2)&quot;&gt;', text)
+        self.assertFalse((self.dist / f"papers/{slug}/figures/disguised.jpg").exists())
+        self.assertIn("default-src 'none'; script-src 'self'", self.read("_headers"))
+        self.assertNotIn("unsafe-inline", self.read("_headers"))
+        software_page = self.read(f"papers/{software}.html")
+        for token in ("software</span>", "@rain-tools", "https://github.com/example/tools",
+                      "AI helped with Rust tests.", "Experimental runoff model.", "@misc{rainfall-tools"):
+            self.assertIn(token, software_page)
+        self.assertNotIn("Private byline", software_page)
+        self.assertIn("Withdrawn by author.", self.read(f"papers/{withdrawn}.html"))
+        self.assertNotIn("Removed manuscript", self.read(f"papers/{withdrawn}.html"))
+        self.assertNotIn("Removed abstract", self.read("feeds/hub.json"))
+        urls = {node.text for node in ET.fromstring(self.read("sitemap.xml")).iterfind(".//{*}loc")}
+        feed_urls = {item["url"] for item in feed["items"]}
+        for name in (slug, software, withdrawn):
+            path = f"papers/{name}.html"
+            url = f"{SITE}/{path}"
+            self.assertIn(url, urls & feed_urls)
+            self.assertIn(url, self.read("llms.txt"))
+            for page in ("index.html", "publications.html"):
+                self.assertIn(f'href="{path}"', self.read(page))
+        for name in ("held-draft", "indexed-draft", "unavailable", "unlisted"):
+            self.assertFalse((self.dist / f"papers/{name}.html").exists())
+        self.assertNotIn("Never replace the built-in flagship", self.read("index.html"))
+        self.build_and_verify()
+        self.assertFalse((self.dist / f"papers/{slug}.html").exists())
+
+    def test_traversal_slug_is_rejected(self):
+        self.put("publishing/publications.json", {"publications": [{"slug": "../escape"}]})
+        output = self.run_python(self.site / "build_site.py", "--preprints-dir", self.preprints, expected=1)
+        self.assertIn("Invalid or duplicate publication slug", output)
+
+
+class DeployWorkflowTests(unittest.TestCase):
+    def test_checkout_is_pinned_and_pull_request_target_is_absent(self):
+        content = (REPO / ".github" / "workflows" / "deploy-site.yml").read_text(encoding="utf-8")
+        checkout = re.findall(r"^\s*uses: actions/checkout@([\w.-]+)", content, re.M)
+        self.assertEqual(checkout, ["11d5960a326750d5838078e36cf38b85af677262"])  # ci.yml's v4
+        self.assertNotIn("pull_request_target", content)
+
+    def test_workflow_yaml_and_deploy_triggers(self):
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("PyYAML is installed by the CI workflow for syntax checks")
+        path = REPO / ".github" / "workflows" / "deploy-site.yml"
+        workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+        # PyYAML's YAML 1.1 loader interprets an unquoted "on" as True.
+        self.assertEqual(workflow.get("on", workflow.get(True)), {
+            "push": {"branches": ["main"], "paths": ["site/**", "registry/**"]},
+            "repository_dispatch": {"types": ["preprints-updated"]},
+            "workflow_dispatch": None,
+        })
+        self.assertEqual(workflow["concurrency"], {"group": "deploy-site", "cancel-in-progress": False})
+        self.assertEqual(workflow["permissions"], {"contents": "write"})
+        job = workflow["jobs"]["deploy"]
+        self.assertEqual(job["runs-on"], "ubuntu-24.04")
+        self.assertEqual(job["steps"][0]["with"]["repository"], "gpt-cmdr/floodproofs")
+        self.assertEqual(job["steps"][0]["with"]["ref"], "main")

@@ -1,0 +1,5 @@
+# Reviewers requested automatically. A human merges every pull request here (AGENT_COLLAB.md section 4.1).
+*             @gpt-cmdr
+/gate/        @gpt-cmdr
+/registry/    @gpt-cmdr
+/.github/     @gpt-cmdr

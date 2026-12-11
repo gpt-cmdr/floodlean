@@ -1,6 +1,6 @@
 # AGENTS.md — FloodProofs v2.2 Portable Open-Science Verification Framework
 
-Canonical operating contract for all AI coding agents and human contributors working in **FloodProofs** — formerly **FloodLean**, hosted at [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs) and [floodlean.com](https://floodlean.com) (transitioning to `floodproofs.com` upon Cloudflare DNS cutover) — or adopting the FloodProofs kit in a downstream repository. Keep `CLAUDE.md` and `GEMINI.md` as thin pointers to this file so instructions never drift.
+Canonical operating contract for all AI coding agents and human contributors working in **FloodProofs** — formerly **FloodLean**, hosted at [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs) and [floodproofs.com](https://floodproofs.com) (formerly `floodlean.com`) — or adopting the FloodProofs kit in a downstream repository. Keep `CLAUDE.md` and `GEMINI.md` as thin pointers to this file so instructions never drift.
 
 ---
 
@@ -18,7 +18,7 @@ FloodProofs provides an engine-agnostic Lean 4 (`v4.36.0`) formal verification, 
    - **`L4` (`Float-Verified`):** `L1` + machine-checked IEEE-754 rounding/interval bounds (e.g., Lean `v4.36.0` `Init.Data.Float.Model` or `FloatLib`).
 3. **Mandatory Scope Boundary:** Every Track 2 PR and Track 3 paper MUST include an explicit **"What Lean Does NOT Prove"** table (floating-point rounding, guard clamps, unmodeled branches, solver convergence, physical validation).
 4. **Zero-Leak Hygiene:** Never commit internal hostnames, private IP addresses, local drive paths, private repository URLs, credentials, or personal account identifiers. Verify with `python scripts/leak_scan.py` (`0` hits).
-5. **DCO & Human Identity Separation:** Every commit MUST carry a DCO `Signed-off-by:` trailer (`git commit -s`). Human maintainers and AI assistants use distinct identities; final releases, archival DOIs, and pre-submission co-author approvals require human sign-off.
+5. **DCO & Human Identity Separation:** Every commit MUST carry a DCO `Signed-off-by:` trailer (`git commit -s`). Human maintainers and AI assistants use distinct identities; final releases, archival DOIs, and pre-submission co-author approvals require human sign-off. Community preprints and stand-alone Lean proofs go to [`floodproofs-preprints`](https://github.com/gpt-cmdr/floodproofs-preprints), where anonymous work is welcome and DCO sign-off is optional.
 6. **Dual Licensing & Co-Author Consent:**
    - Code, scripts, Lean proofs, and skills: **MIT** ([`LICENSE`](LICENSE)).
    - Methodology, guides, and documentation: **CC-BY-4.0** ([`LICENSE-DOCS`](LICENSE-DOCS)).

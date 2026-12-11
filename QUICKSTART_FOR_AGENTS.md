@@ -1,6 +1,6 @@
 # Quickstart for Agents & Researchers (3-Minute Day-1 Onboarding)
 
-Adopt the **FloodProofs v2.2** (formerly **FloodLean**; portal at [floodlean.com](https://floodlean.com), transitioning to `floodproofs.com` upon Cloudflare DNS cutover) portable verification kit in under three minutes — whether you are contributing to FloodProofs itself or bringing its skills and QA/QC checks into your own hydraulic, hydrologic, geospatial, or scientific-computing repository.
+Adopt the **FloodProofs v2.2** (formerly **FloodLean**; portal at [floodproofs.com](https://floodproofs.com) (formerly `floodlean.com`)) portable verification kit in under three minutes — whether you are contributing to FloodProofs itself or bringing its skills and QA/QC checks into your own hydraulic, hydrologic, geospatial, or scientific-computing repository.
 
 ---
 
