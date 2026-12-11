@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Domains | FloodLean</title>
+<title>Domains | FloodProofs</title>
 <meta name="description" content="Public isolated Lean 4 domain packs: SWMM (29 theorems), Benchmark1D2D (63 theorems) and faer_direct_accel (21 theorems), all Tier A SLSA attested on main: 113 kernel-verified theorems across 3 domains.">
-<link rel="canonical" href="https://floodlean.com/domains">
+<link rel="canonical" href="https://floodproofs.com/domains">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F6F4EE">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="FloodLean">
-<meta property="og:title" content="Domains | FloodLean">
+<meta property="og:site_name" content="FloodProofs">
+<meta property="og:title" content="Domains | FloodProofs">
 <meta property="og:description" content="Public isolated Lean 4 domain packs: SWMM (29 theorems), Benchmark1D2D (63 theorems) and faer_direct_accel (21 theorems), all Tier A SLSA attested on main: 113 kernel-verified theorems across 3 domains.">
-<meta property="og:url" content="https://floodlean.com/domains">
+<meta property="og:url" content="https://floodproofs.com/domains">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
@@ -25,7 +25,7 @@
 <header class="masthead">
 <div class="brand-block">
 <div class="brand-row">
-<a class="wordmark" href="index.html" aria-label="FloodLean Paper Hub home">Flood<span>Lean</span></a>
+<a class="wordmark" href="index.html" aria-label="FloodProofs Paper Hub home">Flood<span>Proofs</span></a>
 <span class="ai-tag">AI-NATIVE DEFAULT</span>
 </div>
 <p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
@@ -56,7 +56,7 @@
 <tr><td><a href="#b1d2d"><code>domains/benchmark1d2d</code></a></td><td class="num">63</td><td>L1</td><td><span class="pill ok">Tier A SLSA on main (run 48573271890)</span></td><td class="num">Lean v4.36.0</td></tr>
 <tr><td><a href="#faer"><code>domains/faer_direct_accel</code></a></td><td class="num">21</td><td>L1 + 10/10 L2 probes</td><td><span class="pill ok">Tier A SLSA on main (run 48594415568)</span></td><td class="num">Lean v4.36.0</td></tr>
 </tbody></table></div>
-<p class="small muted">113 kernel-verified theorems on <code>main</code> (29 + 63 + 21) across 3 domains. <code>faer_direct_accel</code> joined <code>main</code> with PR #7 (<a href="https://github.com/gpt-cmdr/floodlean/commit/d89c7c09fd48f675785abab6fcacd8de1f622185" rel="noopener noreferrer"><code>d89c7c0</code></a>) once its Tier A replay passed with SLSA attestation on the <code>main</code> push (<a href="https://github.com/gpt-cmdr/floodlean/actions/runs/48594415568" rel="noopener noreferrer">Actions run 48594415568</a>).</p>
+<p class="small muted">113 kernel-verified theorems on <code>main</code> (29 + 63 + 21) across 3 domains. <code>faer_direct_accel</code> joined <code>main</code> with PR #7 (<a href="https://github.com/gpt-cmdr/floodproofs/commit/d89c7c09fd48f675785abab6fcacd8de1f622185" rel="noopener noreferrer"><code>d89c7c0</code></a>) once its Tier A replay passed with SLSA attestation on the <code>main</code> push (<a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48594415568" rel="noopener noreferrer">Actions run 48594415568</a>).</p>
 
 <h2 id="swmm"><code>domains/swmm</code> <span class="pill ok">29 theorems &middot; Tier A SLSA on main</span></h2>
 <p>Package <code>FloodLeanSwmm</code>: exact-arithmetic models of two numerical defects found in EPA SWMM 5 and carried into <strong>OpenSWMM Engine, developed by HydroCouple</strong>. Both fixes were contributed upstream and merged by the engine's maintainers.</p>
@@ -68,13 +68,13 @@
 </tbody></table></div>
 <div class="callout hold">
 <h3>Honest disclosure: frozen <code>T13</code> versus merged #245</h3>
-<p>The frozen <code>T13</code> theorems prove the <em>pre-review</em> limiter (a capped, Courant-scaled budget scanning every surcharged node, storage nodes included). The merged upstream code (#245) ships a fixed area-proportional budget and skips storage nodes. <code>T13</code> is therefore a proof about the frozen specification, <strong>not</strong> about the merged code, and reconciling the two (a follow-up <code>T13b</code>) is an open item. FloodLean found this by running its own retroactive adversarial audit against itself.</p>
+<p>The frozen <code>T13</code> theorems prove the <em>pre-review</em> limiter (a capped, Courant-scaled budget scanning every surcharged node, storage nodes included). The merged upstream code (#245) ships a fixed area-proportional budget and skips storage nodes. <code>T13</code> is therefore a proof about the frozen specification, <strong>not</strong> about the merged code, and reconciling the two (a follow-up <code>T13b</code>) is an open item. FloodProofs found this by running its own retroactive adversarial audit against itself.</p>
 </div>
 <p class="small muted">Naming follows the upstream <code>CITATION.cff</code> (Buahin 2025) and Buahin &amp; Horsburgh (2018), <em>Environmental Modelling &amp; Software</em> 108, <a href="https://doi.org/10.1016/j.envsoft.2018.07.015" rel="noopener noreferrer">doi:10.1016/j.envsoft.2018.07.015</a>. Only the public merged contributions are described here; upstream review discussion and any numbers from it are the maintainers' to publish. Original defect reports: <a href="https://github.com/USEPA/Stormwater-Management-Model/issues/248" rel="noopener noreferrer">SWMM#248</a>, <a href="https://github.com/USEPA/Stormwater-Management-Model/issues/247" rel="noopener noreferrer">SWMM#247</a>.</p>
 
 <h2 id="b1d2d"><code>domains/benchmark1d2d</code> <span class="pill ok">63 theorems &middot; 13 cases &middot; Tier A SLSA on main</span></h2>
 <p>The verified-reference sidecar for Scott Jeffers's open <a href="https://github.com/scott-jeffers/benchmark1d2d" rel="noopener noreferrer">Benchmark1D2D</a> verification suite, contributed through pull request #2 (merged). Each case gets a machine-checked statement of what its exact reference solution satisfies, so a solver's evidence profile can point at an <code>L1</code> reference instead of a formula typed into a script. This is code-verification evidence about the <em>reference</em>, not a score, ranking or approval of any solver.</p>
-<p><span class="pill ok">Tier A SLSA attested on main</span> <a href="https://github.com/gpt-cmdr/floodlean/actions/runs/48573271890" rel="noopener noreferrer">Actions run 48573271890</a> <span class="pill info">independent cross-family back-translation 63/63 PASS</span></p>
+<p><span class="pill ok">Tier A SLSA attested on main</span> <a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48573271890" rel="noopener noreferrer">Actions run 48573271890</a> <span class="pill info">independent cross-family back-translation 63/63 PASS</span></p>
 <div class="table-wrap"><table>
 <thead><tr><th>Case</th><th>Benchmark</th><th>Theorems</th><th>What is proved</th></tr></thead>
 <tbody>
@@ -94,8 +94,8 @@
 <p><strong>Not proved:</strong> any solver's answer; where a scheme places a jump; weak-solution uniqueness for Ritter and Stoker; Thacker's dry region and volume; discretization error in the reference's trapezoid-rule bed; IEEE-754 behaviour; physical validation.</p>
 
 <h2 id="faer"><code>domains/faer_direct_accel</code> <span class="pill ok">21 theorems &middot; Tier A SLSA on main</span></h2>
-<p>Package <code>FloodLeanFaerDirectAccel</code>: <strong>21</strong> frozen Lean 4 v4.36.0 theorems and paired executable probes for accelerating sparse direct solves in a semi-implicit shallow-water engine, without giving up the parity guarantees that make the speed-up admissible. Merged through <a href="https://github.com/gpt-cmdr/floodlean/pull/7" rel="noopener noreferrer">PR #7</a> (<a href="https://github.com/gpt-cmdr/floodlean/commit/d89c7c09fd48f675785abab6fcacd8de1f622185" rel="noopener noreferrer"><code>d89c7c0</code></a>).</p>
-<p><span class="pill ok">Tier A SLSA attested on main</span> <a href="https://github.com/gpt-cmdr/floodlean/actions/runs/48594415568" rel="noopener noreferrer">Actions run 48594415568</a> <span class="pill info">post-merge <code>main</code> push &middot; <code>verify-domain.yml</code></span></p>
+<p>Package <code>FloodLeanFaerDirectAccel</code>: <strong>21</strong> frozen Lean 4 v4.36.0 theorems and paired executable probes for accelerating sparse direct solves in a semi-implicit shallow-water engine, without giving up the parity guarantees that make the speed-up admissible. Merged through <a href="https://github.com/gpt-cmdr/floodproofs/pull/7" rel="noopener noreferrer">PR #7</a> (<a href="https://github.com/gpt-cmdr/floodproofs/commit/d89c7c09fd48f675785abab6fcacd8de1f622185" rel="noopener noreferrer"><code>d89c7c0</code></a>).</p>
+<p><span class="pill ok">Tier A SLSA attested on main</span> <a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48594415568" rel="noopener noreferrer">Actions run 48594415568</a> <span class="pill info">post-merge <code>main</code> push &middot; <code>verify-domain.yml</code></span></p>
 <div class="table-wrap"><table>
 <thead><tr><th>Module</th><th>Theorems</th><th><code>L1</code> status</th><th><code>L2</code> probes</th></tr></thead>
 <tbody>
@@ -139,12 +139,12 @@ GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
 <footer class="site">
 <div class="inner">
 <div>
-<p><strong>FloodLean</strong>: engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
+<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
 <p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
 </div>
 <div>
 <p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
-<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodlean" rel="noopener noreferrer">FloodLean</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">FloodProofs</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
 </div>
 <div>
 <ul>

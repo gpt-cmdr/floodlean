@@ -1,4 +1,4 @@
-# Response headers for floodlean.com (reference copy; the web server config is what applies)
+# Response headers for floodproofs.com (reference copy; the web server config is what applies)
 /*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; manifest-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff

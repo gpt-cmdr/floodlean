@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://floodlean.com/sitemap.xml
+Sitemap: https://floodproofs.com/sitemap.xml

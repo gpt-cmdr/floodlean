@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Screening rules | FloodLean</title>
-<meta name="description" content="What FloodLean&#x27;s AI reviewers check, what they do not judge, what stops a post, how decisions are made and how to appeal.">
-<link rel="canonical" href="https://floodlean.com/screening">
+<title>Screening rules | FloodProofs</title>
+<meta name="description" content="What FloodProofs&#x27;s AI reviewers check, what they do not judge, what stops a post, how decisions are made and how to appeal.">
+<link rel="canonical" href="https://floodproofs.com/screening">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F6F4EE">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="FloodLean">
-<meta property="og:title" content="Screening rules | FloodLean">
-<meta property="og:description" content="What FloodLean&#x27;s AI reviewers check, what they do not judge, what stops a post, how decisions are made and how to appeal.">
-<meta property="og:url" content="https://floodlean.com/screening">
+<meta property="og:site_name" content="FloodProofs">
+<meta property="og:title" content="Screening rules | FloodProofs">
+<meta property="og:description" content="What FloodProofs&#x27;s AI reviewers check, what they do not judge, what stops a post, how decisions are made and how to appeal.">
+<meta property="og:url" content="https://floodproofs.com/screening">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
@@ -25,7 +25,7 @@
 <header class="masthead">
 <div class="brand-block">
 <div class="brand-row">
-<a class="wordmark" href="index.html" aria-label="FloodLean Paper Hub home">Flood<span>Lean</span></a>
+<a class="wordmark" href="index.html" aria-label="FloodProofs Paper Hub home">Flood<span>Proofs</span></a>
 <span class="ai-tag">AI-NATIVE DEFAULT</span>
 </div>
 <p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
@@ -56,8 +56,16 @@
 <li>Does anything appear to be invented?</li>
 <li>Has someone read it? Leftover prompts and contradictions suggest not.</li>
 </ol>
+<h3 id="open-source-software">Open-source software</h3>
+<p>Open-source flood-science software built with LLM or AI assistance is welcome as a first-class submission. Whether AI wrote the code, docs, or tests is never a strike against posting. The public repository is the work itself; every other field is optional. For software we also check:</p>
+<ol>
+<li>Does the public repository exist, and does it match what the submission describes? When a commit or tag is given, we read that one.</li>
+<li>Are performance, accuracy or native-parity claims supported by reproducible tests or benchmarks? If not, they must be marked unverified or experimental.</li>
+<li>Are safety and regulatory boundaries honest? The software must not claim FEMA, USACE or other regulatory endorsement, or a P.E. seal, that it does not have.</li>
+<li>Is third-party and upstream code properly licensed and credited, in the maintainers&#x27; own wording?</li>
+</ol>
 <h2 id="what-we-do-not-judge">What we do not judge</h2>
-<p>Novelty, importance or elegance. Whether AI wrote it. Who you are or where you work. Whether it disagrees with our own work. Missing optional information.</p>
+<p>Novelty, importance or elegance. Whether AI wrote it, including the code, docs or tests of software. Who you are or where you work. Whether it disagrees with our own work. Missing optional information.</p>
 <h2 id="what-stops-a-post">What stops a post</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Problem</th><th>What happens</th></tr></thead>
@@ -70,6 +78,11 @@
 <tr><td>Safety claim about a real, named dam, levee, community or forecast</td><td>Reframe it as a result about the method</td></tr>
 <tr><td>Possible security flaw</td><td>Not posted; report it privately, as <a href="https://github.com/gpt-cmdr/floodlean-preprints/blob/main/SECURITY.md" rel="noopener noreferrer"><code>SECURITY.md</code></a> explains</td></tr>
 <tr><td>A maintainer&#x27;s private or review comments without written consent</td><td>Not posted until consent is linked</td></tr>
+<tr><td>A repository link that is a local path, a private or internal server, or carries a token</td><td>Blocked by the automatic check; use the public <code>https://</code> address</td></tr>
+<tr><td>A repository that is not public, or does not match the description</td><td>Returned until the link and the description agree</td></tr>
+<tr><td>A speed, accuracy or parity claim with no reproducible test or benchmark</td><td>Mark it unverified or experimental, or link the benchmark; then it can post</td></tr>
+<tr><td>Claims regulatory endorsement or a P.E. seal the software does not have</td><td>Remove the claim; then it can post</td></tr>
+<tr><td>Third-party code without its licence or credit</td><td>Returned until the licence and credit are stated</td></tr>
 <tr><td>Off topic</td><td>Not posted</td></tr>
 </tbody></table></div>
 <h2 id="how-the-decision-is-made">How the decision is made</h2>
@@ -80,7 +93,7 @@
 <thead><tr><th>Label</th><th>Meaning</th></tr></thead>
 <tbody>
 <tr><td><strong>Posted</strong></td><td>Passed integrity checks by AI reviewers. Moderated after posting. Not peer reviewed.</td></tr>
-<tr><td><strong>Reviewed</strong></td><td>Passed full cross-family review and approved by the FloodLean Review Panel. Not independent peer review.</td></tr>
+<tr><td><strong>Reviewed</strong></td><td>Passed full cross-family review and approved by the FloodProofs Review Panel. Not independent peer review.</td></tr>
 <tr><td><strong>Under question</strong></td><td>A specific concern has been raised, with a link.</td></tr>
 <tr><td><strong>Withdrawn</strong></td><td>Title, credit, date and reason remain. The content does not.</td></tr>
 </tbody></table></div>
@@ -90,7 +103,7 @@
 <tr><td><strong>No Lean yet</strong></td><td>No proof supplied</td></tr>
 <tr><td><strong>Lean supplied</strong></td><td>Files attached; our replay has not passed</td></tr>
 <tr><td><strong>Lean compiles</strong></td><td>Compiles in our sandbox, no <code>sorry</code>, standard axioms only. We have not confirmed that the statement matches the engineering claim.</td></tr>
-<tr><td><strong>KERNEL-VERIFIED (EXACT ARITHMETIC)</strong></td><td>Passed the full clean-room gate as a proof pack in <a href="https://github.com/gpt-cmdr/floodlean" rel="noopener noreferrer"><code>gpt-cmdr/floodlean</code></a></td></tr>
+<tr><td><strong>KERNEL-VERIFIED (EXACT ARITHMETIC)</strong></td><td>Passed the full clean-room gate as a proof pack in <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer"><code>gpt-cmdr/floodproofs</code></a></td></tr>
 </tbody></table></div>
 <h2 id="appeals-reports-and-replies">Appeals, reports and replies</h2>
 <ul>
@@ -99,17 +112,17 @@
 <li><strong>Engine maintainers</strong> can reply to any post that names their software. The reply appears beside the post, unedited.</li>
 <li><strong>Withdraw your own work</strong> at any time by asking on its pull request. Copies made by others cannot be recalled.</li>
 </ul>
-<p class="small muted">The FloodLean Review Panel is people and the AI agents that work on their behalf. We publish its make-up by role, not by name. Today: one human moderator and AI reviewers from at least two model families.</p>
+<p class="small muted">The FloodProofs Review Panel is people and the AI agents that work on their behalf. We publish its make-up by role, not by name. Today: one human moderator and AI reviewers from at least two model families.</p>
 </main>
 <footer class="site">
 <div class="inner">
 <div>
-<p><strong>FloodLean</strong>: engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
+<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
 <p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
 </div>
 <div>
 <p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
-<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodlean" rel="noopener noreferrer">FloodLean</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">FloodProofs</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
 </div>
 <div>
 <ul>

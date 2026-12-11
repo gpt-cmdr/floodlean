@@ -104,20 +104,25 @@
   }
 
   function initCopy() {
-    var btn = document.getElementById('copy-prompt');
-    var source = btn && document.getElementById(btn.getAttribute('data-copy'));
-    if (!source || !navigator.clipboard) { return; }
-    var label = btn.textContent;
-    btn.addEventListener('click', function () {
-      navigator.clipboard.writeText(source.textContent).then(function () {
-        btn.textContent = 'Copied';
-      }, function () {
-        btn.textContent = 'Select the text and copy it';
-      }).then(function () {
-        window.setTimeout(function () { btn.textContent = label; }, 2500);
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') { return; }
+    var buttons = document.querySelectorAll('button[data-copy]');
+    var wired = 0;
+    Array.prototype.forEach.call(buttons, function (btn) {
+      var source = document.getElementById(btn.getAttribute('data-copy'));
+      if (!source) { return; }
+      var label = btn.textContent;
+      btn.addEventListener('click', function () {
+        navigator.clipboard.writeText(source.textContent).then(function () {
+          btn.textContent = 'Copied';
+        }, function () {
+          btn.textContent = 'Select the text and copy it';
+        }).then(function () {
+          window.setTimeout(function () { btn.textContent = label; }, 2500);
+        });
       });
+      wired += 1;
     });
-    root.classList.add('can-copy');
+    if (wired) { root.classList.add('can-copy'); }
   }
 
   document.addEventListener('DOMContentLoaded', function () {
