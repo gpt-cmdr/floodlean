@@ -1,0 +1,32 @@
+cff-version: "1.2.0"
+message: "If you use FloodProofs (formerly FloodLean), please cite it using the metadata from this file."
+title: "FloodProofs: Portable Open-Science Verification Framework"
+type: software
+version: "2.2.0"
+date-released: "2026-12-11"
+authors:
+  - given-names: "William M."
+    family-names: "Katzenmeyer"
+    name-suffix: "P.E., C.F.M."
+    alias: "gpt-cmdr"
+    affiliation: "CLB Engineering Corporation"
+    orcid: "https://orcid.org/0009-0009-3288-8204"
+    website: "https://clbengineering.com/llm-forward"
+repository-code: "https://github.com/gpt-cmdr/floodproofs"
+url: "https://floodproofs.com"
+abstract: >-
+  Portable open-science verification framework (formerly FloodLean) combining
+  Lean 4 formal proofs, compiled-engine differential probes, cross-family
+  adversarial refereeing, and claim-bound publication QA/QC for hydraulic,
+  hydrologic, geospatial, and computational-science software.
+keywords:
+  - formal-verification
+  - lean4
+  - computational-hydraulics
+  - hydrology
+  - code-verification
+  - open-science
+  - reproducible-research
+license:
+  - MIT
+  - CC-BY-4.0

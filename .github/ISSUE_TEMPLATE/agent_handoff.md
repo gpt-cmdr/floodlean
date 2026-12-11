@@ -16,7 +16,7 @@ Follow AGENT_COLLAB.md:
 handoff_schema: 1
 from_owner: "@your-github-handle"
 to_owner: "@collaborator-handle"
-target_repo: "gpt-cmdr/floodlean"
+target_repo: "gpt-cmdr/floodproofs"
 pr_or_issue: "#0"
 commit_sha: "<40-char-sha>"
 builder_family: "<model-family>"

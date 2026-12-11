@@ -1,4 +1,4 @@
-"""Fast pure-Python unit tests for the FloodLean v2.2 portable framework.
+"""Fast pure-Python unit tests for the FloodProofs v2.2 (formerly FloodLean) portable framework.
 
 Run with:
   python -m unittest discover -s tests -p "test_framework.py" -v
@@ -249,7 +249,7 @@ class FrameworkStructureTests(unittest.TestCase):
                 self.assertIn(token, text, f"Missing {token!r} in {'/'.join(parts)}")
 
         stale_kernel = re.compile(r"\b(\d+|five|four)\s+independent kernel|multi-kernel", re.I)
-        stale_version = re.compile(r"FloodLean v2\.[01]\b")
+        stale_version = re.compile(r"(?:FloodLean|FloodProofs) v2\.[01]\b")
         for parts in (("AGENTS.md",), ("METHODOLOGY.md",), ("README.md",), ("QUICKSTART_FOR_AGENTS.md",),
                       ("ATTRIBUTION.md",), (".floodlean.site.toml.example",),
                       ("docs", "PIPELINE_DECISION_MATRIX.md"),
@@ -371,8 +371,34 @@ class FrameworkStructureTests(unittest.TestCase):
         self.assertTrue(ok_s1, errs_s1)
 
     def test_core_docs_and_dual_license_exist(self):
-        for name in ("QUICKSTART_FOR_AGENTS.md", "ATTRIBUTION.md", "METHODOLOGY.md", "LICENSE", "LICENSE-DOCS"):
+        for name in ("QUICKSTART_FOR_AGENTS.md", "ATTRIBUTION.md", "METHODOLOGY.md", "LICENSE", "LICENSE-DOCS", "CITATION.cff"):
             self.assertTrue(os.path.isfile(os.path.join(REPO, name)), f"Missing {name}")
+
+    def test_rebrand_canonical_urls_and_gitattributes_lf(self):
+        tier1_url_docs = (
+            ("README.md",),
+            ("AGENTS.md",),
+            ("AGENT_COLLAB.md",),
+            ("ATTRIBUTION.md",),
+            ("CONTRIBUTING.md",),
+            ("METHODOLOGY.md",),
+            ("QUICKSTART_FOR_AGENTS.md",),
+            ("SECURITY.md",),
+            ("CITATION.cff",),
+            ("docs", "PIPELINE_DECISION_MATRIX.md"),
+            (".github", "ISSUE_TEMPLATE", "agent_handoff.md"),
+        )
+        stale_url_re = re.compile(r"https://(?:github\.com/gpt-cmdr/floodlean(?![-A-Za-z0-9_])|floodlean\.com)", re.I)
+        for parts in tier1_url_docs:
+            rel = "/".join(parts)
+            with open(os.path.join(REPO, *parts), encoding="utf-8") as fh:
+                text = fh.read()
+            self.assertIn("floodproofs", text.lower(), f"Expected FloodProofs reference in {rel}")
+            self.assertIsNone(stale_url_re.search(text), f"Stale active FloodLean URL still present in {rel}")
+
+        with open(os.path.join(REPO, ".gitattributes"), encoding="utf-8") as fh:
+            gitattrs = fh.read()
+        self.assertIn("lean-toolchain text eol=lf", gitattrs)
 
 
 class LeakScanTests(unittest.TestCase):

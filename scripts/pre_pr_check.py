@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Single-command local pre-PR QA/QC runner for FloodLean v2.2.
+"""Single-command local pre-PR QA/QC runner for FloodProofs v2.2.
 
 Usage:
   python -I -B scripts/pre_pr_check.py [--root DIR] [--base REF] [--live-dois]

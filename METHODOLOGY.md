@@ -1,14 +1,14 @@
-# FloodLean v2.2 Methodology & Architecture
+# FloodProofs v2.2 Methodology & Architecture
 
-This guide explains how FloodLean's **Two-Filter Stage 0 Discovery & 3-Track Router**, **`L1–L4` Claim Ladder**, **Dual-Tier Kernel Verification**, **Cross-Family Adversarial Gate**, **v2.2 frontier-discovery discipline** (epistemic contract, adversarial control objects, failure-mode review lanes, Tier A⁺ target, evaluator-gaming guardrails, loop saturation, and the Campaign Ledger), and **Lessons Learned** fit together into a portable open-science verification workflow.
+This guide explains how FloodProofs's (formerly **FloodLean** / `floodlean.com`, now at [floodproofs.com](https://floodproofs.com) and [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs)) **Two-Filter Stage 0 Discovery & 3-Track Router**, **`L1–L4` Claim Ladder**, **Dual-Tier Kernel Verification**, **Cross-Family Adversarial Gate**, **v2.2 frontier-discovery discipline** (epistemic contract, adversarial control objects, failure-mode review lanes, Tier A⁺ target, evaluator-gaming guardrails, loop saturation, and the Campaign Ledger), and **Lessons Learned** fit together into a portable open-science verification workflow.
 
 ---
 
 ## 1. End-to-End Architecture
 
-FloodLean separates every engineering or scientific task into **Layer 1 (Portable Core)** and **Layer 2 (Local Site Profile)**:
+FloodProofs separates every engineering or scientific task into **Layer 1 (Portable Core)** and **Layer 2 (Local Site Profile)**:
 
-- **Layer 1 (`floodlean`, public MIT + CC-BY-4.0 + DCO):**
+- **Layer 1 (`floodproofs`, formerly `floodlean`, public MIT + CC-BY-4.0 + DCO):**
   - Cross-tool agent entrypoints (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) and the **7-skill portable kit** (`.agents/skills/`).
   - Isolated per-domain Lean `v4.36.0` packages (`domains/<name>/`) with independent `FORMAL_TREE_SHA256` hashes so updating one domain never invalidates another domain's receipts.
   - Hardened `GATE_SH_VERSION=3` runner kit (`GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm`, `gate/AxiomAudit.lean`, `gate/runners/{local_bwrap,docker,slurm}` — always pass the `domains/<name>` path, never bare `<name>`).
@@ -20,9 +20,9 @@ FloodLean separates every engineering or scientific task into **Layer 1 (Portabl
 
 ## 2. Two-Filter Stage 0 Discovery & 3-Track Router
 
-**Real practical progress is the goal; a paper is an optional byproduct.** FloodLean replaces one-size-fits-all bureaucracy with a two-stage, two-filter Stage 0 workflow that separates divergent candidate mining from convergent screening and never gates a clean Track 1 PR behind proof or paper criteria.
+**Real practical progress is the goal; a paper is an optional byproduct.** FloodProofs replaces one-size-fits-all bureaucracy with a two-stage, two-filter Stage 0 workflow that separates divergent candidate mining from convergent screening and never gates a clean Track 1 PR behind proof or paper criteria.
 
-**Epistemic contract.** Stage 0 opens by fixing terms: genuine attempts, adversarial review kept on, and honest reporting of whatever survives — **including nothing**. The `5–10` candidate count in `stage0-discovery` is a **ceiling, not a quota**: an empty candidate table with a Dead-End Log is a valid Stage 0 result. Confidence is never an input to verification, and claim status uses one fixed vocabulary (`HYPOTHESIS`, `REFUTED`, `SURVIVED-CONTROLS`, `REVIEWED`, `KERNEL-VERIFIED (EXACT ARITHMETIC)`, `HANDED-OVER (HUMAN EXPERT)`; see [`AGENTS.md`](AGENTS.md) §1.7). Every candidate faces at least one shared **adversarial control object** (`C1–C8`, `stage0-discovery` §4a) with both a sensitivity test and a "proves-too-much" test, and names its **`first_unjustified_step`** (§4b). *(Adapted from the "set the epistemic contract first", "parallelism with controls", and "name the first unjustified step" practices reported in Alpöge & Furman, arXiv:2608.13637, App. B.2 and B.6. The hydraulic control catalog itself is a FloodLean engineering adaptation, not a prescription from that source.)*
+**Epistemic contract.** Stage 0 opens by fixing terms: genuine attempts, adversarial review kept on, and honest reporting of whatever survives — **including nothing**. The `5–10` candidate count in `stage0-discovery` is a **ceiling, not a quota**: an empty candidate table with a Dead-End Log is a valid Stage 0 result. Confidence is never an input to verification, and claim status uses one fixed vocabulary (`HYPOTHESIS`, `REFUTED`, `SURVIVED-CONTROLS`, `REVIEWED`, `KERNEL-VERIFIED (EXACT ARITHMETIC)`, `HANDED-OVER (HUMAN EXPERT)`; see [`AGENTS.md`](AGENTS.md) §1.7). Every candidate faces at least one shared **adversarial control object** (`C1–C8`, `stage0-discovery` §4a) with both a sensitivity test and a "proves-too-much" test, and names its **`first_unjustified_step`** (§4b). *(Adapted from the "set the epistemic contract first", "parallelism with controls", and "name the first unjustified step" practices reported in Alpöge & Furman, arXiv:2608.13637, App. B.2 and B.6. The hydraulic control catalog itself is a FloodProofs engineering adaptation, not a prescription from that source.)*
 
 ```text
 Target Codebase / Workload (scoped to .floodlean.site.toml [mission])
@@ -75,7 +75,7 @@ Target Codebase / Workload (scoped to .floodlean.site.toml [mission])
 | **Tier A (Public External Trust Anchor)** | Clean-room **GitHub Actions** (`ubuntu-24.04`) running `GATE_SH_VERSION=3` inside `bubblewrap` (`--paranoid`: official Lean kernel + 5 distributed external checkers `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron` — 6 checks; checker diversity varies) + **SLSA Build Provenance** (`actions/attest-build-provenance@v2` / Sigstore OIDC) + Zenodo/Release DOI. | Independently re-executable and cryptographically verifiable by any external referee without trusting private hardware. | **`KERNEL-VERIFIED (EXACT ARITHMETIC)`** (`TIER A — PUBLIC ATTESTED`) |
 | **Tier B (Local Fast Witness)** | Local air-gapped Linux `bubblewrap` (`GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm`, `local_bwrap.sh`, or Docker container; `rebuilt=1`, `network=down`). | Fast local iteration witness only; never sole basis for public journal claims. | **`KERNEL-VERIFIED (TIER B — LOCAL SANDBOX)`** |
 
-**Checker-diversity wording (corrected in v2.2).** Earlier text counted each of the five `--paranoid` external checkers as an independent kernel implementation. The six-check count is right (official kernel + the five external checkers distributed with Lean, per the Lake `comparator` reference: `https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/`), but FloodLean treats "independent" as an overstatement based on the `lean4lean` README (`https://github.com/digama0/lean4lean`), which states that it is derived directly from the C++ kernel implementation and likely shares some of its bugs, while `con-leche` and `con-ron` come with a formal proof, relative to set theory, that they cannot accept a false proof (Lean FRO & Mathlib Initiative joint statement, 21 Nov 2026: `https://leanprover-community.github.io/blog/posts/riemann-hypothesis/`). Report **"official kernel + N external checkers"**, never "N independent kernels".
+**Checker-diversity wording (corrected in v2.2).** Earlier text counted each of the five `--paranoid` external checkers as an independent kernel implementation. The six-check count is right (official kernel + the five external checkers distributed with Lean, per the Lake `comparator` reference: `https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/`), but FloodProofs treats "independent" as an overstatement based on the `lean4lean` README (`https://github.com/digama0/lean4lean`), which states that it is derived directly from the C++ kernel implementation and likely shares some of its bugs, while `con-leche` and `con-ron` come with a formal proof, relative to set theory, that they cannot accept a false proof (Lean FRO & Mathlib Initiative joint statement, 21 Nov 2026: `https://leanprover-community.github.io/blog/posts/riemann-hypothesis/`). Report **"official kernel + N external checkers"**, never "N independent kernels".
 
 ### Tier A⁺ — Four-Criterion Standard (*documented target* for Track 3 and any headline public claim)
 
@@ -83,7 +83,7 @@ Target Codebase / Workload (scoped to .floodlean.site.toml [mission])
 
 Adapted from the four questions used to vet the November 2026 Lean verification of the Riemann Hypothesis (Xena Project, *"…and the proof is checked in Lean"*, 12 Nov 2026; Lean FRO & Mathlib Initiative joint statement, 21 Nov 2026; Lean Reference, *Validating a Lean Proof*):
 
-| # | Criterion | FloodLean target implementation | Target receipt field |
+| # | Criterion | FloodProofs target implementation | Target receipt field |
 | :-: | :--- | :--- | :--- |
 | 1 | **The statement is the intended one** | Human-vetted **statement dossier**: every headline theorem printed with `set_option pp.all true` (all coercions, instances, implicit arguments, universe levels visible), its transitive `Spec/` definitions, and a plain-language back-translation diffed against solver source (`adversarial-referee` lane `R-A`), plus an explicit **non-claims** list. | `statement_dossier_sha256`, `statement_vetted_by` (human) |
 | 2 | **It compiles, reproducibly** | Clean sandboxed build (no inherited `.lake`, network off); NDJSON export of `Solution` and `Challenge` with published SHA-256; a second independent environment reproduces the **same inert-export SHA-256**. | `solution_export_sha256`, `challenge_export_sha256`, `reproduced_by` (≥ 1) |
@@ -92,7 +92,7 @@ Adapted from the four questions used to vet the November 2026 Lean verification 
 
 **Honesty rules.**
 - **Tri-state checker outcomes.** Following the Lean Kernel Arena convention (`https://github.com/leanprover/lean-kernel-arena`), individual checkers report exit `0` = `accept`, `1` = `reject`, `2` = `declined` (checker cannot handle this proof). (Separately, for the whole `lake comparator` command, exit `2` means the judgment could not run at all.) A `declined` checker is **not** a pass: list it and do not count it toward diversity.
-- **Declared trusted statement surface.** The RH stack isolates its statement in a challenge file that **imports only Mathlib**. FloodLean cannot: there is no upstream library definition of a culvert, a Preissmann slot, or a timestep limiter, so `Challenge/` files import project-local `Spec/` definitions (e.g. `domains/swmm/Challenge/*.lean` imports `FloodLeanSwmm.Spec.*`). Those `Spec/` files are therefore **trusted statement surface**, not proof surface: they are frozen by `spec/SHA256SUMS.txt`, vetted under criterion 1, and must be listed as such in every Tier A / Tier A⁺ receipt and public summary. Where a Mathlib definition exists, prefer it over a project re-definition, and audit every `Spec/` for Lean/Mathlib total-function conventions (e.g. real division by zero evaluates to `0`) that silently change hydraulic meaning near dry or zero-width states (control `C3`).
+- **Declared trusted statement surface.** The RH stack isolates its statement in a challenge file that **imports only Mathlib**. FloodProofs cannot: there is no upstream library definition of a culvert, a Preissmann slot, or a timestep limiter, so `Challenge/` files import project-local `Spec/` definitions (e.g. `domains/swmm/Challenge/*.lean` imports `FloodLeanSwmm.Spec.*`). Those `Spec/` files are therefore **trusted statement surface**, not proof surface: they are frozen by `spec/SHA256SUMS.txt`, vetted under criterion 1, and must be listed as such in every Tier A / Tier A⁺ receipt and public summary. Where a Mathlib definition exists, prefer it over a project re-definition, and audit every `Spec/` for Lean/Mathlib total-function conventions (e.g. real division by zero evaluates to `0`) that silently change hydraulic meaning near dry or zero-width states (control `C3`).
 - **Summary ≤ log.** Any public sentence about verification must be backed line-for-line by the gate log; if a checker ran on `.olean` files rather than the export, or a step used a stub build, say so in the summary.
 - **Lean ≠ PDF.** A kernel-verified theorem establishes only the Lean statement — never manuscript prose, figures, or engineering interpretation.
 - **Unconfirmed tooling.** The exact exporter invocation for the pinned toolchain, the availability of `con-leche --compare` on that toolchain, and how the per-checker tri-state map is obtained (`--json` report vs. separate checker runs) must be confirmed before this target is wired into `gate/`.
@@ -101,7 +101,7 @@ Adapted from the four questions used to vet the November 2026 Lean verification 
 
 ## 5. Cross-Family Adversarial Gate
 
-An LLM auditing its own output suffers from shared blind spots and persuasive chain-of-thought bias. FloodLean enforces:
+An LLM auditing its own output suffers from shared blind spots and persuasive chain-of-thought bias. FloodProofs enforces:
 
 ```text
 Builder Family A  !=  Referee Family B  !=  Deterministic Kernel
@@ -117,7 +117,7 @@ Builder Family A  !=  Referee Family B  !=  Deterministic Kernel
 
 ## 6. What Worked / What Broke (Lessons Codified through v2.2)
 
-| Lesson | What Broke Early On | How FloodLean Fixes It |
+| Lesson | What Broke Early On | How FloodProofs Fixes It |
 | :--- | :--- | :--- |
 | **Decouple routine PRs & protect practical wins** | Running Lean/paper checklists on pure engineering or performance PRs stalled velocity, and rejecting narrow fixes as "not a paper" threw away real engineering value. | **Two-Filter Stage 0 (`stage0-discovery` + `stage0-triage`):** Filter 1 ships practical Track 1 fixes (`L2` parity + upstream CI + `leak_scan` + DCO) with zero Lean/paper ceremony; Filter 2 is strictly additive. |
 | **Kill mirages & premature papers at Stage 0** | Polishing benchmarks comparing naive hand-written loops against real compilers, drafting papers before wide parity passed, or proving textbook algebra wasted days before hitting rejection. | **Filter 1 Reality Check + Filter 2 Parity-First & Human Gate:** Upstream git/issue check + exact-rational falsifier + live binary probe first; Track 3 requires Parity-First Maturity, live `[F]`/`[S]`/`[U]` prior-art check, `>= 7/10` rubric score, and a human-approved **1-page Track 3 Promotion Memo** before drafting. |
@@ -143,9 +143,9 @@ Every Stage 0 campaign records **every** candidate outcome — `SHIP`, `PARK`, `
 
 ## 7. 2025–2026 Methodological Sources (v2.2)
 
-The v2.2 discipline adapts publicly documented process lessons from 2025–2026 AI-assisted mathematics and formal-verification work. Citing a source records public facts about its method; it does **not** imply review, endorsement, or collaboration by its authors or organizations. The hydraulic control catalog (`C1–C8`), review-lane partition (`R-A`…`R-F`, `R-0`), and saturation thresholds are FloodLean engineering adaptations, not prescriptions from any source.
+The v2.2 discipline adapts publicly documented process lessons from 2025–2026 AI-assisted mathematics and formal-verification work. Citing a source records public facts about their method; it does **not** imply review, endorsement, or collaboration by its authors or organizations. The hydraulic control catalog (`C1–C8`), review-lane partition (`R-A`…`R-F`, `R-0`), and saturation thresholds are FloodProofs engineering adaptations, not prescriptions from any source.
 
-| Source | Public fact used | Where it lands in FloodLean |
+| Source | Public fact used | Where it lands in FloodProofs |
 | :--- | :--- | :--- |
 | Alpöge & Furman, *More than two thirds of the zeta zeros are simple and on the critical line*, arXiv:2608.13637 (2026), App. A–B | App. B reports an AI-assisted discovery process built on an epistemic contract, shared control objects with a "proves-too-much" test, naming the first unjustified step, blind failure-mode reviewers plus a statement-alone reproof, and stopping when review saturates; App. A restates headline theorems against Mathlib alone in comparator challenge format. | U1–U4, U7 (`AGENTS.md` §1.7, §2; `stage0-discovery` §4–§4b; `adversarial-referee` §1a–§3a) |
 | Lean FRO & Mathlib Initiative, [joint statement on the Lean verification of the Riemann Hypothesis](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) (21 Nov 2026) | Four criteria; a Mathlib-only statement-isolation file compared by two tools; multi-checker validation on an inert export. | Tier A⁺ target (§4) |

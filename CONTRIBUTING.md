@@ -1,8 +1,8 @@
-# Contributing to FloodLean
+# Contributing to FloodProofs
 
-Thank you for contributing to **FloodLean**! We welcome hydraulicians, hydrologists, numerical analysts, solver maintainers, and formal-methods engineers. All participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md); report security or sandbox issues privately per [`SECURITY.md`](SECURITY.md).
+Thank you for contributing to **FloodProofs** (formerly **FloodLean** / `floodlean.com`, hosted at [floodproofs.com](https://floodproofs.com) and [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs))! We welcome hydraulicians, hydrologists, numerical analysts, solver maintainers, and formal-methods engineers. All participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md); report security or sandbox issues privately per [`SECURITY.md`](SECURITY.md).
 
-## Quick Path by Contribution Track (FloodLean v2.2)
+## Quick Path by Contribution Track (FloodProofs v2.2)
 
 Not every contribution needs Lean 4 proofs or a manuscript. Pick the lightest track that matches your change (see [`AGENTS.md`](AGENTS.md) §2):
 
@@ -18,7 +18,7 @@ Not every contribution needs Lean 4 proofs or a manuscript. Pick the lightest tr
 
 - **License:** MIT ([`LICENSE`](LICENSE)).
 - **Developer Certificate of Origin (DCO):** Every commit MUST include a `Signed-off-by:` line (`git commit -s`), certifying that you have the right to submit the contribution under the MIT license.
-- **No CLA:** FloodLean requires no Contributor License Agreement.
+- **No CLA:** FloodProofs requires no Contributor License Agreement.
 - CI automatically enforces DCO sign-off on every pull request.
 
 ---
@@ -35,7 +35,7 @@ To preserve clear provenance and peer-review integrity:
 
 ## 3. Public Terminology & Scope Discipline
 
-FloodLean follows **ASME VVUQ 1-2022** and **Oberkampf & Roy (2010)** terminology with **NASA-STD-7009B** credibility framing: `L1` is formal model-level evidence that supports code verification; `L2` compiled-engine differential tests are code-verification evidence proper; neither is solution verification or validation:
+FloodProofs follows **ASME VVUQ 1-2022** and **Oberkampf & Roy (2010)** terminology with **NASA-STD-7009B** credibility framing: `L1` is formal model-level evidence that supports code verification; `L2` compiled-engine differential tests are code-verification evidence proper; neither is solution verification or validation:
 
 - Use **`KERNEL-VERIFIED (EXACT ARITHMETIC)`** together with the **`L1–L4` Claim Ladder** (`L1 Model-Proved`, `L2 Oracle-Tested`, `L3 Trace-Replayed`, `L4 Float-Verified`).
 - Never claim regulatory approval, PE sealing, physical validation, or broad solver guarantees beyond the exact mechanized hypotheses.
@@ -65,11 +65,11 @@ All contributions follow [`docs/PIPELINE_DECISION_MATRIX.md`](docs/PIPELINE_DECI
 
 ## 5. Adding a New Domain Pack Without Breaking Other Domains
 
-FloodLean isolates every solver domain under `domains/<name>/` so that modifying or freezing one domain **never** alters another domain's `FORMAL_TREE_SHA256`:
+FloodProofs isolates every solver domain under `domains/<name>/` so that modifying or freezing one domain **never** alters another domain's `FORMAL_TREE_SHA256`:
 
 1. Create `domains/<name>/` with its own:
    - `lean-toolchain` (pinned to `leanprover/lean4:v4.36.0`)
-   - `lakefile.toml` and `lake-manifest.json` (library name e.g. `FloodLean<Name>`)
+   - `lakefile.toml` and `lake-manifest.json` (Lean library name e.g. `FloodLean<Name>`, retained as the package prefix across frozen and new domain packs)
    - `FloodLean<Name>/Spec/*.lean` (definitions only — frozen)
    - `Challenge/*.lean` + `Challenge.lean` (theorem signatures with `sorry` — frozen)
    - `FloodLean<Name>/Proof/*.lean` + `FloodLean<Name>/Witness/*.lean` + `Solution.lean`

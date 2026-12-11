@@ -3,7 +3,7 @@ name: stage0-discovery
 description: Divergent mining and brainstorming skill (default Builder family) scoped to the adopter's [mission] lane in .floodlean.site.toml; applies 7 Mathematical Forensics Patterns and 5 Practical Performance & Workflow Patterns to generate up to 5-10 falsifiable candidate hypotheses (a ceiling, never a quota; zero survivors is a valid result), each tested against shared adversarial control objects C1-C8 and naming its first_unjustified_step, for stage0-triage.
 ---
 
-# Stage 0 Discovery — Mission-Scoped Divergent Mining & Forensics (FloodLean v2.2)
+# Stage 0 Discovery — Mission-Scoped Divergent Mining & Forensics (FloodProofs v2.2)
 
 Run this skill when exploring a solver codebase, profiling a real workload, or auditing a numerical subsystem for high-value engineering fixes, subtle defects, or verifiable invariants. **Default role:** Builder family (high-throughput code reading, symbolic inspection, and profiling) feeding directly into a fresh-context Referee running [`stage0-triage`](../stage0-triage/SKILL.md).
 
@@ -94,7 +94,7 @@ Produce **up to 5–10 concrete, source-anchored candidate hypotheses** (never v
 
 Every candidate MUST name **at least one** control object from the catalog below (or a documented domain-specific control) and record its result *before* handoff. A control is a configuration that satisfies the same input-validity assumptions as real models but on which the claimed property is **known to fail or sits exactly on its edge**.
 
-> **Engineering control templates.** `C1–C8` are FloodLean's hydraulic adaptation of the shared "control objects" practice (cases where the analogue of the claim is known to be false) reported in Alpöge & Furman, arXiv:2608.13637, App. B.2–B.3. The catalog contents are domain engineering proposals, not prescriptions from that source; adopters should extend them per engine and validate them on a real campaign.
+> **Engineering control templates.** `C1–C8` are FloodProofs's hydraulic adaptation of the shared "control objects" practice (cases where the analogue of the claim is known to be false) reported in Alpöge & Furman, arXiv:2608.13637, App. B.2–B.3. The catalog contents are domain engineering proposals, not prescriptions from that source; adopters should extend them per engine and validate them on a real campaign.
 
 Two tests per control:
 - **Sensitivity:** a claimed *defect detector / falsifier* must **FLAG** the control.

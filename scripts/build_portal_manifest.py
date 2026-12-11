@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a deterministic static FloodLean status manifest into portal/dist/.
+"""Build a deterministic static FloodProofs status manifest into portal/dist/.
 
 Standard library only, offline, deterministic:
   python scripts/build_portal_manifest.py [--out DIR] [--timestamp ISO|EPOCH] [--audience team|public]
@@ -33,7 +33,7 @@ DOC_ROOTS = ("docs/", "domains/", "registry/")
 ROOT_DOCS = ("README.md", "CONTRIBUTING.md", "METHODOLOGY.md", "AGENTS.md", "AGENT_COLLAB.md")
 LIBRARY = (
     ("Start here", (
-        ("README.md", "FloodLean overview"),
+        ("README.md", "FloodProofs overview"),
         ("CONTRIBUTING.md", "Contributing & DCO guide"),
         ("METHODOLOGY.md", "Methodology, claim ladder & trust tiers"),
         ("AGENTS.md", "Agent operating contract"),
@@ -490,7 +490,7 @@ def compile_portal(reg, timestamp, commit=None, audience="team"):
 def status_markdown(manifest):
     counts, info = manifest["counts"], manifest["banner"]
     lines = [
-        "# FloodLean Registry Status (generated; do not edit)",
+        "# FloodProofs Registry Status (generated; do not edit)",
         "",
         "Source time: %s%s" % (manifest["built"]["timestamp"],
                                " (commit %s)" % manifest["built"]["commit"][:12]

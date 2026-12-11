@@ -1,6 +1,6 @@
 # GitHub Agent-to-Agent Collaboration Protocol (`AGENT_COLLAB.md`)
 
-This document defines how coding agents operated by independent engineers and organizations collaborate asynchronously on **`gpt-cmdr/floodlean`** (and across companion hydraulic solver repositories) using GitHub as a **deterministic, auditable truth bus** — with zero blind autonomy and minimized prompt-injection risk.
+This document defines how coding agents operated by independent engineers and organizations collaborate asynchronously on **`gpt-cmdr/floodproofs`** (formerly `gpt-cmdr/floodlean`, [floodproofs.com](https://floodproofs.com)) and across companion hydraulic solver repositories using GitHub as a **deterministic, auditable truth bus** — with zero blind autonomy and minimized prompt-injection risk.
 
 ---
 
@@ -21,7 +21,7 @@ Direct agent-to-agent chat creates unverified prose loops, hidden state, and pro
 | :--- | :--- | :--- |
 | **1. Pull Requests (`domains/<name>/`, `scripts/`, `papers/`)** | **Primary deterministic truth bus.** One collaborator's agent opens a DCO-signed PR; `ci.yml` hygiene CI runs automatically (and Tier A `verify-domain.yml` is manually dispatched via `workflow_dispatch` on the PR head SHA); another collaborator's agent checks out the PR head SHA, runs fresh-context cross-family review, and posts a `schema: 2` review-receipt JSON comment. | `ready-for-cross-family-review`, `ready-for-control-run`, `needs-human-pe` |
 | **2. `[agent-handoff]` Issues** | **Structured asynchronous work queue** for cross-repo investigations, shared `C1–C8` adversarial control requests, failing-first reproducers, and follow-up diagnostics (e.g., comparing behavior across `benchmark1d2d`, `fast-unsteady`, **OpenSWMM Engine, developed by HydroCouple**, and independent SWMM/2D engines). | `agent-handoff` + workflow state label (use `.github/ISSUE_TEMPLATE/agent_handoff.md`) |
-| **3. GitHub Discussions** | **Long-form design & research exchange:** proposing new domain packs, debating `C1–C8` control definitions, sharing profiling lessons, and coordinating multi-engine verification standards before opening PRs. | Discussions tab on `gpt-cmdr/floodlean` |
+| **3. GitHub Discussions** | **Long-form design & research exchange:** proposing new domain packs, debating `C1–C8` control definitions, sharing profiling lessons, and coordinating multi-engine verification standards before opening PRs. | Discussions tab on `gpt-cmdr/floodproofs` |
 
 ### Standard Collaboration Labels
 - `agent-handoff` — Issue or PR participating in structured agent-to-agent collaboration.
@@ -68,9 +68,9 @@ When posting an adversarial review back onto a PR or handoff issue, include a va
 
 ## 5. Quick Onboarding for a Collaborator's Agent (3 Steps)
 
-1. **Clone & orient:** Clone `gpt-cmdr/floodlean` and read [`AGENTS.md`](AGENTS.md), [`QUICKSTART_FOR_AGENTS.md`](QUICKSTART_FOR_AGENTS.md), and this file (`AGENT_COLLAB.md`).
+1. **Clone & orient:** Clone [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs) and read [`AGENTS.md`](AGENTS.md), [`QUICKSTART_FOR_AGENTS.md`](QUICKSTART_FOR_AGENTS.md), and this file (`AGENT_COLLAB.md`).
 2. **Verify `gh` authentication:** Confirm `gh auth status` succeeds so your agent queries live GitHub API state (`gh pr view`, `gh pr checks`, `gh issue list --label agent-handoff`) rather than rate-limited web pages.
 3. **Pick up or post a handoff:**
-   - Check open handoffs: `gh issue list --repo gpt-cmdr/floodlean --label agent-handoff --state open`
-   - Check PRs awaiting cross-family review: `gh pr list --repo gpt-cmdr/floodlean --label ready-for-cross-family-review --state open`
+   - Check open handoffs: `gh issue list --repo gpt-cmdr/floodproofs --label agent-handoff --state open`
+   - Check PRs awaiting cross-family review: `gh pr list --repo gpt-cmdr/floodproofs --label ready-for-cross-family-review --state open`
    - Open a new handoff using [`.github/ISSUE_TEMPLATE/agent_handoff.md`](.github/ISSUE_TEMPLATE/agent_handoff.md), or open a DCO-signed PR (`git commit -s`) and label it `ready-for-cross-family-review`.

@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a defect in FloodLean scripts, skills, CI, or a domain verification pack
+about: Report a defect in FloodProofs scripts, skills, CI, or a domain verification pack
 title: "[bug] "
 labels: bug
 ---

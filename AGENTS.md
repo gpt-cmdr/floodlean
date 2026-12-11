@@ -1,12 +1,12 @@
-# AGENTS.md — FloodLean v2.2 Portable Open-Science Verification Framework
+# AGENTS.md — FloodProofs v2.2 Portable Open-Science Verification Framework
 
-Canonical operating contract for all AI coding agents and human contributors working in **FloodLean** (or adopting the FloodLean kit in a downstream repository). Keep `CLAUDE.md` and `GEMINI.md` as thin pointers to this file so instructions never drift.
+Canonical operating contract for all AI coding agents and human contributors working in **FloodProofs** — formerly **FloodLean** (`floodlean.com`), now hosted at [floodproofs.com](https://floodproofs.com) and [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs) — or adopting the FloodProofs kit in a downstream repository. Keep `CLAUDE.md` and `GEMINI.md` as thin pointers to this file so instructions never drift.
 
 ---
 
 ## 1. Mission & Hard Invariants
 
-FloodLean provides an engine-agnostic Lean 4 (`v4.36.0`) formal verification, differential engine testing, adversarial cross-family review, and claim-bound publication harness for computational science and engineering.
+FloodProofs provides an engine-agnostic Lean 4 (`v4.36.0`) formal verification, differential engine testing, adversarial cross-family review, and claim-bound publication harness for computational science and engineering.
 
 1. **Terminology & Liability Framing (ASME VVUQ 1-2022 / Oberkampf & Roy 2010 / NASA-STD-7009B):**
    - Required public label: **`KERNEL-VERIFIED (EXACT ARITHMETIC)`**. `L1` is formal model-level evidence that *supports* code verification; `L2` differential tests against the compiled engine are the code-verification evidence proper. **Never** solution verification, physical validation, a Professional Engineer (PE) seal, or regulatory approval. Cite ASME V&V 20 only where validation or solution accuracy is discussed.
@@ -62,7 +62,7 @@ FloodLean provides an engine-agnostic Lean 4 (`v4.36.0`) formal verification, di
 
 ## 3. Default Multi-Model Reference Recipe (with Provider Overrides)
 
-FloodLean is engineered around **role-specialized, cross-family separation** backed by deterministic machine checkers:
+FloodProofs is engineered around **role-specialized, cross-family separation** backed by deterministic machine checkers:
 
 | Role | Default Reference Pairing | Core Responsibility |
 | :--- | :--- | :--- |

@@ -1,6 +1,6 @@
 name: L1-code regen-extract & audit (domains/h5_limits_l1code)
 
-# FloodLean's first `L1-code` pack proves theorems about MACHINE-EXTRACTED Rust
+# FloodProofs's first `L1-code` pack proves theorems about MACHINE-EXTRACTED Rust
 # (Charon -> Aeneas -> Lean v4.36.0). This workflow re-runs the pinned extractor on the
 # committed Rust source and fails closed unless the regenerated Lean is byte-identical to the
 # committed `FloodLeanH5Limits/Extracted/` files, then rebuilds and audits the proofs.
