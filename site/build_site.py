@@ -43,8 +43,8 @@ V22 = GH + "/blob/" + V22_REF + "/"
 MAIN = GH + "/blob/main/"
 MAIN_TREE = GH + "/tree/main/"
 PR7 = GH + "/pull/7"
-B1D2D_RUN = GH + "/actions/runs/48573271890"
-B1D2D_RUN_ID = "48573271890"
+B1D2D_RUN = GH + "/actions/runs/48589921937"
+B1D2D_RUN_ID = "48589921937"
 # PR #7 (domains/faer_direct_accel) is MERGED into main at d89c7c0; the post-merge push run of
 # verify-domain.yml (Tier A, bubblewrap --paranoid + SLSA attestation) is green.
 FAER_RUN = GH + "/actions/runs/48594415568"
@@ -369,7 +369,9 @@ NON_CLAIMS = [
 
 
 def load_ledger() -> dict:
-    with open(os.path.join(SRC, "data", "campaign_ledger.json"), encoding="utf-8") as fh:
+    live = os.path.join(os.path.dirname(ROOT), "registry", "campaign_ledger.json")
+    path = live if os.path.isfile(live) else os.path.join(SRC, "data", "campaign_ledger.json")
+    with open(path, encoding="utf-8") as fh:
         return json.load(fh)
 
 
@@ -630,20 +632,21 @@ __ROWS__
 
 <p class="scope-note">Counts as of __ASOF__: <strong>__MAIND__ Lean 4 packages on <code>main</code></strong>. The three Tier A SLSA runs cover <strong>113 kernel-verified theorems</strong> (29 SWMM + 63 Benchmark1D2D + 21 <code>faer_direct_accel</code>). Tier A means the clean-room GitHub Actions replay (<code>bubblewrap --paranoid</code>, official Lean kernel plus five external checkers) with SLSA build provenance. Benchmark1D2D is attested on <code>main</code> (Actions run <code>__RUN__</code>); <code>faer_direct_accel</code> (PR #7, merged at <code>__FAERMERGE__</code>) is attested on its post-merge <code>main</code> push (Actions run <code>__FAERRUN__</code>). Its 10 executable <code>L2</code> probes pass locally; real solver plans were not replayed. Lean results are code-verification evidence about stated models: not solution verification, physical validation, regulatory acceptance or a P.E. seal. <a href="methodology.html#not-proved">What Lean does NOT prove &rarr;</a></p>
 """
-    return (
-        body.replace("__HERO_HEADLINE__", e(HERO_HEADLINE))
-        .replace("__RITTER__", ritter_svg())
-        .replace("__STATS__", stats)
-        .replace("__CHIPS__", chips)
-        .replace("__ROWS__", rows)
-        .replace("__N__", str(len(items)))
-        .replace("__ASOF__", AS_OF)
-        .replace("__RUN__", B1D2D_RUN_ID)
-        .replace("__FAERRUN__", FAER_RUN_ID)
-        .replace("__FAERMERGE__", FAER_MERGE)
-        .replace("__MAINT__", str(MAIN_THEOREMS))
-        .replace("__MAIND__", str(MAIN_DOMAINS))
-    )
+    repl = {
+        "__HERO_HEADLINE__": e(HERO_HEADLINE),
+        "__RITTER__": ritter_svg(),
+        "__STATS__": stats,
+        "__CHIPS__": chips,
+        "__ROWS__": rows,
+        "__N__": str(len(items)),
+        "__ASOF__": AS_OF,
+        "__RUN__": B1D2D_RUN_ID,
+        "__FAERRUN__": FAER_RUN_ID,
+        "__FAERMERGE__": FAER_MERGE,
+        "__MAINT__": str(MAIN_THEOREMS),
+        "__MAIND__": str(MAIN_DOMAINS),
+    }
+    return re.sub(r"__[A-Z0-9_]+__", lambda m: repl.get(m.group(0), m.group(0)), body)
 
 
 def outcome_tone(outcome: str) -> str:
@@ -729,7 +732,7 @@ def page_ledger() -> str:
 <tbody>
 __CAMP_ROWS__
 </tbody></table></div>
-<p class="small muted">A further __PRIV__ Filter-1 DROP decisions from a private synthesis are counted but not itemised; they are non-reproducible from public artifacts. Snapshot of the public registry file <code>registry/campaign_ledger.json</code> dated __LED_DATE__ (__LEDGER__), with one site-side update: the <code>domains/faer_direct_accel</code> record reflects the merge of PR #7 (<code>__FAERMERGE__</code>) and its green Tier A run (__FAERRUNLINK__), which the registry file on <code>main</code> had not yet recorded when this page was built.</p>
+<p class="small muted">A further __PRIV__ Filter-1 DROP decisions from a private synthesis are counted but not itemised; they are non-reproducible from public artifacts. Rendered directly from the public registry file <code>registry/campaign_ledger.json</code> on <code>main</code> (dated __LED_DATE__, __LEDGER__), including the merged PR #7 (<code>__FAERMERGE__</code>) Tier A run (__FAERRUNLINK__).</p>
 
 <h2 id="sprint">Sprint 1 records, hypothesis by hypothesis</h2>
 <div class="table-wrap"><table>
@@ -1311,7 +1314,7 @@ def render_markdown_blocks(md_text: str, id_prefix: str = "", link_rewrite: bool
         inline = partial(_render_inline, link_rewrite=link_rewrite)
     lines = md_text.splitlines()
     out: list[str] = []
-    slug_counts: dict[str, int] = {}
+    used_slugs: set[str] = set()
     i = 0
     n = len(lines)
 
@@ -1350,9 +1353,12 @@ def render_markdown_blocks(md_text: str, id_prefix: str = "", link_rewrite: bool
             lvl = len(hm.group(1))
             raw_h = hm.group(2)
             base = heading_to_slug(raw_h)
-            idx = slug_counts.get(base, 0)
-            slug_counts[base] = idx + 1
-            slug = base if idx == 0 else "%s-%d" % (base, idx)
+            slug = base
+            idx = 1
+            while slug in used_slugs:
+                slug = "%s-%d" % (base, idx)
+                idx += 1
+            used_slugs.add(slug)
             full_id = (id_prefix + slug) if id_prefix else slug
             if lvl == 1 and skip_h1:
                 i += 1
@@ -2069,10 +2075,11 @@ def review_screening(folder: Path) -> str:
         receipt = json_object(path)
         family = receipt.get("model_family") or "Model family undisclosed"
         decision = receipt.get("decision") or "Decision undisclosed"
+        raw_findings = receipt.get("findings")
         findings = "".join(
             "<li>" + " · ".join(e(str(finding[key])) for key in ("severity", "rule", "file", "line", "problem", "fix")
                                 if finding.get(key)) + "</li>"
-            for finding in receipt.get("findings", []) if isinstance(finding, dict)
+            for finding in (raw_findings if isinstance(raw_findings, list) else []) if isinstance(finding, dict)
         )
         findings_html = f"<ul>{findings}</ul>" if findings else "<p>No findings listed.</p>"
         reviews.append(f"<h3>{e(str(family))} · {e(str(decision))}</h3>{findings_html}")
@@ -2084,9 +2091,10 @@ def review_screening(folder: Path) -> str:
 def community_authors(meta: dict) -> list[tuple[str, str]]:
     credit = meta.get("credit")
     if credit == "named":
+        raw_authors = meta.get("authors")
         authors = [
             (str(author["name"]), str(author.get("orcid") or "").removeprefix("https://orcid.org/"))
-            for author in meta.get("authors", []) if isinstance(author, dict) and author.get("name")
+            for author in (raw_authors if isinstance(raw_authors, list) else []) if isinstance(author, dict) and author.get("name")
         ]
         if authors:
             return authors
@@ -2170,7 +2178,8 @@ def community_publications(root: Path, write) -> list[dict]:
             continue
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,95}", slug) or slug in seen:
             raise ValueError(f"Invalid or duplicate publication slug: {slug!r}")
-        if slug in {"con", "prn", "aux", "nul", *(f"{p}{i}" for p in ("com", "lpt") for i in range(10))}:
+        if slug in {"index", "404", "robots", "sitemap", "con", "prn", "aux", "nul",
+                    *(f"{p}{i}" for p in ("com", "lpt") for i in range(10))}:
             raise ValueError(f"Reserved publication slug: {slug!r}")
         seen.add(slug)
         folder = root / "papers" / slug
@@ -2260,10 +2269,19 @@ def main() -> int:
         if previous:
             pdf = previous / PAPER8_PDF
             sources = (PAPER8_MD, PAPER8_BIB, "style.css")
-            if pdf.is_file() and all(
-                (previous / name).is_file()
-                and (previous / name).read_text(encoding="utf-8") == Path(DIST, name).read_text(encoding="utf-8")
-                for name in sources
+            PAPER8_HAS_PDF = True
+            expected_html = render(PAPER8_SLUG, paper8_title, paper8_desc, page_paper8(), narrow=False)
+            PAPER8_HAS_PDF = False
+            prev_html_path = previous / PAPER8_SLUG
+            if (
+                pdf.is_file()
+                and prev_html_path.is_file()
+                and prev_html_path.read_text(encoding="utf-8") == expected_html
+                and all(
+                    (previous / name).is_file()
+                    and (previous / name).read_text(encoding="utf-8") == Path(DIST, name).read_text(encoding="utf-8")
+                    for name in sources
+                )
             ):
                 with pdf.open("rb") as stream:
                     if stream.read(5) == b"%PDF-" and pdf.stat().st_size > 20_000:

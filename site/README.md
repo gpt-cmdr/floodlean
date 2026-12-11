@@ -23,6 +23,6 @@ For a manual deployment, the verifier can load a private deny-list using `--requ
 | `AGENT_PROMPT` in `build_site.py` | The submission prompt. Keep its submission instructions aligned with the `floodproofs-preprints` README. |
 | `SOFTWARE_PROMPT` in `build_site.py` | The open-source project prompt (LLM-assisted welcome). Keep its submission instructions aligned with the `floodproofs-preprints` README. |
 | `src/data/SCREENING.md` | Nothing here. Copy it from [`floodproofs-preprints`](https://github.com/gpt-cmdr/floodproofs-preprints/blob/main/SCREENING.md), which is the original. |
-| `src/data/campaign_ledger.json` | A snapshot of `registry/campaign_ledger.json`; it differs only as `site_snapshot_note` says |
+| `../registry/campaign_ledger.json` | Live public campaign ledger read directly by `build_site.py` |
 
 Submitted work lives in [`floodproofs-preprints`](https://github.com/gpt-cmdr/floodproofs-preprints), not here.

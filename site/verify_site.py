@@ -48,7 +48,7 @@ UPSTREAM = "OpenSWMM Engine, developed by HydroCouple"
 
 # Post-merge main facts (gpt-cmdr/floodproofs PR #7 merged at d89c7c0) and the Chord-Newton ground truth
 # (faer Sprint 1 benchmark report, section 4): 0.73-1.07x over every measured configuration, 0.74-0.97x at rho_max 0.35.
-B1D2D_RUN_ID = "48573271890"
+B1D2D_RUN_ID = "48589921937"
 FAER_RUN_ID = "48594415568"
 FAER_MERGE_SHA = "d89c7c09fd48f675785abab6fcacd8de1f622185"
 FAER_MERGE = FAER_MERGE_SHA[:7]
@@ -317,7 +317,7 @@ def main() -> int:
     d = texts["domains.html"]
     check("T13" in d and "pre-review" in d and "fixed area-proportional budget and skips storage nodes" in d and "T13b" in d,
           "domains.html: missing qualitative frozen-vs-merged T13 disclosure")
-    check("Tier A SLSA attested on main" in d and "48573271890" in d, "domains.html: benchmark1d2d Tier A SLSA on main (run 48573271890) missing")
+    check("Tier A SLSA attested on main" in d and B1D2D_RUN_ID in d, "domains.html: benchmark1d2d Tier A SLSA on main (run %s) missing" % B1D2D_RUN_ID)
     check("faer_direct_accel" in d and "PR #7" in d and "21 theorems" in d and FAER_RUN_ID in d and FAER_MERGE in d
           and GH + "/actions/runs/" + FAER_RUN_ID in d,
           "domains.html: faer_direct_accel merged / Tier A SLSA run %s missing" % FAER_RUN_ID)
@@ -357,16 +357,25 @@ def main() -> int:
                    "0.73&ndash;1.07&times;", "0.74&ndash;0.97&times;", "first_unjustified_step", "What it taught us", "Ordering::Auto",
                    "Chord-Newton", "2-cycle", "denominators", FAER_RUN_ID):
         check(needle in lg, "ledger.html: missing %s" % needle)
-    # Chord-Newton ground truth (faer Sprint 1 report): both ranges, on every surface, and no other speed range
+    # Chord-Newton ground truth (faer Sprint 1 report): enforce on curated hub pages (excluding dynamic community
+    # shelf/index/publications/feeds/llms/community-paper pages where third-party abstracts may legitimately cite ratios)
+    curated_chord_pages = {
+        "ledger.html", "domains.html", "methodology.html", "collab.html", "agents.html",
+        "papers/floodlean-flagship.html",
+    }
     for page, t in texts.items():
+        if page not in curated_chord_pages:
+            continue
         allowed = (CHORD_ALL_H, CHORD_DEF_H, CHORD_ALL_U, CHORD_DEF_U)
         if page == "papers/floodlean-flagship.html":
             allowed = allowed + (OVERFLOW_CHECKS_U,)
         for bad in re.findall(r"0\.\d\d(?:&ndash;|–|-)\s*[01]\.\d\d(?:&times;|×)", t):
             ok = bad in allowed
             check(ok, "%s: unreconciled speed range %s" % (page, bad))
-    check("Status values are as of that snapshot" not in lg and "site-side update" in lg,
-          "ledger.html: ledger snapshot note must describe the faer site-side update")
+    check("Status values are as of that snapshot" not in lg and "Rendered directly from the public registry file" in lg,
+          "ledger.html: ledger note must cite the live registry/campaign_ledger.json")
+    check("in-progress" not in lg.split('id="denominators"')[1].split('id="sprint"')[0],
+          "ledger.html: self-dogfooding campaign must show completed status from live registry")
     check(">merged</span>" in lg and "staged" not in lg.split('id="denominators"')[1].split('id="sprint"')[0],
           "ledger.html: faer_direct_accel must show merged status in the denominators table")
     check(lg.count('class="ledger-card') == 2, "ledger.html: need exactly two side-by-side ledger cards")
@@ -485,8 +494,10 @@ def main() -> int:
     for stale in ("92 kernel-verified", "Tier A CI in progress", "no kernel-verified label", "2 Tier A SLSA-attested"):
         check(stale not in ll, "llms.txt: stale pre-merge copy [%s]" % stale)
     check(CHORD_ALL_U in ll and CHORD_DEF_U in ll, "llms.txt: reconciled Chord-Newton ranges missing")
-    for bad in re.findall(r"0\.\d\d(?:–|-)\s*[01]\.\d\d×", ll):
-        check(bad in (CHORD_ALL_U, CHORD_DEF_U), "llms.txt: unreconciled speed range %s" % bad)
+    for line in ll.splitlines():
+        if "Chord-Newton" in line:
+            for bad in re.findall(r"0\.\d\d(?:–|-)\s*[01]\.\d\d×", line):
+                check(bad in (CHORD_ALL_U, CHORD_DEF_U), "llms.txt: unreconciled speed range %s" % bad)
     check("## Submitting work" in ll and "floodproofs-preprints/blob/main/AGENTS.md" in ll, "llms.txt: submission section missing")
     check("(type software)" in ll and "LLM-assisted welcome" in ll, "llms.txt: open-source software submissions missing")
     check("14a" in ll and "Tier A" in ll and "Tier R" in ll and "Tier B" in ll and "commit-anchored" in ll,
@@ -545,7 +556,13 @@ def main() -> int:
                   "community publication missing from sitemap, llms.txt or publications page: " + path)
         raw = read("feeds/hub.json")
         check(CHORD_ALL_U in raw and CHORD_DEF_U in raw, "feeds/hub.json: reconciled Chord-Newton ranges missing")
-        for bad in re.findall(r"0\.\d\d(?:–|-)\s*[01]\.\d\d×", raw):
+        curated_hub = json.dumps({
+            **feed,
+            "items": [i for i in feed.get("items", [])
+                      if not (str(i.get("url", "")).startswith(SITE + "/papers/")
+                              and not str(i.get("url", "")).endswith("/papers/floodlean-flagship.html"))],
+        }, ensure_ascii=False)
+        for bad in re.findall(r"0\.\d\d(?:–|-)\s*[01]\.\d\d×", curated_hub):
             check(bad in (CHORD_ALL_U, CHORD_DEF_U), "feeds/hub.json: unreconciled speed range %s" % bad)
         for stale in ("Tier A CI in progress", "UNCOMPILED-LOCAL", "no kernel-verified label"):
             check(stale not in raw, "feeds/hub.json: stale pre-merge copy [%s]" % stale)

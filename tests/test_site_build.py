@@ -28,6 +28,8 @@ class SiteBuildTests(unittest.TestCase):
         self.root = Path(temp.name)
         self.site = self.root / "site"
         shutil.copytree(REPO / "site", self.site, ignore=shutil.ignore_patterns("dist"))
+        (self.root / "registry").mkdir()
+        shutil.copy2(REPO / "registry" / "campaign_ledger.json", self.root / "registry" / "campaign_ledger.json")
         self.dist = self.site / "dist"
         self.preprints = self.root / "preprints"
 
@@ -177,6 +179,40 @@ class SiteBuildTests(unittest.TestCase):
         self.put("publishing/publications.json", {"publications": [{"slug": "../escape"}]})
         output = self.run_python(self.site / "build_site.py", "--preprints-dir", self.preprints, expected=1)
         self.assertIn("Invalid or duplicate publication slug", output)
+
+    def test_audit53_hardening_regressions(self):
+        # Reserved slug 'index' is rejected so papers/index.html cannot hijack /papers/
+        self.put("publishing/publications.json", {"publications": [{"slug": "index"}]})
+        output = self.run_python(self.site / "build_site.py", "--preprints-dir", self.preprints, expected=1)
+        self.assertIn("Reserved publication slug", output)
+
+        # Benign community speed ratio (0.85-1.15x), colliding headings, __ASOF__ literal,
+        # and explicit JSON null authors/findings all build and pass verify_site.py cleanly
+        slug = "bench-ratio"
+        self.put("publishing/publications.json", {"publications": [{
+            "slug": slug, "type": "preprint", "status": "published",
+            "title": "Benchmark __ASOF__ ratio check",
+            "lean_label": "No Lean yet", "review_label": "Posted",
+            "source_repo": "gpt-cmdr/floodproofs-preprints",
+        }]})
+        self.put(f"papers/{slug}/metadata.json", {
+            "slug": slug, "type": "preprint",
+            "title": "Benchmark __ASOF__ ratio check",
+            "abstract": "Observed wall-time ratio 0.85\u20131.15\u00d7 vs baseline.",
+            "credit": "named", "authors": None,
+            "does_not_show": "No general claim.",
+        })
+        self.put(f"papers/{slug}/manuscript.md",
+                 "# Title\n\n## Results\n\nRatio 0.85\u20131.15\u00d7.\n\n## Results-1\n\nSecond.\n\n## Results\n\nThird.\n")
+        self.put(f"papers/{slug}/screening/r1-test.json", {
+            "model_family": "google-gemini", "decision": "POST", "findings": None,
+        })
+        self.build_and_verify("--preprints-dir", self.preprints)
+        index_html = self.read("index.html")
+        self.assertIn("Benchmark __ASOF__ ratio check", index_html)
+        self.assertNotIn("<style>", self.read("favicon.svg"))
+        self.assertIn("Rendered directly from the public registry file", self.read("ledger.html"))
+        self.assertNotIn("in-progress", self.read("ledger.html").split('id="denominators"')[1].split('id="sprint"')[0])
 
 
 class DeployWorkflowTests(unittest.TestCase):
