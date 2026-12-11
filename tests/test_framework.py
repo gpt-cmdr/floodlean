@@ -389,14 +389,16 @@ class FrameworkStructureTests(unittest.TestCase):
             (".github", "ISSUE_TEMPLATE", "agent_handoff.md"),
         )
         stale_repo_url_re = re.compile(r"https://github\.com/gpt-cmdr/floodlean(?![-A-Za-z0-9_])", re.I)
-        unlive_portal_url_re = re.compile(r"https://floodproofs\.com\b", re.I)
+        stale_portal_url_re = re.compile(r"https://floodlean\.com\b", re.I)
         for parts in tier1_url_docs:
             rel = "/".join(parts)
             with open(os.path.join(REPO, *parts), encoding="utf-8") as fh:
                 text = fh.read()
             self.assertIn("floodproofs", text.lower(), f"Expected FloodProofs reference in {rel}")
             self.assertIsNone(stale_repo_url_re.search(text), f"Stale gpt-cmdr/floodlean repo URL in {rel}")
-            self.assertIsNone(unlive_portal_url_re.search(text), f"Unlive https://floodproofs.com link in {rel} before DNS cutover")
+            self.assertIsNone(stale_portal_url_re.search(text), f"Stale portal URL in {rel}")
+            if rel not in ("SECURITY.md", ".github/ISSUE_TEMPLATE/agent_handoff.md"):
+                self.assertIn("https://floodproofs.com", text, f"Missing canonical portal URL in {rel}")
 
         with open(os.path.join(REPO, ".gitattributes"), encoding="utf-8") as fh:
             gitattrs = fh.read()

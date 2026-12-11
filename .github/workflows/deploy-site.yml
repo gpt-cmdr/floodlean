@@ -1,0 +1,60 @@
+name: Deploy FloodProofs site
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "registry/**"]
+  repository_dispatch:
+    types: [preprints-updated]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout FloodProofs main
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, same release as ci.yml
+        with:
+          repository: gpt-cmdr/floodproofs
+          ref: main
+          persist-credentials: false
+
+      - name: Fetch the public preprints catalog
+        run: git clone --depth 1 https://github.com/gpt-cmdr/floodproofs-preprints.git "$RUNNER_TEMP/preprints"
+
+      - name: Checkout the deployed site
+        run: |
+          git clone --depth 1 --single-branch --branch site \
+            https://github.com/gpt-cmdr/floodproofs.git "$RUNNER_TEMP/site-branch"
+
+      - name: Build and check the site
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python3 -I -B site/build_site.py --preprints-dir "$RUNNER_TEMP/preprints" \
+            --paper8-pdf --paper8-pdf-from "$RUNNER_TEMP/site-branch"
+          python3 -I -B site/verify_site.py
+          python3 -I -B scripts/leak_scan.py --root site/dist
+
+      - name: Publish changed files to the site branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          site_branch="$RUNNER_TEMP/site-branch"
+          rsync -a --delete --exclude='/.git' site/dist/ "$site_branch/"
+          git -C "$site_branch" add --all
+          if [[ -n "$(git -C "$site_branch" status --porcelain)" ]]; then
+            git -C "$site_branch" -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -s -m 'Deploy FloodProofs site'
+            git -C "$site_branch" -c credential.helper= \
+              -c 'credential.helper=!gh auth git-credential' push origin HEAD:site
+          fi

@@ -1,6 +1,6 @@
 # FloodProofs v2.2
 
-[![Portal: floodlean.com](https://img.shields.io/badge/Portal-floodlean.com-0ea5e9.svg)](https://floodlean.com)
+[![Portal: floodproofs.com](https://img.shields.io/badge/Portal-floodproofs.com-0ea5e9.svg)](https://floodproofs.com)
 [![Repository: gpt-cmdr/floodproofs](https://img.shields.io/badge/GitHub-gpt--cmdr%2Ffloodproofs-181717.svg)](https://github.com/gpt-cmdr/floodproofs)
 [![Code License: MIT + DCO](https://img.shields.io/badge/Code%20%26%20Skills-MIT%20%2B%20DCO-blue.svg)](LICENSE)
 [![Docs License: CC-BY-4.0](https://img.shields.io/badge/Methodology%20%26%20Docs-CC--BY--4.0-green.svg)](LICENSE-DOCS)
@@ -10,7 +10,7 @@
 
 **Portable open-science verification framework combining Lean 4 formal proofs, compiled-engine differential probes, cross-family adversarial refereeing, and claim-bound publication QA/QC.**
 
-**FloodProofs** (formerly **FloodLean**) is created and maintained by **William M. Katzenmeyer, P.E., C.F.M.** ([@gpt-cmdr](https://github.com/gpt-cmdr), [ORCID: 0009-0009-3288-8204](https://orcid.org/0009-0009-3288-8204), [CLB Engineering Corporation](https://clbengineering.com/llm-forward)) · Repository: [`https://github.com/gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs) · Portal: [`https://floodlean.com`](https://floodlean.com) *(transitioning to `floodproofs.com` upon Cloudflare DNS cutover)*
+**FloodProofs** (formerly **FloodLean**) is created and maintained by **William M. Katzenmeyer, P.E., C.F.M.** ([@gpt-cmdr](https://github.com/gpt-cmdr), [ORCID: 0009-0009-3288-8204](https://orcid.org/0009-0009-3288-8204), [CLB Engineering Corporation](https://clbengineering.com/llm-forward)) · Repository: [`https://github.com/gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs) · Portal: [`https://floodproofs.com`](https://floodproofs.com) (formerly `floodlean.com`)
 
 Start here:
 - **New researcher or agent? (3 minutes):** [`QUICKSTART_FOR_AGENTS.md`](QUICKSTART_FOR_AGENTS.md)

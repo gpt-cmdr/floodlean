@@ -1,6 +1,6 @@
 # FloodProofs v2.2 Methodology & Architecture
 
-This guide explains how FloodProofs's (formerly **FloodLean**; repository at [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs), portal at [floodlean.com](https://floodlean.com), transitioning to `floodproofs.com` upon Cloudflare DNS cutover) **Two-Filter Stage 0 Discovery & 3-Track Router**, **`L1–L4` Claim Ladder**, **Dual-Tier Kernel Verification**, **Cross-Family Adversarial Gate**, **v2.2 frontier-discovery discipline** (epistemic contract, adversarial control objects, failure-mode review lanes, Tier A⁺ target, evaluator-gaming guardrails, loop saturation, and the Campaign Ledger), and **Lessons Learned** fit together into a portable open-science verification workflow.
+This guide explains how FloodProofs's (formerly **FloodLean**; repository at [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs), portal at [floodproofs.com](https://floodproofs.com) (formerly `floodlean.com`)) **Two-Filter Stage 0 Discovery & 3-Track Router**, **`L1–L4` Claim Ladder**, **Dual-Tier Kernel Verification**, **Cross-Family Adversarial Gate**, **v2.2 frontier-discovery discipline** (epistemic contract, adversarial control objects, failure-mode review lanes, Tier A⁺ target, evaluator-gaming guardrails, loop saturation, and the Campaign Ledger), and **Lessons Learned** fit together into a portable open-science verification workflow.
 
 ---
 
