@@ -1697,7 +1697,7 @@ def page_submit() -> str:
     body = """
 <p class="crumbs"><a href="index.html">Paper Hub</a> / Submit</p>
 <h1 id="h1">Submit your work</h1>
-<p class="lead">Your coding agent does this. There is no upload form. Paste the prompt below into Claude Code, Codex or any agent that can use GitHub, in the folder that holds your work — or <a href="#email">email your files to <code>__SUBMIT_EMAIL__</code></a> if you are on a phone or away from Git.</p>
+<p class="lead">Your coding agent does this. There is no upload form. Paste the prompt below into Claude Code, Codex or any agent that can use GitHub, in the folder that holds your work — or <a href="#email">email your files to <!--email_off--><code>__SUBMIT_EMAIL__</code><!--/email_off--></a> if you are on a phone or away from Git.</p>
 
 <h2 id="prompt">Give this to your agent</h2>
 <pre><code id="agent-prompt">__PROMPT__</code></pre>
@@ -1706,7 +1706,7 @@ def page_submit() -> str:
 
 <h2 id="email">On a phone or without a coding agent? Submit by email</h2>
 <div class="callout human">
-<p><strong>Email alternative:</strong> Send your work to <a href="mailto:__SUBMIT_EMAIL__?subject=FloodProofs%20Submission"><strong><code>__SUBMIT_EMAIL__</code></strong></a>. A human steward will open the pull request on <code>gpt-cmdr/floodproofs-preprints</code> on your behalf so it runs through the exact same automated checks, clean-room Lean replay, and two-family Review Panel.</p>
+<p><strong>Email alternative:</strong> Send your work to <!--email_off--><a href="mailto:__SUBMIT_EMAIL__?subject=FloodProofs%20Submission"><strong><code>__SUBMIT_EMAIL__</code></strong></a><!--/email_off-->. A human steward will open the pull request on <code>gpt-cmdr/floodproofs-preprints</code> on your behalf so it runs through the exact same automated checks, clean-room Lean replay, and two-family Review Panel.</p>
 </div>
 <ul class="tight">
 <li><strong>Attach or link your files:</strong> a <code>.lean</code> file, Markdown/Word/LaTeX manuscript, zipped submission folder (e.g. <code>papers/&lt;slug&gt;/</code>), or a public repository URL.</li>
@@ -1714,7 +1714,7 @@ def page_submit() -> str:
 <li><strong>Note any AI assistance:</strong> tell us if an AI tool helped write or check the code, proof, or text (never a strike against posting).</li>
 <li><strong>Confirm sharing rights:</strong> confirm the work is yours to share publicly under CC BY 4.0 (writing) and MIT (code and proofs), with no client data or private material.</li>
 </ul>
-<div class="btn-row"><a class="btn" href="mailto:__SUBMIT_EMAIL__?subject=FloodProofs%20Submission">Email __SUBMIT_EMAIL__</a></div>
+<div class="btn-row"><!--email_off--><a class="btn" href="mailto:__SUBMIT_EMAIL__?subject=FloodProofs%20Submission">Email __SUBMIT_EMAIL__</a><!--/email_off--></div>
 
 <h2 id="types">What you can post</h2>
 <div class="grid">
@@ -2556,9 +2556,9 @@ def page_articles(articles: list[dict]) -> str:
         + "\n".join(cards)
         + '\n</div>\n'
         '<div class="empty-state" id="art-empty" hidden>No articles match this category.</div>\n'
-        '<p class="scope-note">Want to contribute a Lean proof, benchmark, refutation, or open-source flood-science project? Visit <a href="submit.html">/submit</a> (agent PR or email <code>'
+        '<p class="scope-note">Want to contribute a Lean proof, benchmark, refutation, or open-source flood-science project? Visit <a href="submit.html">/submit</a> (agent PR or email <!--email_off--><code>'
         + e(SUBMIT_EMAIL)
-        + "</code>).</p>"
+        + "</code><!--/email_off-->).</p>"
     )
 
 
