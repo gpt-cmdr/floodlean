@@ -3,7 +3,7 @@
 **Manuscript:** *FloodLean: Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science — A Staged Evidence-Governance Architecture for Machine-Checked and Agent-Audited Verification of Hydraulic Solver Code*  
 **Author:** William M. Katzenmeyer, P.E., C.F.M. (ORCID [`0009-0009-3288-8204`](https://orcid.org/0009-0009-3288-8204), CLB Engineering Corporation, [`https://clbengineering.com/llm-forward`](https://clbengineering.com/llm-forward))  
 **Disclosure Policy Alignment:** Elsevier, AGU, ASCE, and ITP 2027 AI-use disclosure standards  
-**Publication Status:** Self-published living technical report draft (planned hosting at `floodlean.com`), carrying a `MAINTAINER-ATTRIBUTION-HOLD` boundary; no external journal or arXiv submission without explicit human author and relevant collaborator written consent.
+**Publication Status:** Self-published living technical report draft (planned hosting at `floodproofs.com`), carrying a `MAINTAINER-ATTRIBUTION-HOLD` boundary; no external journal or arXiv submission without explicit human author and relevant collaborator written consent.
 
 ---
 

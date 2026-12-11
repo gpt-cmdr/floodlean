@@ -1,19 +1,47 @@
 #!/usr/bin/env python3
-"""After a deployment: every sitemap URL must answer 200, with the strict security policy. Standard library only.
-
-  python -I -B site/check_live.py [https://floodlean.com]
-"""
+"""Check deployed pages for HTTP 200 and the strict security policy."""
 
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 import urllib.error
 import urllib.request
 
 
+SITE = "https://floodproofs.com"
+FORWARDING_DOMAINS = ("floodlean.com", "floodsciencepapers.com", "floodscienceproofs.com")
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def check_redirects() -> int:
+    opener = urllib.request.build_opener(NoRedirect())
+    bad = 0
+    for domain in FORWARDING_DOMAINS:
+        url = "https://" + domain + "/"
+        try:
+            with opener.open(url, timeout=20) as response:
+                status, location = response.status, response.headers.get("Location")
+        except urllib.error.HTTPError as exc:
+            with exc:
+                status, location = exc.code, exc.headers.get("Location")
+        except urllib.error.URLError as exc:
+            print("FAIL %s: %s" % (url, exc.reason))
+            bad += 1
+            continue
+        ok = status in (301, 308) and location in (SITE, SITE + "/")
+        bad += not ok
+        print("%s %s %s -> %s" % ("ok  " if ok else "FAIL", status, url, location))
+    return bad
+
+
 def get(url: str) -> tuple[int, str, str]:
-    req = urllib.request.Request(url, headers={"User-Agent": "floodlean-live-check", "Cache-Control": "no-cache"})
+    req = urllib.request.Request(url, headers={"User-Agent": "floodproofs-live-check", "Cache-Control": "no-cache"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             return r.status, r.headers.get("Content-Security-Policy", ""), r.read().decode("utf-8", "replace")
@@ -22,17 +50,23 @@ def get(url: str) -> tuple[int, str, str]:
 
 
 def main() -> int:
-    if "--help" in sys.argv[1:]:
-        print(__doc__)
-        return 0
-    site = (sys.argv[1] if len(sys.argv) > 1 else "https://floodlean.com").rstrip("/")
-    bad = 0
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("site", nargs="?", default=SITE, help="site origin (default: %(default)s)")
+    parser.add_argument("--check-redirects", action="store_true",
+                        help="check permanent redirects from the forwarding domains to " + SITE)
+    args = parser.parse_args()
+    site = args.site.rstrip("/")
+    bad = check_redirects() if args.check_redirects else 0
     status, _, sitemap = get(site + "/sitemap.xml")
     urls = re.findall(r"<loc>([^<]+)</loc>", sitemap)
     if status != 200 or not urls:
         print("FAIL sitemap.xml: %s" % status)
         return 1
     for url in urls + [site + "/llms.txt", site + "/feeds/hub.json"]:
+        if site == SITE and not url.startswith(SITE + "/"):
+            print("FAIL sitemap URL outside %s: %s" % (site, url))
+            bad += 1
+            continue
         status, policy, _ = get(url)
         ok = status == 200 and "default-src 'none'" in policy and "unsafe" not in policy
         bad += not ok

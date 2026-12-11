@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline verification of ./dist for floodlean.com. Standard library only.
+"""Offline verification of ./dist for floodproofs.com. Standard library only.
 
 Run:  PYTHONDONTWRITEBYTECODE=1 python -I -B verify_site.py
 Checks: internal links and #anchors, required files, strict-CSP compatibility (no inline script/style,
@@ -27,6 +27,16 @@ REQUIRED = ["index.html", "domains.html", "ledger.html", "methodology.html", "co
             "404.html", "style.css", "site.js", "favicon.svg", "robots.txt", "_headers", "sitemap.xml",
             "llms.txt", "feeds/hub.json"]
 
+SITE = "https://floodproofs.com"
+SITE_HOST = urlparse(SITE).netloc
+SITE_NAME = "FloodProofs"
+WORDMARK = "Flood<span>Proofs</span>"
+LEGACY_NAME = "formerly FloodLean, floodlean.com"
+AUTHOR = "William M. Katzenmeyer, P.E., C.F.M."
+LLM_FORWARD = "https://clbengineering.com/llm-forward"
+ORCID_URL = "https://orcid.org/0009-0009-3288-8204"
+GH = "https://github.com/gpt-cmdr/floodproofs"
+
 TAGLINE = "Lean into the LLM Forward Future of Flood Science with Formal Verifications"
 HERO_HEADLINE = "Machine-validated mathematical exploration in pursuit of better flood science."
 THESIS_HEADING = "Core thesis: machine-validated mathematical exploration in pursuit of better flood science"
@@ -36,7 +46,7 @@ NAV_EXPECTED = [("index.html", "Paper Hub"), ("domains.html", "Domains"), ("ledg
 CHIPS_EXPECTED = ["all", "pack", "refutation", "method", "controls"]
 UPSTREAM = "OpenSWMM Engine, developed by HydroCouple"
 
-# Post-merge main facts (gpt-cmdr/floodlean PR #7 merged at d89c7c0) and the Chord-Newton ground truth
+# Post-merge main facts (gpt-cmdr/floodproofs PR #7 merged at d89c7c0) and the Chord-Newton ground truth
 # (faer Sprint 1 benchmark report, section 4): 0.73-1.07x over every measured configuration, 0.74-0.97x at rho_max 0.35.
 B1D2D_RUN_ID = "48573271890"
 FAER_RUN_ID = "48594415568"
@@ -48,6 +58,8 @@ CHORD_ALL_H, CHORD_DEF_H = "0.73&ndash;1.07&times;", "0.74&ndash;0.97&times;"
 
 # Fragments are joined so this file never embeds a forbidden token verbatim in one piece.
 FORBIDDEN = {
+    "retired hostname": "lean." + "rascommander.info",
+    "old canonical URL": "://floodlean.com",
     "retired ORCID": "0009-0003-" + "2907-1906",
     "drive G": "G:" + "\\",
     "drive H": "H:" + "\\",
@@ -199,10 +211,18 @@ def main() -> int:
         check('<h1' in text and 'lang="en"' in text and 'name="viewport"' in text, page + ": missing h1 / lang / viewport")
         check(text.count("<h1") == 1, page + ": must have exactly one h1")
         # locked masthead
-        check("Flood<span>Lean</span>" in text, page + ": wordmark missing")
+        check(WORDMARK in text, page + ": wordmark missing")
+        canon = SITE + "/"
+        if page != "index.html":
+            canon += page if page.startswith("papers/") else page[:-5]
+        check(re.findall(r'<link rel="canonical" href="([^"]+)">', text) == [canon], page + ": canonical URL")
+        check(re.findall(r'<meta property="og:url" content="([^"]+)">', text) == [canon], page + ": og:url")
+        check(re.findall(r'<meta property="og:site_name" content="([^"]+)">', text) == [SITE_NAME], page + ": og:site_name")
+        check(LEGACY_NAME in text and f'href="{GH}"' in text, page + ": footer lineage or source link")
+        check(all(value in text for value in (AUTHOR, LLM_FORWARD, ORCID_URL)), page + ": canonical attribution")
         check("AI-NATIVE DEFAULT" in text, page + ": AI-NATIVE DEFAULT pill missing")
         check(('<p class="tagline">' + TAGLINE + "</p>") in text, page + ": exact tagline missing under wordmark")
-        check(text.index("Flood<span>Lean</span>") < text.index(TAGLINE) if TAGLINE in text else False,
+        check(WORDMARK in text and TAGLINE in text and text.index(WORDMARK) < text.index(TAGLINE),
               page + ": tagline must follow wordmark")
         prefix = "../" * page.count("/")
         nav_hrefs = [h for h, _ in scans[page].nav_links]
@@ -229,7 +249,7 @@ def main() -> int:
             if u.scheme in ("http", "https"):
                 if u.scheme != "https":
                     fails.append("%s: non-https link %s" % (page, ref))
-                if u.netloc == "floodlean.com":  # canonical self-links resolve to local files
+                if u.netloc == SITE_HOST:  # canonical self-links resolve to local files
                     path = u.path.strip("/") or "index"
                 else:
                     continue
@@ -280,7 +300,7 @@ def main() -> int:
             scanned += 1
             for label, token in FORBIDDEN.items():
                 checks += 1
-                if label == "retired slogan":
+                if label in ("retired slogan", "retired hostname", "old canonical URL"):
                     hit = token.lower() in data_lower
                 else:
                     hit = token in data
@@ -299,7 +319,7 @@ def main() -> int:
           "domains.html: missing qualitative frozen-vs-merged T13 disclosure")
     check("Tier A SLSA attested on main" in d and "48573271890" in d, "domains.html: benchmark1d2d Tier A SLSA on main (run 48573271890) missing")
     check("faer_direct_accel" in d and "PR #7" in d and "21 theorems" in d and FAER_RUN_ID in d and FAER_MERGE in d
-          and "https://github.com/gpt-cmdr/floodlean/actions/runs/" + FAER_RUN_ID in d,
+          and GH + "/actions/runs/" + FAER_RUN_ID in d,
           "domains.html: faer_direct_accel merged / Tier A SLSA run %s missing" % FAER_RUN_ID)
     for stale in ("Tier A CI in progress", "awaiting Tier A CI", "UNCOMPILED-LOCAL", "not yet on public", "not counted until Tier A"):
         check(stale not in d, "domains.html: stale pre-merge copy [%s]" % stale)
@@ -358,7 +378,7 @@ def main() -> int:
                    "NO UPSTREAM HOLD DELAY", "NEUTRAL EVIDENCE PROFILES", "right of reply", "AGENT_COLLAB.md"):
         check(needle in cb, "agents.html: missing %s" % needle)
     check("/blob/main/AGENT_COLLAB.md" in cb, "agents.html: AGENT_COLLAB.md must link to main")
-    # Governance 14a: floodlean Zenodo DOIs for Tier A + Tier R only; Tier B commit-anchored until promoted
+    # Governance 14a: FloodProofs Zenodo DOIs for Tier A + Tier R only; Tier B commit-anchored until promoted
     for needle in ("DOIs: TIER A + TIER R ONLY", "strictly for <strong>Tier A</strong>", "<strong>Tier R</strong> (reproducible Refutation Notes)",
                    "<strong>Tier B</strong> technical notes stay commit-anchored living web pages until promoted", "methodology.html#doi-policy"):
         check(needle in cb, "agents.html: 14a DOI policy missing [%s]" % needle)
@@ -366,10 +386,10 @@ def main() -> int:
     check(THESIS_HEADING in mt, "methodology.html: locked thesis heading missing")
     check('id="doi-policy"' in mt and "strictly for Tier A" in mt.replace("<strong>", "").replace("</strong>", ""),
           "methodology.html: 14a DOI policy section missing")
-    for needle in ("Tier R", "Refutation Notes: reproducible negative results", "No <code>floodlean</code> DOI",
+    for needle in ("Tier R", "Refutation Notes: reproducible negative results", "No FloodProofs DOI",
                    "commit-anchored living web page until promoted", "Minted on release"):
         check(needle in mt, "methodology.html: 14a tier table missing [%s]" % needle)
-    check(mt.count("Minted on release") == 2, "methodology.html: exactly Tier A and Tier R mint a floodlean DOI")
+    check(mt.count("Minted on release") == 2, "methodology.html: exactly Tier A and Tier R mint a FloodProofs DOI")
     # Hard Wall and Maintainer Hold stay intact: no commercial product, no held drafts, exact upstream credit
     for page, t in texts.items():
         check("no commercial products are named or promoted here" in t, page + ": Hard Wall footer wording changed")
@@ -387,7 +407,7 @@ def main() -> int:
 
     # Ecosystem lineage
     pb = texts["publications.html"]
-    check("HEC-Commander" in pb and "ras-commander" in pb and "FloodLean" in pb, "publications.html: lineage missing")
+    check("HEC-Commander" in pb and "ras-commander" in pb and "FloodProofs" in pb, "publications.html: lineage missing")
     check("0009-0009-3288-8204" in pb and "clbengineering.com/llm-forward" in pb, "publications.html: verified ORCID / canonical LLM-forward link missing")
 
     # Footer hard wall
@@ -419,6 +439,7 @@ def main() -> int:
                    "Open-source software", "Whether AI wrote the code, docs, or tests is never a strike against posting.",
                    "Does the public repository exist", "properly licensed and credited"):
         check(needle in sc_, "screening.html: missing %s" % needle)
+    check(all("FloodProofs Review Panel" in page for page in (su, sc_)), "submit/screening: panel name")
     check("one human moderator" in su and "one human moderator" in sc_, "submit/screening: panel make-up missing")
     check('href="submit.html">Submit your work' in ix, "index.html: submit button missing")
 
@@ -428,13 +449,15 @@ def main() -> int:
                    "script-src 'self'", "style-src 'self'", "default-src 'none'"):
         check(needle in hdr, "_headers missing " + needle)
     check("unsafe-inline" not in hdr and "unsafe-eval" not in hdr, "_headers: CSP must not allow unsafe-inline/unsafe-eval")
-    check("Allow: /" in read("robots.txt"), "robots.txt missing Allow: /")
-    sm = read("sitemap.xml")
-    for loc in ("https://floodlean.com/", "https://floodlean.com/ledger", "https://floodlean.com/domains",
-                "https://floodlean.com/methodology", "https://floodlean.com/collab", "https://floodlean.com/publications",
-                "https://floodlean.com/submit", "https://floodlean.com/screening", "https://floodlean.com/agents",
-                "https://floodlean.com/papers/floodlean-flagship.html"):
-        check("<loc>%s</loc>" % loc in sm, "sitemap.xml missing " + loc)
+    robots = read("robots.txt")
+    check("Allow: /" in robots, "robots.txt missing Allow: /")
+    check(re.findall(r"^Sitemap: (.+)$", robots, re.M) == [SITE + "/sitemap.xml"], "robots.txt: sitemap URL")
+    locations = re.findall(r"<loc>([^<]+)</loc>", read("sitemap.xml"))
+    check(all(loc.startswith(SITE + "/") for loc in locations), "sitemap.xml: noncanonical origin")
+    for path in ("", "ledger", "domains", "methodology", "collab", "publications", "submit", "screening", "agents",
+                 "papers/floodlean-flagship.html"):
+        loc = SITE + "/" + path
+        check(loc in locations, "sitemap.xml missing " + loc)
 
     # site.js: no network, no eval, wired to the hub
     js = read("site.js")
@@ -453,6 +476,7 @@ def main() -> int:
     # llms.txt
     ll = read("llms.txt")
     check("UNTRUSTED-DATA NOTICE" in ll and "prompt-injection" in ll, "llms.txt: untrusted-data / prompt-injection notice missing")
+    check(ll.startswith("# " + SITE_NAME + "\n") and SITE + "/" in ll and GH in ll, "llms.txt: site identity")
     check(TAGLINE in ll and UPSTREAM in ll, "llms.txt: tagline or upstream credit missing")
     check("feeds/hub.json" in ll and B1D2D_RUN_ID in ll and FAER_RUN_ID in ll, "llms.txt: feed pointer or run ids missing")
     check("113 kernel-verified Lean v4.36.0 theorems on main across 3 domains" in ll
@@ -467,7 +491,7 @@ def main() -> int:
     check("(type software)" in ll and "LLM-assisted welcome" in ll, "llms.txt: open-source software submissions missing")
     check("14a" in ll and "Tier A" in ll and "Tier R" in ll and "Tier B" in ll and "commit-anchored" in ll,
           "llms.txt: 14a DOI policy missing")
-    check("https://floodlean.com/papers/floodlean-flagship.html" in ll, "llms.txt: Paper 8 link missing")
+    check(SITE + "/papers/floodlean-flagship.html" in ll, "llms.txt: Paper 8 link missing")
 
     # feeds/hub.json
     try:
@@ -476,6 +500,7 @@ def main() -> int:
         feed = None
         fails.append("feeds/hub.json: invalid JSON (%s)" % exc)
     if feed is not None:
+        check(feed.get("site") == SITE + "/" and feed.get("site_name") == SITE_NAME, "feeds/hub.json: site identity")
         check(feed.get("schema") == "floodlean-hub/1", "feeds/hub.json: schema")
         check("UNTRUSTED-DATA NOTICE" in feed.get("notice", ""), "feeds/hub.json: notice missing")
         check(feed.get("tagline") == TAGLINE, "feeds/hub.json: tagline mismatch")
@@ -509,7 +534,7 @@ def main() -> int:
         check(all(i["url"].startswith("https://") for i in feed.get("items", [])), "feeds/hub.json: item urls must be absolute https")
         check(feed.get("hero_headline") == HERO_HEADLINE, "feeds/hub.json: locked hero headline missing")
         fp = feed.get("flagship_paper", {})
-        check(fp.get("html") == "https://floodlean.com/papers/floodlean-flagship.html", "feeds/hub.json: flagship_paper.html missing")
+        check(fp.get("html") == SITE + "/papers/floodlean-flagship.html", "feeds/hub.json: flagship_paper.html missing")
         subm = feed.get("submissions", {})
         check(subm.get("types") == ["lean-proof", "preprint", "refutation", "evidence", "software"], "feeds/hub.json: five submission types")
         check(subm.get("required") == ["the work itself, on a flood-science topic"], "feeds/hub.json: only the work itself is required")
