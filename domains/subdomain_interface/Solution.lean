@@ -1,0 +1,10 @@
+module
+
+public import FloodLeanSubdomainInterface.Proof.InterfaceFluxConservation
+public import FloodLeanSubdomainInterface.Witness.InterfaceFluxConservation
+public import FloodLeanSubdomainInterface.Proof.OneWaySubdomainMonotonicity
+public import FloodLeanSubdomainInterface.Witness.OneWaySubdomainMonotonicity
+public import FloodLeanSubdomainInterface.Proof.SchwarzOverlapContraction
+public import FloodLeanSubdomainInterface.Witness.SchwarzOverlapContraction
+
+/-! Solution root for `domains/subdomain_interface` checked by `lake comparator`. -/
