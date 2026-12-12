@@ -7,7 +7,7 @@ read_minutes: 7
 badge: L1-CODE
 summary: Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.
 pull_quote: An L1 mathematical proof verifies the equations you wrote down in Lean. An L1-code proof verifies the actual Rust functions your users compile and run.
-anchored: domains.html#h5_limits_l1code | domains/h5_limits_l1code | 16 theorems extracted from pinned Rust HDF5 limits · HYPOTHESIS | info ; domains.html#calendar_hinnant_l1code | domains/calendar_hinnant_l1code | 23 theorems extracted from Rust civil-calendar code · HYPOTHESIS | info ; domains.html | All 10 Lean 4 Domains | 3 Tier A SLSA + 7 additional isolated packages on main | ok
+anchored: proofs.html#h5_limits_l1code | domains/h5_limits_l1code | 16 theorems extracted from pinned Rust HDF5 limits · HYPOTHESIS | info ; proofs.html#calendar_hinnant_l1code | domains/calendar_hinnant_l1code | 23 theorems extracted from Rust civil-calendar code · HYPOTHESIS | info ; proofs.html | All 10 Lean 4 Proof Packs | 4 Tier A SLSA + 6 additional isolated packages on main | ok
 ---
 
 One of the sharpest criticisms of formal verification in scientific computing is the **transcription gap**: you can prove a gorgeous Lean 4 theorem about a shallow-water formula or an orifice rating curve, yet still ship a subtle integer overflow, sign flip, or boundary clamp bug in the production C, Fortran, or Rust implementation.
@@ -23,7 +23,7 @@ Ten isolated Lean 4 packages now live on `main` in [gpt-cmdr/floodproofs](https:
 1. **`domains/h5_limits_l1code` (16 theorems):** Extracts pinned Rust HDF5 resource-limit guard functions directly from shipping code, proving overflow safety, cap monotonicity, and non-zero bound preservation over exact machine integer semantics.
 2. **`domains/calendar_hinnant_l1code` (23 theorems):** Extracts pinned Rust civil-calendar conversion routines shared across hydrological time-series readers, proving leap-year invariants and exact round-trip bijections across century boundaries.
 
-Both packs are currently labeled **`HYPOTHESIS`** on [/domains](../domains.html) because they have passed clean local Lean `v4.36.0` replay and cross-family review but have not yet completed the full Tier A SLSA clean-room GitHub Actions attestation pipeline. Saying that plainly on the label is part of the discipline.
+Both packs are currently labeled **`HYPOTHESIS`** on [/proofs](../proofs.html) because they have passed clean local Lean `v4.36.0` replay and cross-family review but have not yet completed the full Tier A SLSA clean-room GitHub Actions attestation pipeline. Saying that plainly on the label is part of the discipline.
 
 ## What changes when you verify real Rust instead of a math sketch
 
