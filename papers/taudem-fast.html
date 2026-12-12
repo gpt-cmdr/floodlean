@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TauDEM-fast: a Rust port of TauDEM for hydrologic terrain analysis | FloodProofs</title>
+<meta name="description" content="A single-program Rust rewrite of the TauDEM terrain tools used to find streams and watersheds from elevation data. TauDEM&#x27;s algorithms are David Tarboton&#x27;s; this port keeps his GPL-3.0 licence and documents output comparisons with C++ TauDEM.">
+<link rel="canonical" href="https://floodproofs.com/papers/taudem-fast.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodProofs">
+<meta property="og:title" content="TauDEM-fast: a Rust port of TauDEM for hydrologic terrain analysis | FloodProofs">
+<meta property="og:description" content="A single-program Rust rewrite of the TauDEM terrain tools used to find streams and watersheds from elevation data. TauDEM&#x27;s algorithms are David Tarboton&#x27;s; this port keeps his GPL-3.0 licence and documents output comparisons with C++ TauDEM.">
+<meta property="og:url" content="https://floodproofs.com/papers/taudem-fast.html">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="../index.html" aria-label="FloodProofs Paper Hub home">Flood<span>Proofs</span></a>
+<span class="ai-tag">AI-NATIVE DEFAULT</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<nav aria-label="Primary">
+<a href="../index.html">Paper Hub</a>
+<a href="../articles.html">Articles</a>
+<a href="../domains.html">Domains</a>
+<a href="../ledger.html">Ledger</a>
+<a href="../methodology.html">Methodology</a>
+<a href="../collab.html">Collaborate</a>
+<a href="../publications.html">Ecosystem</a>
+<a href="../submit.html">Submit</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</header>
+<main id="main" class="page">
+<p class="crumbs"><a href="../publications.html">Publications</a></p><h1>TauDEM-fast: a Rust port of TauDEM for hydrologic terrain analysis</h1><p>William M. Katzenmeyer, P.E., C.F.M. (<a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">ORCID 0009-0009-3288-8204</a>)</p><span class="pill info">software</span> <span class="pill info">No Lean</span> <span class="pill info">posted</span> <p class="lead">A single-program Rust rewrite of the TauDEM terrain tools used to find streams and watersheds from elevation data. TauDEM&#x27;s algorithms are David Tarboton&#x27;s; this port keeps his GPL-3.0 licence and documents output comparisons with C++ TauDEM.</p><p><a href="https://github.com/gpt-cmdr/floodproofs-preprints/pull/15" rel="noopener noreferrer">Source pull request</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/c6561a29f78df796d9cfc42d57fbdcb2afa7bcc3" rel="noopener noreferrer">Source repository</a> · <a href="https://github.com/gpt-cmdr/TauDEM-fast" rel="noopener noreferrer">Software repository</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/taudem-fast" rel="noopener noreferrer">Submission files</a></p><aside class="card"><h2>What This Does NOT Show</h2><p>That every TauDEM tool is ported or matches C++ TauDEM on every input. The README lists tools available only in upstream C++ and documents known format differences.</p></aside><p>Author: William M. Katzenmeyer, P.E., C.F.M. (ORCID 0009-0009-3288-8204), CLB Engineering Corporation.</p>
+<h3 id="work-what-it-does">What it does</h3>
+<p>TauDEM-fast provides pitremove, d8flowdir, aread8, dinfdistdown (including HAND), stream-network and catchment tools and a fused pipeline as one executable, published on PyPI, crates.io and GitHub Releases. The GitHub repository is a fork of <code>dtarb/TauDEM</code> and retains the upstream C++ source and licence files. <code>ras-commander</code> and <code>hms-commander</code> install its wheels by default on supported wheel platforms (Windows x64 and Linux x86_64) and fall back to C++ TauDEM on unsupported platforms or unported tools.</p>
+<h3 id="work-where-it-is">Where it is</h3>
+<p>Repository: https://github.com/gpt-cmdr/TauDEM-fast</p>
+<p>Commit described: <code>56da9fc1cb0755bfcef351e2af0322b4c35d5d14</code> on <code>main</code> (https://github.com/gpt-cmdr/TauDEM-fast/tree/56da9fc1cb0755bfcef351e2af0322b4c35d5d14), following tagged release <code>v0.1.2</code> (<code>2c3b4f14671328a59359cb4ff808aeb6a46f10a2</code>) and adding <code>THIRD_PARTY_NOTICES.md</code> and verbatim <code>licenses/</code> bundling across Windows x64 and Linux x86_64 release archives and PyPI wheels (<code>PR #16</code>). Note: the previously published <code>v0.1.2</code> PyPI wheels predated <code>PR #16</code>; the updated 15-file notice bundle will ship in the next tagged release.</p>
+<h3 id="work-how-to-check-it">How to check it</h3>
+<p>Test command, copied from <code>.github/workflows/ci.yml</code> (<code>MANIFEST: rust/Cargo.toml</code>) and the README build section at <code>56da9fc1cb0755bfcef351e2af0322b4c35d5d14</code>:</p>
+<pre><code>cargo test --manifest-path rust/Cargo.toml --locked --release</code></pre>
+<p>Wheel and release notice bundling tests at <code>56da9fc1cb0755bfcef351e2af0322b4c35d5d14</code>:</p>
+<pre><code>python -I -B -m unittest discover -s tests -p &quot;test_*.py&quot; -v</code></pre>
+<p>No test, benchmark or parity check was re-run for this submission; results stated in the linked documents are the repository&#x27;s own.</p>
+<p>Tests or benchmarks behind the repository&#x27;s speed, accuracy or parity statements: https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/README.md#parity-with-upstream-taudem</p>
+<p>Parity: the README section &#x27;Parity with upstream TauDEM&#x27; reports output comparisons against C++ TauDEM 5.5.0 (D-infinity delineation) and Windows TauDEM 5.3.7 (StreamNet and D8 end-to-end tests), with linked result files, and documents format differences such as DBF header dates and signed zero on flat D8 slopes. No figure is repeated here and none was re-run.</p>
+<h3 id="work-how-it-was-built">How it was built</h3>
+<p>Built with substantial LLM coding assistance under the author&#x27;s direction. Of the 100 most recent commits on the default branch, co-author trailers name Claude Opus 5.5 (most), GPT-6.2 Sol (Codex) and Gemini 4 Neon, alongside commits from additional human contributors. The repository ships AGENTS.md, CLAUDE.md and .claude/. Changes are checked by the repository&#x27;s continuous-integration tests and by the author before release. AI assistance is disclosed here as a fact about the work, not as a measure of its quality.</p>
+<h3 id="work-licence-and-third-party-code">Licence and third-party code</h3>
+<p>Licence of the repository: GPL-3.0-only (from its <code>LICENSE</code> and untouched <code>license.txt</code> at <code>56da9fc1cb0755bfcef351e2af0322b4c35d5d14</code>).</p>
+<p>TauDEM is developed by David Tarboton, Utah State University (https://github.com/dtarb/TauDEM), who is credited as its maintainer in the README and first in <code>THIRD_PARTY_NOTICES.md</code>. The D-infinity flow-direction method it implements is from Tarboton (1997), &#x27;A new method for the determination of flow directions and upslope areas in grid digital elevation models&#x27;, Water Resources Research 33(2), 309-319, cited in the README. Upstream TauDEM&#x27;s <code>license.txt</code> grants the GNU General Public License version 3, 2007 (GitHub&#x27;s licence detector reports no single SPDX identifier for the upstream repository). TauDEM-fast keeps that licence: <code>rust/Cargo.toml</code> declares <code>GPL-3.0-only</code> and the same <code>license.txt</code> carries no &#x27;or any later version&#x27; clause. Credit for TauDEM&#x27;s algorithms belongs to its authors; this submission credits only the port.</p>
+<p>Full third-party notices for all 166 compiled runtime dependencies are documented in <code>THIRD_PARTY_NOTICES.md</code> (https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/THIRD_PARTY_NOTICES.md) and staged under <code>licenses/</code> into both Windows x64 and Linux x86_64 release archives and PyPI wheels (<code>scripts/release/build-wheels.py</code>, <code>build-release.ps1</code>, <code>build-release.sh</code>):</p>
+<ul>
+<li>TauDEM (Terrain Analysis Using Digital Elevation Models), David Tarboton, Utah State University: GPL-3.0-only (https://github.com/dtarb/TauDEM)</li>
+<li>taudem-fast-terrio <code>0.10.1</code> (CLB Engineering Corporation fork of <code>opengeos/terrio</code> at <code>a2bc99859cba4d97d5412a7c4485eabfda5ab3a4</code>, Qiusheng Wu and Terrio contributors; crate manifest declares <code>MIT AND MPL-2.0 AND Apache-2.0</code>; <code>TauDEM-fast</code> compiles with <code>default-features = false, features = [&quot;geotiff&quot;, &quot;parquet&quot;]</code>, excluding the <code>MPL-2.0</code> <code>pointcloud</code> module; verbatim <code>LICENSE</code> and <code>NOTICE</code> bundled under <code>licenses/taudem-fast-terrio/</code>): MIT AND MPL-2.0 AND Apache-2.0 (https://github.com/CLB-Engineering-Corporation/terrio)</li>
+<li>terrio-crs <code>0.3.1</code> (Qiusheng Wu and Terrio contributors; always-enabled CRS dependency; verbatim MIT <code>LICENSE</code> matches <code>licenses/taudem-fast-terrio/LICENSE</code>, plus EPSG/PROJ <code>9.9.0</code> attribution for <code>data/datum_anchor_epochs.tsv</code> in <code>THIRD_PARTY_NOTICES.md</code>): MIT (https://crates.io/crates/terrio-crs/0.3.1)</li>
+<li>Compiled Rust dependency binary-distribution notices bundled verbatim under <code>licenses/</code> and <code>THIRD_PARTY_NOTICES.md</code> Appendix A (<code>snap 1.1.2</code> BSD-3-Clause, <code>lz4_flex 0.14.2</code> MIT, <code>arrow</code>/<code>parquet 59.3.3</code> Apache-2.0 + MIT, <code>brotli 8.0.4</code> BSD-3-Clause + MIT, <code>encoding_rs 0.8.44</code> Apache-2.0/MIT + BSD-3-Clause, <code>jpeg-encoder 0.7.1</code> IJG, and <code>libm 0.2.16</code> MIT + David Schultz <code>exp2</code> BSD-2-Clause): https://github.com/gpt-cmdr/TauDEM-fast/blob/56da9fc1cb0755bfcef351e2af0322b4c35d5d14/THIRD_PARTY_NOTICES.md</li>
+</ul>
+<h3 id="work-what-this-does-not-show">What This Does NOT Show</h3>
+<p>That every TauDEM tool is ported or matches C++ TauDEM on every input. The README lists tools available only in upstream C++ and documents known format differences.</p>
+<p>Experimental open-source research software. It has not been reviewed, approved or accepted by FEMA, USACE or any other agency, and it carries no P.E. seal; posting it here is not a P.E. seal either. Do not use it as the sole basis for a design, regulatory or safety decision: a qualified engineer must check every result against the source model and established practice.</p><h2>AI-assistance disclosure</h2><p>This submission&#x27;s metadata and note were drafted by an AI coding agent (Claude Opus 5.5) from facts read live from the public repository, and are to be reviewed by the author before posting. The software itself was built with LLM assistance as described in software.llm_assistance.</p><h2>BibTeX</h2><pre><code>@misc{taudem-fast,
+  title = {TauDEM-fast: a Rust port of TauDEM for hydrologic terrain analysis},
+  author = {William M. Katzenmeyer, P.E., C.F.M.},
+  url = {https://floodproofs.com/papers/taudem-fast.html},
+  year = {2026}
+}</code></pre><details><summary>Review Panel Screening</summary><h3>google-gemini · POST</h3><p>No findings listed.</p><h3>openai-gpt · POST</h3><p>No findings listed.</p></details>
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
+<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+</div>
+<div>
+<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">FloodProofs</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+</div>
+<div>
+<ul>
+<li><a href="../index.html">Paper Hub</a></li>
+<li><a href="../articles.html">Articles &amp; Field Notes</a> &middot; <a href="../feeds/articles.xml">RSS</a></li>
+<li><a href="../papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="../domains.html">Domains</a></li>
+<li><a href="../ledger.html">Ledger</a></li>
+<li><a href="../methodology.html">Methodology</a></li>
+<li><a href="../collab.html">Collaborate</a> &middot; <a href="../agents.html">Agent protocol</a></li>
+<li><a href="../publications.html">Ecosystem &amp; attribution</a></li>
+<li><a href="../submit.html">Submit your work</a> &middot; <a href="../screening.html">Screening rules</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="../llms.txt">llms.txt</a> &middot; <a href="../feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-11.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>

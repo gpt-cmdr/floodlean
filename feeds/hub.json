@@ -661,6 +661,102 @@
           "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander-fast-map"
         }
       ]
+    },
+    {
+      "id": "community-ras-commander",
+      "category": "method",
+      "category_label": "Methodology & Software",
+      "title": "RAS Commander: an open-source Python library for HEC-RAS automation and HDF results access",
+      "summary": "A Python toolkit that lets an engineer script HEC-RAS projects instead of clicking through the interface, and pull results out of HEC-RAS output files. It is research software built with heavy AI-coding assistance and reviewed by its author.",
+      "status": [
+        "software",
+        "No Lean",
+        "posted"
+      ],
+      "receipt": "2026-12-11",
+      "url": "https://floodproofs.com/papers/ras-commander.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/10"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/73d707c976eb4e43f8bbb613d7b5d8c7a67d3ddd"
+        },
+        {
+          "label": "Software repository",
+          "url": "https://github.com/gpt-cmdr/ras-commander"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander"
+        }
+      ]
+    },
+    {
+      "id": "community-hms-commander",
+      "category": "method",
+      "category_label": "Methodology & Software",
+      "title": "HMS Commander: an open-source Python library for HEC-HMS automation",
+      "summary": "A Python toolkit that scripts HEC-HMS hydrology models and links their output to HEC-RAS. Its own README labels it beta software that needs engineering oversight.",
+      "status": [
+        "software",
+        "No Lean",
+        "posted"
+      ],
+      "receipt": "2026-12-11",
+      "url": "https://floodproofs.com/papers/hms-commander.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/11"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/d3132fdb584ca61435a1472b080bfa4ba09ff25b"
+        },
+        {
+          "label": "Software repository",
+          "url": "https://github.com/gpt-cmdr/hms-commander"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/hms-commander"
+        }
+      ]
+    },
+    {
+      "id": "community-taudem-fast",
+      "category": "method",
+      "category_label": "Methodology & Software",
+      "title": "TauDEM-fast: a Rust port of TauDEM for hydrologic terrain analysis",
+      "summary": "A single-program Rust rewrite of the TauDEM terrain tools used to find streams and watersheds from elevation data. TauDEM's algorithms are David Tarboton's; this port keeps his GPL-3.0 licence and documents output comparisons with C++ TauDEM.",
+      "status": [
+        "software",
+        "No Lean",
+        "posted"
+      ],
+      "receipt": "2026-12-11",
+      "url": "https://floodproofs.com/papers/taudem-fast.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/15"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/c6561a29f78df796d9cfc42d57fbdcb2afa7bcc3"
+        },
+        {
+          "label": "Software repository",
+          "url": "https://github.com/gpt-cmdr/TauDEM-fast"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/taudem-fast"
+        }
+      ]
     }
   ],
   "editorial_articles": [

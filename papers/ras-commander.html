@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAS Commander: an open-source Python library for HEC-RAS automation and HDF results access | FloodProofs</title>
+<meta name="description" content="A Python toolkit that lets an engineer script HEC-RAS projects instead of clicking through the interface, and pull results out of HEC-RAS output files. It is research software built with heavy AI-coding assistance and reviewed by its author.">
+<link rel="canonical" href="https://floodproofs.com/papers/ras-commander.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodProofs">
+<meta property="og:title" content="RAS Commander: an open-source Python library for HEC-RAS automation and HDF results access | FloodProofs">
+<meta property="og:description" content="A Python toolkit that lets an engineer script HEC-RAS projects instead of clicking through the interface, and pull results out of HEC-RAS output files. It is research software built with heavy AI-coding assistance and reviewed by its author.">
+<meta property="og:url" content="https://floodproofs.com/papers/ras-commander.html">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="../index.html" aria-label="FloodProofs Paper Hub home">Flood<span>Proofs</span></a>
+<span class="ai-tag">AI-NATIVE DEFAULT</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<nav aria-label="Primary">
+<a href="../index.html">Paper Hub</a>
+<a href="../articles.html">Articles</a>
+<a href="../domains.html">Domains</a>
+<a href="../ledger.html">Ledger</a>
+<a href="../methodology.html">Methodology</a>
+<a href="../collab.html">Collaborate</a>
+<a href="../publications.html">Ecosystem</a>
+<a href="../submit.html">Submit</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</header>
+<main id="main" class="page">
+<p class="crumbs"><a href="../publications.html">Publications</a></p><h1>RAS Commander: an open-source Python library for HEC-RAS automation and HDF results access</h1><p>William M. Katzenmeyer, P.E., C.F.M. (<a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">ORCID 0009-0009-3288-8204</a>)</p><span class="pill info">software</span> <span class="pill info">No Lean</span> <span class="pill info">posted</span> <p class="lead">A Python toolkit that lets an engineer script HEC-RAS projects instead of clicking through the interface, and pull results out of HEC-RAS output files. It is research software built with heavy AI-coding assistance and reviewed by its author.</p><p><a href="https://github.com/gpt-cmdr/floodproofs-preprints/pull/10" rel="noopener noreferrer">Source pull request</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/73d707c976eb4e43f8bbb613d7b5d8c7a67d3ddd" rel="noopener noreferrer">Source repository</a> · <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">Software repository</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander" rel="noopener noreferrer">Submission files</a></p><aside class="card"><h2>What This Does NOT Show</h2><p>That results produced through the library are correct for a given project. The library automates HEC-RAS; it does not replace engineering review of the model or its results.</p></aside><p>Author: William M. Katzenmeyer, P.E., C.F.M. (ORCID 0009-0009-3288-8204), CLB Engineering Corporation.</p>
+<h3 id="work-what-it-does">What it does</h3>
+<p>RAS Commander automates HEC-RAS 6.x and reads HEC-RAS HDF files from Python: project and plan management, plan execution, geometry and results extraction. The README states that it reads HDF through the native Rust engine ras-commander-fast-hdf (published separately, MIT) when it is installed, and falls back to h5py for any read that engine refuses.</p>
+<h3 id="work-where-it-is">Where it is</h3>
+<p>Repository: https://github.com/gpt-cmdr/ras-commander</p>
+<p>Commit described: <code>824b5c159e001bddd22095307132a54fbf768682</code> on <code>main</code> (https://github.com/gpt-cmdr/ras-commander/tree/824b5c159e001bddd22095307132a54fbf768682), following tagged release <code>v0.125.1</code> (<code>da77f2973e76eb2098656dddedf49474b3b09361</code>) and adding root <code>THIRD_PARTY_NOTICES.md</code>, sdist/wheel license bundling (<code>PR #1031</code>), and corrected citation metadata (<code>CITATION.cff</code>, <code>PR #1026</code>).</p>
+<h3 id="work-how-to-check-it">How to check it</h3>
+<p>Shortened test recipe from <code>.github/workflows/fast-hdf.yml</code> lines 102-146 at <code>824b5c159e001bddd22095307132a54fbf768682</code> (https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/.github/workflows/fast-hdf.yml; CI uses Python 3.12 and checks for a compatible native wheel):</p>
+<pre><code>python -m pip install --only-binary rasterio,scipy . pytest xarray geopandas shapely pyproj rasterio scipy &amp;&amp; python -m pytest tests/test_hdf_plan_geometry_information.py tests/test_hdf_mesh_ghost_cells.py tests/test_fast_hdf.py tests/test_fast_hdf_pmtiles_columnar.py tests/test_hdf_result_view.py tests/test_hdf_results_mesh.py tests/test_hdf_mesh_cell_polygon_diagnostics.py tests/rust_engine_bridge/panic_guard_test.py tests/rust_engine_bridge/in_call_rewrite_test.py -q</code></pre>
+<p>Notice and citation regression tests at <code>824b5c159e001bddd22095307132a54fbf768682</code>:</p>
+<pre><code>python -m pytest tests/test_third_party_notices.py tests/test_citation_metadata.py -q</code></pre>
+<p>No test, benchmark or parity check was re-run for this submission; results stated in the linked documents are the repository&#x27;s own.</p>
+<h3 id="work-how-it-was-built">How it was built</h3>
+<p>Built with substantial LLM coding assistance under the author&#x27;s direction. Of the 100 most recent commits on the default branch, many carry co-author trailers naming Claude Opus 5.5 and Claude Sonnet 5.5, alongside Codex co-author trailers and commits from additional human contributors. The README describes the project as developed with large language models and names Claude Code and Codex as its production agent harnesses; the repository ships AGENTS.md, CLAUDE.md, .claude/, .codex/ and .agents/ instruction files. Changes are checked by the repository&#x27;s continuous-integration tests and by the author before release. AI assistance is disclosed here as a fact about the work, not as a measure of its quality.</p>
+<h3 id="work-licence-and-third-party-code">Licence and third-party code</h3>
+<p>Licence of the repository: MIT (from its <code>LICENSE</code> file at <code>824b5c159e001bddd22095307132a54fbf768682</code>).</p>
+<p>All adapted third-party code and verbatim upstream license notices are documented in root <code>THIRD_PARTY_NOTICES.md</code> (https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/THIRD_PARTY_NOTICES.md), which is shipped in both sdist (<code>MANIFEST.in</code>) and wheel (<code>setup.py</code> <code>license_files</code>, requiring <code>setuptools&gt;=77</code>):</p>
+<ul>
+<li>RAS2FIM-2D Step 05 (adapted in <code>ras_commander/fim/{_aoi,_engine,_prepare,_products}.py</code>; Andy Carter, PE, Center for Water and the Environment, The University of Texas at Austin): BSD-3-Clause (https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/ras_commander/fim/THIRD_PARTY_NOTICES.md)</li>
+<li>fema-ffrd/rashdf (incorporated and adapted across <code>ras_commander/hdf/</code>): MIT (https://github.com/fema-ffrd/rashdf)</li>
+<li>pyHMT2D (adapted HDF utilities, Xiaofeng Liu, Penn State): MIT (https://github.com/psu-efd/pyHMT2D)</li>
+<li>pydsstools (Gyan Basyal; DSS architecture reference): MIT (https://github.com/gyanz/pydsstools)</li>
+<li>rivia (Gyan Basyal / WEST Consultants, Inc.; source of the <code>StoreAllMaps</code> approach in <code>RasProcess</code> and conceptual basis for <code>HdfResultsQuery</code>; Apache-2.0 license and upstream <code>NOTICE</code> reproduced in <code>THIRD_PARTY_NOTICES.md</code>, used with explicit author permission): Apache-2.0 (https://github.com/gyanz/rivia/blob/a7b9a211b62df5ef45d58154489935fe09a0c5ad/LICENSE)</li>
+<li>dssrip2 (Michael Koohafkan et al.; HEC Monolith dependency table adapted in <code>ras_commander/dss/_hec_monolith.py</code>; full MIT <code>LICENSE.md</code> reproduced in <code>THIRD_PARTY_NOTICES.md</code>): MIT (https://github.com/mkoohafkan/dssrip2/blob/0c6911207c/LICENSE.md)</li>
+<li>FunkShuns (Sean Micek; <code>unByte</code> helper adapted as <code>RasUtils.decode_byte_strings</code> in <code>ras_commander/RasUtils.py</code>; PyPI <code>funkshuns 0.1.2</code> ships no license file; adapted and redistributed with explicit author permission documented in <code>THIRD_PARTY_NOTICES.md</code> and <code>ras_commander/RasUtils.py</code>): Author permission (https://github.com/gpt-cmdr/ras-commander/blob/824b5c159e001bddd22095307132a54fbf768682/THIRD_PARTY_NOTICES.md)</li>
+</ul>
+<p>Runtime library dependencies are installed from PyPI under their own licences.</p>
+<h3 id="work-what-this-does-not-show">What This Does NOT Show</h3>
+<p>That results produced through the library are correct for a given project. The library automates HEC-RAS; it does not replace engineering review of the model or its results.</p>
+<p>Experimental open-source research software. It has not been reviewed, approved or accepted by FEMA, USACE or any other agency, and it carries no P.E. seal; posting it here is not a P.E. seal either. Do not use it as the sole basis for a design, regulatory or safety decision: a qualified engineer must check every result against the source model and established practice.</p><h2>AI-assistance disclosure</h2><p>This submission&#x27;s metadata and note were drafted by an AI coding agent (Claude Opus 5.5) from facts read live from the public repository, and are to be reviewed by the author before posting. The software itself was built with LLM assistance as described in software.llm_assistance.</p><h2>BibTeX</h2><pre><code>@misc{ras-commander,
+  title = {RAS Commander: an open-source Python library for HEC-RAS automation and HDF results access},
+  author = {William M. Katzenmeyer, P.E., C.F.M.},
+  url = {https://floodproofs.com/papers/ras-commander.html},
+  year = {2026}
+}</code></pre><details><summary>Review Panel Screening</summary><h3>google-gemini · POST</h3><ul><li>SUGGESTION · self-check-consistency · papers/ras-commander/metadata.json · 60 · self_check.unsure retains a pre-PR #1026 note stating that the upstream CITATION.cff ORCID iD fails its check digit (and self_check.checked lines 53-54 still refer to &#x27;the pinned tag&#x27;), whereas at pinned main commit 824b5c159e001bddd22095307132a54fbf768682 upstream CITATION.cff already records the corrected valid-checksum ORCID iD. · Optionally remove or update the stale self_check.unsure note in metadata.json to reflect that CITATION.cff was corrected in PR #1026 at the pinned main commit.</li></ul><h3>openai-gpt · POST</h3><ul><li>SUGGESTION · citation-metadata-consistency · metadata.json · 60 · The self-check still describes the earlier upstream citation checksum failure. Both citation files at the new pin now carry the same checksum-valid iD as the submission. · Remove the stale entry or specify that it refers to the prior tag and was corrected at the current pin.</li></ul></details>
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
+<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+</div>
+<div>
+<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">FloodProofs</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+</div>
+<div>
+<ul>
+<li><a href="../index.html">Paper Hub</a></li>
+<li><a href="../articles.html">Articles &amp; Field Notes</a> &middot; <a href="../feeds/articles.xml">RSS</a></li>
+<li><a href="../papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="../domains.html">Domains</a></li>
+<li><a href="../ledger.html">Ledger</a></li>
+<li><a href="../methodology.html">Methodology</a></li>
+<li><a href="../collab.html">Collaborate</a> &middot; <a href="../agents.html">Agent protocol</a></li>
+<li><a href="../publications.html">Ecosystem &amp; attribution</a></li>
+<li><a href="../submit.html">Submit your work</a> &middot; <a href="../screening.html">Screening rules</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="../llms.txt">llms.txt</a> &middot; <a href="../feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-11.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>
