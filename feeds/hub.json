@@ -444,6 +444,34 @@
       "receipt": "Dead-end log required · refutations are published",
       "url": "https://floodproofs.com/methodology#controls",
       "links": []
+    },
+    {
+      "id": "community-chord-newton-reuse-does-not-pay",
+      "category": "refutation",
+      "category_label": "Refutation Notes",
+      "title": "Reusing a Cholesky factor inside the inner Newton loop does not pay in a 2D diffusion-wave solver",
+      "summary": "We tried to speed up a 2D flood solver by reusing an expensive matrix factorization instead of recomputing it. Water levels matched to within 3.6e-13 ft, but the extra iterations cost more than the reuse saved.",
+      "status": [
+        "refutation",
+        "No Lean (empirical refutation)",
+        "posted"
+      ],
+      "receipt": "2026-12-11",
+      "url": "https://floodproofs.com/papers/chord-newton-reuse-does-not-pay.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/3"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/dea3541ec7dca3435476a3dfed81f036880714e2"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/chord-newton-reuse-does-not-pay"
+        }
+      ]
     }
   ],
   "editorial_articles": [
