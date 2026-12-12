@@ -714,6 +714,7 @@
       "scope": "Subgrid storage convexity, chord-decimation and elevation-filter bounds, knot-quantisation error, single-surface error budget and face-conveyance subadditivity.",
       "does_not_prove": [
         "IEEE-754 floating-point rounding (L4), preprocessor DEM sampling bias against physical terrain, engine wet/dry or minimum-area guards, or independent engine interpolation of face hydraulic radius.",
+        "That any preprocessor satisfies the assumed elevation-filter rule (RuleE) or stores knots exactly on the true storage curve (OnCurve).",
         "Compiled-engine L2 parity (standalone Python model probes only) or full post-merge Tier A SLSA attestation (currently HYPOTHESIS)."
       ],
       "replay_command": "GATE_PARANOID=1 bash gate/gate.sh --domain domains/subgrid_htab_bias",

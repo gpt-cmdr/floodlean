@@ -31,6 +31,11 @@
 </div>
 <p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
 </div>
+<div class="masthead-controls">
+<form class="nav-search" role="search" action="../index.html#hub-h" method="get">
+<input id="nav-search" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search papers &amp; proofs&hellip;" aria-label="Search FloodProofs papers, software, and proofs">
+<button type="submit">Search</button>
+</form>
 <nav aria-label="Primary">
 <a href="../index.html">Paper Hub</a>
 <a href="../articles.html">Articles</a>
@@ -42,6 +47,7 @@
 <a href="../submit.html">Submit</a>
 <button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
 </nav>
+</div>
 </header>
 <main id="main" class="page">
 <p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../publications.html">Ecosystem</a> / Submission</p><h1>A Rust port of TauDEM&#x27;s D-infinity distance down (HAND) matches C++ TauDEM 5.5.0 bit for bit in 216 of 216 comparisons</h1><p>Housem Daaji (<a href="https://orcid.org/0009-0000-9433-8501" rel="noopener noreferrer">ORCID 0009-0000-9433-8501</a>)</p><span class="pill info">preprint</span> <span class="pill info">Lean compiles</span> <span class="pill info">posted</span> <p class="lead">HAND is a map of how high each place sits above the nearest stream, and it is used to make quick flood maps. A widely used C++ program, TauDEM, computes it. We rewrote that last step in Rust for a faster toolkit and checked, cell by cell and bit by bit, that it gives exactly the same numbers as the C++ program in 216 test cases. It did, after one bug the tests found was fixed.</p><p><a href="https://github.com/gpt-cmdr/floodproofs-preprints/pull/6" rel="noopener noreferrer">Source pull request</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/afe09ea6fcd3a9366ceea830e84dd5fba7683627" rel="noopener noreferrer">Source repository</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/taudem-fast-dinfdistdown-hand-parity" rel="noopener noreferrer">Submission files</a></p><aside class="card"><h2>What This Does NOT Show</h2><p>Correctness beyond the three inputs, one Linux build and 1 and 4 ranks tested; geographic grids, interior nodata holes, grids above 6.25 million cells and tiled mode are untested; a bug shared with C++ TauDEM would not be found; nothing about flood maps themselves; no speed claim; stored nodata values were not compared byte for byte; the weight and NaN inputs cannot be regenerated exactly from this folder, so 120 of the 216 comparisons are recorded rather than rerunnable; the Lean proof is about a model of the traversal, not the Rust source.</p></aside><p>Housem Daaji, Independent researcher (ORCID <a href="https://orcid.org/0009-0000-9433-8501" rel="noopener noreferrer">0009-0000-9433-8501</a>). Draft of 11 December 2026, revised 12 December 2026 after screening.</p>

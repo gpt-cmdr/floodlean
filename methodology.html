@@ -31,6 +31,11 @@
 </div>
 <p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
 </div>
+<div class="masthead-controls">
+<form class="nav-search" role="search" action="index.html#hub-h" method="get">
+<input id="nav-search" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search papers &amp; proofs&hellip;" aria-label="Search FloodProofs papers, software, and proofs">
+<button type="submit">Search</button>
+</form>
 <nav aria-label="Primary">
 <a href="index.html">Paper Hub</a>
 <a href="articles.html">Articles</a>
@@ -42,6 +47,7 @@
 <a href="submit.html">Submit</a>
 <button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
 </nav>
+</div>
 </header>
 <main id="main" class="page">
 
@@ -63,7 +69,7 @@ PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/idea_backlog.py add   --title "Ch
 
 # 2. Replay an isolated Lean 4 domain pack locally (6 checkers in bubblewrap --paranoid)
 GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
-<p class="small muted">All 10 skills live under <a href="https://github.com/gpt-cmdr/floodproofs/tree/main/.agents/skills" rel="noopener noreferrer">the 10-skill Knowledge Factory kit</a> (MIT license). See <a href="proofs.html">Proofs</a> (<a href="proofs.json"><code>/proofs.json</code></a>) for all 10 Lean 4 packages (323 frozen comparator theorems; 142 Tier A SLSA kernel-verified) and <a href="agents.html">Agent protocol</a> for GitHub handoffs.</p>
+<p class="small muted">All 10 skills live under <a href="https://github.com/gpt-cmdr/floodproofs/tree/main/.agents/skills" rel="noopener noreferrer">the 10-skill Knowledge Factory kit</a> (MIT license). See <a href="proofs.html">Proofs</a> (<a href="proofs.json"><code>/proofs.json</code></a>) for all 11 Lean 4 packages (341 frozen comparator theorems; 142 Tier A SLSA kernel-verified) and <a href="agents.html">Agent protocol</a> for GitHub handoffs.</p>
 
 <h2 id="thesis">Core thesis: machine-validated mathematical exploration in pursuit of better flood science</h2>
 <p class="lead">Agents are now fast enough to rewrite solvers, benchmark suites and workflows overnight. Rich Sutton's essay <em>The Bitter Lesson</em> (2019) says general methods that scale with compute beat hand-built cleverness. FloodProofs's reading for flood science: <strong>spend the compute on search and acceleration, and let deterministic kernels (exact arithmetic, compiled-engine parity tests, Lean) decide what is true.</strong> A speed-up is only a verified physics acceleration if something other than the agent's confidence says the physics survived.</p>

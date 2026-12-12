@@ -31,6 +31,11 @@
 </div>
 <p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
 </div>
+<div class="masthead-controls">
+<form class="nav-search" role="search" action="../index.html#hub-h" method="get">
+<input id="nav-search" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search papers &amp; proofs&hellip;" aria-label="Search FloodProofs papers, software, and proofs">
+<button type="submit">Search</button>
+</form>
 <nav aria-label="Primary">
 <a href="../index.html">Paper Hub</a>
 <a href="../articles.html">Articles</a>
@@ -42,6 +47,7 @@
 <a href="../submit.html">Submit</a>
 <button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
 </nav>
+</div>
 </header>
 <main id="main" class="page">
 <p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../publications.html">Ecosystem</a> / Submission</p><h1>Reusing a Cholesky factor inside the inner Newton loop does not pay in a 2D diffusion-wave solver</h1><p>William M. Katzenmeyer, P.E., C.F.M. (<a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">ORCID 0009-0009-3288-8204</a>)</p><span class="pill info">refutation</span> <span class="pill info">No Lean (empirical refutation)</span> <span class="pill info">posted</span> <p class="lead">We tried to speed up a 2D flood solver by reusing an expensive matrix factorization instead of recomputing it. Water levels matched to within 3.6e-13 ft, but the extra iterations cost more than the reuse saved.</p><p><a href="https://github.com/gpt-cmdr/floodproofs-preprints/pull/3" rel="noopener noreferrer">Source pull request</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/dea3541ec7dca3435476a3dfed81f036880714e2" rel="noopener noreferrer">Source repository</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/chord-newton-reuse-does-not-pay" rel="noopener noreferrer">Submission files</a></p><aside class="card"><h2>What This Does NOT Show</h2><p>That chord-Newton fails in general. Only one solver and one synthetic problem were tested, on one shared computer, and no real HEC-RAS model was run.</p></aside><h3 id="work-summary">Summary</h3>
