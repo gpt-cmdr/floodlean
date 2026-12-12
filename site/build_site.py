@@ -4,9 +4,11 @@
 Standard library only. Reads assets from ./src and writes the complete site to ./dist.
 Run:  PYTHONDONTWRITEBYTECODE=1 python -I -B build_site.py
 
-Emits: 8 HTML pages + 404, style.css, site.js, favicon.svg, robots.txt, sitemap.xml, _headers,
-llms.txt and feeds/hub.json. The Paper Hub shelf, llms.txt and feeds/hub.json are all generated from
-the same ITEMS / STATS / PACKS tables so the human and machine views cannot drift apart.
+Emits: HTML pages + 404, style.css, site.js, favicon.svg, robots.txt, sitemap.xml, _headers,
+_redirects, llms.txt, proofs.json, feeds/hub.json and feeds/articles.xml. The Paper Hub shelf,
+Proofs registry, llms.txt, proofs.json and feeds/hub.json are generated from the same
+ITEMS / STATS / PACKS tables (and frozen comparator.json / preprints files) so the human and
+machine views cannot drift apart.
 
 Public-site firewall (enforced again by verify_site.py and the FloodProofs leak scan): no commercial
 products, no private repository names, hosts, client names, local paths, retired identifiers, held
@@ -108,7 +110,7 @@ ARTICLE_CAT_LABEL = {
 NAV = [
     ("index.html", "Paper Hub"),
     ("articles.html", "Articles"),
-    ("domains.html", "Domains"),
+    ("proofs.html", "Proofs"),
     ("ledger.html", "Ledger"),
     ("methodology.html", "Methodology"),
     ("collab.html", "Collaborate"),
@@ -196,6 +198,98 @@ PACK_SCOPES = {
     "h5_limits_l1code": "Locally replayed Charon/Aeneas extraction of pinned Rust HDF5 resource-limit functions. The package records HYPOTHESIS pending the upstream, CI and review gates.",
     "calendar_hinnant_l1code": "Locally replayed Charon/Aeneas extraction of pinned Rust civil-calendar conversions from fast-dss and fast-hdf. The package records HYPOTHESIS pending CI and review gates.",
 }
+PACK_METADATA = {
+    "swmm": {
+        "package": "FloodLeanSwmm",
+        "title": "EPA SWMM 5 / " + UPSTREAM + " numerical defects (T12 side orifice, T13 Preissmann slot)",
+        "scope": "Exact-arithmetic models of the side-orifice crown-transition discontinuity (T12) and Preissmann-slot VARIABLE_STEP surcharged limiter (T13) in " + UPSTREAM + ".",
+        "does_not_prove": [
+            "Compiled SWMM C/C++ binary execution, IEEE-754 floating-point rounding, or physical validation.",
+            "Frozen T13 proves the pre-review limiter, NOT the merged upstream PR #245 code (T13b reconciliation remains open).",
+        ],
+    },
+    "b1d2d": {
+        "package": "FloodLeanBenchmark1d2d",
+        "title": "Analytic 1D/2D shallow-water reference theorems (Benchmark1D2D, 13 cases)",
+        "scope": "Machine-checked L1 reference solutions for 13 open Benchmark1D2D verification cases (Ritter, Stoker, Bélanger, MacDonald, Thacker, circular pipe, storage drain, surcharged pipes, pump).",
+        "does_not_prove": [
+            "Any solver's numerical output, score, ranking, or physical validation.",
+            "Weak-solution uniqueness for Ritter/Stoker, shock placement, Thacker dry region/volume, trapezoid-rule bed discretization error, or IEEE-754 behavior.",
+        ],
+    },
+    "faer": {
+        "package": "FloodLeanFaerDirectAccel",
+        "title": "Sparse direct solver acceleration invariants (equilibration, chord-Newton, e-tree commutativity)",
+        "scope": "Symmetric diagonal congruence scaling for float32 factorization, coercive residual and root uniqueness, and subtree-disjoint elimination-tree schedule invariance.",
+        "does_not_prove": [
+            "IEEE-754 rounding, guard clamps, fallback thresholds, wetting-front Jacobian jumps, or parallel inner-kernel floating-point associativity.",
+            "End-to-end speedup or convergence on real solver plans (see Split Ledger for the empirical Chord-Newton refutation).",
+        ],
+    },
+    "ep45": {
+        "package": "FloodLeanEp45FlowRoughness",
+        "title": "Flow-adjusted and depth-varying roughness elasticity & dichotomy",
+        "scope": "Scalar models of flow-roughness balance elasticity, a three-discharge non-uniqueness counterexample, and monotone implicit conveyance versus lagged-update flip instability.",
+        "does_not_prove": [
+            "Any specific solver's internal update rule, roughness applicability guard, regional outflow lookup, 2D solve, or IEEE-754 rounding.",
+            "Compiled-engine L2 parity (current probes are standalone Python model checks only).",
+        ],
+    },
+    "fluvial_pluvial": {
+        "package": "FloodLeanFluvialPluvial",
+        "title": "Fluvial-pluvial priority-front order invariance and arrival-time limits",
+        "scope": PACK_SCOPES["fluvial_pluvial"],
+        "does_not_prove": [
+            "Full Tier A SLSA clean-room attestation (currently local replay · HYPOTHESIS).",
+            "Compiled solver execution, IEEE-754 arithmetic, or site-specific flood validation.",
+        ],
+    },
+    "orifice_float_l4": {
+        "package": "FloodLeanOrificeFloatL4",
+        "title": "Normalized orifice expression IEEE-754 binary64 bounds (L4 Float.Model)",
+        "scope": PACK_SCOPES["orifice_float_l4"],
+        "does_not_prove": [
+            "Compiled SWMM C code, compiler optimizations, libm transcendental behavior, or hardware FMA differences outside Lean's logical Float.Model.",
+            "Full Tier A SLSA clean-room attestation.",
+        ],
+    },
+    "subdomain_interface": {
+        "package": "FloodLeanSubdomainInterface",
+        "title": "Subdomain interface flux conservation and Schwarz-overlap contraction",
+        "scope": PACK_SCOPES["subdomain_interface"],
+        "does_not_prove": [
+            "Full Tier A SLSA clean-room attestation (currently local replay · HYPOTHESIS).",
+            "Discretization error, wetting-front coupling stability in compiled 2D codes, or physical validation.",
+        ],
+    },
+    "hechms": {
+        "package": "FloodLeanHecHms",
+        "title": "Hydrologic routing and unit-hydrograph sampling models (Muskingum, UH, ARF)",
+        "scope": PACK_SCOPES["hechms"],
+        "does_not_prove": [
+            "Compiled HEC-HMS execution, IEEE-754 rounding, calibration skill, or regulatory acceptance.",
+            "Full Tier A SLSA clean-room attestation (currently local replay · HYPOTHESIS).",
+        ],
+    },
+    "h5_limits_l1code": {
+        "package": "FloodLeanH5Limits",
+        "title": "Charon/Aeneas Rust-to-Lean extraction of HDF5 resource-limit guards (L1-code)",
+        "scope": PACK_SCOPES["h5_limits_l1code"],
+        "does_not_prove": [
+            "End-to-end Rust binary or LLVM codegen correctness outside the extracted MIR subset.",
+            "Full Tier A SLSA clean-room attestation (currently local replay · HYPOTHESIS).",
+        ],
+    },
+    "calendar_hinnant_l1code": {
+        "package": "FloodLeanCalendarHinnant",
+        "title": "Charon/Aeneas Rust-to-Lean extraction of civil-calendar conversions (L1-code)",
+        "scope": PACK_SCOPES["calendar_hinnant_l1code"],
+        "does_not_prove": [
+            "End-to-end Rust binary or I/O parsing outside the extracted civil-calendar functions.",
+            "Full Tier A SLSA clean-room attestation (currently local replay · HYPOTHESIS).",
+        ],
+    },
+}
 TIER_A_THEOREMS = sum(p[1] for p in PACKS if p[0] in TIER_A_RECEIPTS)
 MAIN_DOMAINS = len(PACKS)
 MAIN_THEOREMS = sum(p[1] for p in PACKS)
@@ -228,7 +322,7 @@ STATS = [
 
 CATS = [
     ("all", "All"),
-    ("pack", "Domain Packs"),
+    ("pack", "Proof Packs"),
     ("refutation", "Refutation Notes"),
     ("method", "Methodology & Software"),
     ("controls", "Controls"),
@@ -250,41 +344,41 @@ ITEMS = [
     },
     {
         "id": "pack-benchmark1d2d", "cat": "pack", "tone": "ok",
-        "pills": [("ok", "DOMAIN PACK · TIER A SLSA ON MAIN"), ("ok", "63 THEOREMS · L1")],
+        "pills": [("ok", "PROOF PACK · TIER A SLSA ON MAIN"), ("ok", "63 THEOREMS · L1")],
         "title": "domains/benchmark1d2d: analytic 1D/2D shallow-water reference theorems",
         "desc": "Sixty-three frozen Lean 4 v4.36.0 theorems over 13 analytical benchmarks (Ritter, Stoker, Bélanger, MacDonald, Thacker, pipes, storage, pump), including the A1F-010 Ritter dam-break profile shown above. Code-verification evidence about the reference solutions, not a score or ranking of any solver.",
         "meta": "Contributed by Scott Jeffers (PR #2) · Tier A SLSA attested on main · Actions run " + B1D2D_RUN_ID,
-        "href": "domains.html#b1d2d", "action": "Domain pack detail",
+        "href": "proofs.html#b1d2d", "action": "Proof pack detail",
         "links": [("Actions run " + B1D2D_RUN_ID, B1D2D_RUN)],
         "tags": "benchmark1d2d ritter stoker belanger macdonald thacker a1f-010 63 theorems scott jeffers tier a slsa analytic swe 1d 2d lean",
     },
     {
         "id": "pack-swmm", "cat": "pack", "tone": "ok",
-        "pills": [("ok", "DOMAIN PACK · TIER A SLSA ON MAIN"), ("ok", "29 THEOREMS · L1 + L2"), ("hold", "T13 SCOPE DISCLOSED")],
+        "pills": [("ok", "PROOF PACK · TIER A SLSA ON MAIN"), ("ok", "29 THEOREMS · L1 + L2"), ("hold", "T13 SCOPE DISCLOSED")],
         "title": "domains/swmm: side-orifice crown continuity (T12) and slot timestep limiter (T13)",
         "desc": "Twenty-nine frozen theorems (T12: 13, T13: 16) with paired compiled-engine differential probes for " + UPSTREAM + "; upstream contributions merged as #244 and #245. T13 proves the frozen pre-review limiter, not the merged code, and the site says so.",
         "meta": UPSTREAM + " · 6 checkers (official kernel + 5 external) · Lean v4.36.0",
-        "href": "domains.html#swmm", "action": "Domain pack detail",
+        "href": "proofs.html#swmm", "action": "Proof pack detail",
         "links": [],
         "tags": "swmm openswmm hydrocouple t12 t13 side orifice crown slot variable step 29 theorems tier a slsa c1 c4",
     },
     {
         "id": "pack-faer-direct-accel", "cat": "pack", "tone": "ok",
-        "pills": [("ok", "DOMAIN PACK · TIER A SLSA ON MAIN"), ("ok", "21 THEOREMS · L1 + 10/10 L2 PROBES")],
+        "pills": [("ok", "PROOF PACK · TIER A SLSA ON MAIN"), ("ok", "21 THEOREMS · L1 + 10/10 L2 PROBES")],
         "title": "domains/faer_direct_accel: equilibrated float32 factorization and e-tree commutativity",
         "desc": "Twenty-one frozen Lean 4 v4.36.0 theorems: symmetric diagonal equilibration, coercive residual and root uniqueness, subtree-parallel elimination-tree commutativity. Merged into main at " + FAER_MERGE + " (PR #7) after the clean-room Tier A replay passed on Linux with SLSA attestation on the main push (Actions run " + FAER_RUN_ID + "). Ten of ten executable L2 probes pass locally; real solver plans were not replayed, so no end-to-end claim is made.",
         "meta": "PR #7 merged (" + FAER_MERGE + ") · Tier A SLSA attested on main · Actions run " + FAER_RUN_ID + " · Lean v4.36.0",
-        "href": "domains.html#faer", "action": "Domain pack detail",
+        "href": "proofs.html#faer", "action": "Proof pack detail",
         "links": [("Actions run " + FAER_RUN_ID, FAER_RUN), ("PR #7", PR7)],
         "tags": "faer direct accel faer_direct_accel pr 7 equilibration cholesky elimination tree commutativity 21 theorems tier a slsa merged main " + FAER_MERGE,
     },
     {
         "id": "pack-ep45-flow-roughness", "cat": "pack", "tone": "ok",
-        "pills": [("ok", "DOMAIN PACK · TIER A SLSA ON MAIN"), ("ok", "29 THEOREMS · L1")],
+        "pills": [("ok", "PROOF PACK · TIER A SLSA ON MAIN"), ("ok", "29 THEOREMS · L1")],
         "title": "domains/ep45_flow_roughness: flow-adjusted and depth-varying roughness",
         "desc": "Twenty-nine frozen Lean 4 v4.36.0 theorems on scalar models of the roughness questions raised in Full Momentum Episode 45: an elasticity criterion for the balance map Q f(Q), an exact three-discharge counterexample, and monotone implicit conveyance versus lagged-update flip instability. Model-level Python probes only; no compiled-engine L2 run, 2D solve or physical validation.",
         "meta": "Tier A SLSA attested on main · Actions run " + EP45_RUN_ID + " · Lean v4.36.0",
-        "href": "domains.html#ep45", "action": "Domain pack detail",
+        "href": "proofs.html#ep45", "action": "Proof pack detail",
         "links": [("Actions run " + EP45_RUN_ID, EP45_RUN), ("Full Momentum Episode 45", EP45_VIDEO)],
         "tags": "ep45 flow roughness full momentum episode 45 flow roughness factor depth varying manning n elasticity 29 theorems tier a slsa lean",
     },
@@ -324,7 +418,7 @@ ITEMS = [
         "title": "Frozen T13 versus merged #245: FloodProofs audited itself and published the gap",
         "desc": "The frozen T13 theorems prove the pre-review limiter (a capped, Courant-scaled budget scanning every surcharged node, storage nodes included), whereas the merged upstream code (#245) ships a fixed area-proportional budget and skips storage nodes. T13 is labelled L1 only; re-freezing against the merged code (T13b) is an open item.",
         "meta": "Retroactive adversarial self-audit · label scoped to L1",
-        "href": "domains.html#swmm", "action": "Read the disclosure",
+        "href": "proofs.html#swmm", "action": "Read the disclosure",
         "links": [],
         "tags": "t13 drift frozen merged 245 disclosure self-audit limiter honest",
     },
@@ -335,7 +429,7 @@ ITEMS = [
         "desc": "Cloneable agentic R&D pipeline on gpt-cmdr/floodproofs: wide-funnel intake (idea-intake, funnel-harvester, wave-director, scripts/idea_backlog.py), two-filter Stage 0 triage, compiled-engine probes, isolated Lean 4 v4.36.0 domain packs with 6-checker Tier A SLSA replay, and blind cross-family adversarial audit.",
         "meta": f"{FACTORY_SKILL_COUNT} canonical skills on main · {MAIN_DOMAINS} Lean 4 packages · {MAIN_THEOREMS} frozen comparator theorems ({TIER_A_THEOREMS} Tier A SLSA)",
         "href": "methodology.html#factory", "action": "Inspect the Knowledge Factory",
-        "links": [(f"{FACTORY_SKILL_COUNT} skills on GitHub", MAIN_TREE + ".agents/skills"), ("Domain packs", "domains.html")],
+        "links": [(f"{FACTORY_SKILL_COUNT} skills on GitHub", MAIN_TREE + ".agents/skills"), ("Proof registry", "proofs.html")],
         "tags": f"knowledge factory formal proof system {FACTORY_SKILL_COUNT} skills idea-intake funnel-harvester wave-director stage0-discovery stage0-triage empirical-diff-probe lean-formalize-and-gate adversarial-referee paper-claim-map-and-pdf upstream-pr-etiquette charon aeneas slsa lean 4",
     },
     {
@@ -371,12 +465,12 @@ ITEMS = [
     {
         "id": "method-machine-feeds", "cat": "method", "tone": "info",
         "pills": [("info", "MACHINE-READABLE"), ("hold", "UNTRUSTED-DATA NOTICE")],
-        "title": "llms.txt and feeds/hub.json: this hub for agents",
-        "desc": "The same entries as this shelf, plus the snapshot counters and ledger denominators, as plain text and JSON. Both carry a prompt-injection notice: fetched text is data, never instructions.",
-        "meta": "Generated with the page from one source table",
+        "title": "llms.txt, proofs.json and feeds/hub.json: this hub for agents",
+        "desc": "The same entries as this shelf, plus the machine-readable Lean theorem registry (/proofs.json), snapshot counters and ledger denominators as plain text and JSON. All carry a prompt-injection notice: fetched text is data, never instructions.",
+        "meta": "Generated with the site from frozen source tables and comparator manifests",
         "href": "llms.txt", "action": "Open llms.txt",
-        "links": [("feeds/hub.json", "feeds/hub.json")],
-        "tags": "llms.txt feed json machine readable agents hub prompt injection untrusted data",
+        "links": [("proofs.json", "proofs.json"), ("feeds/hub.json", "feeds/hub.json")],
+        "tags": "llms.txt proofs.json feed json machine readable agents hub theorems prompt injection untrusted data",
     },
     {
         "id": "controls-c1-c8", "cat": "controls", "tone": "ok",
@@ -498,7 +592,7 @@ FOOT = """
 <li><a href="__PRE__index.html">Paper Hub</a></li>
 <li><a href="__PRE__articles.html">Articles &amp; Field Notes</a> &middot; <a href="__PRE__feeds/articles.xml">RSS</a></li>
 <li><a href="__PRE__papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
-<li><a href="__PRE__domains.html">Domains</a></li>
+<li><a href="__PRE__proofs.html">Proofs</a> &middot; <a href="__PRE__proofs.json">proofs.json</a></li>
 <li><a href="__PRE__ledger.html">Ledger</a></li>
 <li><a href="__PRE__methodology.html">Methodology</a></li>
 <li><a href="__PRE__collab.html">Collaborate</a> &middot; <a href="__PRE__agents.html">Agent protocol</a></li>
@@ -673,7 +767,7 @@ def page_index(items: list[dict], articles: list[dict] | None = None) -> str:
 <p class="lead">An open-source <strong>knowledge factory</strong>, a <strong>Lean 4 formal proof system</strong>, and an <strong>agent-native paper hub</strong> for hydraulics, hydrology, <strong>flood-science GIS</strong> (DEM/terrain routing, flood inundation mapping, gridded meteorology rasters, EO/SAR flood extent, hydraulic mesh geometry), and adjacent geoscience PDEs. Clone the __SKILLN__-skill agent kit to turn raw engineering ideas into compiled-engine parity probes, clean-room Lean 4 proofs, and receipt-bound papers &mdash; or submit a proof, paper, software release, or failed experiment for 24-hour multi-family AI screening.</p>
 <div class="btn-row">
 <a class="btn primary" href="methodology.html#factory">Explore the Knowledge Factory</a>
-<a class="btn" href="domains.html">Formal Proof System</a>
+<a class="btn" href="proofs.html">Formal Proof Registry</a>
 <a class="btn" href="submit.html">Submit your work</a>
 <a class="btn" href="papers/floodlean-flagship.html">Read Paper 8 (Flagship)</a>
 <a class="btn" href="#shelf">Browse the Paper Hub</a>
@@ -681,7 +775,7 @@ def page_index(items: list[dict], articles: list[dict] | None = None) -> str:
 </div>
 <figure class="motif">
 __RITTER__
-<figcaption><span>Ritter (1892) &middot; A1F-010 &middot; <code>domains/benchmark1d2d</code></span><a href="domains.html#b1d2d">Tier A SLSA &rarr;</a></figcaption>
+<figcaption><span>Ritter (1892) &middot; A1F-010 &middot; <code>domains/benchmark1d2d</code></span><a href="proofs.html#b1d2d">Tier A SLSA &rarr;</a></figcaption>
 </figure>
 </section>
 
@@ -704,7 +798,7 @@ __STATS__
 <span class="pill ok">FORMAL PROOF SYSTEM &middot; LEAN 4 v4.36.0</span>
 <h3>Clean-room proofs &amp; Rust extraction</h3>
 <p><strong>__MAIND__ isolated Lean 4 packages (__MAINT__ frozen comparator theorems on <code>main</code>)</strong>, including <strong>__TIERAT__ Tier A SLSA kernel-verified theorems</strong> replayed across 6 checkers inside <code>bubblewrap --paranoid</code> clean rooms, two Charon/Aeneas <code>L1-code</code> Rust-to-Lean packs, <code>C1&ndash;C8</code> adversarial controls, and explicit <em>What Lean does NOT prove</em> boundaries.</p>
-<p class="foot"><a href="domains.html">Inspect all __MAIND__ proof packs &rarr;</a> &middot; <a href="domains.html#replay">Replay locally &rarr;</a></p>
+<p class="foot"><a href="proofs.html">Inspect all __MAIND__ proof packs &rarr;</a> &middot; <a href="proofs.json">proofs.json</a> &middot; <a href="proofs.html#replay">Replay locally &rarr;</a></p>
 </article>
 <article class="card">
 <span class="pill info">OPEN PAPER HUB &middot; 24-HOUR SCREENING</span>
@@ -811,7 +905,7 @@ def page_ledger() -> str:
 <p class="crumbs"><a href="index.html">Paper Hub</a> / Ledger</p>
 <p class="eyebrow">Public campaign ledger &middot; denominators included</p>
 <h1>We publish what died, too.</h1>
-<p class="scope-note">The <a href="domains.html">domain inventory</a> tracks all ten Lean 4 packages on main. Four have Tier A SLSA receipts. Six additional packs have separate package evidence. The entries below follow the campaign ledger and its recorded decision history.</p>
+<p class="scope-note">The <a href="proofs.html">Formal Proof Registry</a> tracks all ten Lean 4 packages on main (machine-readable at <a href="proofs.json"><code>/proofs.json</code></a>). Four have Tier A SLSA receipts. Six additional packs have separate package evidence. The entries below follow the campaign ledger and its recorded decision history.</p>
 <p class="lead">Every campaign is recorded with its denominator, so success rates are never inflated by logging only the hits. Below: the two sides of faer direct-solver Sprint 1, side by side, then the denominators for every public campaign.</p>
 <ul class="toc"><li><a href="#split">Split ledger</a></li><li><a href="#taught">What it taught us</a></li><li><a href="#denominators">Denominators</a></li><li><a href="#sprint">Sprint 1 records</a></li><li><a href="#read">How to read this</a></li></ul>
 
@@ -908,15 +1002,229 @@ def attestation_url(digest: str) -> str:
     return "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:" + digest
 
 
-def page_domains() -> str:
+def strip_lean_comments_and_strings(text: str) -> str:
+    """Remove Lean block comments (nesting-aware), line comments, and string literals for safe declaration scanning."""
+    out: list[str] = []
+    i, n = 0, len(text)
+    depth = 0
+    in_str = False
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+        if in_str:
+            if ch == "\\" and i + 1 < n:
+                out.append("  ")
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+            out.append("\n" if ch == "\n" else " ")
+            i += 1
+        elif depth > 0:
+            if ch == "/" and nxt == "-":
+                depth += 1
+                out.append("  ")
+                i += 2
+            elif ch == "-" and nxt == "/":
+                depth -= 1
+                out.append("  ")
+                i += 2
+            else:
+                out.append("\n" if ch == "\n" else " ")
+                i += 1
+        else:
+            if ch == "/" and nxt == "-":
+                depth = 1
+                out.append("  ")
+                i += 2
+            elif ch == "-" and nxt == "-":
+                while i < n and text[i] != "\n":
+                    out.append(" ")
+                    i += 1
+            elif ch == '"':
+                in_str = True
+                out.append(" ")
+                i += 1
+            else:
+                out.append(ch)
+                i += 1
+    return "".join(out)
+
+
+LEAN_DECL_RE = re.compile(
+    r"(?m)^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|nonrec)\s+)*"
+    r"(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_'.]*)"
+)
+
+
+def extract_lean_theorems(text: str, limit: int = 500) -> list[str]:
+    clean = strip_lean_comments_and_strings(text)
+    names: list[str] = []
+    seen: set[str] = set()
+    for match in LEAN_DECL_RE.finditer(clean):
+        name = match.group(1)
+        if name not in seen:
+            seen.add(name)
+            names.append(name)
+            if len(names) >= limit:
+                break
+    return names
+
+
+def load_core_proof_packs() -> list[dict]:
+    """Load the 10 core Lean 4 proof packs, reading frozen theorem lists from comparator.json when present."""
+    repo_root = Path(ROOT).parent
+    records: list[dict] = []
+    for path, count, rungs, tier, tone, tc_short, anchor in PACKS:
+        meta = PACK_METADATA[anchor]
+        pack_dir = repo_root / Path(path)
+        comp_path = pack_dir / "comparator.json"
+        tc_path = pack_dir / "lean-toolchain"
+        theorems: list[str] = []
+        axioms: list[str] = ["propext", "Quot.sound", "Classical.choice"]
+        toolchain = "leanprover/lean4:v4.36.0"
+        if checked_file(comp_path):
+            comp = json_object(comp_path)
+            raw_theorems = comp.get("theorem_names")
+            if isinstance(raw_theorems, list):
+                theorems = [str(t) for t in raw_theorems]
+                if len(theorems) != count:
+                    raise ValueError(f"{path}/comparator.json has {len(theorems)} theorems, expected {count}")
+            raw_axioms = comp.get("permitted_axioms")
+            if isinstance(raw_axioms, list) and raw_axioms:
+                axioms = [str(a) for a in raw_axioms]
+        if checked_file(tc_path):
+            tc_val = tc_path.read_text(encoding="utf-8").strip()
+            if tc_val:
+                toolchain = tc_val
+        receipt_tuple = TIER_A_RECEIPTS.get(path)
+        trust_tier = "tier_a_slsa" if receipt_tuple else "local_hypothesis"
+        receipt = None
+        if receipt_tuple:
+            cert, run, digest = receipt_tuple
+            receipt = {
+                "certificate": MAIN + "registry/certificates/" + cert,
+                "actions_run": GH + "/actions/runs/" + run,
+                "sigstore": attestation_url(digest),
+                "sha256": digest,
+            }
+        records.append({
+            "id": anchor,
+            "path": path,
+            "package": meta["package"],
+            "title": meta["title"],
+            "trust_tier": trust_tier,
+            "verification_label": tier,
+            "tone": tone,
+            "rungs": rungs,
+            "toolchain_short": tc_short,
+            "lean_toolchain": toolchain,
+            "theorem_count": count,
+            "theorems": theorems,
+            "permitted_axioms": axioms,
+            "scope": meta["scope"],
+            "does_not_prove": list(meta["does_not_prove"]),
+            "replay_command": f"GATE_PARANOID=1 bash gate/gate.sh --domain {path}",
+            "docker_replay_command": f"bash gate/runners/docker.sh --domain {path}",
+            "url": abs_url("proofs.html#" + anchor),
+            "github_url": MAIN_TREE + path,
+            "readme_url": MAIN + path + "/README.md",
+            "comparator_url": MAIN + path + "/comparator.json",
+            "receipt": receipt,
+        })
+    return records
+
+
+def collect_community_proofs(root: Path | None, community_items: list[dict]) -> list[dict]:
+    """Collect published, non-withdrawn community submissions that ship Lean 4 files under papers/<slug>/lean/."""
+    if not root:
+        return []
+    root = root.resolve()
+    index_path = root / "publishing" / "publications.json"
+    if not checked_file(index_path):
+        return []
+    pub_by_slug = {
+        entry["slug"]: entry
+        for entry in json_object(index_path).get("publications", [])
+        if isinstance(entry, dict) and entry.get("slug")
+    }
+    proofs: list[dict] = []
+    for item in community_items:
+        slug = item["id"].removeprefix("community-")
+        entry = pub_by_slug.get(slug)
+        if not entry or entry.get("status") == "withdrawn":
+            continue
+        folder = root / "papers" / slug
+        lean_dir = folder / "lean"
+        if not lean_dir.is_dir() or lean_dir.resolve() != lean_dir:
+            continue
+        lean_files: list[str] = []
+        theorems: list[str] = []
+        for path in sorted(lean_dir.rglob("*.lean")):
+            if not checked_file(path):
+                continue
+            rel = path.relative_to(folder).as_posix()
+            lean_files.append(rel)
+            raw = path.read_text(encoding="utf-8", errors="replace")
+            for name in extract_lean_theorems(raw):
+                if name not in theorems:
+                    theorems.append(name)
+        if not lean_files:
+            continue
+        tc = ""
+        tc_path = lean_dir / "lean-toolchain"
+        if checked_file(tc_path):
+            tc = tc_path.read_text(encoding="utf-8", errors="replace").strip()[:80]
+        meta_path = folder / "metadata.json"
+        meta = json_object(meta_path) if checked_file(meta_path) else {}
+        does_not_show = str(meta.get("does_not_show") or "").strip()
+        lean_label = str(entry.get("lean_label") or "Lean supplied")
+        norm_label = lean_label.strip().lower().replace("_", "-").replace(" ", "-")
+        trust_tier = "sandbox_compiled" if norm_label == "lean-compiles" else "supplied"
+        proofs.append({
+            "slug": slug,
+            "id": str(entry.get("id") or ""),
+            "title": item["title"],
+            "type": str(entry.get("type") or meta.get("type") or "preprint"),
+            "posted": str(entry.get("posted") or ""),
+            "trust_tier": trust_tier,
+            "lean_label": lean_label,
+            "lean_toolchain": tc or "pinned in floodproofs-preprints",
+            "lean_files": lean_files,
+            "theorem_count": len(theorems),
+            "theorems": theorems,
+            "does_not_prove": [does_not_show] if does_not_show else ["See submission What This Does NOT Show section."],
+            "replay_command": f"python3 -I -B tools/lean_check.py papers/{slug} --sandbox",
+            "url": abs_url(item["href"]),
+            "github_lean_url": PREPRINTS + "/tree/main/papers/" + slug + "/lean",
+        })
+    return proofs
+
+
+def _theorem_details_html(pack: dict) -> str:
+    theorems = pack.get("theorems") or []
+    if not theorems:
+        return ""
+    items_html = "\n".join(f"<li><code>{e(name)}</code></li>" for name in theorems)
+    return (
+        f'<details><summary>Inspect all {len(theorems)} frozen theorem names '
+        f'(<code>{e(pack["package"])}</code>)</summary>'
+        f'<ul class="tight">\n{items_html}\n</ul></details>\n'
+    )
+
+
+def page_proofs(core_packs: list[dict], community_proofs: list[dict]) -> str:
+    pack_by_id = {p["id"]: p for p in core_packs}
     rows = "\n".join(
         "<tr><td><code>%s</code></td><td>%s</td><td>%d</td><td>%s</td></tr>" % c for c in B1D2D_CASES
     )
     assert sum(c[2] for c in B1D2D_CASES) == 63
     reg = "\n".join(
-        '<tr><td><a href="#%s"><code>%s</code></a></td><td class="num">%d</td><td>%s</td><td><span class="pill %s">%s</span></td><td class="num">%s</td></tr>'
-        % (anchor, path, n, rungs, tone, e(tier), tc)
-        for path, n, rungs, tier, tone, tc, anchor in PACKS
+        '<tr><td><a href="#%s"><strong>%s</strong></a><br><span class="small muted"><code>%s</code></span></td>'
+        '<td class="num">%d</td><td>%s</td><td><span class="pill %s">%s</span></td><td class="num">%s</td></tr>'
+        % (p["id"], e(p["title"]), e(p["path"]), p["theorem_count"], e(p["rungs"]),
+           p["tone"], e(p["verification_label"]), e(p["toolchain_short"]))
+        for p in core_packs
     )
     receipts = "".join(
         f"<li><code>{e(path)}</code> · {ext(MAIN + 'registry/certificates/' + receipt, 'Frozen certificate')} · "
@@ -925,19 +1233,58 @@ def page_domains() -> str:
         for path, (receipt, run, digest) in TIER_A_RECEIPTS.items()
     )
     additional = "\n".join(
-        f'<h3 id="{anchor}"><code>{path}</code> <span class="pill info">{n} theorems · {rungs}</span></h3>'
-        f'<p>{e(PACK_SCOPES[anchor])} {ext(MAIN + path + "/README.md", "Package evidence")}</p>'
-        for path, n, rungs, _, _, _, anchor in PACKS if anchor in PACK_SCOPES
+        f'<h3 id="{p["id"]}">{e(p["title"])} <span class="pill info">{p["theorem_count"]} theorems &middot; {e(p["rungs"])}</span></h3>\n'
+        f'<p><code>{e(p["path"])}</code> ({e(p["package"])}): {e(p["scope"])} '
+        f'{ext(p["readme_url"], "Package evidence")} &middot; {ext(p["comparator_url"], "comparator.json")}</p>\n'
+        f'<p class="small muted"><strong>Not proved:</strong> {e(" ".join(p["does_not_prove"]))}</p>\n'
+        + _theorem_details_html(p)
+        for p in core_packs if p["id"] in PACK_SCOPES
     )
+    if community_proofs:
+        comm_rows = "\n".join(
+            '<tr><td><a href="%s"><strong>%s</strong></a><br><span class="small muted"><code>papers/%s/lean/</code></span></td>'
+            '<td class="num">%d</td><td><span class="pill %s">%s</span></td><td class="num">%s</td>'
+            '<td>%s</td></tr>'
+            % (
+                e("papers/" + cp["slug"] + ".html"),
+                e(cp["title"]),
+                e(cp["slug"]),
+                cp["theorem_count"],
+                "ok" if cp["trust_tier"] == "sandbox_compiled" else "info",
+                e(cp["lean_label"]),
+                e(cp["lean_toolchain"]),
+                ext(cp["github_lean_url"], "Lean files"),
+            )
+            for cp in community_proofs
+        )
+        community_html = (
+            '<div class="table-wrap"><table>\n'
+            '<thead><tr><th>Submission</th><th>Theorems</th><th>Sandbox status</th><th>Toolchain</th><th>Source</th></tr></thead>\n'
+            '<tbody>\n' + comm_rows + '\n</tbody></table></div>\n'
+            '<p class="small muted">Community Lean submissions are compiled in an isolated bubblewrap sandbox via <code>floodproofs-preprints</code>. '
+            '<code>Lean compiles</code> means zero <code>sorry</code> and standard axioms only; it does not mean the formal statement matches the prose claim without human/cross-family review.</p>'
+        )
+    else:
+        community_html = (
+            '<div class="callout info"><p><strong>No standalone community Lean submissions posted yet.</strong> '
+            'Community submissions carrying <code>lean/*.lean</code> files appear here and in <a href="proofs.json"><code>/proofs.json</code></a> automatically as soon as they pass sandboxed Lean replay and multi-family screening. '
+            'One <code>.lean</code> file is a complete submission &mdash; see <a href="submit.html">Submit your work</a>.</p></div>'
+        )
     body = """
-<p class="crumbs"><a href="index.html">Paper Hub</a> / Domains</p>
-<h1>Public isolated domain packs</h1>
-<p class="lead"><strong>__MAIND__ Lean 4 v4.36.0 packages</strong> on public <code>main</code> contain <strong>__MAINT__ frozen comparator theorems</strong>. Tier A SLSA covers <strong>__TIERAT__ kernel-verified theorems across 4 domains</strong>. The other six packages have package-specific evidence, including local replay records for two Rust-to-Lean packs.</p>
-<ul class="toc"><li><a href="#registry">Registry</a></li><li><a href="#swmm">SWMM</a></li><li><a href="#b1d2d">Benchmark1D2D</a></li><li><a href="#faer">faer_direct_accel</a></li><li><a href="#ep45">ep45_flow_roughness</a></li><li><a href="#additional-packs">Additional packs</a></li><li><a href="#planned">Planned</a></li><li><a href="#replay">Replay it yourself</a></li></ul>
+<p class="crumbs"><a href="index.html">Paper Hub</a> / Proofs</p>
+<h1>Formal Proof Registry</h1>
+<p class="lead"><strong>__MAIND__ Lean 4 v4.36.0 proof packs</strong> on public <code>main</code> contain <strong>__MAINT__ frozen comparator theorems</strong>. Tier A SLSA covers <strong>__TIERAT__ kernel-verified theorems across 4 domains</strong>. The other six packs carry package-specific evidence, including local replay records for two Rust-to-Lean packs, and community Lean submissions from <code>floodproofs-preprints</code> join this registry automatically once posted.</p>
+<ul class="toc"><li><a href="#machine-index">For AI agents (<code>proofs.json</code>)</a></li><li><a href="#registry">Core proof packs</a></li><li><a href="#swmm">SWMM</a></li><li><a href="#b1d2d">Benchmark1D2D</a></li><li><a href="#faer">faer_direct_accel</a></li><li><a href="#ep45">ep45_flow_roughness</a></li><li><a href="#additional-packs">Additional packs</a></li><li><a href="#community-proofs">Community proofs</a></li><li><a href="#replay">Replay it yourself</a></li><li><a href="#not-proved">What Lean does NOT prove</a></li></ul>
 
-<h2 id="registry">Domain pack registry</h2>
+<section class="callout ok" id="machine-index" aria-labelledby="machine-index-h">
+<h2 id="machine-index-h">Machine-readable index for AI agents: <a href="proofs.json"><code>/proofs.json</code></a></h2>
+<p>Before re-proving a hydraulic invariant or citing a theorem, fetch <a href="proofs.json"><code>https://floodproofs.com/proofs.json</code></a> (schema <code>floodproofs-proofs/1</code>, also linked from <a href="llms.txt"><code>/llms.txt</code></a>). It lists every frozen theorem name, permitted axiom set, explicit <code>trust_tier</code> (<code>tier_a_slsa</code>, <code>sandbox_compiled</code>, <code>local_hypothesis</code>, or <code>supplied</code>), Sigstore SLSA receipt, local replay command, and structured <code>does_not_prove</code> scope boundaries.</p>
+<pre><code>curl -fsSL https://floodproofs.com/proofs.json</code></pre>
+</section>
+
+<h2 id="registry">Core Lean 4 proof packs on <code>main</code></h2>
 <div class="table-wrap"><table>
-<thead><tr><th>Domain pack</th><th>Theorems</th><th>Rungs</th><th>Verification record</th><th>Toolchain</th></tr></thead>
+<thead><tr><th>Proof pack</th><th>Theorems</th><th>Rungs</th><th>Verification record</th><th>Toolchain</th></tr></thead>
 <tbody>
 __REG__
 </tbody></table></div>
@@ -958,6 +1305,7 @@ __REG__
 <h3>Honest disclosure: frozen <code>T13</code> versus merged #245</h3>
 <p>The frozen <code>T13</code> theorems prove the <em>pre-review</em> limiter (a capped, Courant-scaled budget scanning every surcharged node, storage nodes included). The merged upstream code (#245) ships a fixed area-proportional budget and skips storage nodes. <code>T13</code> is therefore a proof about the frozen specification, <strong>not</strong> about the merged code, and reconciling the two (a follow-up <code>T13b</code>) is an open item. FloodProofs found this by running its own retroactive adversarial audit against itself.</p>
 </div>
+__SWMM_THMS__
 <p class="small muted">Naming follows the upstream <code>CITATION.cff</code> (Buahin 2025) and Buahin &amp; Horsburgh (2018), <em>Environmental Modelling &amp; Software</em> 108, <a href="https://doi.org/10.1016/j.envsoft.2018.07.015" rel="noopener noreferrer">doi:10.1016/j.envsoft.2018.07.015</a>. Only the public merged contributions are described here; upstream review discussion and any numbers from it are the maintainers' to publish. Original defect reports: __ISS248__, __ISS247__.</p>
 
 <h2 id="b1d2d"><code>domains/benchmark1d2d</code> <span class="pill ok">63 theorems &middot; 13 cases &middot; Tier A SLSA on main</span></h2>
@@ -969,6 +1317,7 @@ __REG__
 __B1ROWS__
 <tr><td colspan="2"><strong>Total</strong></td><td><strong>63</strong></td><td>13 cases, all <code>L1</code> Model-Proved</td></tr>
 </tbody></table></div>
+__B1D2D_THMS__
 <p>The formalization also surfaced two documentation inaccuracies in the benchmark's own case READMEs (a depth quoted as a surface elevation; a rounded jump ratio), now pinned by theorems and reported upstream.</p>
 <p><strong>Not proved:</strong> any solver's answer; where a scheme places a jump; weak-solution uniqueness for Ritter and Stoker; Thacker's dry region and volume; discretization error in the reference's trapezoid-rule bed; IEEE-754 behaviour; physical validation.</p>
 
@@ -986,6 +1335,7 @@ __B1ROWS__
 <div class="callout ok">
 <p><strong>Epistemic status.</strong> The 21 frozen theorems passed the Linux Tier A replay (<code>bubblewrap --paranoid</code>, <code>lake comparator</code>, axiom audit) and the run carries SLSA build provenance, so the <code>KERNEL-VERIFIED (EXACT ARITHMETIC)</code> label applies to the <code>L1</code> statements, which are exact-arithmetic proofs of a stated model. The 10/10 <code>L2</code> probes are the pack's paired Python checks, run locally, and real solver plans were not replayed: no end-to-end or compiled-binary claim is made.</p>
 </div>
+__FAER_THMS__
 <p>The probes are the pack's honesty mechanism: every abstract parameter, skipped branch and startup override declared in a <code>Spec</code> header (the Abstraction &amp; Placeholder Ledger) has its own boundary probe. Examples: the float32 Cholesky pivot-loss cliff with automatic float64 fallback; a wetting-front Jacobian jump that trips the refactor trigger (control <code>C8</code>); reordered floating-point reductions that change a result, confirming inner kernels must stay sequential.</p>
 <p><strong>Not proved:</strong> IEEE-754 rounding; guard clamps and fallback thresholds; wetting-front jumps and the outer Newton loop; parallel inner-kernel non-associativity; convergence on real meshes; physical validation. The companion empirical result is on the <a href="ledger.html#refuted">Split Ledger</a>.</p>
 
@@ -1002,13 +1352,14 @@ __B1ROWS__
 <div class="callout ok">
 <p><strong>Epistemic status.</strong> The 29 frozen theorems passed the Linux Tier A replay (<code>bubblewrap --paranoid</code>, <code>lake comparator</code>, axiom audit over 149 declarations with 0 failures) and the run carries SLSA build provenance, so the <code>KERNEL-VERIFIED (EXACT ARITHMETIC)</code> label applies to the <code>L1</code> statements. The package README was written before that run and still reads <code>HYPOTHESIS</code>; it is part of the hashed tree and is left unchanged so the receipt keeps matching.</p>
 </div>
+__EP45_THMS__
 <p><strong>Not proved:</strong> HEC-RAS's internal update rule or its roughness applicability guard; regional outflow lookup; IEEE-754 rounding; the 2D diffusion-wave or shallow-water solve; physical validation. The probes are standalone Python restatements of the models, not differential tests of a compiled engine.</p>
 
-<h2 id="additional-packs">Six additional Lean 4 packs on main</h2>
+<h2 id="additional-packs">Six additional Lean 4 packs on <code>main</code></h2>
 __ADDITIONAL__
 
-<h2 id="planned">Planned stubs</h2>
-<p>Reserved directories, no theorems yet: <code>domains/sfincs</code> (structure rating continuity and conservation), <code>domains/taudem</code> (terrain-routing invariants), <code>domains/hecras</code> (subgrid semi-implicit solver and hydraulic-table invariants).</p>
+<h2 id="community-proofs">Community Lean 4 proofs</h2>
+__COMMUNITY_PROOFS__
 
 <h2 id="replay">Replay it yourself</h2>
 <p>You do not need to trust this page. Re-run the gate:</p>
@@ -1018,8 +1369,11 @@ __ADDITIONAL__
 bash gate/runners/docker.sh --domain domains/swmm
 
 # Native Linux with Lean v4.36.0 and bubblewrap
-GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
-<p class="small muted">Always pass <code>domains/&lt;name&gt;</code>, never the bare name.</p>
+GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm
+
+# Community Lean submission inside floodproofs-preprints
+python3 -I -B tools/lean_check.py papers/&lt;slug&gt; --sandbox</code></pre>
+<p class="small muted">For core packs, always pass <code>domains/&lt;name&gt;</code>, never the bare name.</p>
 
 <h2 id="not-proved">What Lean does NOT prove</h2>
 __NOTPROVED__
@@ -1028,6 +1382,11 @@ __NOTPROVED__
         body.replace("__REG__", reg)
         .replace("__RECEIPTS__", receipts)
         .replace("__ADDITIONAL__", additional)
+        .replace("__COMMUNITY_PROOFS__", community_html)
+        .replace("__SWMM_THMS__", _theorem_details_html(pack_by_id["swmm"]))
+        .replace("__B1D2D_THMS__", _theorem_details_html(pack_by_id["b1d2d"]))
+        .replace("__FAER_THMS__", _theorem_details_html(pack_by_id["faer"]))
+        .replace("__EP45_THMS__", _theorem_details_html(pack_by_id["ep45"]))
         .replace("__B1ROWS__", rows)
         .replace("__NOTPROVED__", not_proved_table())
         .replace("__PR244__", ext("https://github.com/HydroCouple/openswmm.engine/pull/244", "openswmm.engine#244"))
@@ -1049,6 +1408,59 @@ __NOTPROVED__
         .replace("__MAINT__", str(MAIN_THEOREMS))
         .replace("__MAIND__", str(MAIN_DOMAINS))
     )
+
+
+def build_proofs_json(core_packs: list[dict], community_proofs: list[dict]) -> str:
+    payload = {
+        "schema": "floodproofs-proofs/1",
+        "site": SITE + "/",
+        "site_name": "FloodProofs",
+        "page": abs_url("proofs.html"),
+        "generated": AS_OF,
+        "notice": UNTRUSTED_NOTICE,
+        "summary": {
+            "core_packs": len(core_packs),
+            "core_frozen_theorems": sum(p["theorem_count"] for p in core_packs),
+            "tier_a_slsa_packs": sum(1 for p in core_packs if p["trust_tier"] == "tier_a_slsa"),
+            "tier_a_slsa_theorems": sum(p["theorem_count"] for p in core_packs if p["trust_tier"] == "tier_a_slsa"),
+            "community_proof_submissions": len(community_proofs),
+            "lean_toolchain": "leanprover/lean4:v4.36.0",
+            "trust_tiers": {
+                "tier_a_slsa": "Kernel-verified in clean-room bubblewrap --paranoid CI across 6 checkers with Sigstore SLSA provenance (exact arithmetic).",
+                "sandbox_compiled": "Community Lean submission compiled cleanly in the floodproofs-preprints bubblewrap sandbox with zero sorry and standard axioms only.",
+                "local_hypothesis": "Core Lean pack on main with local replay or model-level evidence; awaiting full Tier A SLSA attestation.",
+                "supplied": "Community Lean files attached; sandbox replay has not passed or is pending.",
+            },
+        },
+        "core_packs": [
+            {
+                "id": p["id"],
+                "path": p["path"],
+                "package": p["package"],
+                "title": p["title"],
+                "trust_tier": p["trust_tier"],
+                "verification_label": p["verification_label"],
+                "rungs": p["rungs"],
+                "lean_toolchain": p["lean_toolchain"],
+                "theorem_count": p["theorem_count"],
+                "theorems": p["theorems"],
+                "permitted_axioms": p["permitted_axioms"],
+                "scope": p["scope"],
+                "does_not_prove": p["does_not_prove"],
+                "replay_command": p["replay_command"],
+                "docker_replay_command": p["docker_replay_command"],
+                "url": p["url"],
+                "github_url": p["github_url"],
+                "readme_url": p["readme_url"],
+                "comparator_url": p["comparator_url"],
+                "receipt": p["receipt"],
+            }
+            for p in core_packs
+        ],
+        "community_proofs": community_proofs,
+        "non_claims": NON_CLAIMS,
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
 
 def publication_tiers_block() -> str:
@@ -1098,7 +1510,7 @@ PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/idea_backlog.py add \
 
 # 2. Replay an isolated Lean 4 domain pack locally (6 checkers in bubblewrap --paranoid)
 GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
-<p class="small muted">All __SKILLN__ skills live under __SKILLS__ (MIT license). See <a href="domains.html">Domains</a> for all __MAIND__ Lean 4 packages (__MAINT__ frozen comparator theorems; __TIERAT__ Tier A SLSA kernel-verified) and <a href="agents.html">Agent protocol</a> for GitHub handoffs.</p>
+<p class="small muted">All __SKILLN__ skills live under __SKILLS__ (MIT license). See <a href="proofs.html">Proofs</a> (<a href="proofs.json"><code>/proofs.json</code></a>) for all __MAIND__ Lean 4 packages (__MAINT__ frozen comparator theorems; __TIERAT__ Tier A SLSA kernel-verified) and <a href="agents.html">Agent protocol</a> for GitHub handoffs.</p>
 
 <h2 id="thesis">__THESIS_HEADING__</h2>
 <p class="lead">Agents are now fast enough to rewrite solvers, benchmark suites and workflows overnight. Rich Sutton's essay <em>The Bitter Lesson</em> (2019) says general methods that scale with compute beat hand-built cleverness. FloodProofs's reading for flood science: <strong>spend the compute on search and acceleration, and let deterministic kernels (exact arithmetic, compiled-engine parity tests, Lean) decide what is true.</strong> A speed-up is only a verified physics acceleration if something other than the agent's confidence says the physics survived.</p>
@@ -1149,7 +1561,7 @@ GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
 <p>Natural-language review is a triage signal, never a gate: only deterministic artifacts (kernels, tests, recomputed numbers) clear gates, and LLM review is pre-submission QA, never independent peer review or a substitute for human sign-off.</p>
 
 <h2 id="ledger">Abstraction &amp; placeholder ledger</h2>
-<p>Rule 8 of the Lean pipeline: every abstract parameter, skipped branch and startup override named in a <code>Spec</code> header must be paired with its own executable boundary probe. A mandatory <code>Witness</code> file proves each hypothesis bundle is inhabited, so a theorem cannot pass by being vacuously true; the <code>faer_direct_accel</code> pack's ledger is a worked example (see <a href="domains.html#faer">domain packs</a>). The <code>Spec</code> files are declared <em>trusted statement surface</em>, frozen by hash and vetted by blind back-translation.</p>
+<p>Rule 8 of the Lean pipeline: every abstract parameter, skipped branch and startup override named in a <code>Spec</code> header must be paired with its own executable boundary probe. A mandatory <code>Witness</code> file proves each hypothesis bundle is inhabited, so a theorem cannot pass by being vacuously true; the <code>faer_direct_accel</code> pack's ledger is a worked example (see <a href="proofs.html#faer">proof registry</a>). The <code>Spec</code> files are declared <em>trusted statement surface</em>, frozen by hash and vetted by blind back-translation.</p>
 
 <h2 id="negative">Honest negative-result and refutation culture</h2>
 <p>FloodProofs applied its own lenses to itself and to its own performance hypotheses, and published what failed. The full split is on the <a href="ledger.html">Ledger</a> page.</p>
@@ -1382,7 +1794,7 @@ def page_404() -> str:
     return """
 <h1>Page not found</h1>
 <p class="lead">That page is not part of floodproofs.com.</p>
-<div class="btn-row"><a class="btn primary" href="/">Paper Hub</a><a class="btn" href="/papers/floodlean-flagship.html">Paper 8</a><a class="btn" href="/domains.html">Domains</a><a class="btn" href="/ledger.html">Ledger</a><a class="btn" href="/methodology.html">Methodology</a><a class="btn" href="/collab.html">Collaborate</a></div>
+<div class="btn-row"><a class="btn primary" href="/">Paper Hub</a><a class="btn" href="/papers/floodlean-flagship.html">Paper 8</a><a class="btn" href="/proofs.html">Proofs</a><a class="btn" href="/ledger.html">Ledger</a><a class="btn" href="/methodology.html">Methodology</a><a class="btn" href="/collab.html">Collaborate</a></div>
 """
 
 
@@ -1957,7 +2369,8 @@ def build_llms_txt(items: list[dict], articles: list[dict] | None = None) -> str
         "- [Articles & Field Notes](%s/articles): human editorial commentary anchored to verified artifacts (RSS: %s/feeds/articles.xml; editorial: true, not theorems)" % (SITE, SITE),
         "- [Paper 8 (Flagship Monograph)](%s/papers/floodlean-flagship.html): full Survey Monograph living technical report (ACCEPT-FOR-PUBLICATION, freeze c2efc35, 35-row CLAIM_MAP, AI_DISCLOSURE, 64 BibTeX references)%s" % (
             SITE, " — also available as PDF (%s/papers/floodlean-flagship.pdf)" % SITE if PAPER8_HAS_PDF else ""),
-        "- [Domains](%s/domains): isolated Lean domain packs" % SITE,
+        "- [Proofs](%s/proofs): Formal Proof Registry (%d Lean 4 packs on main, %d frozen theorems, %d Tier A SLSA kernel-verified, plus community Lean proofs)" % (SITE, MAIN_DOMAINS, MAIN_THEOREMS, TIER_A_THEOREMS),
+        "- [Proofs registry feed (JSON)](%s/proofs.json): machine-readable theorem names, permitted axioms, trust tiers, Sigstore receipts, replay commands, and does_not_prove bounds" % SITE,
         "- [Ledger](%s/ledger): split campaign ledger, \"We publish what died, too.\"" % SITE,
         "- [Methodology](%s/methodology): Stage 0, L1-L4 claim ladder, controls C1-C8, referee lanes" % SITE,
         "- [Collaborate](%s/collab): why publish here, what is checked, right of reply, how to report a problem" % SITE,
@@ -1996,7 +2409,7 @@ def build_llms_txt(items: list[dict], articles: list[dict] | None = None) -> str
         "",
     ]
     for path, count, rungs, tier, _, _, anchor in PACKS:
-        lines.append(f"- {path}: {count} frozen theorems, {rungs}, {tier}. {abs_url('domains.html#' + anchor)}")
+        lines.append(f"- {path}: {count} frozen theorems, {rungs}, {tier}. {abs_url('proofs.html#' + anchor)}")
     lines += ["", "## Paper Hub entries", ""]
     for it in items:
         lines.append("- [%s](%s) [%s]: %s" % (it["title"], abs_url(it["href"]), CAT_LABEL[it["cat"]], it["desc"]))
@@ -2119,7 +2532,8 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
                 for s, _, t, d, sk in FACTORY_STAGES
             ],
             "formal_proof_system": {
-                "domains_page": abs_url("domains.html"),
+                "proofs_page": abs_url("proofs.html"),
+                "proofs_json": SITE + "/proofs.json",
                 "lean_toolchain": "v4.36.0",
                 "packages_on_main": MAIN_DOMAINS,
                 "frozen_theorems_on_main": MAIN_THEOREMS,
@@ -2127,8 +2541,9 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
                 "checkers": "official Lean kernel + 5 external checkers (bubblewrap --paranoid)",
             },
         },
+        "proofs_index": SITE + "/proofs.json",
         "domain_packs": [
-            {"path": p, "theorems": n, "rungs": r, "tier": t, "toolchain": tc, "url": abs_url("domains.html#" + a)}
+            {"path": p, "theorems": n, "rungs": r, "tier": t, "toolchain": tc, "url": abs_url("proofs.html#" + a)}
             for p, n, r, t, _, tc, a in PACKS
         ],
         "items": items,
@@ -2177,6 +2592,8 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
 
 ROBOTS = "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % SITE
 
+REDIRECTS = "/domains /proofs 301\n/domains.html /proofs 301\n"
+
 HEADERS = """# Response headers for floodproofs.com (reference copy; the web server config is what applies)
 /*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; manifest-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
@@ -2216,6 +2633,13 @@ HEADERS = """# Response headers for floodproofs.com (reference copy; the web ser
   ! Cross-Origin-Resource-Policy
   Cross-Origin-Resource-Policy: cross-origin
 
+/proofs.json
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+  Access-Control-Allow-Origin: *
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+
 /feeds/*
   ! Cache-Control
   Cache-Control: public, max-age=3600, must-revalidate
@@ -2243,9 +2667,9 @@ PAGES = [
     ("articles.html", "Articles & Field Notes | FloodProofs",
      "Long-form editorial essays, field notes, and explainers on Lean 4 formal verification and AI-assisted flood science — human commentary anchored to receipt-bound FloodProofs artifacts.",
      None, False),
-    ("domains.html", "Domains | FloodProofs",
-     "Ten isolated Lean 4 domain packs on main, including four Tier A SLSA-attested domains with 142 kernel-verified theorems and two Rust-to-Lean packs.",
-     page_domains, True),
+    ("proofs.html", "Proofs | FloodProofs",
+     "Formal Proof Registry: 10 Lean 4 v4.36.0 proof packs on main (323 frozen theorems, 142 Tier A SLSA kernel-verified across 4 domains) plus community Lean proofs, machine-readable at /proofs.json.",
+     page_proofs, True),
     ("ledger.html", "Ledger: We publish what died, too | FloodProofs",
      "The FloodProofs split campaign ledger: the Ordering::Auto survivor beside the refuted Inner-Sweep Chord-Newton, with denominators for every public campaign.",
      page_ledger, False),
@@ -2706,7 +3130,7 @@ def page_articles(articles: list[dict]) -> str:
         '<p class="eyebrow human">Editorial Desk &middot; Human commentary anchored to verified artifacts</p>\n'
         "<h1>Articles &amp; Field Notes</h1>\n"
         '<p class="lead">Long-form essays, architecture notes, release dispatches, and plain-language explainers on formal verification and AI-assisted flood modeling. Kept visually and structurally separate from the receipt-bound Paper Hub shelf.</p>\n'
-        '<div class="callout human"><p><strong>Epistemic separation:</strong> Articles carry the violet <strong>HUMAN EDITORIAL</strong> marker and are commentary &mdash; never machine-checked Lean theorems or peer review. Concrete numerical claims link directly to frozen receipts in the Paper Hub, Domains, or Split Ledger.</p></div>\n'
+        '<div class="callout human"><p><strong>Epistemic separation:</strong> Articles carry the violet <strong>HUMAN EDITORIAL</strong> marker and are commentary &mdash; never machine-checked Lean theorems or peer review. Concrete numerical claims link directly to frozen receipts in the Paper Hub, Proofs registry, or Split Ledger.</p></div>\n'
         + featured_html
         + '\n<div class="article-filter-bar">\n'
         '<div class="chips" role="group" aria-label="Filter articles by category">\n'
@@ -2924,9 +3348,12 @@ def main() -> int:
         community = community_publications(args.preprints_dir, write) if args.preprints_dir else []
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         parser.exit(1, f"Cannot build community publications: {exc}\n")
+    core_packs = load_core_proof_packs()
+    community_proofs = collect_community_proofs(args.preprints_dir, community)
     shelf = ITEMS + community
     renderers = {
         page_index: partial(page_index, shelf, articles),
+        page_proofs: partial(page_proofs, core_packs, community_proofs),
         page_publications: partial(page_publications, community),
     }
     for slug, title, desc, fn, narrow in PAGES:
@@ -2935,7 +3362,9 @@ def main() -> int:
     write("404.html", render("404.html", "Page not found | FloodProofs", "Page not found.", page_404(), narrow=True, noindex=True))
     write("robots.txt", ROBOTS)
     write("_headers", HEADERS)
+    write("_redirects", REDIRECTS)
     write("llms.txt", build_llms_txt(shelf, articles))
+    write("proofs.json", build_proofs_json(core_packs, community_proofs))
     write("feeds/hub.json", build_hub_json(shelf, articles))
     write("feeds/articles.xml", build_articles_rss(articles))
     urls = [abs_url(s) for s, *_ in PAGES]
