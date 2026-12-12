@@ -312,13 +312,13 @@ ITEMS = [
     },
     {
         "id": "method-knowledge-factory", "cat": "method", "tone": "ok",
-        "pills": [("ok", "KNOWLEDGE FACTORY · 10 SKILLS"), ("ok", "LEAN 4 PROOF SYSTEM"), ("info", "MIT + CC-BY-4.0")],
-        "title": "The 10-skill Open Knowledge Factory & Lean 4 Formal Proof System",
+        "pills": [("ok", f"KNOWLEDGE FACTORY · {FACTORY_SKILL_COUNT} SKILLS"), ("ok", "LEAN 4 PROOF SYSTEM"), ("info", "MIT + CC-BY-4.0")],
+        "title": f"The {FACTORY_SKILL_COUNT}-skill Open Knowledge Factory & Lean 4 Formal Proof System",
         "desc": "Cloneable agentic R&D pipeline on gpt-cmdr/floodproofs: wide-funnel intake (idea-intake, funnel-harvester, wave-director, scripts/idea_backlog.py), two-filter Stage 0 triage, compiled-engine probes, isolated Lean 4 v4.36.0 domain packs with 6-checker Tier A SLSA replay, and blind cross-family adversarial audit.",
-        "meta": "10 canonical skills on main · 10 Lean 4 packages · 323 frozen comparator theorems (113 Tier A SLSA)",
+        "meta": f"{FACTORY_SKILL_COUNT} canonical skills on main · {MAIN_DOMAINS} Lean 4 packages · {MAIN_THEOREMS} frozen comparator theorems ({TIER_A_THEOREMS} Tier A SLSA)",
         "href": "methodology.html#factory", "action": "Inspect the Knowledge Factory",
-        "links": [("10 skills on GitHub", MAIN_TREE + ".agents/skills"), ("Domain packs", "domains.html")],
-        "tags": "knowledge factory formal proof system 10 skills idea-intake funnel-harvester wave-director stage0-discovery stage0-triage empirical-diff-probe lean-formalize-and-gate adversarial-referee paper-claim-map-and-pdf upstream-pr-etiquette charon aeneas slsa lean 4",
+        "links": [(f"{FACTORY_SKILL_COUNT} skills on GitHub", MAIN_TREE + ".agents/skills"), ("Domain packs", "domains.html")],
+        "tags": f"knowledge factory formal proof system {FACTORY_SKILL_COUNT} skills idea-intake funnel-harvester wave-director stage0-discovery stage0-triage empirical-diff-probe lean-formalize-and-gate adversarial-referee paper-claim-map-and-pdf upstream-pr-etiquette charon aeneas slsa lean 4",
     },
     {
         "id": "method-methodology", "cat": "method", "tone": "info",
@@ -344,7 +344,7 @@ ITEMS = [
         "id": "method-ras-commander", "cat": "method", "tone": "info",
         "pills": [("info", "SOFTWARE PAPER · JOSS"), ("hold", "PULL REQUEST #1026 OPEN")],
         "title": "ras-commander: Python automation of HEC-RAS projects with LLM-forward workflows (Paper 7)",
-        "desc": "Open-source Python library and its JOSS software-paper draft (PR #1005 merged; v0.126.0 modernization tracked in PR #1026). Not yet accepted or published.",
+        "desc": "Open-source Python library and its JOSS software-paper draft (PR #1005 merged; upcoming v0.126.0 updates tracked in PR #1026; latest tagged release v0.125.1). Not yet accepted or published.",
         "meta": "MIT License · submission tracked publicly",
         "href": "publications.html", "action": "See the ecosystem",
         "links": [("pull request #1026", "https://github.com/gpt-cmdr/ras-commander/pull/1026"), ("pull request #1005", "https://github.com/gpt-cmdr/ras-commander/pull/1005")],
@@ -685,13 +685,13 @@ __STATS__
 <article class="card ok">
 <span class="pill ok">FORMAL PROOF SYSTEM &middot; LEAN 4 v4.36.0</span>
 <h3>Clean-room proofs &amp; Rust extraction</h3>
-<p><strong>__MAIND__ isolated Lean 4 packages (__MAINT__ frozen comparator theorems on <code>main</code>)</strong>, including <strong>113 Tier A SLSA kernel-verified theorems</strong> replayed across 6 checkers inside <code>bubblewrap --paranoid</code> clean rooms, two Charon/Aeneas <code>L1-code</code> Rust-to-Lean packs, <code>C1&ndash;C8</code> adversarial controls, and explicit <em>What Lean does NOT prove</em> boundaries.</p>
+<p><strong>__MAIND__ isolated Lean 4 packages (__MAINT__ frozen comparator theorems on <code>main</code>)</strong>, including <strong>__TIERAT__ Tier A SLSA kernel-verified theorems</strong> replayed across 6 checkers inside <code>bubblewrap --paranoid</code> clean rooms, two Charon/Aeneas <code>L1-code</code> Rust-to-Lean packs, <code>C1&ndash;C8</code> adversarial controls, and explicit <em>What Lean does NOT prove</em> boundaries.</p>
 <p class="foot"><a href="domains.html">Inspect all __MAIND__ proof packs &rarr;</a> &middot; <a href="domains.html#replay">Replay locally &rarr;</a></p>
 </article>
 <article class="card">
 <span class="pill info">OPEN PAPER HUB &middot; 24-HOUR SCREENING</span>
 <h3>Publish proofs, papers, software &amp; refutations</h3>
-<p>Submit a single <code>.lean</code> file, an AI-assisted preprint, an open-source software release, or a reproducible refutation via GitHub PR or <code>submit@floodproofs.com</code>. Independent AI model families check honesty and traceability within 24 hours without judging novelty or prestige.</p>
+<p>Submit a single <code>.lean</code> file, an AI-assisted preprint, an open-source software release, or a reproducible refutation via GitHub PR or <!--email_off--><code>__SUBMITEMAIL__</code><!--/email_off-->. Independent AI model families check honesty and traceability within 24 hours without judging novelty or prestige.</p>
 <p class="foot"><a href="submit.html">Submit your work &rarr;</a> &middot; <a href="ledger.html">We publish what died, too &rarr;</a></p>
 </article>
 </div>
@@ -749,8 +749,10 @@ __ROWS__
         "__FAERMERGE__": FAER_MERGE,
         "__MAINT__": str(MAIN_THEOREMS),
         "__MAIND__": str(MAIN_DOMAINS),
+        "__TIERAT__": str(TIER_A_THEOREMS),
         "__SKILLN__": str(FACTORY_SKILL_COUNT),
         "__SKILLS_GH__": ext(MAIN_TREE + ".agents/skills", "%d skills on GitHub &rarr;" % FACTORY_SKILL_COUNT),
+        "__SUBMITEMAIL__": e(SUBMIT_EMAIL),
     }
     return re.sub(r"__[A-Z0-9_]+__", lambda m: repl.get(m.group(0), m.group(0)), body)
 
@@ -1047,11 +1049,16 @@ def page_methodology() -> str:
 <p>Anyone running coding agents on flood-modeling software can clone __REPO__ and run the same four-stage factory locally. Wide-funnel ideas enter structured backlog records (<code>scripts/idea_backlog.py</code>), survive compiled-engine differential probes and <code>C1&ndash;C8</code> controls, graduate into isolated Lean 4 v4.36.0 proof packs when mathematical invariants matter, and clear blind cross-family audits before becoming upstream PRs or published records.</p>
 __FACTORY__
 <pre><code># 1. Capture an idea into the structured wide funnel (zero friction)
-PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/idea_backlog.py new --title "..." --lane hydrology
+PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/idea_backlog.py add \
+  --title "Check weir transition continuity" \
+  --target-repo "owner/solver" \
+  --hypothesis "Surcharged weir flow is continuous across the crown transition" \
+  --rough-falsifier "Failing-first L2 probe at h = crown +/- 1e-6 (C1/C4)" \
+  --lane open-hydraulics-solver
 
 # 2. Replay an isolated Lean 4 domain pack locally (6 checkers in bubblewrap --paranoid)
 GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
-<p class="small muted">All __SKILLN__ skills live under __SKILLS__ (MIT license). See <a href="domains.html">Domains</a> for all __MAIND__ Lean 4 packages (__MAINT__ frozen comparator theorems; 113 Tier A SLSA kernel-verified) and <a href="agents.html">Agent protocol</a> for GitHub handoffs.</p>
+<p class="small muted">All __SKILLN__ skills live under __SKILLS__ (MIT license). See <a href="domains.html">Domains</a> for all __MAIND__ Lean 4 packages (__MAINT__ frozen comparator theorems; __TIERAT__ Tier A SLSA kernel-verified) and <a href="agents.html">Agent protocol</a> for GitHub handoffs.</p>
 
 <h2 id="thesis">__THESIS_HEADING__</h2>
 <p class="lead">Agents are now fast enough to rewrite solvers, benchmark suites and workflows overnight. Rich Sutton's essay <em>The Bitter Lesson</em> (2019) says general methods that scale with compute beat hand-built cleverness. FloodProofs's reading for flood science: <strong>spend the compute on search and acceleration, and let deterministic kernels (exact arithmetic, compiled-engine parity tests, Lean) decide what is true.</strong> A speed-up is only a verified physics acceleration if something other than the agent's confidence says the physics survived.</p>
@@ -1137,6 +1144,7 @@ __NOTPROVED__
         .replace("__SKILLN__", str(FACTORY_SKILL_COUNT))
         .replace("__MAIND__", str(MAIN_DOMAINS))
         .replace("__MAINT__", str(MAIN_THEOREMS))
+        .replace("__TIERAT__", str(TIER_A_THEOREMS))
         .replace("__NOTPROVED__", not_proved_table())
         .replace("__CHORD_ALL__", CHORD_ALL_HTML)
         .replace("__CHORD_DEF__", CHORD_DEFAULT_HTML)
@@ -1290,7 +1298,7 @@ def page_publications(community: list[dict]) -> str:
 <div class="table-wrap"><table>
 <thead><tr><th>Paper</th><th>Status</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td><strong>Paper 7</strong>: <code>ras-commander</code> (JOSS submission, 2026)</td><td><span class="pill info">PR #1005 merged &middot; PR #1026 open</span></td><td>Software paper modernized to <code>v0.126.0</code>; tracked publicly in __PR1005__ and __PR1026__. Not yet accepted or published.</td></tr>
+<tr><td><strong>Paper 7</strong>: <code>ras-commander</code> (JOSS submission, 2026)</td><td><span class="pill info">PR #1005 merged &middot; PR #1026 open</span></td><td>Software paper draft updating to upcoming <code>v0.126.0</code> (latest tagged release <code>v0.125.1</code>); tracked publicly in __PR1005__ and __PR1026__. Not yet accepted or published.</td></tr>
 <tr><td><strong>Paper 8</strong>: <a href="papers/floodlean-flagship.html">FloodLean v2.2 flagship living technical report</a></td><td><span class="pill ok">Published living report</span></td><td><code>ACCEPT-FOR-PUBLICATION</code> (Audit 29) at freeze <code>c2efc35</code>: reports 113 Tier-A SLSA theorems, 11 self-dogfooding defects, and Sprint 1&ndash;2 kill-tests &amp; refutations, with <code>CLAIM_MAP</code>, <code>AI_DISCLOSURE</code>, and 64 BibTeX references (__P8LINKS__). Carries <code>MAINTAINER-ATTRIBUTION-HOLD</code>; no external journal or arXiv submission without explicit written consent.</td></tr>
 </tbody></table></div>
 <p class="small muted">Paper 8 is hosted here as a self-published living technical report. Any external-venue submission waits for explicit written consent from the author and all relevant collaborators.</p>
@@ -2186,7 +2194,7 @@ HEADERS = """# Response headers for floodproofs.com (reference copy; the web ser
 
 PAGES = [
     ("index.html", "FloodProofs: Open Knowledge Factory, Lean 4 Proof System & Paper Hub",
-     "FloodProofs: open-source 10-skill knowledge factory, isolated Lean 4 formal proof system (10 packs, 113 Tier A SLSA theorems), honest refutation ledger, and agent-native paper hub for hydraulics, hydrology and adjacent geoscience PDEs.",
+     f"FloodProofs: open-source {FACTORY_SKILL_COUNT}-skill knowledge factory, isolated Lean 4 formal proof system ({MAIN_DOMAINS} packs, {TIER_A_THEOREMS} Tier A SLSA theorems), honest refutation ledger, and agent-native paper hub for hydraulics, hydrology and adjacent geoscience PDEs.",
      page_index, False),
     ("articles.html", "Articles & Field Notes | FloodProofs",
      "Long-form editorial essays, field notes, and explainers on Lean 4 formal verification and AI-assisted flood science — human commentary anchored to receipt-bound FloodProofs artifacts.",

@@ -344,13 +344,13 @@ html:not(.js) .article-filter-bar .chips { display: none; }
 .ed-mini p { margin: 0; font-size: 13px; color: var(--ink-3); }
 
 @media (max-width: 960px) {
-  .monograph-layout, .article-layout, .featured-article { grid-template-columns: 1fr; }
+  .monograph-layout, .article-layout, .featured-article, .grid.three { grid-template-columns: 1fr; }
   .monograph-toc, .article-rail { position: static; max-height: none; }
   .factory-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .hub-intro { grid-template-columns: 1fr; }
-  .split, .grid.three { grid-template-columns: 1fr; }
+  .split { grid-template-columns: 1fr; }
   .ticker { grid-template-columns: repeat(2, 1fr); }
   .ed-strip-grid, .factory-stages { grid-template-columns: 1fr; }
 }

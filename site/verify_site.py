@@ -355,6 +355,13 @@ def main() -> int:
     for needle in ('id="pillars"', "OPEN KNOWLEDGE FACTORY", "FORMAL PROOF SYSTEM", "OPEN PAPER HUB",
                    "methodology.html#factory", "10-skill"):
         check(needle in ix, "index.html: missing Knowledge Factory / Formal Proof System showcase [%s]" % needle)
+    # Every public email occurrence in any HTML page must sit inside <!--email_off-->...<!--/email_off--> (Cloudflare Scrape Shield + strict CSP)
+    email_off_re = re.compile(r"<!--email_off-->.*?<!--/email_off-->", re.S)
+    for page, t in texts.items():
+        if SUBMIT_EMAIL in t:
+            stripped_email_off = email_off_re.sub("", t)
+            check(SUBMIT_EMAIL not in stripped_email_off,
+                  "%s: %s appears outside <!--email_off-->...<!--/email_off--> (Cloudflare Scrape Shield breaks strict CSP)" % (page, SUBMIT_EMAIL))
     check("Domain packs on main" not in ix and "UNCOMPILED-LOCAL pending Tier A CI" not in ix.split('id="shelf"')[0],
           "index.html: stale status copy")
 
@@ -401,6 +408,9 @@ def main() -> int:
     mt = texts["methodology.html"]
     check(THESIS_HEADING in mt, "methodology.html: locked thesis heading missing")
     check('id="factory"' in mt and "10-skill" in mt, "methodology.html: Knowledge Factory #factory section missing")
+    for needle in ("scripts/idea_backlog.py add", "--target-repo", "--hypothesis", "--rough-falsifier", "--lane open-hydraulics-solver"):
+        check(needle in mt, "methodology.html: Knowledge Factory quickstart missing valid CLI flag [%s]" % needle)
+    check("scripts/idea_backlog.py new" not in mt, "methodology.html: invalid subcommand idea_backlog.py new found")
     for skill in ("idea-intake", "funnel-harvester", "wave-director", "stage0-discovery", "stage0-triage",
                   "empirical-diff-probe", "lean-formalize-and-gate", "adversarial-referee",
                   "paper-claim-map-and-pdf", "upstream-pr-etiquette"):
