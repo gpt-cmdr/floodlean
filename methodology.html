@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Methodology and adversarial architecture | FloodProofs</title>
+<title>Methodology &amp; Knowledge Factory | FloodProofs</title>
 <meta name="description" content="Two-filter Stage 0 triage, the L1-L4 claim ladder, C1-C8 hydraulic controls, blind cross-family referee lanes, placeholder ledgers and honest negative results.">
 <link rel="canonical" href="https://floodproofs.com/methodology">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#F6F4EE">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FloodProofs">
-<meta property="og:title" content="Methodology and adversarial architecture | FloodProofs">
+<meta property="og:title" content="Methodology &amp; Knowledge Factory | FloodProofs">
 <meta property="og:description" content="Two-filter Stage 0 triage, the L1-L4 claim ladder, C1-C8 hydraulic controls, blind cross-family referee lanes, placeholder ledgers and honest negative results.">
 <meta property="og:url" content="https://floodproofs.com/methodology">
 <meta name="twitter:card" content="summary">
@@ -34,7 +34,7 @@
 <nav aria-label="Primary">
 <a href="index.html">Paper Hub</a>
 <a href="articles.html">Articles</a>
-<a href="domains.html">Domains</a>
+<a href="proofs.html">Proofs</a>
 <a href="ledger.html">Ledger</a>
 <a href="methodology.html" aria-current="page">Methodology</a>
 <a href="collab.html">Collaborate</a>
@@ -63,7 +63,7 @@ PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/idea_backlog.py add   --title "Ch
 
 # 2. Replay an isolated Lean 4 domain pack locally (6 checkers in bubblewrap --paranoid)
 GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
-<p class="small muted">All 10 skills live under <a href="https://github.com/gpt-cmdr/floodproofs/tree/main/.agents/skills" rel="noopener noreferrer">the 10-skill Knowledge Factory kit</a> (MIT license). See <a href="domains.html">Domains</a> for all 10 Lean 4 packages (323 frozen comparator theorems; 142 Tier A SLSA kernel-verified) and <a href="agents.html">Agent protocol</a> for GitHub handoffs.</p>
+<p class="small muted">All 10 skills live under <a href="https://github.com/gpt-cmdr/floodproofs/tree/main/.agents/skills" rel="noopener noreferrer">the 10-skill Knowledge Factory kit</a> (MIT license). See <a href="proofs.html">Proofs</a> (<a href="proofs.json"><code>/proofs.json</code></a>) for all 10 Lean 4 packages (323 frozen comparator theorems; 142 Tier A SLSA kernel-verified) and <a href="agents.html">Agent protocol</a> for GitHub handoffs.</p>
 
 <h2 id="thesis">Core thesis: machine-validated mathematical exploration in pursuit of better flood science</h2>
 <p class="lead">Agents are now fast enough to rewrite solvers, benchmark suites and workflows overnight. Rich Sutton's essay <em>The Bitter Lesson</em> (2019) says general methods that scale with compute beat hand-built cleverness. FloodProofs's reading for flood science: <strong>spend the compute on search and acceleration, and let deterministic kernels (exact arithmetic, compiled-engine parity tests, Lean) decide what is true.</strong> A speed-up is only a verified physics acceleration if something other than the agent's confidence says the physics survived.</p>
@@ -114,7 +114,7 @@ GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
 <p>Natural-language review is a triage signal, never a gate: only deterministic artifacts (kernels, tests, recomputed numbers) clear gates, and LLM review is pre-submission QA, never independent peer review or a substitute for human sign-off.</p>
 
 <h2 id="ledger">Abstraction &amp; placeholder ledger</h2>
-<p>Rule 8 of the Lean pipeline: every abstract parameter, skipped branch and startup override named in a <code>Spec</code> header must be paired with its own executable boundary probe. A mandatory <code>Witness</code> file proves each hypothesis bundle is inhabited, so a theorem cannot pass by being vacuously true; the <code>faer_direct_accel</code> pack's ledger is a worked example (see <a href="domains.html#faer">domain packs</a>). The <code>Spec</code> files are declared <em>trusted statement surface</em>, frozen by hash and vetted by blind back-translation.</p>
+<p>Rule 8 of the Lean pipeline: every abstract parameter, skipped branch and startup override named in a <code>Spec</code> header must be paired with its own executable boundary probe. A mandatory <code>Witness</code> file proves each hypothesis bundle is inhabited, so a theorem cannot pass by being vacuously true; the <code>faer_direct_accel</code> pack's ledger is a worked example (see <a href="proofs.html#faer">proof registry</a>). The <code>Spec</code> files are declared <em>trusted statement surface</em>, frozen by hash and vetted by blind back-translation.</p>
 
 <h2 id="negative">Honest negative-result and refutation culture</h2>
 <p>FloodProofs applied its own lenses to itself and to its own performance hypotheses, and published what failed. The full split is on the <a href="ledger.html">Ledger</a> page.</p>
@@ -169,7 +169,7 @@ GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
 <li><a href="index.html">Paper Hub</a></li>
 <li><a href="articles.html">Articles &amp; Field Notes</a> &middot; <a href="feeds/articles.xml">RSS</a></li>
 <li><a href="papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
-<li><a href="domains.html">Domains</a></li>
+<li><a href="proofs.html">Proofs</a> &middot; <a href="proofs.json">proofs.json</a></li>
 <li><a href="ledger.html">Ledger</a></li>
 <li><a href="methodology.html">Methodology</a></li>
 <li><a href="collab.html">Collaborate</a> &middot; <a href="agents.html">Agent protocol</a></li>
