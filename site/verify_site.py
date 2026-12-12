@@ -352,6 +352,9 @@ def main() -> int:
     check("papers/floodlean-flagship.html" in ix, "index.html: Paper 8 direct link missing")
     check("<svg" in ix and "A1F-010" in ix and "Ritter (1892)" in ix, "index.html: Ritter (1892) A1F-010 SVG missing")
     check("hidden" in ix and "nojs-note" in ix, "index.html: progressive-enhancement scaffolding missing")
+    for needle in ('id="pillars"', "OPEN KNOWLEDGE FACTORY", "FORMAL PROOF SYSTEM", "OPEN PAPER HUB",
+                   "methodology.html#factory", "10-skill"):
+        check(needle in ix, "index.html: missing Knowledge Factory / Formal Proof System showcase [%s]" % needle)
     check("Domain packs on main" not in ix and "UNCOMPILED-LOCAL pending Tier A CI" not in ix.split('id="shelf"')[0],
           "index.html: stale status copy")
 
@@ -397,6 +400,13 @@ def main() -> int:
         check(needle in cb, "agents.html: 14a DOI policy missing [%s]" % needle)
     mt = texts["methodology.html"]
     check(THESIS_HEADING in mt, "methodology.html: locked thesis heading missing")
+    check('id="factory"' in mt and "10-skill" in mt, "methodology.html: Knowledge Factory #factory section missing")
+    for skill in ("idea-intake", "funnel-harvester", "wave-director", "stage0-discovery", "stage0-triage",
+                  "empirical-diff-probe", "lean-formalize-and-gate", "adversarial-referee",
+                  "paper-claim-map-and-pdf", "upstream-pr-etiquette"):
+        check(skill in mt, "methodology.html: missing skill link [%s]" % skill)
+    check("7-skill" not in mt and "7-skill" not in cb and "7-skill" not in texts["publications.html"],
+          "stale 7-skill reference found on methodology/agents/publications")
     check('id="doi-policy"' in mt and "strictly for Tier A" in mt.replace("<strong>", "").replace("</strong>", ""),
           "methodology.html: 14a DOI policy section missing")
     for needle in ("Tier R", "Refutation Notes: reproducible negative results", "No FloodProofs DOI",
@@ -538,6 +548,8 @@ def main() -> int:
             for bad in re.findall(r"0\.\d\d(?:–|-)\s*[01]\.\d\d×", line):
                 check(bad in (CHORD_ALL_U, CHORD_DEF_U), "llms.txt: unreconciled speed range %s" % bad)
     check("## Submitting work" in ll and "floodproofs-preprints/blob/main/AGENTS.md" in ll, "llms.txt: submission section missing")
+    check("## Knowledge Factory & Formal Proof System" in ll and "10-skill Knowledge Factory kit" in ll,
+          "llms.txt: Knowledge Factory & Formal Proof System section missing")
     check(SUBMIT_EMAIL in ll, "llms.txt: email submission alternative missing")
     check("## Editorial articles" in ll and "feeds/articles.xml" in ll and "editorial: true" in ll,
           "llms.txt: editorial articles section or RSS missing")
@@ -628,6 +640,12 @@ def main() -> int:
         check({a.get("url") for a in ed_articles} == {SITE + "/" + ap for ap in article_pages},
               "feeds/hub.json: editorial_articles URLs differ from generated article pages")
         check(feed.get("articles_rss") == SITE + "/feeds/articles.xml", "feeds/hub.json: articles_rss missing")
+        kf = feed.get("knowledge_factory", {})
+        check(kf.get("skill_count") == 10 and len(kf.get("skills", [])) == 10,
+              "feeds/hub.json: knowledge_factory must list all 10 skills")
+        check(kf.get("formal_proof_system", {}).get("packages_on_main") == 10
+              and kf.get("formal_proof_system", {}).get("tier_a_slsa_theorems") == TIER_A_THEOREMS,
+              "feeds/hub.json: knowledge_factory.formal_proof_system counters mismatch")
 
     for f in fails:
         print("FAIL", f, file=sys.stderr)
