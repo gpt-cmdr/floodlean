@@ -32,7 +32,7 @@ literature-checked and is not claimed.
 `V(z) = ∫ max 0 (z - b) dμ` is cell storage; `V̂ = tabV T sa` is the table lookup (`0` at or below
 the first knot, linear between knots, slope `sa` above the last knot).
 
-| ID | Lean name | Statement (summary) |
+| ID | Lean name | `L1` exact-arithmetic statement (summary; `HYPOTHESIS` pending Tier-A CI) |
 | :--- | :--- | :--- |
 | T1a | `storage_convexOn` | Finite `μ`, measurable bounded bed: `V` is convex. |
 | T1b | `storage_mono_lipschitz` | `z₁ ≤ z₂` ⟹ `0 ≤ V z₂ - V z₁ ≤ μ(univ) (z₂ - z₁)`. |
@@ -41,8 +41,8 @@ the first knot, linear between knots, slope `sa` above the last knot).
 | T3 | `chord_dominates` | `V` convex, knots on `V`, `V(z_first) = 0` ⟹ `V ≤ V̂` on `[z_first, z_last]`, for **any** retained knot subset. |
 | T4 | `filter_bias_le_tau_area` | T3 hypotheses plus `0 ≤ τ`, `0 ≤ sa`, chord slopes `≤ sa`, **`RuleE`** ⟹ `0 ≤ V̂ - V ≤ τ · sa`. |
 | T5 | `chord_error_le_quarter` | `V` convex on `[a, b]`, secants in `[m_lo, m_hi]` ⟹ `0 ≤ chord - V ≤ (b - a)(m_hi - m_lo)/4` (attained). |
-| T6 | `f32_perturbation_bound` | Equal-length increasing tables, knot errors `≤ δz, δV`, first values `0`, `|slope| ≤ M` ⟹ `|V̂' - V̂| ≤ δV + M δz` on the common range (attained). |
-| T7 | `gradz_lipschitz_bound` | `|V(z̄) - ∫ (z - b)⁺ dμ| ≤ ∫ |z - z̄| dμ` (three integrability hypotheses). |
+| T6 | `f32_perturbation_bound` | Equal-length increasing tables, knot errors `≤ δz, δV`, first values `0`, `\|slope\| ≤ M` ⟹ `\|V̂' - V̂\| ≤ δV + M δz` on the common range (attained). |
+| T7 | `gradz_lipschitz_bound` | `\|V(z̄) - ∫ (z - b)⁺ dμ\| ≤ ∫ \|z - z̄\| dμ` (three integrability hypotheses). |
 | T7ʷ | `gradz_not_signed` | Two-pixel instances give `+1/2` and `-1/2`: `∇z` has no sign. |
 | T8 | `storage_error_budget` | `E = I + F + Q + G`; per-term bounds ⟹ two-sided interval for `E`. |
 | T8-w | `storage_error_budget_wired` | The same on concrete `storage`/`tabV` objects, discharged by T4, T6, T7. |

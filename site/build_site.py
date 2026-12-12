@@ -813,7 +813,7 @@ def page_ledger() -> str:
 <p class="crumbs"><a href="index.html">Paper Hub</a> / Ledger</p>
 <p class="eyebrow">Public campaign ledger &middot; denominators included</p>
 <h1>We publish what died, too.</h1>
-<p class="scope-note">The <a href="domains.html">domain inventory</a> tracks all ten Lean 4 packages on main. Four have Tier A SLSA receipts. Six additional packs have separate package evidence. The entries below follow the campaign ledger and its recorded decision history.</p>
+<p class="scope-note">The <a href="domains.html">domain inventory</a> tracks all eleven Lean 4 packages on main. Four have Tier A SLSA receipts. Seven additional packs have separate package evidence. The entries below follow the campaign ledger and its recorded decision history.</p>
 <p class="lead">Every campaign is recorded with its denominator, so success rates are never inflated by logging only the hits. Below: the two sides of faer direct-solver Sprint 1, side by side, then the denominators for every public campaign.</p>
 <ul class="toc"><li><a href="#split">Split ledger</a></li><li><a href="#taught">What it taught us</a></li><li><a href="#denominators">Denominators</a></li><li><a href="#sprint">Sprint 1 records</a></li><li><a href="#read">How to read this</a></li></ul>
 
@@ -1006,7 +1006,7 @@ __B1ROWS__
 </div>
 <p><strong>Not proved:</strong> HEC-RAS's internal update rule or its roughness applicability guard; regional outflow lookup; IEEE-754 rounding; the 2D diffusion-wave or shallow-water solve; physical validation. The probes are standalone Python restatements of the models, not differential tests of a compiled engine.</p>
 
-<h2 id="additional-packs">Six additional Lean 4 packs on main</h2>
+<h2 id="additional-packs">Seven additional Lean 4 packs on main</h2>
 __ADDITIONAL__
 
 <h2 id="planned">Planned stubs</h2>
@@ -1331,7 +1331,7 @@ def page_publications(community: list[dict]) -> str:
 <div class="grid">
 <article class="card"><h3><code>gpt-cmdr/HEC-Commander</code></h3><p>The open-source starting point of the LLM-forward workflow tooling that led to the projects below.</p><p class="foot">__L_HEC__</p></article>
 <article class="card"><h3><code>gpt-cmdr/ras-commander</code></h3><p>Python library for automating HEC-RAS projects with LLM-forward workflows.</p><p class="foot">__L_RC__</p></article>
-<article class="card ok"><h3><code>gpt-cmdr/floodproofs</code></h3><p>The open knowledge factory &amp; formal proof system: 10 isolated Lean 4 domain packs, the 10-skill agent kit, clean-room gate runners, and pre-PR checks. MIT + CC-BY-4.0 + DCO.</p><p class="foot">__L_FL__</p></article>
+<article class="card ok"><h3><code>gpt-cmdr/floodproofs</code></h3><p>The open knowledge factory &amp; formal proof system: 11 isolated Lean 4 domain packs, the 10-skill agent kit, clean-room gate runners, and pre-PR checks. MIT + CC-BY-4.0 + DCO.</p><p class="foot">__L_FL__</p></article>
 <article class="card"><h3><code>gpt-cmdr/ras-commander-fast-unsteady</code></h3><p>Experimental fast unsteady-flow engines, the proving ground for FloodProofs's verified-acceleration discipline. Experimental; unsteady speed-ups are not claimed on this site.</p><p class="foot">__L_FU__</p></article>
 <article class="card"><h3>CLB Engineering LLM-Forward</h3><p>The programme behind this work: practitioner-led, agent-assisted hydraulic and hydrologic engineering with a P.E. accountable for the result.</p><p class="foot">__L_CLB__</p></article>
 </div>
