@@ -104,6 +104,71 @@
     ],
     "no_floodlean_doi_until_promoted": "Tier B technical notes: commit-anchored living web pages"
   },
+  "knowledge_factory": {
+    "url": "https://floodproofs.com/methodology#factory",
+    "skills_dir": "https://github.com/gpt-cmdr/floodproofs/tree/main/.agents/skills",
+    "skill_count": 10,
+    "skills": [
+      "idea-intake",
+      "funnel-harvester",
+      "wave-director",
+      "stage0-discovery",
+      "stage0-triage",
+      "empirical-diff-probe",
+      "lean-formalize-and-gate",
+      "adversarial-referee",
+      "paper-claim-map-and-pdf",
+      "upstream-pr-etiquette"
+    ],
+    "stages": [
+      {
+        "stage": "01 · Wide-Funnel Intake",
+        "title": "Capture, harvest & orchestrate waves",
+        "summary": "Keep a wide engineering funnel in structured IDEA-NNNN records and dispatch parallel waves without losing failed paths.",
+        "skills": [
+          "idea-intake",
+          "funnel-harvester",
+          "wave-director"
+        ]
+      },
+      {
+        "stage": "02 · Discovery, Triage & Probes",
+        "title": "Two-filter Stage 0 & compiled-engine checks",
+        "summary": "Mine falsifiable candidates, route to Track 1 (PR), Track 2 (proof), or Track 3 (paper), and lock failing-first L2 probes plus C1–C8 controls.",
+        "skills": [
+          "stage0-discovery",
+          "stage0-triage",
+          "empirical-diff-probe"
+        ]
+      },
+      {
+        "stage": "03 · Formal Proof System",
+        "title": "Isolated Lean 4 packs & Rust extraction",
+        "summary": "Freeze specs and witnesses in per-toolchain Lean v4.36.0 packs (including Charon/Aeneas L1-code extraction) and replay across 6 checkers in clean-room Tier A CI.",
+        "skills": [
+          "lean-formalize-and-gate"
+        ]
+      },
+      {
+        "stage": "04 · Audit, Publish & Steward",
+        "title": "Cross-family review & receipt-bound outputs",
+        "summary": "Enforce Builder Family A != Referee Family B != Kernel, bind every claim to exact lines and raw logs, and upstream patches cleanly.",
+        "skills": [
+          "adversarial-referee",
+          "paper-claim-map-and-pdf",
+          "upstream-pr-etiquette"
+        ]
+      }
+    ],
+    "formal_proof_system": {
+      "domains_page": "https://floodproofs.com/domains",
+      "lean_toolchain": "v4.36.0",
+      "packages_on_main": 10,
+      "frozen_theorems_on_main": 323,
+      "tier_a_slsa_theorems": 113,
+      "checkers": "official Lean kernel + 5 external checkers (bubblewrap --paranoid)"
+    }
+  },
   "domain_packs": [
     {
       "path": "domains/swmm",
@@ -329,6 +394,30 @@
       "links": []
     },
     {
+      "id": "method-knowledge-factory",
+      "category": "method",
+      "category_label": "Methodology & Software",
+      "title": "The 10-skill Open Knowledge Factory & Lean 4 Formal Proof System",
+      "summary": "Cloneable agentic R&D pipeline on gpt-cmdr/floodproofs: wide-funnel intake (idea-intake, funnel-harvester, wave-director, scripts/idea_backlog.py), two-filter Stage 0 triage, compiled-engine probes, isolated Lean 4 v4.36.0 domain packs with 6-checker Tier A SLSA replay, and blind cross-family adversarial audit.",
+      "status": [
+        "KNOWLEDGE FACTORY · 10 SKILLS",
+        "LEAN 4 PROOF SYSTEM",
+        "MIT + CC-BY-4.0"
+      ],
+      "receipt": "10 canonical skills on main · 10 Lean 4 packages · 323 frozen comparator theorems (113 Tier A SLSA)",
+      "url": "https://floodproofs.com/methodology#factory",
+      "links": [
+        {
+          "label": "10 skills on GitHub",
+          "url": "https://github.com/gpt-cmdr/floodproofs/tree/main/.agents/skills"
+        },
+        {
+          "label": "Domain packs",
+          "url": "https://floodproofs.com/domains"
+        }
+      ]
+    },
+    {
       "id": "method-methodology",
       "category": "method",
       "category_label": "Methodology & Software",
@@ -371,14 +460,18 @@
       "category": "method",
       "category_label": "Methodology & Software",
       "title": "ras-commander: Python automation of HEC-RAS projects with LLM-forward workflows (Paper 7)",
-      "summary": "Open-source Python library and its JOSS software-paper submission, tracked in a public pull request. Not yet accepted or published.",
+      "summary": "Open-source Python library and its JOSS software-paper draft (PR #1005 merged; upcoming v0.126.0 updates tracked in PR #1026; latest tagged release v0.125.1). Not yet accepted or published.",
       "status": [
         "SOFTWARE PAPER · JOSS",
-        "PULL REQUEST #1005 OPEN"
+        "PULL REQUEST #1026 OPEN"
       ],
       "receipt": "MIT License · submission tracked publicly",
       "url": "https://floodproofs.com/publications",
       "links": [
+        {
+          "label": "pull request #1026",
+          "url": "https://github.com/gpt-cmdr/ras-commander/pull/1026"
+        },
         {
           "label": "pull request #1005",
           "url": "https://github.com/gpt-cmdr/ras-commander/pull/1005"

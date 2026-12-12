@@ -179,7 +179,23 @@ html:not(.js) .nojs-note { display: block; }
 
 /* Cards, callouts, split ledger */
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin: 14px 0; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid.four { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+
+/* Knowledge Factory & Formal Proof System pipeline stages */
+.pillars-band { margin: 0 0 18px; }
+.factory-stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0 16px; }
+.factory-stage { background: var(--raised); border: 1px solid var(--rule); border-top: 3px solid var(--depth); border-radius: 2px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.factory-stage.proof { border-top-color: var(--ok); }
+.factory-stage.audit { border-top-color: var(--human); }
+.stage-num { font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--stage); }
+.factory-stage.proof .stage-num { color: var(--ok); }
+.factory-stage.audit .stage-num { color: var(--human); }
+.factory-stage h3 { font-size: 16.5px; margin: 0; line-height: 1.25; }
+.factory-stage p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.skill-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 6px; }
+.skill-tags a { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border-radius: 2px; background: var(--sunk); border: 1px solid var(--rule); color: var(--ink-2); text-decoration: none; }
+.skill-tags a:hover { border-color: var(--stage); color: var(--stage); }
 .card { background: var(--raised); border: 1px solid var(--rule); border-top: 3px solid var(--info); border-radius: 2px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .card.ok { border-top-color: var(--ok); }
 .card.hold { border-top-color: var(--hold); }
@@ -328,14 +344,15 @@ html:not(.js) .article-filter-bar .chips { display: none; }
 .ed-mini p { margin: 0; font-size: 13px; color: var(--ink-3); }
 
 @media (max-width: 960px) {
-  .monograph-layout, .article-layout, .featured-article { grid-template-columns: 1fr; }
+  .monograph-layout, .article-layout, .featured-article, .grid.three { grid-template-columns: 1fr; }
   .monograph-toc, .article-rail { position: static; max-height: none; }
+  .factory-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .hub-intro { grid-template-columns: 1fr; }
   .split { grid-template-columns: 1fr; }
   .ticker { grid-template-columns: repeat(2, 1fr); }
-  .ed-strip-grid { grid-template-columns: 1fr; }
+  .ed-strip-grid, .factory-stages { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   body { font-size: 15.5px; }
