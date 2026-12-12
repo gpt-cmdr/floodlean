@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Formal Proof Registry | FloodProofs</title>
-<meta name="description" content="Formal Proof Registry: 10 Lean 4 v4.36.0 proof packs on main (323 frozen theorems, 142 Tier A SLSA kernel-verified across 4 domains) plus community Lean proofs, machine-readable at /proofs.json.">
+<meta name="description" content="Formal Proof Registry: 11 Lean 4 v4.36.0 proof packs on main (341 frozen theorems, 142 Tier A SLSA kernel-verified across 4 domains) plus community Lean proofs, machine-readable at /proofs.json.">
 <link rel="canonical" href="https://floodproofs.com/proofs">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FloodProofs">
 <meta property="og:title" content="Formal Proof Registry | FloodProofs">
-<meta property="og:description" content="Formal Proof Registry: 10 Lean 4 v4.36.0 proof packs on main (323 frozen theorems, 142 Tier A SLSA kernel-verified across 4 domains) plus community Lean proofs, machine-readable at /proofs.json.">
+<meta property="og:description" content="Formal Proof Registry: 11 Lean 4 v4.36.0 proof packs on main (341 frozen theorems, 142 Tier A SLSA kernel-verified across 4 domains) plus community Lean proofs, machine-readable at /proofs.json.">
 <meta property="og:url" content="https://floodproofs.com/proofs">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
@@ -47,7 +47,7 @@
 
 <p class="crumbs"><a href="index.html">Paper Hub</a> / Proofs</p>
 <h1>Formal Proof Registry</h1>
-<p class="lead"><strong>10 Lean 4 v4.36.0 proof packs</strong> on public <code>main</code> contain <strong>323 frozen comparator theorems</strong>. Tier A SLSA covers <strong>142 kernel-verified theorems across 4 domains</strong>. The other six packs carry package-specific evidence, including local replay records for two Rust-to-Lean packs, and community Lean submissions from <code>floodproofs-preprints</code> join this registry automatically once posted.</p>
+<p class="lead"><strong>11 Lean 4 v4.36.0 proof packs</strong> on public <code>main</code> contain <strong>341 frozen comparator theorems</strong>. Tier A SLSA covers <strong>142 kernel-verified theorems across 4 domains</strong>. The other seven packs carry package-specific evidence, including local replay records for two Rust-to-Lean packs, and community Lean submissions from <code>floodproofs-preprints</code> join this registry automatically once posted.</p>
 <ul class="toc"><li><a href="#machine-index">For AI agents (<code>proofs.json</code>)</a></li><li><a href="#registry">Core proof packs</a></li><li><a href="#swmm">SWMM</a></li><li><a href="#b1d2d">Benchmark1D2D</a></li><li><a href="#faer">faer_direct_accel</a></li><li><a href="#ep45">ep45_flow_roughness</a></li><li><a href="#additional-packs">Additional packs</a></li><li><a href="#community-proofs">Community proofs</a></li><li><a href="#replay">Replay it yourself</a></li><li><a href="#not-proved">What Lean does NOT prove</a></li></ul>
 
 <section class="callout ok" id="machine-index" aria-labelledby="machine-index-h">
@@ -70,6 +70,7 @@
 <tr><td><a href="#hechms"><strong>Hydrologic routing and unit-hydrograph sampling models (Muskingum, UH, ARF)</strong></a><br><span class="small muted"><code>domains/hechms</code></span></td><td class="num">44</td><td>L1</td><td><span class="pill info">Local checks · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
 <tr><td><a href="#h5_limits_l1code"><strong>Charon/Aeneas Rust-to-Lean extraction of HDF5 resource-limit guards (L1-code)</strong></a><br><span class="small muted"><code>domains/h5_limits_l1code</code></span></td><td class="num">16</td><td>L1-code</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
 <tr><td><a href="#calendar_hinnant_l1code"><strong>Charon/Aeneas Rust-to-Lean extraction of civil-calendar conversions (L1-code)</strong></a><br><span class="small muted"><code>domains/calendar_hinnant_l1code</code></span></td><td class="num">23</td><td>L1-code</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
+<tr><td><a href="#subgrid_htab_bias"><strong>Subgrid storage convexity, chord-decimation bias &amp; face-conveyance subadditivity</strong></a><br><span class="small muted"><code>domains/subgrid_htab_bias</code></span></td><td class="num">18</td><td>L1</td><td><span class="pill info">Local checks · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
 </tbody></table></div>
 <p class="small muted">The four Tier A receipts cover 29 SWMM, 63 Benchmark1D2D, 21 faer_direct_accel and 29 ep45_flow_roughness theorems. <code>faer_direct_accel</code> joined <code>main</code> with PR #7 (<a href="https://github.com/gpt-cmdr/floodproofs/commit/d89c7c09fd48f675785abab6fcacd8de1f622185" rel="noopener noreferrer"><code>d89c7c0</code></a>) once its Tier A replay passed with SLSA attestation on the <code>main</code> push (<a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48594415568" rel="noopener noreferrer">Actions run 48594415568</a>).</p>
 
@@ -297,7 +298,7 @@
 
 <p><strong>Not proved:</strong> HEC-RAS's internal update rule or its roughness applicability guard; regional outflow lookup; IEEE-754 rounding; the 2D diffusion-wave or shallow-water solve; physical validation. The probes are standalone Python restatements of the models, not differential tests of a compiled engine.</p>
 
-<h2 id="additional-packs">Six additional Lean 4 packs on <code>main</code></h2>
+<h2 id="additional-packs">Seven additional Lean 4 packs on <code>main</code></h2>
 <h3 id="fluvial_pluvial">Fluvial-pluvial priority-front order invariance and arrival-time limits <span class="pill info">55 theorems &middot; L1</span></h3>
 <p><code>domains/fluvial_pluvial</code> (FloodLeanFluvialPluvial): Priority-front order invariance, area-filter idempotence and arrival-time inversion limits. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/fluvial_pluvial/README.md" rel="noopener noreferrer">Package evidence</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/fluvial_pluvial/comparator.json" rel="noopener noreferrer">comparator.json</a></p>
 <p class="small muted"><strong>Not proved:</strong> Full Tier A SLSA clean-room attestation (currently local replay · HYPOTHESIS). Compiled solver execution, IEEE-754 arithmetic, or site-specific flood validation.</p>
@@ -513,6 +514,30 @@
 <li><code>FloodLeanCalendarHinnant.ms_since_epoch_point_1970</code></li>
 <li><code>FloodLeanCalendarHinnant.ms_since_epoch_point_2000_leap_day</code></li>
 <li><code>FloodLeanCalendarHinnant.ms_since_epoch_point_9999</code></li>
+</ul></details>
+
+<h3 id="subgrid_htab_bias">Subgrid storage convexity, chord-decimation bias &amp; face-conveyance subadditivity <span class="pill info">18 theorems &middot; L1</span></h3>
+<p><code>domains/subgrid_htab_bias</code> (FloodLeanSubgridHtabBias): Subgrid storage convexity, chord-decimation and elevation-filter bounds, knot-quantisation error, single-surface error budget and face-conveyance subadditivity. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/subgrid_htab_bias/README.md" rel="noopener noreferrer">Package evidence</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/subgrid_htab_bias/comparator.json" rel="noopener noreferrer">comparator.json</a></p>
+<p class="small muted"><strong>Not proved:</strong> IEEE-754 floating-point rounding (L4), preprocessor DEM sampling bias against physical terrain, engine wet/dry or minimum-area guards, or independent engine interpolation of face hydraulic radius. Compiled-engine L2 parity (standalone Python model probes only) or full post-merge Tier A SLSA attestation (currently HYPOTHESIS).</p>
+<details><summary>Inspect all 18 frozen theorem names (<code>FloodLeanSubgridHtabBias</code>)</summary><ul class="tight">
+<li><code>FloodLeanSubgridHtabBias.storage_convexOn</code></li>
+<li><code>FloodLeanSubgridHtabBias.storage_mono_lipschitz</code></li>
+<li><code>FloodLeanSubgridHtabBias.storage_eq_zero_of_ae_le</code></li>
+<li><code>FloodLeanSubgridHtabBias.storage_additive_equal_wse</code></li>
+<li><code>FloodLeanSubgridHtabBias.chord_dominates</code></li>
+<li><code>FloodLeanSubgridHtabBias.chord_error_le_quarter</code></li>
+<li><code>FloodLeanSubgridHtabBias.filter_bias_le_tau_area</code></li>
+<li><code>FloodLeanSubgridHtabBias.f32_perturbation_bound</code></li>
+<li><code>FloodLeanSubgridHtabBias.gradz_lipschitz_bound</code></li>
+<li><code>FloodLeanSubgridHtabBias.gradz_not_signed</code></li>
+<li><code>FloodLeanSubgridHtabBias.conveyance_subadditive</code></li>
+<li><code>FloodLeanSubgridHtabBias.conveyance_subadditive_finset</code></li>
+<li><code>FloodLeanSubgridHtabBias.conveyance_subadditive_HE</code></li>
+<li><code>FloodLeanSubgridHtabBias.conveyance_not_subadditive_linear_nP</code></li>
+<li><code>FloodLeanSubgridHtabBias.conveyance_not_subadditive_interior_perimeter</code></li>
+<li><code>FloodLeanSubgridHtabBias.storage_error_budget</code></li>
+<li><code>FloodLeanSubgridHtabBias.storage_error_budget_wired</code></li>
+<li><code>FloodLeanSubgridHtabBias.storage_error_not_signed</code></li>
 </ul></details>
 
 
