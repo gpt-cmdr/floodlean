@@ -201,7 +201,7 @@ PACK_SCOPES = {
 PACK_METADATA = {
     "swmm": {
         "package": "FloodLeanSwmm",
-        "title": "EPA SWMM 5 / " + UPSTREAM + " numerical defects (T12 side orifice, T13 Preissmann slot)",
+        "title": "SWMM side-orifice (T12) and Preissmann-slot limiter (T13) proofs — " + UPSTREAM,
         "scope": "Exact-arithmetic models of the side-orifice crown-transition discontinuity (T12) and Preissmann-slot VARIABLE_STEP surcharged limiter (T13) in " + UPSTREAM + ".",
         "does_not_prove": [
             "Compiled SWMM C/C++ binary execution, IEEE-754 floating-point rounding, or physical validation.",
@@ -276,7 +276,7 @@ PACK_METADATA = {
         "title": "Charon/Aeneas Rust-to-Lean extraction of HDF5 resource-limit guards (L1-code)",
         "scope": PACK_SCOPES["h5_limits_l1code"],
         "does_not_prove": [
-            "End-to-end Rust binary or LLVM codegen correctness outside the extracted MIR subset.",
+            "Compiled Rust binary, rustc/LLVM codegen, or the Charon/Aeneas extraction toolchain itself; proofs cover only the Aeneas-extracted pure Lean model of the pinned functions.",
             "Full Tier A SLSA clean-room attestation (currently local replay · HYPOTHESIS).",
         ],
     },
@@ -285,7 +285,7 @@ PACK_METADATA = {
         "title": "Charon/Aeneas Rust-to-Lean extraction of civil-calendar conversions (L1-code)",
         "scope": PACK_SCOPES["calendar_hinnant_l1code"],
         "does_not_prove": [
-            "End-to-end Rust binary or I/O parsing outside the extracted civil-calendar functions.",
+            "Compiled Rust binary, rustc/LLVM codegen, I/O parsing, or the Charon/Aeneas extraction toolchain itself; proofs cover only the Aeneas-extracted pure Lean model of the pinned functions.",
             "Full Tier A SLSA clean-room attestation (currently local replay · HYPOTHESIS).",
         ],
     },
@@ -1003,24 +1003,14 @@ def attestation_url(digest: str) -> str:
 
 
 def strip_lean_comments_and_strings(text: str) -> str:
-    """Remove Lean block comments (nesting-aware), line comments, and string literals for safe declaration scanning."""
+    """Remove Lean block comments (nesting-aware), line comments, char literals, and strings (standard & raw)."""
     out: list[str] = []
     i, n = 0, len(text)
     depth = 0
-    in_str = False
     while i < n:
         ch = text[i]
         nxt = text[i + 1] if i + 1 < n else ""
-        if in_str:
-            if ch == "\\" and i + 1 < n:
-                out.append("  ")
-                i += 2
-                continue
-            if ch == '"':
-                in_str = False
-            out.append("\n" if ch == "\n" else " ")
-            i += 1
-        elif depth > 0:
+        if depth > 0:
             if ch == "/" and nxt == "-":
                 depth += 1
                 out.append("  ")
@@ -1032,29 +1022,72 @@ def strip_lean_comments_and_strings(text: str) -> str:
             else:
                 out.append("\n" if ch == "\n" else " ")
                 i += 1
-        else:
-            if ch == "/" and nxt == "-":
-                depth = 1
-                out.append("  ")
-                i += 2
-            elif ch == "-" and nxt == "-":
-                while i < n and text[i] != "\n":
-                    out.append(" ")
-                    i += 1
-            elif ch == '"':
-                in_str = True
+            continue
+        if ch == "/" and nxt == "-":
+            depth = 1
+            out.append("  ")
+            i += 2
+            continue
+        if ch == "-" and nxt == "-":
+            while i < n and text[i] != "\n":
                 out.append(" ")
                 i += 1
-            else:
-                out.append(ch)
+            continue
+        # Lean raw string literal: r#"..."# (with >=1 '#')
+        if ch == "r" and nxt == "#":
+            j = i + 1
+            while j < n and text[j] == "#":
+                j += 1
+            if j < n and text[j] == '"':
+                hashes = j - (i + 1)
+                close_seq = '"' + "#" * hashes
+                end = text.find(close_seq, j + 1)
+                stop = n if end == -1 else end + len(close_seq)
+                out.append("".join("\n" if c == "\n" else " " for c in text[i:stop]))
+                i = stop
+                continue
+        # Standard double-quoted string literal
+        if ch == '"':
+            out.append(" ")
+            i += 1
+            while i < n:
+                c = text[i]
+                if c == "\\" and i + 1 < n:
+                    out.append("\n" if text[i + 1] == "\n" else " ")
+                    out.append(" ")
+                    i += 2
+                    continue
+                out.append("\n" if c == "\n" else " ")
                 i += 1
+                if c == '"':
+                    break
+            continue
+        # Character literal: 'x', '\n', '\"', '\'' (must not swallow Lean identifier prime like foo')
+        if ch == "'" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'»")):
+            if i + 2 < n and text[i + 1] != "\\" and text[i + 1] != "\n" and text[i + 2] == "'":
+                out.append("   ")
+                i += 3
+                continue
+            if i + 3 < n and text[i + 1] == "\\" and text[i + 2] != "\n":
+                end_ch = text.find("'", i + 3, min(n, i + 12))
+                if end_ch != -1 and "\n" not in text[i:end_ch]:
+                    out.append(" " * (end_ch - i + 1))
+                    i = end_ch + 1
+                    continue
+        out.append(ch)
+        i += 1
     return "".join(out)
 
 
+# Linear-time (no cross-line \s* backtracking), Unicode-aware Lean theorem/lemma declaration scanner.
 LEAN_DECL_RE = re.compile(
-    r"(?m)^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|nonrec)\s+)*"
-    r"(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_'.]*)"
+    r"^[^\S\n]*(?:@\[[^\]]*\][^\S\n]+)*(?:set_option[^\n]+?\bin[^\S\n]+)?"
+    r"(?:(?:private|protected|public|noncomputable|nonrec|meta|unsafe)[^\S\n]+)*"
+    r"(?:theorem|lemma)[^\S\n]+((?:«[^»\n]*»|(?!\.\{)[\w.'!?])+)",
+    re.M,
 )
+
+MAX_COMMUNITY_LEAN_BYTES = 2 * 1024 * 1024
 
 
 def extract_lean_theorems(text: str, limit: int = 500) -> list[str]:
@@ -1072,27 +1105,28 @@ def extract_lean_theorems(text: str, limit: int = 500) -> list[str]:
 
 
 def load_core_proof_packs() -> list[dict]:
-    """Load the 10 core Lean 4 proof packs, reading frozen theorem lists from comparator.json when present."""
+    """Load the 10 core Lean 4 proof packs, reading frozen theorem lists from comparator.json (fail-closed)."""
     repo_root = Path(ROOT).parent
+    domains_root = repo_root / "domains"
+    if not domains_root.is_dir():
+        raise ValueError(f"Expected frozen domains/ directory at {domains_root}")
     records: list[dict] = []
     for path, count, rungs, tier, tone, tc_short, anchor in PACKS:
         meta = PACK_METADATA[anchor]
         pack_dir = repo_root / Path(path)
         comp_path = pack_dir / "comparator.json"
         tc_path = pack_dir / "lean-toolchain"
-        theorems: list[str] = []
-        axioms: list[str] = ["propext", "Quot.sound", "Classical.choice"]
+        if not checked_file(comp_path):
+            raise ValueError(f"Missing frozen comparator manifest: {path}/comparator.json")
+        comp = json_object(comp_path)
+        raw_theorems = comp.get("theorem_names")
+        if not isinstance(raw_theorems, list) or len(raw_theorems) != count:
+            got = len(raw_theorems) if isinstance(raw_theorems, list) else type(raw_theorems).__name__
+            raise ValueError(f"{path}/comparator.json theorem_names invalid ({got}, expected {count})")
+        theorems = [str(t) for t in raw_theorems]
+        raw_axioms = comp.get("permitted_axioms")
+        axioms = [str(a) for a in raw_axioms] if isinstance(raw_axioms, list) and raw_axioms else ["propext", "Quot.sound", "Classical.choice"]
         toolchain = "leanprover/lean4:v4.36.0"
-        if checked_file(comp_path):
-            comp = json_object(comp_path)
-            raw_theorems = comp.get("theorem_names")
-            if isinstance(raw_theorems, list):
-                theorems = [str(t) for t in raw_theorems]
-                if len(theorems) != count:
-                    raise ValueError(f"{path}/comparator.json has {len(theorems)} theorems, expected {count}")
-            raw_axioms = comp.get("permitted_axioms")
-            if isinstance(raw_axioms, list) and raw_axioms:
-                axioms = [str(a) for a in raw_axioms]
         if checked_file(tc_path):
             tc_val = tc_path.read_text(encoding="utf-8").strip()
             if tc_val:
@@ -1120,6 +1154,7 @@ def load_core_proof_packs() -> list[dict]:
             "toolchain_short": tc_short,
             "lean_toolchain": toolchain,
             "theorem_count": count,
+            "theorems_source": "frozen_comparator",
             "theorems": theorems,
             "permitted_axioms": axioms,
             "scope": meta["scope"],
@@ -1163,9 +1198,13 @@ def collect_community_proofs(root: Path | None, community_items: list[dict]) -> 
         for path in sorted(lean_dir.rglob("*.lean")):
             if not checked_file(path):
                 continue
+            rel_lean = path.relative_to(lean_dir)
+            if path.name == "lakefile.lean" or any(part.startswith(".") for part in rel_lean.parts):
+                continue
             rel = path.relative_to(folder).as_posix()
             lean_files.append(rel)
-            raw = path.read_text(encoding="utf-8", errors="replace")
+            raw_bytes = path.read_bytes()[:MAX_COMMUNITY_LEAN_BYTES]
+            raw = raw_bytes.decode("utf-8", errors="replace")
             for name in extract_lean_theorems(raw):
                 if name not in theorems:
                     theorems.append(name)
@@ -1177,21 +1216,38 @@ def collect_community_proofs(root: Path | None, community_items: list[dict]) -> 
             tc = tc_path.read_text(encoding="utf-8", errors="replace").strip()[:80]
         meta_path = folder / "metadata.json"
         meta = json_object(meta_path) if checked_file(meta_path) else {}
-        does_not_show = str(meta.get("does_not_show") or "").strip()
+        software = meta.get("software") if isinstance(meta.get("software"), dict) else {}
+        raw_scope = meta.get("does_not_show")
+        if not isinstance(raw_scope, str) or not raw_scope.strip():
+            raw_scope = software.get("experimental_or_regulatory_scope")
+        does_not_show = raw_scope.strip() if isinstance(raw_scope, str) else ""
+        status = str(entry.get("status") or "current")
+        raw_reason = entry.get("status_reason")
+        status_reason = raw_reason.strip() if isinstance(raw_reason, str) and raw_reason.strip() else None
         lean_label = str(entry.get("lean_label") or "Lean supplied")
         norm_label = lean_label.strip().lower().replace("_", "-").replace(" ", "-")
-        trust_tier = "sandbox_compiled" if norm_label == "lean-compiles" else "supplied"
+        if status == "under-question":
+            trust_tier = "under_question"
+        elif status == "superseded":
+            trust_tier = "superseded"
+        elif norm_label == "lean-compiles":
+            trust_tier = "sandbox_compiled"
+        else:
+            trust_tier = "supplied"
         proofs.append({
             "slug": slug,
             "id": str(entry.get("id") or ""),
             "title": item["title"],
             "type": str(entry.get("type") or meta.get("type") or "preprint"),
             "posted": str(entry.get("posted") or ""),
+            "status": status,
+            "status_reason": status_reason,
             "trust_tier": trust_tier,
             "lean_label": lean_label,
             "lean_toolchain": tc or "pinned in floodproofs-preprints",
             "lean_files": lean_files,
             "theorem_count": len(theorems),
+            "theorems_source": "source_scan",
             "theorems": theorems,
             "does_not_prove": [does_not_show] if does_not_show else ["See submission What This Does NOT Show section."],
             "replay_command": f"python3 -I -B tools/lean_check.py papers/{slug} --sandbox",
@@ -1241,28 +1297,39 @@ def page_proofs(core_packs: list[dict], community_proofs: list[dict]) -> str:
         for p in core_packs if p["id"] in PACK_SCOPES
     )
     if community_proofs:
-        comm_rows = "\n".join(
-            '<tr><td><a href="%s"><strong>%s</strong></a><br><span class="small muted"><code>papers/%s/lean/</code></span></td>'
-            '<td class="num">%d</td><td><span class="pill %s">%s</span></td><td class="num">%s</td>'
-            '<td>%s</td></tr>'
-            % (
-                e("papers/" + cp["slug"] + ".html"),
-                e(cp["title"]),
-                e(cp["slug"]),
-                cp["theorem_count"],
-                "ok" if cp["trust_tier"] == "sandbox_compiled" else "info",
-                e(cp["lean_label"]),
-                e(cp["lean_toolchain"]),
-                ext(cp["github_lean_url"], "Lean files"),
+        comm_rows_list = []
+        for cp in community_proofs:
+            status = cp.get("status") or "current"
+            status_badge = ""
+            if status in {"under-question", "superseded"}:
+                lbl = status.replace("-", " ").capitalize()
+                reason = f" — {cp['status_reason']}" if cp.get("status_reason") else ""
+                status_badge = f' <span class="pill hold">{e(lbl)}</span>' + (f'<br><span class="small muted">{e(reason.lstrip(" — "))}</span>' if reason else "")
+            tier_tone = "hold" if status in {"under-question", "superseded"} else ("ok" if cp["trust_tier"] == "sandbox_compiled" else "info")
+            comm_rows_list.append(
+                '<tr><td><a href="%s"><strong>%s</strong></a><br><span class="small muted"><code>papers/%s/lean/</code></span></td>'
+                '<td class="num">%d</td><td><span class="pill %s">%s</span>%s</td><td class="num">%s</td>'
+                '<td>%s</td></tr>'
+                % (
+                    e("papers/" + cp["slug"] + ".html"),
+                    e(cp["title"]),
+                    e(cp["slug"]),
+                    cp["theorem_count"],
+                    tier_tone,
+                    e(cp["lean_label"]),
+                    status_badge,
+                    e(cp["lean_toolchain"]),
+                    ext(cp["github_lean_url"], "Lean files"),
+                )
             )
-            for cp in community_proofs
-        )
+        comm_rows = "\n".join(comm_rows_list)
         community_html = (
             '<div class="table-wrap"><table>\n'
-            '<thead><tr><th>Submission</th><th>Theorems</th><th>Sandbox status</th><th>Toolchain</th><th>Source</th></tr></thead>\n'
+            '<thead><tr><th>Submission</th><th>Theorems (scan)</th><th>Sandbox status</th><th>Toolchain</th><th>Source</th></tr></thead>\n'
             '<tbody>\n' + comm_rows + '\n</tbody></table></div>\n'
             '<p class="small muted">Community Lean submissions are compiled in an isolated bubblewrap sandbox via <code>floodproofs-preprints</code>. '
-            '<code>Lean compiles</code> means zero <code>sorry</code> and standard axioms only; it does not mean the formal statement matches the prose claim without human/cross-family review.</p>'
+            '<code>Lean compiles</code> means zero <code>sorry</code> and standard axioms only; it does not mean the formal statement matches the prose claim without human/cross-family review. '
+            'Community theorem lists in <code>proofs.json</code> are marked <code>theorems_source: &quot;source_scan&quot;</code> (static declaration scan excluding <code>lakefile.lean</code>).</p>'
         )
     else:
         community_html = (
@@ -1429,7 +1496,9 @@ def build_proofs_json(core_packs: list[dict], community_proofs: list[dict]) -> s
                 "tier_a_slsa": "Kernel-verified in clean-room bubblewrap --paranoid CI across 6 checkers with Sigstore SLSA provenance (exact arithmetic).",
                 "sandbox_compiled": "Community Lean submission compiled cleanly in the floodproofs-preprints bubblewrap sandbox with zero sorry and standard axioms only.",
                 "local_hypothesis": "Core Lean pack on main with local replay or model-level evidence; awaiting full Tier A SLSA attestation.",
-                "supplied": "Community Lean files attached; sandbox replay has not passed or is pending.",
+                "supplied": "Community Lean files attached without a passing sandbox-compiled label.",
+                "under_question": "Community submission flagged under question; inspect status_reason and linked reports before citing.",
+                "superseded": "Community submission superseded by a newer version.",
             },
         },
         "core_packs": [
@@ -1443,6 +1512,7 @@ def build_proofs_json(core_packs: list[dict], community_proofs: list[dict]) -> s
                 "rungs": p["rungs"],
                 "lean_toolchain": p["lean_toolchain"],
                 "theorem_count": p["theorem_count"],
+                "theorems_source": p["theorems_source"],
                 "theorems": p["theorems"],
                 "permitted_axioms": p["permitted_axioms"],
                 "scope": p["scope"],

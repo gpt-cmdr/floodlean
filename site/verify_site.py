@@ -703,9 +703,10 @@ def main() -> int:
                   "proofs.json: missing does_not_prove or replay_command on " + str(cp.get("id")))
             check(str(cp.get("url", "")).startswith(SITE + "/proofs#"),
                   "proofs.json: pack url must point to /proofs# on " + str(cp.get("id")))
-            if cp.get("theorems"):
-                check(len(cp["theorems"]) == cp.get("theorem_count"),
-                      "proofs.json: theorem list length mismatch on " + str(cp.get("id")))
+            check(cp.get("theorems_source") == "frozen_comparator"
+                  and isinstance(cp.get("theorems"), list)
+                  and len(cp["theorems"]) == cp.get("theorem_count"),
+                  "proofs.json: missing or mismatched frozen theorem list on " + str(cp.get("id")))
             if cp.get("trust_tier") == "tier_a_slsa":
                 rc = cp.get("receipt") or {}
                 check(rc.get("sigstore", "").endswith("/attestations/sha256:" + rc.get("sha256", "")),
@@ -714,9 +715,14 @@ def main() -> int:
         check(isinstance(comm, list) and ps.get("community_proof_submissions") == len(comm),
               "proofs.json: community_proof_submissions count mismatch")
         for item in comm:
-            check(item.get("trust_tier") in ("sandbox_compiled", "supplied")
+            check(item.get("trust_tier") in ("sandbox_compiled", "supplied", "under_question", "superseded")
+                  and item.get("theorems_source") == "source_scan"
+                  and bool(item.get("status"))
                   and str(item.get("url", "")).startswith(SITE + "/papers/"),
                   "proofs.json: invalid community proof entry " + str(item.get("slug")))
+            if item.get("status") in ("under-question", "superseded"):
+                check(item.get("trust_tier") != "sandbox_compiled",
+                      "proofs.json: disputed/superseded submission must not carry sandbox_compiled: " + str(item.get("slug")))
 
     for f in fails:
         print("FAIL", f, file=sys.stderr)

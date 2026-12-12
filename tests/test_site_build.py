@@ -307,40 +307,81 @@ class SiteBuildTests(unittest.TestCase):
 
     def test_community_lean_proof_appears_in_proofs_page_and_json(self):
         slug = "hand-order-proof"
+        disputed = "disputed-proof"
         attack = "<script>alert(9)</script>"
-        self.put("publishing/publications.json", {"publications": [{
-            "id": "FL-2026-0099", "slug": slug, "type": "lean-proof", "status": "current",
-            "title": "Order Independence " + attack,
-            "posted": "2026-12-12", "review_label": "Posted", "lean_label": "Lean compiles",
-            "source_repo": "gpt-cmdr/floodproofs-preprints", "source_pr": 99,
-        }]})
+        self.put("publishing/publications.json", {"publications": [
+            {
+                "id": "FL-2026-0099", "slug": slug, "type": "lean-proof", "status": "current",
+                "title": "Order Independence " + attack,
+                "posted": "2026-12-12", "review_label": "Posted", "lean_label": "Lean compiles",
+                "source_repo": "gpt-cmdr/floodproofs-preprints", "source_pr": 99,
+            },
+            {
+                "id": "FL-2026-0100", "slug": disputed, "type": "preprint", "status": "under-question",
+                "status_reason": "Boundary assumption challenged in issue #12.",
+                "title": "Disputed Flow Proof",
+                "posted": "2026-12-12", "review_label": "Posted", "lean_label": "Lean compiles",
+                "source_repo": "gpt-cmdr/floodproofs-preprints", "source_pr": 100,
+            },
+        ]})
         self.put(f"papers/{slug}/metadata.json", {
             "credit": "named", "authors": [{"name": "Test Author"}],
-            "does_not_show": "Abstract model only " + attack,
+            "does_not_show": ["not-a-string-should-fallback"],
+            "software": {"experimental_or_regulatory_scope": "Abstract model only " + attack},
             "abstract": "Proves order independence for a one-pass traversal model.",
         })
         self.put(f"papers/{slug}/lean/lean-toolchain", "leanprover/lean4:v4.36.0\n")
+        self.put(f"papers/{slug}/lean/lakefile.lean", "theorem never_compiled : False := by sorry\n")
+        self.put(f"papers/{slug}/lean/.lake/cached.lean", "theorem cached_ignored : True := trivial\n")
         self.put(
             f"papers/{slug}/lean/Order.lean",
             "/- theorem fake_in_comment : True := trivial -/\n"
             "-- lemma fake_in_line : True := trivial\n"
+            'def ch := \'"\'\n'
+            'def raw := r#"trailing\\"#\n'
             'def note := "theorem fake_in_string : True"\n'
-            "theorem order_independent : True := trivial\n"
+            + ("-- blank comment line\n" * 30000)
+            + "theorem foo₁ : True := trivial\n"
+            "theorem foo₂ : True := trivial\n"
+            "public theorem manning_η_pos : True := trivial\n"
+            "theorem id_map.{u} : True := trivial\n"
+            "theorem «quoted name» : True := trivial\n"
+            "set_option autoImplicit false in theorem opt_thm : True := trivial\n"
             "private lemma helper_step : True := trivial\n",
         )
+        self.put(f"papers/{disputed}/metadata.json", {
+            "credit": "anonymous", "does_not_show": "Single channel only.",
+        })
+        self.put(f"papers/{disputed}/lean/Flow.lean", "theorem disputed_thm : True := trivial\n")
         self.build_and_verify("--preprints-dir", self.preprints)
         proofs_html = self.read("proofs.html")
         self.assertIn("Order Independence &lt;script&gt;alert(9)&lt;/script&gt;", proofs_html)
         self.assertNotIn(attack, proofs_html)
         self.assertIn(f"papers/{slug}.html", proofs_html)
+        self.assertIn("Under question", proofs_html)
+        self.assertIn("Boundary assumption challenged in issue #12.", proofs_html)
         proofs_json = json.loads(self.read("proofs.json"))
-        self.assertEqual(proofs_json["summary"]["community_proof_submissions"], 1)
-        cp = proofs_json["community_proofs"][0]
-        self.assertEqual(cp["slug"], slug)
+        self.assertEqual(proofs_json["summary"]["community_proof_submissions"], 2)
+        by_slug = {cp["slug"]: cp for cp in proofs_json["community_proofs"]}
+        cp = by_slug[slug]
         self.assertEqual(cp["trust_tier"], "sandbox_compiled")
-        self.assertEqual(cp["theorems"], ["order_independent", "helper_step"])
-        self.assertEqual(cp["theorem_count"], 2)
+        self.assertEqual(cp["theorems_source"], "source_scan")
+        self.assertEqual(
+            cp["theorems"],
+            ["foo₁", "foo₂", "manning_η_pos", "id_map", "«quoted name»", "opt_thm", "helper_step"],
+        )
+        self.assertEqual(cp["theorem_count"], 7)
         self.assertEqual(cp["lean_files"], ["lean/Order.lean"])
+        self.assertEqual(cp["does_not_prove"], ["Abstract model only " + attack])
+        dp = by_slug[disputed]
+        self.assertEqual(dp["status"], "under-question")
+        self.assertEqual(dp["trust_tier"], "under_question")
+        self.assertEqual(dp["status_reason"], "Boundary assumption challenged in issue #12.")
+
+        # Missing core comparator.json must fail closed (Audit 64 m1)
+        (self.root / "domains" / "hechms" / "comparator.json").unlink()
+        out_missing = self.run_python(self.site / "build_site.py", expected=1)
+        self.assertIn("Missing frozen comparator manifest", out_missing)
 
 
 class DeployWorkflowTests(unittest.TestCase):
