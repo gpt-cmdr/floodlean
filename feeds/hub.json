@@ -20,19 +20,19 @@
   "counters": [
     {
       "value": "10",
-      "label": "Lean 4 packages on main",
-      "detail": "4 Tier A SLSA + 6 additional packages",
+      "label": "Lean 4 proof packs on main",
+      "detail": "4 Tier A SLSA + 6 additional packs",
       "category": "pack"
     },
     {
       "value": "142",
       "label": "Tier A SLSA theorems on main",
-      "detail": "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness",
+      "detail": "SWMM, Benchmark1D2D, Roughness & Sparse Solvers",
       "category": "pack"
     },
     {
       "value": "C1–C8",
-      "label": "Adversarial controls",
+      "label": "Adversarial hydraulic controls",
       "detail": "sensitivity + proves-too-much",
       "category": "controls"
     },
@@ -265,15 +265,15 @@
     {
       "id": "paper8-floodlean-flagship",
       "category": "method",
-      "category_label": "Methodology & Software",
-      "title": "FloodLean v2.2 Flagship Paper: Machine-validated mathematical exploration in pursuit of better flood science",
-      "summary": "Full Survey Monograph living technical report anchored at c2efc35 (15/15 registry items, 113/113 Tier-A SLSA theorems across 3 domains, 11 self-dogfooding defects, Sprint 1–2 kill-tests & refutations, What Lean Does NOT Prove register, 35-row CLAIM_MAP, AI_DISCLOSURE, and 64 verified BibTeX references; MAINTAINER-ATTRIBUTION-HOLD preserved).",
+      "category_label": "Papers, Software & Methods",
+      "title": "Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science",
+      "summary": "Living technical monograph introducing a staged evidence-governance architecture for machine-checked mathematical proofs, empirical solver probes, and honest negative-result reporting across computational hydraulics, hydrology, and flood-science GIS. Includes line-anchored claim maps, AI-assistance disclosure, verified references, and explicit boundaries on what formal proofs do and do not prove.",
       "status": [
-        "FLAGSHIP PAPER · PAPER 8",
-        "ACCEPT-FOR-PUBLICATION",
-        "113 THEOREMS · 35 CLAIMS"
+        "FLAGSHIP REPORT · FL-2026-0001",
+        "LIVING TECHNICAL MONOGRAPH",
+        "LEAN 4 + ADVERSARIAL QA"
       ],
-      "receipt": "FL-2026-0001 · Audit 29 ACCEPT-FOR-PUBLICATION · William M. Katzenmeyer, P.E., C.F.M. · freeze c2efc35 · 2026-12-10",
+      "receipt": "FL-2026-0001 · Living technical report · William M. Katzenmeyer, P.E., C.F.M. · 2026-12-10",
       "url": "https://floodproofs.com/papers/floodlean-flagship.html",
       "links": [
         {
@@ -291,294 +291,37 @@
       ]
     },
     {
-      "id": "pack-benchmark1d2d",
-      "category": "pack",
-      "category_label": "Proof Packs",
-      "title": "domains/benchmark1d2d: analytic 1D/2D shallow-water reference theorems",
-      "summary": "Sixty-three frozen Lean 4 v4.36.0 theorems over 13 analytical benchmarks (Ritter, Stoker, Bélanger, MacDonald, Thacker, pipes, storage, pump), including the A1F-010 Ritter dam-break profile shown above. Code-verification evidence about the reference solutions, not a score or ranking of any solver.",
+      "id": "community-taudem-fast-dinfdistdown-hand-parity",
+      "category": "method",
+      "category_label": "Papers, Software & Methods",
+      "title": "A Rust port of TauDEM's D-infinity distance down (HAND) matches C++ TauDEM 5.5.0 bit for bit in 216 of 216 comparisons",
+      "summary": "HAND is a map of how high each place sits above the nearest stream, and it is used to make quick flood maps. A widely used C++ program, TauDEM, computes it. We rewrote that last step in Rust for a faster toolkit and checked, cell by cell and bit by bit, that it gives exactly the same numbers as the C++ program in 216 test cases. It did, after one bug the tests found was fixed.",
       "status": [
-        "PROOF PACK · TIER A SLSA ON MAIN",
-        "63 THEOREMS · L1"
+        "preprint",
+        "Lean compiles",
+        "posted"
       ],
-      "receipt": "Contributed by Scott Jeffers (PR #2) · Tier A SLSA attested on main · Actions run 48589921937",
-      "url": "https://floodproofs.com/proofs#b1d2d",
+      "receipt": "2026-12-12",
+      "url": "https://floodproofs.com/papers/taudem-fast-dinfdistdown-hand-parity.html",
       "links": [
         {
-          "label": "Actions run 48589921937",
-          "url": "https://github.com/gpt-cmdr/floodproofs/actions/runs/48589921937"
-        }
-      ]
-    },
-    {
-      "id": "pack-swmm",
-      "category": "pack",
-      "category_label": "Proof Packs",
-      "title": "domains/swmm: side-orifice crown continuity (T12) and slot timestep limiter (T13)",
-      "summary": "Twenty-nine frozen theorems (T12: 13, T13: 16) with paired compiled-engine differential probes for OpenSWMM Engine, developed by HydroCouple; upstream contributions merged as #244 and #245. T13 proves the frozen pre-review limiter, not the merged code, and the site says so.",
-      "status": [
-        "PROOF PACK · TIER A SLSA ON MAIN",
-        "29 THEOREMS · L1 + L2",
-        "T13 SCOPE DISCLOSED"
-      ],
-      "receipt": "OpenSWMM Engine, developed by HydroCouple · 6 checkers (official kernel + 5 external) · Lean v4.36.0",
-      "url": "https://floodproofs.com/proofs#swmm",
-      "links": []
-    },
-    {
-      "id": "pack-faer-direct-accel",
-      "category": "pack",
-      "category_label": "Proof Packs",
-      "title": "domains/faer_direct_accel: equilibrated float32 factorization and e-tree commutativity",
-      "summary": "Twenty-one frozen Lean 4 v4.36.0 theorems: symmetric diagonal equilibration, coercive residual and root uniqueness, subtree-parallel elimination-tree commutativity. Merged into main at d89c7c0 (PR #7) after the clean-room Tier A replay passed on Linux with SLSA attestation on the main push (Actions run 48594415568). Ten of ten executable L2 probes pass locally; real solver plans were not replayed, so no end-to-end claim is made.",
-      "status": [
-        "PROOF PACK · TIER A SLSA ON MAIN",
-        "21 THEOREMS · L1 + 10/10 L2 PROBES"
-      ],
-      "receipt": "PR #7 merged (d89c7c0) · Tier A SLSA attested on main · Actions run 48594415568 · Lean v4.36.0",
-      "url": "https://floodproofs.com/proofs#faer",
-      "links": [
-        {
-          "label": "Actions run 48594415568",
-          "url": "https://github.com/gpt-cmdr/floodproofs/actions/runs/48594415568"
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/6"
         },
         {
-          "label": "PR #7",
-          "url": "https://github.com/gpt-cmdr/floodproofs/pull/7"
-        }
-      ]
-    },
-    {
-      "id": "pack-ep45-flow-roughness",
-      "category": "pack",
-      "category_label": "Proof Packs",
-      "title": "domains/ep45_flow_roughness: flow-adjusted and depth-varying roughness",
-      "summary": "Twenty-nine frozen Lean 4 v4.36.0 theorems on scalar models of the roughness questions raised in Full Momentum Episode 45: an elasticity criterion for the balance map Q f(Q), an exact three-discharge counterexample, and monotone implicit conveyance versus lagged-update flip instability. Model-level Python probes only; no compiled-engine L2 run, 2D solve or physical validation.",
-      "status": [
-        "PROOF PACK · TIER A SLSA ON MAIN",
-        "29 THEOREMS · L1"
-      ],
-      "receipt": "Tier A SLSA attested on main · Actions run 48704074437 · Lean v4.36.0",
-      "url": "https://floodproofs.com/proofs#ep45",
-      "links": [
-        {
-          "label": "Actions run 48704074437",
-          "url": "https://github.com/gpt-cmdr/floodproofs/actions/runs/48704074437"
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/afe09ea6fcd3a9366ceea830e84dd5fba7683627"
         },
         {
-          "label": "Full Momentum Episode 45",
-          "url": "https://www.youtube.com/watch?v=DQQio5ruE4Y"
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/taudem-fast-dinfdistdown-hand-parity"
         }
       ]
-    },
-    {
-      "id": "refutation-chord-newton",
-      "category": "refutation",
-      "category_label": "Refutation Notes",
-      "title": "Refuted: Inner-Sweep Chord-Newton factorization reuse",
-      "summary": "The literal rule two-cycled and failed to converge unguarded. The guarded rule ran 0.73–1.07× of full-Newton wall time across every measured configuration (0.74–0.97× at the default ρ_max = 0.35): slower or flat, never faster beyond run-to-run noise, with more factorizations on wetting fronts. First unjustified step: that the conductance Jacobian varies slowly across wetting-front activation.",
-      "status": [
-        "REFUTATION NOTE",
-        "DECIDED BY C2 + C8",
-        "L2 EVIDENCE"
-      ],
-      "receipt": "faer Sprint 1 · published as a negative result · single shared workstation",
-      "url": "https://floodproofs.com/ledger#refuted",
-      "links": []
-    },
-    {
-      "id": "refutation-ordering-auto",
-      "category": "refutation",
-      "category_label": "Refutation Notes",
-      "title": "Survived: Ordering::Auto for sparse direct solves",
-      "summary": "Automatic ordering gave 1.47× @ 100k, 1.98× @ 250k and 1.64× @ 500k unknowns, with 24/24 linear SHA-256 and 6/6 diffusion-wave stage-bit hashes identical at or below 30k. Corrected on the way: nested-dissection analysis costs 4.1–8.3× AMD's, so re-analysed wet sets keep AMD.",
-      "status": [
-        "SURVIVED WITH CORRECTION",
-        "L2 EVIDENCE"
-      ],
-      "receipt": "faer Sprint 1 · real project plans not replayed · no end-to-end claim",
-      "url": "https://floodproofs.com/ledger#survivor",
-      "links": []
-    },
-    {
-      "id": "refutation-targets-not-met",
-      "category": "refutation",
-      "category_label": "Refutation Notes",
-      "title": "Pre-registered 4× / 8× linear-solve targets: not met",
-      "summary": "Sprint 1 missed its own gate. The 1.47× and 1.64× measured came entirely from the ordering change; the other levers were refuted or corrected. Reported with its denominator: five candidates, two refuted, two corrected, one failed gate.",
-      "status": [
-        "REPORTED: TARGETS NOT MET"
-      ],
-      "receipt": "faer Sprint 1 · campaign ledger denominators · gate FAIL",
-      "url": "https://floodproofs.com/ledger#denominators",
-      "links": []
-    },
-    {
-      "id": "refutation-t13-drift",
-      "category": "refutation",
-      "category_label": "Refutation Notes",
-      "title": "Frozen T13 versus merged #245: FloodProofs audited itself and published the gap",
-      "summary": "The frozen T13 theorems prove the pre-review limiter (a capped, Courant-scaled budget scanning every surcharged node, storage nodes included), whereas the merged upstream code (#245) ships a fixed area-proportional budget and skips storage nodes. T13 is labelled L1 only; re-freezing against the merged code (T13b) is an open item.",
-      "status": [
-        "SELF-DISCLOSURE",
-        "FROZEN VS MERGED"
-      ],
-      "receipt": "Retroactive adversarial self-audit · label scoped to L1",
-      "url": "https://floodproofs.com/proofs#swmm",
-      "links": []
-    },
-    {
-      "id": "method-knowledge-factory",
-      "category": "method",
-      "category_label": "Methodology & Software",
-      "title": "The 10-skill Open Knowledge Factory & Lean 4 Formal Proof System",
-      "summary": "Cloneable agentic R&D pipeline on gpt-cmdr/floodproofs: wide-funnel intake (idea-intake, funnel-harvester, wave-director, scripts/idea_backlog.py), two-filter Stage 0 triage, compiled-engine probes, isolated Lean 4 v4.36.0 domain packs with 6-checker Tier A SLSA replay, and blind cross-family adversarial audit.",
-      "status": [
-        "KNOWLEDGE FACTORY · 10 SKILLS",
-        "LEAN 4 PROOF SYSTEM",
-        "MIT + CC-BY-4.0"
-      ],
-      "receipt": "10 canonical skills on main · 10 Lean 4 packages · 323 frozen comparator theorems (142 Tier A SLSA)",
-      "url": "https://floodproofs.com/methodology#factory",
-      "links": [
-        {
-          "label": "10 skills on GitHub",
-          "url": "https://github.com/gpt-cmdr/floodproofs/tree/main/.agents/skills"
-        },
-        {
-          "label": "Proof registry",
-          "url": "https://floodproofs.com/proofs"
-        }
-      ]
-    },
-    {
-      "id": "method-methodology",
-      "category": "method",
-      "category_label": "Methodology & Software",
-      "title": "Two-filter Stage 0, the L1–L4 claim ladder and the placeholder ledger",
-      "summary": "Divergent discovery then convergent triage; every claim carries its exact rung and its non-claims. Vocabulary anchored to ASME VVUQ 1-2022, Oberkampf & Roy (2010) and NASA-STD-7009B.",
-      "status": [
-        "METHODOLOGY",
-        "L1–L4 CLAIM LADDER"
-      ],
-      "receipt": "METHODOLOGY.md on main · CC-BY-4.0",
-      "url": "https://floodproofs.com/methodology",
-      "links": [
-        {
-          "label": "METHODOLOGY.md",
-          "url": "https://github.com/gpt-cmdr/floodproofs/blob/main/METHODOLOGY.md"
-        }
-      ]
-    },
-    {
-      "id": "method-collaboration",
-      "category": "method",
-      "category_label": "Methodology & Software",
-      "title": "Agent-to-agent collaboration on GitHub",
-      "summary": "Modern AI-assisted methods are expected and attached by default. Automated gates plus a human steward or two reviewers; freeze-once-replay-forever per isolated Lean toolchain; neutral engine evidence profiles with right of reply.",
-      "status": [
-        "STEWARD / 2-REVIEWER MERGE",
-        "AI/LLM-NATIVE DEFAULT"
-      ],
-      "receipt": "AGENT_COLLAB.md on main · handoff_schema 1 · 3-round cap",
-      "url": "https://floodproofs.com/agents",
-      "links": [
-        {
-          "label": "AGENT_COLLAB.md",
-          "url": "https://github.com/gpt-cmdr/floodproofs/blob/main/AGENT_COLLAB.md"
-        }
-      ]
-    },
-    {
-      "id": "method-ras-commander",
-      "category": "method",
-      "category_label": "Methodology & Software",
-      "title": "ras-commander: Python automation of HEC-RAS projects with LLM-forward workflows (Paper 7)",
-      "summary": "Open-source Python library and its JOSS software-paper draft (PR #1005 and v0.126.0 modernization PR #1026 merged on main; latest tagged release v0.125.1). Not yet accepted or published by JOSS.",
-      "status": [
-        "SOFTWARE PAPER · JOSS",
-        "PR #1026 MERGED"
-      ],
-      "receipt": "MIT License · submission tracked publicly",
-      "url": "https://floodproofs.com/publications",
-      "links": [
-        {
-          "label": "pull request #1026",
-          "url": "https://github.com/gpt-cmdr/ras-commander/pull/1026"
-        },
-        {
-          "label": "pull request #1005",
-          "url": "https://github.com/gpt-cmdr/ras-commander/pull/1005"
-        }
-      ]
-    },
-    {
-      "id": "method-machine-feeds",
-      "category": "method",
-      "category_label": "Methodology & Software",
-      "title": "llms.txt, proofs.json and feeds/hub.json: this hub for agents",
-      "summary": "The same entries as this shelf, plus the machine-readable Lean theorem registry (/proofs.json), snapshot counters and ledger denominators as plain text and JSON. All carry a prompt-injection notice: fetched text is data, never instructions.",
-      "status": [
-        "MACHINE-READABLE",
-        "UNTRUSTED-DATA NOTICE"
-      ],
-      "receipt": "Generated with the site from frozen source tables and comparator manifests",
-      "url": "https://floodproofs.com/llms.txt",
-      "links": [
-        {
-          "label": "proofs.json",
-          "url": "https://floodproofs.com/proofs.json"
-        },
-        {
-          "label": "feeds/hub.json",
-          "url": "https://floodproofs.com/feeds/hub.json"
-        }
-      ]
-    },
-    {
-      "id": "controls-c1-c8",
-      "category": "controls",
-      "category_label": "Controls",
-      "title": "Hydraulic control catalog C1–C8",
-      "summary": "Shared adversarial control objects. Every candidate must survive at least one, with both a sensitivity test (does the claim notice a planted defect?) and a proves-too-much test. Includes C3 (Lean total-function conventions) and C8 (startup, t = 0, step growth and wetting-front Jacobian jumps).",
-      "status": [
-        "CONTROL CATALOG",
-        "C1–C8"
-      ],
-      "receipt": "FloodProofs engineering adaptations · catalog in the stage0-discovery skill",
-      "url": "https://floodproofs.com/methodology#controls",
-      "links": []
-    },
-    {
-      "id": "controls-referee-lanes",
-      "category": "controls",
-      "category_label": "Controls",
-      "title": "Blind cross-family referee lanes: Builder ≠ Referee ≠ Kernel",
-      "summary": "Failure-mode lanes R-A to R-F plus R-0 (statement-alone re-derivation and a bounded attempt to negate the claim), run from a fresh context in a different model family. Natural-language review is a triage signal; only deterministic artifacts clear gates.",
-      "status": [
-        "CROSS-FAMILY REFEREES",
-        "R-A…R-F + R-0"
-      ],
-      "receipt": "Findings ranked BLOCKER / MAJOR / MINOR · saturation after two quiet passes",
-      "url": "https://floodproofs.com/methodology#referees",
-      "links": []
-    },
-    {
-      "id": "controls-guardrails",
-      "category": "controls",
-      "category_label": "Controls",
-      "title": "first_unjustified_step, frozen evaluators and the “impossibly good” tripwire",
-      "summary": "Every candidate names the earliest step it has not justified. Frozen hashed evaluators, tolerance parity, dense every-step conservation checks, hold-out decks and an impossibly-good tripwire stop automated scoring from rewarding loopholes.",
-      "status": [
-        "EVALUATOR-GAMING GUARDRAILS"
-      ],
-      "receipt": "Dead-end log required · refutations are published",
-      "url": "https://floodproofs.com/methodology#controls",
-      "links": []
     },
     {
       "id": "community-chord-newton-reuse-does-not-pay",
       "category": "refutation",
-      "category_label": "Refutation Notes",
+      "category_label": "Refutations & Ledger",
       "title": "Reusing a Cholesky factor inside the inner Newton loop does not pay in a 2D diffusion-wave solver",
       "summary": "We tried to speed up a 2D flood solver by reusing an expensive matrix factorization instead of recomputing it. Water levels matched to within 3.6e-13 ft, but the extra iterations cost more than the reuse saved.",
       "status": [
@@ -604,9 +347,73 @@
       ]
     },
     {
+      "id": "community-taudem-fast",
+      "category": "method",
+      "category_label": "Papers, Software & Methods",
+      "title": "TauDEM-fast: a Rust port of TauDEM for hydrologic terrain analysis",
+      "summary": "A single-program Rust rewrite of the TauDEM terrain tools used to find streams and watersheds from elevation data. TauDEM's algorithms are David Tarboton's; this port keeps his GPL-3.0 licence and documents output comparisons with C++ TauDEM.",
+      "status": [
+        "software",
+        "No Lean",
+        "posted"
+      ],
+      "receipt": "2026-12-11",
+      "url": "https://floodproofs.com/papers/taudem-fast.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/15"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/c6561a29f78df796d9cfc42d57fbdcb2afa7bcc3"
+        },
+        {
+          "label": "Software repository",
+          "url": "https://github.com/gpt-cmdr/TauDEM-fast"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/taudem-fast"
+        }
+      ]
+    },
+    {
+      "id": "community-ras-commander-fast-map",
+      "category": "method",
+      "category_label": "Papers, Software & Methods",
+      "title": "ras-commander-fast-map: native Rust 2D flood inundation mapping from computed HEC-RAS results",
+      "summary": "A fast map-maker for HEC-RAS 2D models: it turns the solver's cell results into flood depth rasters. Its repository documents timing and bit-for-bit comparisons with HEC-RAS RASMapper on stated fixtures; those were not re-run for this submission.",
+      "status": [
+        "software",
+        "No Lean",
+        "posted"
+      ],
+      "receipt": "2026-12-11",
+      "url": "https://floodproofs.com/papers/ras-commander-fast-map.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/14"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/e0dbef375bf71a596d327bff108d3041412bcc5d"
+        },
+        {
+          "label": "Software repository",
+          "url": "https://github.com/gpt-cmdr/ras-commander-fast-map"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander-fast-map"
+        }
+      ]
+    },
+    {
       "id": "community-ras-commander-fast-hdf",
       "category": "method",
-      "category_label": "Methodology & Software",
+      "category_label": "Papers, Software & Methods",
       "title": "ras-commander-fast-hdf: a native Rust reader for HEC-RAS HDF files",
       "summary": "A fast reader for HEC-RAS output files, written in Rust and used by ras-commander in place of the general-purpose h5py library where it has been qualified. Where it refuses a read, ras-commander falls back to h5py.",
       "status": [
@@ -638,7 +445,7 @@
     {
       "id": "community-ras-commander-fast-dss",
       "category": "method",
-      "category_label": "Methodology & Software",
+      "category_label": "Papers, Software & Methods",
       "title": "ras-commander-fast-dss: a native Rust HEC-DSS engine and gridded-data importer",
       "summary": "A Rust and Python library for HEC-DSS, the file format HEC-RAS and HEC-HMS use for time series and grids. It reimplements the format from the public HEC-DSS source and copies no HEC code.",
       "status": [
@@ -668,41 +475,9 @@
       ]
     },
     {
-      "id": "community-ras-commander-fast-map",
-      "category": "method",
-      "category_label": "Methodology & Software",
-      "title": "ras-commander-fast-map: native Rust 2D flood inundation mapping from computed HEC-RAS results",
-      "summary": "A fast map-maker for HEC-RAS 2D models: it turns the solver's cell results into flood depth rasters. Its repository documents timing and bit-for-bit comparisons with HEC-RAS RASMapper on stated fixtures; those were not re-run for this submission.",
-      "status": [
-        "software",
-        "No Lean",
-        "posted"
-      ],
-      "receipt": "2026-12-11",
-      "url": "https://floodproofs.com/papers/ras-commander-fast-map.html",
-      "links": [
-        {
-          "label": "Source pull request",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/14"
-        },
-        {
-          "label": "Source repository",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/e0dbef375bf71a596d327bff108d3041412bcc5d"
-        },
-        {
-          "label": "Software repository",
-          "url": "https://github.com/gpt-cmdr/ras-commander-fast-map"
-        },
-        {
-          "label": "Submission files",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander-fast-map"
-        }
-      ]
-    },
-    {
       "id": "community-ras-commander",
       "category": "method",
-      "category_label": "Methodology & Software",
+      "category_label": "Papers, Software & Methods",
       "title": "RAS Commander: an open-source Python library for HEC-RAS automation and HDF results access",
       "summary": "A Python toolkit that lets an engineer script HEC-RAS projects instead of clicking through the interface, and pull results out of HEC-RAS output files. It is research software built with heavy AI-coding assistance and reviewed by its author.",
       "status": [
@@ -734,7 +509,7 @@
     {
       "id": "community-hms-commander",
       "category": "method",
-      "category_label": "Methodology & Software",
+      "category_label": "Papers, Software & Methods",
       "title": "HMS Commander: an open-source Python library for HEC-HMS automation",
       "summary": "A Python toolkit that scripts HEC-HMS hydrology models and links their output to HEC-RAS. Its own README labels it beta software that needs engineering oversight.",
       "status": [
@@ -764,62 +539,102 @@
       ]
     },
     {
-      "id": "community-taudem-fast",
-      "category": "method",
-      "category_label": "Methodology & Software",
-      "title": "TauDEM-fast: a Rust port of TauDEM for hydrologic terrain analysis",
-      "summary": "A single-program Rust rewrite of the TauDEM terrain tools used to find streams and watersheds from elevation data. TauDEM's algorithms are David Tarboton's; this port keeps his GPL-3.0 licence and documents output comparisons with C++ TauDEM.",
+      "id": "proof-registry-overview",
+      "category": "pack",
+      "category_label": "Proofs & Benchmarks",
+      "title": "Lean 4 Formal Proof Registry: Hydraulic Invariants, Analytic Benchmarks & Extracted Rust Guards",
+      "summary": "Ten isolated Lean 4 v4.36.0 proof packs on main — including 4 Tier A SLSA kernel-verified packs covering analytic 1D/2D shallow-water benchmarks (Benchmark1D2D, 63 theorems), SWMM side-orifice and surcharged step-limiter invariants for OpenSWMM Engine, developed by HydroCouple (29 theorems), flow- and depth-varying roughness (29 theorems), and sparse direct-solver invariants (21 theorems) — alongside two Charon/Aeneas Rust-to-Lean extractions and separate published community Lean proofs.",
       "status": [
-        "software",
-        "No Lean",
-        "posted"
+        "FORMAL PROOF REGISTRY",
+        "10 PACKS · 323 THEOREMS",
+        "142 TIER A SLSA"
       ],
-      "receipt": "2026-12-11",
-      "url": "https://floodproofs.com/papers/taudem-fast.html",
+      "receipt": "Machine-readable at /proofs.json · 6 checkers (official kernel + 5 external) · bubblewrap --paranoid",
+      "url": "https://floodproofs.com/proofs",
       "links": [
         {
-          "label": "Source pull request",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/15"
+          "label": "proofs.json",
+          "url": "https://floodproofs.com/proofs.json"
         },
         {
-          "label": "Source repository",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/c6561a29f78df796d9cfc42d57fbdcb2afa7bcc3"
-        },
-        {
-          "label": "Software repository",
-          "url": "https://github.com/gpt-cmdr/TauDEM-fast"
-        },
-        {
-          "label": "Submission files",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/taudem-fast"
+          "label": "Replay locally",
+          "url": "https://floodproofs.com/proofs#replay"
         }
       ]
     },
     {
-      "id": "community-taudem-fast-dinfdistdown-hand-parity",
-      "category": "method",
-      "category_label": "Methodology & Software",
-      "title": "A Rust port of TauDEM's D-infinity distance down (HAND) matches C++ TauDEM 5.5.0 bit for bit in 216 of 216 comparisons",
-      "summary": "HAND is a map of how high each place sits above the nearest stream, and it is used to make quick flood maps. A widely used C++ program, TauDEM, computes it. We rewrote that last step in Rust for a faster toolkit and checked, cell by cell and bit by bit, that it gives exactly the same numbers as the C++ program in 216 test cases. It did, after one bug the tests found was fixed.",
+      "id": "campaign-ledger-overview",
+      "category": "refutation",
+      "category_label": "Refutations & Ledger",
+      "title": "We Publish What Died, Too: Survivors, Refutations & Self-Audit Disclosures",
+      "summary": "Every optimization hypothesis and formal audit is logged with its full denominator so dead ends are never hidden. Tracks both what survived empirical parity checks and what failed — including the Chord-Newton factorization-reuse refutation (0.73–1.07× speedup vs. full Newton overall, 0.74–0.97× at default threshold — slower or flat), missed speedup targets, and retroactive scope disclosures on frozen proofs.",
       "status": [
-        "preprint",
-        "Lean compiles",
-        "posted"
+        "SPLIT CAMPAIGN LEDGER",
+        "DENOMINATORS INCLUDED",
+        "HONEST NEGATIVE RESULTS"
       ],
-      "receipt": "2026-12-12",
-      "url": "https://floodproofs.com/papers/taudem-fast-dinfdistdown-hand-parity.html",
+      "receipt": "Public registry/campaign_ledger.json · neutral evidence reporting",
+      "url": "https://floodproofs.com/ledger",
       "links": [
         {
-          "label": "Source pull request",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/6"
+          "label": "Denominators",
+          "url": "https://floodproofs.com/ledger#denominators"
         },
         {
-          "label": "Source repository",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/afe09ea6fcd3a9366ceea830e84dd5fba7683627"
+          "label": "T13 scope disclosure",
+          "url": "https://floodproofs.com/proofs#swmm"
+        }
+      ]
+    },
+    {
+      "id": "method-knowledge-factory",
+      "category": "method",
+      "category_label": "Papers, Software & Methods",
+      "title": "Open Knowledge Factory, Verification Methodology & Agent Feeds",
+      "summary": "Cloneable 10-skill agent workflow for computational hydraulics and flood-science GIS: structured idea intake, two-filter discovery and triage, L1–L4 claim ladder, compiled-engine differential probes, and machine-readable agent feeds (/llms.txt, /proofs.json, /feeds/hub.json). Vocabulary anchored to ASME VVUQ 1-2022, Oberkampf & Roy (2010), and NASA-STD-7009B.",
+      "status": [
+        "OPEN KNOWLEDGE FACTORY · 10 SKILLS",
+        "MIT + CC-BY-4.0",
+        "UNTRUSTED-DATA FEEDS"
+      ],
+      "receipt": "10 MIT skills on main · agent protocol · machine-readable feeds",
+      "url": "https://floodproofs.com/methodology#factory",
+      "links": [
+        {
+          "label": "Agent protocol",
+          "url": "https://floodproofs.com/agents"
         },
         {
-          "label": "Submission files",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/taudem-fast-dinfdistdown-hand-parity"
+          "label": "llms.txt",
+          "url": "https://floodproofs.com/llms.txt"
+        },
+        {
+          "label": "feeds/hub.json",
+          "url": "https://floodproofs.com/feeds/hub.json"
+        }
+      ]
+    },
+    {
+      "id": "controls-quality-guardrails",
+      "category": "controls",
+      "category_label": "Controls & Review",
+      "title": "Hydraulic Adversarial Controls (C1–C8) & Blind Cross-Family Review",
+      "summary": "Shared verification guardrails that catch overclaiming before publication: sensitivity and proves-too-much controls (dry-bed, reversing-flow, and startup wetting-front checks), blind cross-family referee lanes, evaluator-gaming tripwires, explicit What Lean Does NOT Prove registers, and neutral engine evidence profiles with right of reply.",
+      "status": [
+        "ADVERSARIAL CONTROLS · C1–C8",
+        "CROSS-FAMILY REVIEW",
+        "BUILDER ≠ REFEREE ≠ KERNEL"
+      ],
+      "receipt": "Deterministic kernels & tests clear gates · right of reply for engine maintainers",
+      "url": "https://floodproofs.com/methodology#controls",
+      "links": [
+        {
+          "label": "Screening rules",
+          "url": "https://floodproofs.com/screening"
+        },
+        {
+          "label": "Referee lanes",
+          "url": "https://floodproofs.com/methodology#referees"
         }
       ]
     }
