@@ -297,6 +297,7 @@ PACK_METADATA = {
         "scope": PACK_SCOPES["subgrid_htab_bias"],
         "does_not_prove": [
             "IEEE-754 floating-point rounding (L4), preprocessor DEM sampling bias against physical terrain, engine wet/dry or minimum-area guards, or independent engine interpolation of face hydraulic radius.",
+            "That any preprocessor satisfies the assumed elevation-filter rule (RuleE) or stores knots exactly on the true storage curve (OnCurve).",
             "Compiled-engine L2 parity (standalone Python model probes only) or full post-merge Tier A SLSA attestation (currently HYPOTHESIS).",
         ],
     },
@@ -460,10 +461,16 @@ HEAD = """<!doctype html>
 </div>
 <p class="tagline">__TAGLINE__</p>
 </div>
+<div class="masthead-controls">
+<form class="nav-search" role="search" action="__SEARCHACT__" method="get">
+<input id="nav-search" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search papers &amp; proofs&hellip;" aria-label="Search FloodProofs papers, software, and proofs">
+<button type="submit">Search</button>
+</form>
 <nav aria-label="Primary">
 __NAV__
 <button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
 </nav>
+</div>
 </header>
 """
 
@@ -512,9 +519,10 @@ def render(slug: str, title: str, desc: str, body: str, narrow: bool = False, no
         for href, label in NAV
     )
     canon = abs_url(slug)
+    search_action = "/index.html#hub-h" if slug == "404.html" else prefix + "index.html#hub-h"
     fields = {
         "__TITLE__": e(title), "__DESC__": e(desc), "__CANON__": e(canon),
-        "__TAGLINE__": e(TAGLINE), "__PRE__": prefix, "__NAV__": nav,
+        "__TAGLINE__": e(TAGLINE), "__PRE__": prefix, "__NAV__": nav, "__SEARCHACT__": search_action,
     }
     head = re.sub(r"__[A-Z]+__", lambda match: fields[match[0]], HEAD)
     if noindex:
@@ -663,6 +671,14 @@ def page_index(items: list[dict], articles: list[dict] | None = None) -> str:
 <a class="btn" href="papers/floodlean-flagship.html">Read Flagship Report</a>
 <a class="btn" href="#shelf">Browse the Paper Hub</a>
 </div>
+<form class="hero-search" role="search" action="index.html#hub-h" method="get">
+<div class="search-wrap">
+<input id="hero-search" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Find papers, proofs, software, or refutations by keyword (e.g. HAND, TauDEM, SWMM, HEC-RAS, subgrid, Ritter)" aria-label="Find papers, proofs, software, or refutations by keyword" aria-controls="shelf">
+<kbd aria-hidden="true">/</kbd>
+</div>
+<button class="btn primary" type="submit">Find papers</button>
+<span class="hero-search-status" id="hero-search-status" aria-live="polite"></span>
+</form>
 </div>
 <figure class="motif">
 __RITTER__
@@ -1167,10 +1183,13 @@ def page_proofs(core_packs: list[dict], community_proofs: list[dict]) -> str:
     )
     assert sum(c[2] for c in B1D2D_CASES) == 63
     reg = "\n".join(
-        '<tr><td><a href="#%s"><strong>%s</strong></a><br><span class="small muted"><code>%s</code></span></td>'
+        '<tr data-proof-row="core" data-search="%s"><td><a href="#%s"><strong>%s</strong></a><br><span class="small muted"><code>%s</code></span></td>'
         '<td class="num">%d</td><td>%s</td><td><span class="pill %s">%s</span></td><td class="num">%s</td></tr>'
-        % (p["id"], e(p["title"]), e(p["path"]), p["theorem_count"], e(p["rungs"]),
-           p["tone"], e(p["verification_label"]), e(p["toolchain_short"]))
+        % (
+            e(" ".join([p["id"], p["path"], p["package"], p["title"], p["scope"], p["rungs"], p["verification_label"]] + p["theorems"])),
+            p["id"], e(p["title"]), e(p["path"]), p["theorem_count"], e(p["rungs"]),
+            p["tone"], e(p["verification_label"]), e(p["toolchain_short"]),
+        )
         for p in core_packs
     )
     receipts = "".join(
@@ -1198,10 +1217,11 @@ def page_proofs(core_packs: list[dict], community_proofs: list[dict]) -> str:
                 status_badge = f' <span class="pill hold">{e(lbl)}</span>' + (f'<br><span class="small muted">{e(reason.lstrip(" — "))}</span>' if reason else "")
             tier_tone = "hold" if status in {"under-question", "superseded"} else ("ok" if cp["trust_tier"] == "sandbox_compiled" else "info")
             comm_rows_list.append(
-                '<tr><td><a href="%s"><strong>%s</strong></a><br><span class="small muted"><code>papers/%s/lean/</code></span></td>'
+                '<tr data-proof-row="community" data-search="%s"><td><a href="%s"><strong>%s</strong></a><br><span class="small muted"><code>papers/%s/lean/</code></span></td>'
                 '<td class="num">%d</td><td><span class="pill %s">%s</span>%s</td><td class="num">%s</td>'
                 '<td>%s</td></tr>'
                 % (
+                    e(" ".join([cp["slug"], cp["title"], cp["lean_label"], status] + cp["theorems"])),
                     e("papers/" + cp["slug"] + ".html"),
                     e(cp["title"]),
                     e(cp["slug"]),
@@ -1241,6 +1261,16 @@ def page_proofs(core_packs: list[dict], community_proofs: list[dict]) -> str:
 </section>
 
 <h2 id="registry">Core Lean 4 proof packs on <code>main</code></h2>
+<div class="hub-tools">
+<div class="search-row">
+<div class="search-wrap">
+<input id="proofs-search" type="search" autocomplete="off" spellcheck="false" placeholder="Filter __MAIND__ core packs, __MAINT__ theorem names &amp; community proofs (e.g. subgrid, Ritter, orifice, HAND, calendar)" aria-label="Filter Lean 4 proof packs and theorem names">
+<kbd aria-hidden="true">/</kbd>
+</div>
+<span id="proofs-count" role="status" aria-live="polite">__TOTALPROOFS__ proof packs</span>
+</div>
+</div>
+<div class="empty-state" id="proofs-empty" hidden>No matching proof packs or theorem names. Try <code>subgrid</code>, <code>Ritter</code>, <code>orifice</code>, <code>HAND</code>, or <code>calendar</code>.</div>
 <div class="table-wrap"><table>
 <thead><tr><th>Proof pack</th><th>Theorems</th><th>Rungs</th><th>Verification record</th><th>Toolchain</th></tr></thead>
 <tbody>
@@ -1365,6 +1395,7 @@ __NOTPROVED__
         .replace("__TIERAT__", str(TIER_A_THEOREMS))
         .replace("__MAINT__", str(MAIN_THEOREMS))
         .replace("__MAIND__", str(MAIN_DOMAINS))
+        .replace("__TOTALPROOFS__", str(len(core_packs) + len(community_proofs)))
     )
 
 
@@ -1734,7 +1765,19 @@ __COMMUNITY__
         p8_parts.append('<a href="papers/floodlean-flagship.pdf">PDF</a>')
     p8_parts.extend(['<a href="papers/floodlean-flagship.bib">BibTeX</a>', '<a href="papers/floodlean-flagship.md">Markdown</a>'])
     community_rows = "".join(paper_row(item) for item in community)
-    community_section = f'<h2 id="community">Community papers and software</h2><div>{community_rows}</div>' if community else ""
+    community_section = (
+        f'<h2 id="community">Community papers and software</h2>\n'
+        f'<div class="hub-tools"><div class="search-row"><div class="search-wrap">'
+        f'<input id="pub-search" type="search" autocomplete="off" spellcheck="false" '
+        f'placeholder="Filter community papers and software by keyword (e.g. HAND, TauDEM, HDF, DSS, SWMM)" '
+        f'aria-label="Filter community papers and software" aria-controls="pub-shelf">'
+        f'<kbd aria-hidden="true">/</kbd></div>'
+        f'<span id="pub-count" role="status" aria-live="polite">{len(community)} of {len(community)} entries</span>'
+        f'</div></div>\n'
+        f'<div class="shelf" id="pub-shelf">{community_rows}'
+        f'<div class="empty-state" id="pub-empty" hidden>No matching community entries. Clear the search box to show all {len(community)}.</div>'
+        f'</div>'
+    ) if community else ""
     return (
         body.replace("__L_HEC__", ext(HEC_COMMANDER, "github.com/gpt-cmdr/HEC-Commander"))
         .replace("__L_RC__", ext(RAS_COMMANDER, "github.com/gpt-cmdr/ras-commander"))
@@ -2557,7 +2600,7 @@ REDIRECTS = "/domains /proofs 301\n/domains.html /proofs 301\n"
 
 HEADERS = """# Response headers for floodproofs.com (reference copy; the web server config is what applies)
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; manifest-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; manifest-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

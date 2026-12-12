@@ -342,7 +342,11 @@ def main() -> int:
     # Paper Hub (index.html)
     ix, isc = texts["index.html"], scans["index.html"]
     check(isc.chip_btns == CHIPS_EXPECTED, "index.html: filter chips mismatch %s" % isc.chip_btns)
-    check('id="paper-search"' in ix and 'id="shelf"' in ix and 'id="hub-count"' in ix, "index.html: search/shelf/count controls missing")
+    check('id="paper-search"' in ix and 'id="hero-search"' in ix and 'id="shelf"' in ix and 'id="hub-count"' in ix,
+          "index.html: hero/shelf search or count controls missing")
+    for page, t in texts.items():
+        check('id="nav-search"' in t and 'class="nav-search"' in t, page + ": masthead search box missing")
+    check('id="proofs-search"' in d and 'id="proofs-count"' in d, "proofs.html: keyword search box missing")
     check(len(isc.articles) >= 5, "index.html: too few Paper Hub entries (%d)" % len(isc.articles))
     check({c for _, c in isc.articles} == set(CHIPS_EXPECTED[1:]), "index.html: every category needs at least one entry")
     for cat in CHIPS_EXPECTED[1:]:
@@ -452,6 +456,14 @@ def main() -> int:
     pb = texts["publications.html"]
     check("HEC-Commander" in pb and "ras-commander" in pb and "FloodProofs" in pb, "publications.html: lineage missing")
     check("0009-0009-3288-8204" in pb and "clbengineering.com/llm-forward" in pb, "publications.html: verified ORCID / canonical LLM-forward link missing")
+    check("11 isolated Lean 4 domain packs" in pb and "10 isolated Lean 4" not in pb, "publications.html: stale pack count")
+    if 'id="community"' in pb:
+        check('id="pub-search"' in pb and 'id="pub-shelf"' in pb, "publications.html: community keyword search box missing")
+    if "articles/extracting-rust-hydraulics-into-lean4.html" in texts:
+        ex_art = texts["articles/extracting-rust-hydraulics-into-lean4.html"]
+        check("All 11 Lean 4 Proof Packs" in ex_art and "Eleven isolated Lean 4 packages" in ex_art
+              and "All 10 Lean 4" not in ex_art and "Ten isolated Lean 4" not in ex_art,
+              "extracting-rust-hydraulics-into-lean4.html: stale pack count")
 
     # Footer hard wall
     for page, t in texts.items():
@@ -527,6 +539,10 @@ def main() -> int:
                    "script-src 'self'", "style-src 'self'", "default-src 'none'"):
         check(needle in hdr, "_headers missing " + needle)
     check("unsafe-inline" not in hdr and "unsafe-eval" not in hdr, "_headers: CSP must not allow unsafe-inline/unsafe-eval")
+    has_forms = any("<form" in t for t in texts.values())
+    if has_forms:
+        check("form-action 'self'" in hdr and "form-action 'none'" not in hdr,
+              "_headers: HTML forms require CSP form-action 'self' (not 'none')")
     robots = read("robots.txt")
     check("Allow: /" in robots, "robots.txt missing Allow: /")
     check(re.findall(r"^Sitemap: (.+)$", robots, re.M) == [SITE + "/sitemap.xml"], "robots.txt: sitemap URL")
