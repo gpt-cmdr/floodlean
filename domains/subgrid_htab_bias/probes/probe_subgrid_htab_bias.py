@@ -218,8 +218,8 @@ def probe_chord_quarter_bound() -> str:
             require(0 <= err <= bound, "quarter bound violated")
             if bound > 0:
                 worst = max(worst, err / bound)
-    tight = F(1, 2) - F(0) - pos(F(1, 2) - F(1, 2))  # chord(1/2) - V(1/2), V = (x - 1/2)^+
-    require(tight - F(1, 4) == F(1, 4), "tightness instance")
+    tight = F(0) + (F(1, 2) - F(0)) * F(1, 2) - pos(F(1, 2) - F(1, 2))  # chord(1/2) - V(1/2), V = (x - 1/2)^+
+    require(tight == F(1, 4), "tightness instance")
     return f"3000 segments, max err/bound = {float(worst):.3f}; (x-1/2)^+ attains 1/4"
 
 
