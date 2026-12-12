@@ -77,6 +77,11 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertEqual(receipt["sha256"], hashlib.sha256(raw).hexdigest())
                 self.assertTrue(receipt["actions_run"].endswith("/" + str(data["job_id"])))
         self.assertEqual([p.name for p in (self.dist / "papers").glob("*.html")], ["floodlean-flagship.html"])
+        disk_skills = sorted(p.name for p in (REPO / ".agents" / "skills").iterdir() if p.is_dir())
+        self.assertEqual(sorted(feed["knowledge_factory"]["skills"]), disk_skills)
+        self.assertEqual(feed["knowledge_factory"]["skill_count"], len(disk_skills))
+        self.assertIn('id="pillars"', self.read("index.html"))
+        self.assertIn('id="factory"', self.read("methodology.html"))
 
     def test_community_preprint_and_software_are_safe_and_listed(self):
         slug = "rainfall-note"
