@@ -354,8 +354,8 @@ def main() -> int:
                    "SWMM, Benchmark1D2D, Roughness &amp; Sparse Solvers", "proofs.html", "proofs.json", "ledger.html"):
         check(needle in ix, "index.html: missing %s" % needle)
     for stale in ("<span class=\"stat-num\">92</span>", "<span class=\"stat-num\">2</span>", "Tier A CI in progress",
-                  "UNCOMPILED-LOCAL", "no kernel-verified label", "faer Sprint 1", "Ordering::Auto", "Pre-registered 4"):
-        check(stale not in ix, "index.html: stale or internal-sprint copy [%s]" % stale)
+                  "UNCOMPILED-LOCAL", "no kernel-verified label"):
+        check(stale not in ix, "index.html: stale pre-merge copy [%s]" % stale)
     check(CHORD_ALL_U in ix and CHORD_DEF_U in ix, "index.html: reconciled Chord-Newton ranges missing")
     check(HERO_HEADLINE in ix, "index.html: locked hero headline missing")
     check(isc.articles[0][0] == "item-paper8-floodlean-flagship", "index.html: Flagship monograph must be featured first on shelf")
@@ -639,6 +639,12 @@ def main() -> int:
                   "community publication missing from sitemap, llms.txt or publications page: " + path)
         raw = read("feeds/hub.json")
         check(CHORD_ALL_U in raw and CHORD_DEF_U in raw, "feeds/hub.json: reconciled Chord-Newton ranges missing")
+        curated_items_json = json.dumps(
+            [i for i in feed.get("items", []) if not str(i.get("id", "")).startswith("community-")],
+            ensure_ascii=False,
+        )
+        for jargon in ("faer Sprint 1", "Ordering::Auto", "Pre-registered 4"):
+            check(jargon not in curated_items_json, "feeds/hub.json: curated homepage item contains internal sprint jargon [%s]" % jargon)
         curated_hub = json.dumps({
             **feed,
             "items": [i for i in feed.get("items", [])
