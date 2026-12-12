@@ -565,6 +565,102 @@
           "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/chord-newton-reuse-does-not-pay"
         }
       ]
+    },
+    {
+      "id": "community-ras-commander-fast-hdf",
+      "category": "method",
+      "category_label": "Methodology & Software",
+      "title": "ras-commander-fast-hdf: a native Rust reader for HEC-RAS HDF files",
+      "summary": "A fast reader for HEC-RAS output files, written in Rust and used by ras-commander in place of the general-purpose h5py library where it has been qualified. Where it refuses a read, ras-commander falls back to h5py.",
+      "status": [
+        "software",
+        "Companion Lean pack (HYPOTHESIS)",
+        "posted"
+      ],
+      "receipt": "2026-12-11",
+      "url": "https://floodproofs.com/papers/ras-commander-fast-hdf.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/12"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/1db0f69dbefb884a10e26ac780eb7b3f466d24f5"
+        },
+        {
+          "label": "Software repository",
+          "url": "https://github.com/gpt-cmdr/ras-commander-fast-hdf"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander-fast-hdf"
+        }
+      ]
+    },
+    {
+      "id": "community-ras-commander-fast-dss",
+      "category": "method",
+      "category_label": "Methodology & Software",
+      "title": "ras-commander-fast-dss: a native Rust HEC-DSS engine and gridded-data importer",
+      "summary": "A Rust and Python library for HEC-DSS, the file format HEC-RAS and HEC-HMS use for time series and grids. It reimplements the format from the public HEC-DSS source and copies no HEC code.",
+      "status": [
+        "software",
+        "Companion Lean pack (HYPOTHESIS)",
+        "posted"
+      ],
+      "receipt": "2026-12-11",
+      "url": "https://floodproofs.com/papers/ras-commander-fast-dss.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/13"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/cbfe20d3ea69bcffde63bfe6acdffef47b0b647b"
+        },
+        {
+          "label": "Software repository",
+          "url": "https://github.com/gpt-cmdr/ras-commander-fast-dss"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander-fast-dss"
+        }
+      ]
+    },
+    {
+      "id": "community-ras-commander-fast-map",
+      "category": "method",
+      "category_label": "Methodology & Software",
+      "title": "ras-commander-fast-map: native Rust 2D flood inundation mapping from computed HEC-RAS results",
+      "summary": "A fast map-maker for HEC-RAS 2D models: it turns the solver's cell results into flood depth rasters. Its repository documents timing and bit-for-bit comparisons with HEC-RAS RASMapper on stated fixtures; those were not re-run for this submission.",
+      "status": [
+        "software",
+        "No Lean",
+        "posted"
+      ],
+      "receipt": "2026-12-11",
+      "url": "https://floodproofs.com/papers/ras-commander-fast-map.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/14"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/e0dbef375bf71a596d327bff108d3041412bcc5d"
+        },
+        {
+          "label": "Software repository",
+          "url": "https://github.com/gpt-cmdr/ras-commander-fast-map"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander-fast-map"
+        }
+      ]
     }
   ],
   "editorial_articles": [

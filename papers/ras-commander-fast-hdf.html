@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ras-commander-fast-hdf: a native Rust reader for HEC-RAS HDF files | FloodProofs</title>
+<meta name="description" content="A fast reader for HEC-RAS output files, written in Rust and used by ras-commander in place of the general-purpose h5py library where it has been qualified. Where it refuses a read, ras-commander falls back to h5py.">
+<link rel="canonical" href="https://floodproofs.com/papers/ras-commander-fast-hdf.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodProofs">
+<meta property="og:title" content="ras-commander-fast-hdf: a native Rust reader for HEC-RAS HDF files | FloodProofs">
+<meta property="og:description" content="A fast reader for HEC-RAS output files, written in Rust and used by ras-commander in place of the general-purpose h5py library where it has been qualified. Where it refuses a read, ras-commander falls back to h5py.">
+<meta property="og:url" content="https://floodproofs.com/papers/ras-commander-fast-hdf.html">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="../index.html" aria-label="FloodProofs Paper Hub home">Flood<span>Proofs</span></a>
+<span class="ai-tag">AI-NATIVE DEFAULT</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<nav aria-label="Primary">
+<a href="../index.html">Paper Hub</a>
+<a href="../articles.html">Articles</a>
+<a href="../domains.html">Domains</a>
+<a href="../ledger.html">Ledger</a>
+<a href="../methodology.html">Methodology</a>
+<a href="../collab.html">Collaborate</a>
+<a href="../publications.html">Ecosystem</a>
+<a href="../submit.html">Submit</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</header>
+<main id="main" class="page">
+<p class="crumbs"><a href="../publications.html">Publications</a></p><h1>ras-commander-fast-hdf: a native Rust reader for HEC-RAS HDF files</h1><p>William M. Katzenmeyer, P.E., C.F.M. (<a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">ORCID 0009-0009-3288-8204</a>)</p><span class="pill info">software</span> <span class="pill info">Companion Lean pack (HYPOTHESIS)</span> <span class="pill info">posted</span> <p class="lead">A fast reader for HEC-RAS output files, written in Rust and used by ras-commander in place of the general-purpose h5py library where it has been qualified. Where it refuses a read, ras-commander falls back to h5py.</p><p><a href="https://github.com/gpt-cmdr/floodproofs-preprints/pull/12" rel="noopener noreferrer">Source pull request</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/1db0f69dbefb884a10e26ac780eb7b3f466d24f5" rel="noopener noreferrer">Source repository</a> · <a href="https://github.com/gpt-cmdr/ras-commander-fast-hdf" rel="noopener noreferrer">Software repository</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander-fast-hdf" rel="noopener noreferrer">Submission files</a></p><aside class="card"><h2>What This Does NOT Show</h2><p>That every HEC-RAS HDF file reads identically. The repository states identity with h5py for the qualified methods and files only; this submission did not re-run those checks.</p></aside><p>Author: William M. Katzenmeyer, P.E., C.F.M. (ORCID 0009-0009-3288-8204), CLB Engineering Corporation.</p>
+<h3 id="work-what-it-does">What it does</h3>
+<p>The crate reads HEC-RAS HDF files (plan results, geometry, terrain and land-cover sidecars) and builds the Python wheel that ras-commander installs on Windows x64, Linux x64 and macOS arm64. In ras-commander&#x27;s default &#x27;auto&#x27; mode the native path is used only where it is qualified, and any read it refuses goes to h5py.</p>
+<h3 id="work-where-it-is">Where it is</h3>
+<p>Repository: https://github.com/gpt-cmdr/ras-commander-fast-hdf</p>
+<p>Release described: <code>v0.5.2</code>, commit <code>5fbe074a7d0964aa6e7be33bc681cca0aa669843</code> (https://github.com/gpt-cmdr/ras-commander-fast-hdf/tree/v0.5.2).</p>
+<h3 id="work-how-to-check-it">How to check it</h3>
+<p>Test command, copied from .github/workflows/ci.yml and docs/testing.md at <code>v0.5.2</code>:</p>
+<pre><code>cargo test --locked --no-default-features --features catalog,hdf,mesh,results</code></pre>
+<p>No test, benchmark or parity check was re-run for this submission; results stated in the linked documents are the repository&#x27;s own.</p>
+<p>Tests or benchmarks behind the repository&#x27;s speed, accuracy or parity statements: https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/v0.5.2/docs/testing.md</p>
+<p>Test data: docs/testing.md at v0.5.2 points to the public HEC-RAS HDF test corpus, gpt-cmdr/ras-hdf-test-corpus tag v1.0.1. That release is archived on Zenodo as &#x27;HEC-RAS HDF Test Corpus 1.0.1&#x27; under CC0-1.0, DOI 10.5281/zenodo.23641996 (https://doi.org/10.5281/zenodo.23641996).</p>
+<p>Companion Lean pack: domains/calendar_hinnant_l1code in gpt-cmdr/floodproofs proves theorems in Lean 4 about Rust code machine-extracted (Charon and Aeneas) from this crate&#x27;s src/hdf/time.rs civil-date functions, and from the HEC time base of ras-commander-fast-dss. Its own status line is HYPOTHESIS: Tier A CI and a cross-family audit are still pending. The pack pins fast-hdf commit 7e9428b3, not v0.5.2. A diff of src/hdf/time.rs between that commit and v0.5.2 shows one changed line (341, a module path), outside the extracted line ranges (20, 43-54, 61-93, 132-138, 156). The pack makes no claim about the HDF reader as a whole.</p>
+<p>Companion proof pack: https://github.com/gpt-cmdr/floodproofs/tree/e2d0ae9a834db79e1ae60965700f38869870d956/domains/calendar_hinnant_l1code</p>
+<h3 id="work-how-it-was-built">How it was built</h3>
+<p>Built with substantial LLM coding assistance under the author&#x27;s direction. Of the 100 most recent commits on the default branch, most carry co-author trailers naming Claude Opus 5.5 (one names Claude Fable 5.1). The repository ships AGENTS.md and CLAUDE.md. Its history also records commits co-authored by another human contributor. Changes are checked by the repository&#x27;s continuous-integration tests and by the author before release. AI assistance is disclosed here as a fact about the work, not as a measure of its quality.</p>
+<h3 id="work-licence-and-third-party-code">Licence and third-party code</h3>
+<p>Licence of the repository: MIT (from its LICENSE file at <code>v0.5.2</code>).</p>
+<p>The repository LICENSE is MIT. Cargo.toml declares the crate as MIT AND ISC because it embeds modified freestiler-core source; THIRD-PARTY-NOTICES.md lists every linked crate and bundled C library.</p>
+<ul>
+<li>freestiler-core (embedded source, modified): MIT AND ISC (https://github.com/walkerke/freestiler)</li>
+<li>hdf5-reader and hdf5-core 0.12.1 (netcdf-rust): MIT OR Apache-2.0 (https://github.com/roteiro-gis/netcdf-rust)</li>
+<li>zstd C library, bundled by zstd-sys (BSD-3-Clause elected): BSD-3-Clause OR GPL-2.0 (https://github.com/facebook/zstd)</li>
+</ul>
+<h3 id="work-what-this-does-not-show">What This Does NOT Show</h3>
+<p>That every HEC-RAS HDF file reads identically. The repository states identity with h5py for the qualified methods and files only; this submission did not re-run those checks.</p>
+<p>Experimental open-source research software. It has not been reviewed, approved or accepted by FEMA, USACE or any other agency, and it carries no P.E. seal; posting it here is not a P.E. seal either. Do not use it as the sole basis for a design, regulatory or safety decision: a qualified engineer must check every result against the source model and established practice.</p><h2>AI-assistance disclosure</h2><p>This submission&#x27;s metadata and note were drafted by an AI coding agent (Claude Opus 5.5) from facts read live from the public repository, and are to be reviewed by the author before posting. The software itself was built with LLM assistance as described in software.llm_assistance.</p><h2>BibTeX</h2><pre><code>@misc{ras-commander-fast-hdf,
+  title = {ras-commander-fast-hdf: a native Rust reader for HEC-RAS HDF files},
+  author = {William M. Katzenmeyer, P.E., C.F.M.},
+  url = {https://floodproofs.com/papers/ras-commander-fast-hdf.html},
+  year = {2026}
+}</code></pre><details><summary>Review Panel Screening</summary><h3>google-gemini · POST</h3><ul><li>SUGGESTION · license-metadata-precision · papers/ras-commander-fast-hdf/metadata.json · 76 · software.license is set to &#x27;MIT&#x27; (matching the repository LICENSE file and python/pyproject.toml), whereas Cargo.toml declares &#x27;MIT AND ISC&#x27; because of embedded freestiler-core source. manuscript.md:41 and software.third_party[0] already disclose this transparently. · Optionally update software.license in metadata.json to &#x27;MIT AND ISC&#x27; so the structured SPDX field matches Cargo.toml.</li></ul><h3>openai-gpt · POST</h3><ul><li>SUGGESTION · software-benchmark-reference · manuscript.md · 25 · The testing guide gives parity and fixture recipes. The raw speed probe and its comparison settings are documented separately. The README also distinguishes Windows/Linux corpus qualification from the macOS wheel build. · Link the pinned scripts/PERF_PROBE.md for a runnable speed check, and state that macOS wheel availability is separate from corpus qualification.</li><li>SUGGESTION · contributor-credit · manuscript.md · 35 · Public upstream commit history corroborates the note about another human co-contributor. The submission does not link the public credit. · Add a public contributor acknowledgment or link the corresponding upstream commit while keeping the submitting-author list accurate.</li></ul></details>
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
+<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+</div>
+<div>
+<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">FloodProofs</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+</div>
+<div>
+<ul>
+<li><a href="../index.html">Paper Hub</a></li>
+<li><a href="../articles.html">Articles &amp; Field Notes</a> &middot; <a href="../feeds/articles.xml">RSS</a></li>
+<li><a href="../papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="../domains.html">Domains</a></li>
+<li><a href="../ledger.html">Ledger</a></li>
+<li><a href="../methodology.html">Methodology</a></li>
+<li><a href="../collab.html">Collaborate</a> &middot; <a href="../agents.html">Agent protocol</a></li>
+<li><a href="../publications.html">Ecosystem &amp; attribution</a></li>
+<li><a href="../submit.html">Submit your work</a> &middot; <a href="../screening.html">Screening rules</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="../llms.txt">llms.txt</a> &middot; <a href="../feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-11.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>

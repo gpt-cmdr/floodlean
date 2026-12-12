@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ras-commander-fast-dss: a native Rust HEC-DSS engine and gridded-data importer | FloodProofs</title>
+<meta name="description" content="A Rust and Python library for HEC-DSS, the file format HEC-RAS and HEC-HMS use for time series and grids. It reimplements the format from the public HEC-DSS source and copies no HEC code.">
+<link rel="canonical" href="https://floodproofs.com/papers/ras-commander-fast-dss.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodProofs">
+<meta property="og:title" content="ras-commander-fast-dss: a native Rust HEC-DSS engine and gridded-data importer | FloodProofs">
+<meta property="og:description" content="A Rust and Python library for HEC-DSS, the file format HEC-RAS and HEC-HMS use for time series and grids. It reimplements the format from the public HEC-DSS source and copies no HEC code.">
+<meta property="og:url" content="https://floodproofs.com/papers/ras-commander-fast-dss.html">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="../index.html" aria-label="FloodProofs Paper Hub home">Flood<span>Proofs</span></a>
+<span class="ai-tag">AI-NATIVE DEFAULT</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<nav aria-label="Primary">
+<a href="../index.html">Paper Hub</a>
+<a href="../articles.html">Articles</a>
+<a href="../domains.html">Domains</a>
+<a href="../ledger.html">Ledger</a>
+<a href="../methodology.html">Methodology</a>
+<a href="../collab.html">Collaborate</a>
+<a href="../publications.html">Ecosystem</a>
+<a href="../submit.html">Submit</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</header>
+<main id="main" class="page">
+<p class="crumbs"><a href="../publications.html">Publications</a></p><h1>ras-commander-fast-dss: a native Rust HEC-DSS engine and gridded-data importer</h1><p>William M. Katzenmeyer, P.E., C.F.M. (<a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">ORCID 0009-0009-3288-8204</a>)</p><span class="pill info">software</span> <span class="pill info">Companion Lean pack (HYPOTHESIS)</span> <span class="pill info">posted</span> <p class="lead">A Rust and Python library for HEC-DSS, the file format HEC-RAS and HEC-HMS use for time series and grids. It reimplements the format from the public HEC-DSS source and copies no HEC code.</p><p><a href="https://github.com/gpt-cmdr/floodproofs-preprints/pull/13" rel="noopener noreferrer">Source pull request</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/cbfe20d3ea69bcffde63bfe6acdffef47b0b647b" rel="noopener noreferrer">Source repository</a> · <a href="https://github.com/gpt-cmdr/ras-commander-fast-dss" rel="noopener noreferrer">Software repository</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander-fast-dss" rel="noopener noreferrer">Submission files</a></p><aside class="card"><h2>What This Does NOT Show</h2><p>That it reads or writes every DSS record exactly as HEC software does. Its README and NOTICE state that the project is not affiliated with, endorsed by or supported by HEC or USACE.</p></aside><p>Author: William M. Katzenmeyer, P.E., C.F.M. (ORCID 0009-0009-3288-8204), CLB Engineering Corporation.</p>
+<h3 id="work-what-it-does">What it does</h3>
+<p>The engine reads and writes DSS6 and DSS7 catalogs, regular and irregular time series, paired data, grids, and location records, and writes profile records on DSS7 (at <code>v0.2.0</code>, <code>tests/python/test_write_profile_location.py</code> requires refusal of profile writes on DSS6, and unconfirmed DSS6 irregular-pattern writes require explicit opt-in as documented in <code>README.md</code> at <code>v0.2.0</code>: https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/v0.2.0/README.md). Its <code>dss-vortex</code> crate imports GRIB2, NCEP Stage IV GRIB1, NetCDF, GeoTIFF/ASCII rasters, PRISM BIL and ZIP packages, SNODAS and Zarr v2 into DSS grids. Its understanding of the format comes from reading the public HEC-DSS source at tag 7-IU-15; NOTICE states that no HEC code is copied or linked.</p>
+<h3 id="work-where-it-is">Where it is</h3>
+<p>Repository: https://github.com/gpt-cmdr/ras-commander-fast-dss</p>
+<p>Release described: <code>v0.2.0</code>, commit <code>b0615c4045f69315dc8ef9f81d1c7dc14e5d6535</code> (https://github.com/gpt-cmdr/ras-commander-fast-dss/tree/v0.2.0).</p>
+<h3 id="work-how-to-check-it">How to check it</h3>
+<p>Test command, copied from .github/workflows/ci.yml at <code>v0.2.0</code>:</p>
+<pre><code>cargo test --locked --workspace --exclude ras-commander-fast-dss-py</code></pre>
+<p>No test, benchmark or parity check was re-run for this submission; results stated in the linked documents are the repository&#x27;s own.</p>
+<p>Tests or benchmarks behind the repository&#x27;s speed, accuracy or parity statements: https://github.com/gpt-cmdr/ras-commander-fast-dss/tree/v0.2.0/benchmarks</p>
+<p>Benchmark: <code>benchmarks/bench_public.py</code> (https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/v0.2.0/benchmarks/bench_public.py) is the reproducible synthetic and public-fixture benchmark; committed parity fixtures live under <code>tests/</code>. Separate production-corpus timing observations mentioned in the upstream README use private inputs and are upstream-reported and unverified by this submission. No timing figure is repeated here.</p>
+<p>Companion Lean pack: domains/calendar_hinnant_l1code in gpt-cmdr/floodproofs proves theorems in Lean 4 about Rust code machine-extracted (Charon and Aeneas) from a byte-identical copy of crates/dss-core/src/time.rs at commit b0615c40, which is the v0.2.0 tag pinned here, together with the civil-date code of ras-commander-fast-hdf. Its own status line is HYPOTHESIS: Tier A CI and a cross-family audit are still pending. It covers only the extracted calendar and HEC-time functions, not the DSS reader or writer.</p>
+<p>Companion proof pack: https://github.com/gpt-cmdr/floodproofs/tree/e2d0ae9a834db79e1ae60965700f38869870d956/domains/calendar_hinnant_l1code</p>
+<h3 id="work-how-it-was-built">How it was built</h3>
+<p>Built with substantial LLM coding assistance under the author&#x27;s direction. Commits on the default branch carry co-author trailers naming Claude Opus 5.5, and the repository ships an AGENTS.md agent instruction file. Changes are checked by the repository&#x27;s continuous-integration tests and by the author before release. AI assistance is disclosed here as a fact about the work, not as a measure of its quality.</p>
+<h3 id="work-licence-and-third-party-code">Licence and third-party code</h3>
+<p>Licence of the repository: MIT (from its LICENSE file at <code>v0.2.0</code>).</p>
+<p>The repository LICENSE is MIT. The dss-vortex and dss-py crates, and the Python wheel, declare MIT AND BSD-3-Clause because they port BSD-3-Clause code (AOCL-LibM, NetCDF-Java rules). NOTICE and THIRD_PARTY_NOTICES.md reproduce every upstream notice.</p>
+<ul>
+<li>AOCL-LibM (AMD), commit 29fd054f: BSD-3-Clause</li>
+<li>ARM optimized-routines pow, commit 2ee4b0d4: MIT OR Apache-2.0 WITH LLVM-exception</li>
+<li>PROJ 7.2.0 projection formulas: MIT</li>
+<li>GDAL 3.2.1 warp kernels and transformer logic: MIT</li>
+<li>HEC-Vortex 1.1.0 behaviour and five test files: MIT</li>
+<li>NetCDF-Java 5.5.3 rules: BSD-3-Clause</li>
+<li>hdf5-reader and netcdf-reader 0.12.1 (netcdf-rust), vendored with local changes: MIT OR Apache-2.0 (https://github.com/roteiro-gis/netcdf-rust)</li>
+</ul>
+<h3 id="work-what-this-does-not-show">What This Does NOT Show</h3>
+<p>That it reads or writes every DSS record exactly as HEC software does. Its README and NOTICE state that the project is not affiliated with, endorsed by or supported by HEC or USACE.</p>
+<p>Experimental open-source research software. It has not been reviewed, approved or accepted by FEMA, USACE or any other agency, and it carries no P.E. seal; posting it here is not a P.E. seal either. Do not use it as the sole basis for a design, regulatory or safety decision: a qualified engineer must check every result against the source model and established practice.</p><h2>AI-assistance disclosure</h2><p>This submission&#x27;s metadata and note were drafted by an AI coding agent (Claude Opus 5.5) from facts read live from the public repository, and are to be reviewed by the author before posting. The software itself was built with LLM assistance as described in software.llm_assistance.</p><h2>BibTeX</h2><pre><code>@misc{ras-commander-fast-dss,
+  title = {ras-commander-fast-dss: a native Rust HEC-DSS engine and gridded-data importer},
+  author = {William M. Katzenmeyer, P.E., C.F.M.},
+  url = {https://floodproofs.com/papers/ras-commander-fast-dss.html},
+  year = {2026}
+}</code></pre><details><summary>Review Panel Screening</summary><h3>google-gemini · POST</h3><ul><li>SUGGESTION · license-metadata-precision · papers/ras-commander-fast-dss/metadata.json · 77 · software.license is set to &#x27;MIT&#x27; (matching the top-level LICENSE and workspace root Cargo.toml), whereas crates/dss-vortex/Cargo.toml, crates/dss-py/Cargo.toml, and pyproject.toml declare &#x27;MIT AND BSD-3-Clause&#x27;. manuscript.md:41 already explains this composite license clearly. · Optionally set software.license in metadata.json to &#x27;MIT AND BSD-3-Clause&#x27; to mirror the Python wheel and dss-vortex crate expression.</li></ul><h3>openai-gpt · POST</h3><ul><li>SUGGESTION · software-repository-description · manuscript.md · 7 · The phrasing can be read as promising standalone DSS6 location records. The DSS6 test at tests/python/test_write_profile_location.py:170â€“202 shows associated location metadata on an existing time series and refusal for unsupported cases. The catalog API enumerates records. · Say the engine lists catalogs and reads and writes supported records. Describe DSS6 locations as metadata attached to supported time-series records, and retain the DSS7 profile-write and DSS6 opt-in limits.</li><li>SUGGESTION · software-benchmark-reference · manuscript.md · 27 · The referenced test code is under tests/. The committed public input and comparison files it reads are under fixtures/public/, as shown at tests/python/test_write_profile_location.py:218 and benchmarks/bench_public.py:1537. · Link tests/ for test code and fixtures/public/ for committed data. Link bench_public.py for the runnable timing comparison.</li></ul></details>
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
+<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+</div>
+<div>
+<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">FloodProofs</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+</div>
+<div>
+<ul>
+<li><a href="../index.html">Paper Hub</a></li>
+<li><a href="../articles.html">Articles &amp; Field Notes</a> &middot; <a href="../feeds/articles.xml">RSS</a></li>
+<li><a href="../papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="../domains.html">Domains</a></li>
+<li><a href="../ledger.html">Ledger</a></li>
+<li><a href="../methodology.html">Methodology</a></li>
+<li><a href="../collab.html">Collaborate</a> &middot; <a href="../agents.html">Agent protocol</a></li>
+<li><a href="../publications.html">Ecosystem &amp; attribution</a></li>
+<li><a href="../submit.html">Submit your work</a> &middot; <a href="../screening.html">Screening rules</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="../llms.txt">llms.txt</a> &middot; <a href="../feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-11.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>
