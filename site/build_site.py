@@ -453,7 +453,7 @@ HEAD = """<!doctype html>
 <div class="brand-block">
 <div class="brand-row">
 <a class="wordmark" href="__PRE__index.html" aria-label="FloodProofs Paper Hub home">Flood<span>Proofs</span></a>
-<span class="ai-tag">AI-NATIVE DEFAULT</span>
+<span class="ai-tag">OPEN FLOOD SCIENCE &amp; GIS</span>
 </div>
 <p class="tagline">__TAGLINE__</p>
 </div>
@@ -468,7 +468,7 @@ FOOT = """
 <footer class="site">
 <div class="inner">
 <div>
-<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs.</p>
+<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
 <p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
 </div>
 <div>
@@ -652,7 +652,7 @@ def page_index(items: list[dict], articles: list[dict] | None = None) -> str:
 <div>
 <p class="eyebrow">FloodProofs &middot; Open Knowledge Factory, Formal Proof System &amp; Paper Hub</p>
 <h1 id="h1">__HERO_HEADLINE__</h1>
-<p class="lead">An open-source <strong>knowledge factory</strong>, a <strong>Lean 4 formal proof system</strong>, and an <strong>agent-native paper hub</strong> for hydraulics, hydrology, and adjacent geoscience PDEs. Clone the __SKILLN__-skill agent kit to turn raw engineering ideas into compiled-engine parity probes, clean-room Lean 4 proofs, and receipt-bound papers &mdash; or submit a proof, paper, software release, or failed experiment for 24-hour multi-family AI screening.</p>
+<p class="lead">An open-source <strong>knowledge factory</strong>, a <strong>Lean 4 formal proof system</strong>, and an <strong>agent-native paper hub</strong> for hydraulics, hydrology, <strong>flood-science GIS</strong> (DEM/terrain routing, flood inundation mapping, gridded meteorology rasters, EO/SAR flood extent, hydraulic mesh geometry), and adjacent geoscience PDEs. Clone the __SKILLN__-skill agent kit to turn raw engineering ideas into compiled-engine parity probes, clean-room Lean 4 proofs, and receipt-bound papers &mdash; or submit a proof, paper, software release, or failed experiment for 24-hour multi-family AI screening.</p>
 <div class="btn-row">
 <a class="btn primary" href="methodology.html#factory">Explore the Knowledge Factory</a>
 <a class="btn" href="domains.html">Formal Proof System</a>
@@ -1820,12 +1820,12 @@ def page_submit() -> str:
 </div>
 
 <h2 id="required">What we need</h2>
-<p><strong>Only the work itself, on a flood-science topic.</strong> Hydraulics, hydrology, sediment, groundwater, terrain, and the numerical methods and software used for them all count. For an open-source project, the work itself is its public repository.</p>
+<p><strong>Only the work itself, on a flood-science topic.</strong> Hydraulics, hydrology, sediment, groundwater, <strong>flood-science GIS</strong> (DEM hydro-conditioning, terrain routing and HAND, flood inundation mapping, gridded precipitation and meteorology rasters, EO/SAR flood-extent mapping, hydraulic mesh and vector geometry), and the numerical methods and software used for them all count. General GIS unrelated to water, terrain-driven flow, or flood hazards is out of scope. For an open-source project, the work itself is its public repository.</p>
 <p>Everything else is optional: name, abstract, claim list, how to re-run it, and Lean. Your agent can draft most of it from your files in minutes. If something is missing, the page says "Not provided". It is never a reason to turn work away.</p>
 <p><strong>We always ask for Lean.</strong> A machine-checked proof is the strongest thing you can add. If you do not have one, post without it, or say you would like help.</p>
 
 <h2 id="software">Open-source projects: LLM-assisted welcome</h2>
-<p>Open-source flood-science software built with LLM or AI assistance is welcome as a first-class submission. <strong>__WELCOME__</strong> The same rule applies as for papers: the only thing we need is the public repository, on a flood-science or closely related topic (hydraulics, hydrology, terrain, numerical methods).</p>
+<p>Open-source flood-science software built with LLM or AI assistance is welcome as a first-class submission. <strong>__WELCOME__</strong> The same rule applies as for papers: the only thing we need is the public repository, on a flood-science or flood-science GIS topic (hydraulics, hydrology, DEM/terrain routing, flood inundation mapping, gridded precipitation rasters, EO/SAR flood mapping, hydraulic mesh geometry, numerical methods).</p>
 <pre><code id="agent-prompt-software">__SOFTWARE_PROMPT__</code></pre>
 <div class="btn-row"><button type="button" class="btn primary" id="copy-prompt-software" data-copy="agent-prompt-software">Copy the project prompt</button></div>
 <p><strong>All optional:</strong> your name, a handle or anonymous; ORCID; the project's licence; a pinned release tag or commit; the install and test command; which parts AI helped with; a link to a Lean proof pack; a link to a parity benchmark. Anything left out reads "Not provided" on the page and never blocks a post. Links must be public <code>https://</code> addresses, never a local path or a private server.</p>
@@ -1896,7 +1896,9 @@ def build_llms_txt(items: list[dict], articles: list[dict] | None = None) -> str
         "> " + TAGLINE,
         "",
         "FloodProofs is an open-source (MIT code and proofs, CC-BY-4.0 methodology, DCO contributions) knowledge factory, Lean 4 formal proof system, "
-        "and agent-native paper hub combining adversarial QA/QC and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs. "
+        "and agent-native paper hub combining adversarial QA/QC and claim-bound reproducibility for computational hydraulics, hydrology, "
+        "flood-science GIS (DEM hydro-conditioning, terrain routing/HAND, flood inundation mapping, gridded precipitation/meteorology rasters, EO/SAR flood-extent mapping, hydraulic mesh/vector geometry), and adjacent geoscience PDEs. "
+        "General GIS unrelated to water, terrain-driven flow, or flood hazards is out of scope. "
         "Site: " + SITE + "/ . Facts below are as of " + AS_OF + ".",
         "",
         "## Knowledge Factory & Formal Proof System",
@@ -2194,7 +2196,7 @@ HEADERS = """# Response headers for floodproofs.com (reference copy; the web ser
 
 PAGES = [
     ("index.html", "FloodProofs: Open Knowledge Factory, Lean 4 Proof System & Paper Hub",
-     f"FloodProofs: open-source {FACTORY_SKILL_COUNT}-skill knowledge factory, isolated Lean 4 formal proof system ({MAIN_DOMAINS} packs, {TIER_A_THEOREMS} Tier A SLSA theorems), honest refutation ledger, and agent-native paper hub for hydraulics, hydrology and adjacent geoscience PDEs.",
+     f"FloodProofs: open-source {FACTORY_SKILL_COUNT}-skill knowledge factory, isolated Lean 4 formal proof system ({MAIN_DOMAINS} packs, {TIER_A_THEOREMS} Tier A SLSA theorems), honest refutation ledger, and agent-native paper hub for hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.",
      page_index, False),
     ("articles.html", "Articles & Field Notes | FloodProofs",
      "Long-form editorial essays, field notes, and explainers on Lean 4 formal verification and AI-assisted flood science — human commentary anchored to receipt-bound FloodProofs artifacts.",
