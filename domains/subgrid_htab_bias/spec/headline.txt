@@ -1,0 +1,19 @@
+# Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/subgrid_htab_bias.
+# Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
+# Hypothesis-free theorems (exact instances: gradz_not_signed, the two conveyance counterexamples,
+# storage_error_not_signed) and storage_eq_zero_of_ae_le (witness storage_below_bed_witness) are
+# frozen in ../comparator.json.
+
+FloodLeanSubgridHtabBias.storage_convexOn               FloodLeanSubgridHtabBias.BedValid             FloodLeanSubgridHtabBias.bedValid_witness
+FloodLeanSubgridHtabBias.storage_mono_lipschitz         FloodLeanSubgridHtabBias.BedValid             FloodLeanSubgridHtabBias.bedValid_witness
+FloodLeanSubgridHtabBias.storage_additive_equal_wse     FloodLeanSubgridHtabBias.PartitionValid       FloodLeanSubgridHtabBias.partitionValid_witness
+FloodLeanSubgridHtabBias.chord_dominates                FloodLeanSubgridHtabBias.ChordDominanceValid  FloodLeanSubgridHtabBias.chordDominanceValid_witness
+FloodLeanSubgridHtabBias.chord_error_le_quarter         FloodLeanSubgridHtabBias.ChordErrorValid      FloodLeanSubgridHtabBias.chordErrorValid_witness
+FloodLeanSubgridHtabBias.filter_bias_le_tau_area        FloodLeanSubgridHtabBias.FilterBiasValid      FloodLeanSubgridHtabBias.filterBiasValid_witness
+FloodLeanSubgridHtabBias.f32_perturbation_bound         FloodLeanSubgridHtabBias.PerturbationValid    FloodLeanSubgridHtabBias.perturbationValid_witness
+FloodLeanSubgridHtabBias.gradz_lipschitz_bound          FloodLeanSubgridHtabBias.GradzValid           FloodLeanSubgridHtabBias.gradzValid_witness
+FloodLeanSubgridHtabBias.conveyance_subadditive         FloodLeanSubgridHtabBias.FacePairValid        FloodLeanSubgridHtabBias.facePairValid_witness
+FloodLeanSubgridHtabBias.conveyance_subadditive_finset  FloodLeanSubgridHtabBias.DrySubfacesValid     FloodLeanSubgridHtabBias.drySubfacesValid_witness
+FloodLeanSubgridHtabBias.conveyance_subadditive_HE      FloodLeanSubgridHtabBias.HortonEinsteinValid  FloodLeanSubgridHtabBias.hortonEinsteinValid_witness
+FloodLeanSubgridHtabBias.storage_error_budget           FloodLeanSubgridHtabBias.BudgetValid          FloodLeanSubgridHtabBias.budgetValid_witness
+FloodLeanSubgridHtabBias.storage_error_budget_wired     FloodLeanSubgridHtabBias.BudgetWiredValid     FloodLeanSubgridHtabBias.budgetWiredValid_witness
