@@ -72,7 +72,7 @@ class SiteBuildTests(unittest.TestCase):
             for p in (REPO / "domains").glob("*/lakefile.toml")
         }
         self.assertEqual({p["path"].split("/")[1]: p["theorems"] for p in feed["domain_packs"]}, packs)
-        self.assertEqual(len(packs), 10)
+        self.assertEqual(len(packs), 11)
         receipts = feed["tier_a_main"]["receipts"]
         self.assertEqual(set(receipts), {"domains/swmm", "domains/benchmark1d2d", "domains/faer_direct_accel",
                                         "domains/ep45_flow_roughness"})
@@ -93,9 +93,9 @@ class SiteBuildTests(unittest.TestCase):
         self.assertFalse((self.dist / "domains.html").exists())
         proofs_json = json.loads(self.read("proofs.json"))
         self.assertEqual(proofs_json["schema"], "floodproofs-proofs/1")
-        self.assertEqual(proofs_json["summary"]["core_packs"], 10)
-        self.assertEqual(proofs_json["summary"]["core_frozen_theorems"], 323)
-        self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 323)
+        self.assertEqual(proofs_json["summary"]["core_packs"], 11)
+        self.assertEqual(proofs_json["summary"]["core_frozen_theorems"], 341)
+        self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 341)
         self.assertEqual(proofs_json["summary"]["community_proof_submissions"], 0)
         self.assertIn("/domains /proofs 301", self.read("_redirects"))
 

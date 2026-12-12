@@ -1,0 +1,29 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanSubgridHtabBias.storage_convexOn",
+    "FloodLeanSubgridHtabBias.storage_mono_lipschitz",
+    "FloodLeanSubgridHtabBias.storage_eq_zero_of_ae_le",
+    "FloodLeanSubgridHtabBias.storage_additive_equal_wse",
+    "FloodLeanSubgridHtabBias.chord_dominates",
+    "FloodLeanSubgridHtabBias.chord_error_le_quarter",
+    "FloodLeanSubgridHtabBias.filter_bias_le_tau_area",
+    "FloodLeanSubgridHtabBias.f32_perturbation_bound",
+    "FloodLeanSubgridHtabBias.gradz_lipschitz_bound",
+    "FloodLeanSubgridHtabBias.gradz_not_signed",
+    "FloodLeanSubgridHtabBias.conveyance_subadditive",
+    "FloodLeanSubgridHtabBias.conveyance_subadditive_finset",
+    "FloodLeanSubgridHtabBias.conveyance_subadditive_HE",
+    "FloodLeanSubgridHtabBias.conveyance_not_subadditive_linear_nP",
+    "FloodLeanSubgridHtabBias.conveyance_not_subadditive_interior_perimeter",
+    "FloodLeanSubgridHtabBias.storage_error_budget",
+    "FloodLeanSubgridHtabBias.storage_error_budget_wired",
+    "FloodLeanSubgridHtabBias.storage_error_not_signed"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

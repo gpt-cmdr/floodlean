@@ -178,6 +178,7 @@ PACKS = [
     ("domains/hechms", 44, "L1", "Local checks · HYPOTHESIS", "info", "Lean v4.36.0", "hechms"),
     ("domains/h5_limits_l1code", 16, "L1-code", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "h5_limits_l1code"),
     ("domains/calendar_hinnant_l1code", 23, "L1-code", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "calendar_hinnant_l1code"),
+    ("domains/subgrid_htab_bias", 18, "L1", "Local checks · HYPOTHESIS", "info", "Lean v4.36.0", "subgrid_htab_bias"),
 ]
 # Domain, frozen registry certificate, run that attested it, SHA-256 of the certificate bytes.
 TIER_A_RECEIPTS = {
@@ -197,6 +198,7 @@ PACK_SCOPES = {
     "hechms": "Exact-arithmetic models of Muskingum routing, unit-hydrograph sampling, and contributing drainage area and areal reduction factors.",
     "h5_limits_l1code": "Locally replayed Charon/Aeneas extraction of pinned Rust HDF5 resource-limit functions. The package records HYPOTHESIS pending the upstream, CI and review gates.",
     "calendar_hinnant_l1code": "Locally replayed Charon/Aeneas extraction of pinned Rust civil-calendar conversions from fast-dss and fast-hdf. The package records HYPOTHESIS pending CI and review gates.",
+    "subgrid_htab_bias": "Subgrid storage convexity, chord-decimation and elevation-filter bounds, knot-quantisation error, single-surface error budget and face-conveyance subadditivity.",
 }
 PACK_METADATA = {
     "swmm": {
@@ -289,6 +291,15 @@ PACK_METADATA = {
             "Full Tier A SLSA clean-room attestation (currently local replay · HYPOTHESIS).",
         ],
     },
+    "subgrid_htab_bias": {
+        "package": "FloodLeanSubgridHtabBias",
+        "title": "Subgrid storage convexity, chord-decimation bias & face-conveyance subadditivity",
+        "scope": PACK_SCOPES["subgrid_htab_bias"],
+        "does_not_prove": [
+            "IEEE-754 floating-point rounding (L4), preprocessor DEM sampling bias against physical terrain, engine wet/dry or minimum-area guards, or independent engine interpolation of face hydraulic radius.",
+            "Compiled-engine L2 parity (standalone Python model probes only) or full post-merge Tier A SLSA attestation (currently HYPOTHESIS).",
+        ],
+    },
 }
 TIER_A_THEOREMS = sum(p[1] for p in PACKS if p[0] in TIER_A_RECEIPTS)
 MAIN_DOMAINS = len(PACKS)
@@ -314,7 +325,7 @@ FACTORY_SKILL_COUNT = len(FACTORY_SKILLS)
 
 # value, label, sub (receipt), filter category, refute-colored
 STATS = [
-    (str(MAIN_DOMAINS), "Lean 4 proof packs on main", "4 Tier A SLSA + 6 additional packs", "pack", False),
+    (str(MAIN_DOMAINS), "Lean 4 proof packs on main", "4 Tier A SLSA + 7 additional packs", "pack", False),
     (str(TIER_A_THEOREMS), "Tier A SLSA theorems on main", "SWMM, Benchmark1D2D, Roughness & Sparse Solvers", "pack", False),
     ("C1–C8", "Adversarial hydraulic controls", "sensitivity + proves-too-much", "controls", False),
     ("1", "Published refutation", "Chord-Newton: see the Split Ledger", "refutation", True),
@@ -346,7 +357,7 @@ ITEMS = [
         "id": "proof-registry-overview", "cat": "pack", "tone": "ok",
         "pills": [("ok", "FORMAL PROOF REGISTRY"), ("ok", f"{MAIN_DOMAINS} PACKS · {MAIN_THEOREMS} THEOREMS"), ("info", f"{TIER_A_THEOREMS} TIER A SLSA")],
         "title": "Lean 4 Formal Proof Registry: Hydraulic Invariants, Analytic Benchmarks & Extracted Rust Guards",
-        "desc": "Ten isolated Lean 4 v4.36.0 proof packs on main — including 4 Tier A SLSA kernel-verified packs covering analytic 1D/2D shallow-water benchmarks (Benchmark1D2D, 63 theorems), SWMM side-orifice and surcharged step-limiter invariants for " + UPSTREAM + " (29 theorems), flow- and depth-varying roughness (29 theorems), and sparse direct-solver invariants (21 theorems) — alongside two Charon/Aeneas Rust-to-Lean extractions and separate published community Lean proofs.",
+        "desc": "Eleven isolated Lean 4 v4.36.0 proof packs on main — including 4 Tier A SLSA kernel-verified packs covering analytic 1D/2D shallow-water benchmarks (Benchmark1D2D, 63 theorems), SWMM side-orifice and surcharged step-limiter invariants for " + UPSTREAM + " (29 theorems), flow- and depth-varying roughness (29 theorems), and sparse direct-solver invariants (21 theorems) — alongside two Charon/Aeneas Rust-to-Lean extractions and separate published community Lean proofs.",
         "meta": "Machine-readable at /proofs.json · 6 checkers (official kernel + 5 external) · bubblewrap --paranoid",
         "href": "proofs.html", "action": "Browse Formal Proof Registry",
         "links": [("proofs.json", "proofs.json"), ("Replay locally", "proofs.html#replay")],
@@ -785,7 +796,7 @@ def page_ledger() -> str:
 <p class="crumbs"><a href="index.html">Paper Hub</a> / Ledger</p>
 <p class="eyebrow">Public campaign ledger &middot; denominators included</p>
 <h1>We publish what died, too.</h1>
-<p class="scope-note">The <a href="proofs.html">Formal Proof Registry</a> tracks all ten Lean 4 packages on main (machine-readable at <a href="proofs.json"><code>/proofs.json</code></a>). Four have Tier A SLSA receipts. Six additional packs have separate package evidence. The entries below follow the campaign ledger and its recorded decision history.</p>
+<p class="scope-note">The <a href="proofs.html">Formal Proof Registry</a> tracks all eleven Lean 4 packages on main (machine-readable at <a href="proofs.json"><code>/proofs.json</code></a>). Four have Tier A SLSA receipts. Seven additional packs have separate package evidence. The entries below follow the campaign ledger and its recorded decision history.</p>
 <p class="lead">Every campaign is recorded with its denominator, so success rates are never inflated by logging only the hits. Below: the two sides of faer direct-solver Sprint 1, side by side, then the denominators for every public campaign.</p>
 <ul class="toc"><li><a href="#split">Split ledger</a></li><li><a href="#taught">What it taught us</a></li><li><a href="#denominators">Denominators</a></li><li><a href="#sprint">Sprint 1 records</a></li><li><a href="#read">How to read this</a></li></ul>
 
@@ -1220,7 +1231,7 @@ def page_proofs(core_packs: list[dict], community_proofs: list[dict]) -> str:
     body = """
 <p class="crumbs"><a href="index.html">Paper Hub</a> / Proofs</p>
 <h1>Formal Proof Registry</h1>
-<p class="lead"><strong>__MAIND__ Lean 4 v4.36.0 proof packs</strong> on public <code>main</code> contain <strong>__MAINT__ frozen comparator theorems</strong>. Tier A SLSA covers <strong>__TIERAT__ kernel-verified theorems across 4 domains</strong>. The other six packs carry package-specific evidence, including local replay records for two Rust-to-Lean packs, and community Lean submissions from <code>floodproofs-preprints</code> join this registry automatically once posted.</p>
+<p class="lead"><strong>__MAIND__ Lean 4 v4.36.0 proof packs</strong> on public <code>main</code> contain <strong>__MAINT__ frozen comparator theorems</strong>. Tier A SLSA covers <strong>__TIERAT__ kernel-verified theorems across 4 domains</strong>. The other seven packs carry package-specific evidence, including local replay records for two Rust-to-Lean packs, and community Lean submissions from <code>floodproofs-preprints</code> join this registry automatically once posted.</p>
 <ul class="toc"><li><a href="#machine-index">For AI agents (<code>proofs.json</code>)</a></li><li><a href="#registry">Core proof packs</a></li><li><a href="#swmm">SWMM</a></li><li><a href="#b1d2d">Benchmark1D2D</a></li><li><a href="#faer">faer_direct_accel</a></li><li><a href="#ep45">ep45_flow_roughness</a></li><li><a href="#additional-packs">Additional packs</a></li><li><a href="#community-proofs">Community proofs</a></li><li><a href="#replay">Replay it yourself</a></li><li><a href="#not-proved">What Lean does NOT prove</a></li></ul>
 
 <section class="callout ok" id="machine-index" aria-labelledby="machine-index-h">
@@ -1302,7 +1313,7 @@ __FAER_THMS__
 __EP45_THMS__
 <p><strong>Not proved:</strong> HEC-RAS's internal update rule or its roughness applicability guard; regional outflow lookup; IEEE-754 rounding; the 2D diffusion-wave or shallow-water solve; physical validation. The probes are standalone Python restatements of the models, not differential tests of a compiled engine.</p>
 
-<h2 id="additional-packs">Six additional Lean 4 packs on <code>main</code></h2>
+<h2 id="additional-packs">Seven additional Lean 4 packs on <code>main</code></h2>
 __ADDITIONAL__
 
 <h2 id="community-proofs">Community Lean 4 proofs</h2>
@@ -1691,7 +1702,7 @@ def page_publications(community: list[dict]) -> str:
 <div class="grid">
 <article class="card"><h3><code>gpt-cmdr/HEC-Commander</code></h3><p>The open-source starting point of the LLM-forward workflow tooling that led to the projects below.</p><p class="foot">__L_HEC__</p></article>
 <article class="card"><h3><code>gpt-cmdr/ras-commander</code></h3><p>Python library for automating HEC-RAS projects with LLM-forward workflows.</p><p class="foot">__L_RC__</p></article>
-<article class="card ok"><h3><code>gpt-cmdr/floodproofs</code></h3><p>The open knowledge factory &amp; formal proof system: 10 isolated Lean 4 domain packs, the 10-skill agent kit, clean-room gate runners, and pre-PR checks. MIT + CC-BY-4.0 + DCO.</p><p class="foot">__L_FL__</p></article>
+<article class="card ok"><h3><code>gpt-cmdr/floodproofs</code></h3><p>The open knowledge factory &amp; formal proof system: 11 isolated Lean 4 domain packs, the 10-skill agent kit, clean-room gate runners, and pre-PR checks. MIT + CC-BY-4.0 + DCO.</p><p class="foot">__L_FL__</p></article>
 <article class="card"><h3><code>gpt-cmdr/ras-commander-fast-unsteady</code></h3><p>Experimental fast unsteady-flow engines, the proving ground for FloodProofs's verified-acceleration discipline. Experimental; unsteady speed-ups are not claimed on this site.</p><p class="foot">__L_FU__</p></article>
 <article class="card"><h3>CLB Engineering LLM-Forward</h3><p>The programme behind this work: practitioner-led, agent-assisted hydraulic and hydrologic engineering with a P.E. accountable for the result.</p><p class="foot">__L_CLB__</p></article>
 </div>
@@ -2618,7 +2629,7 @@ PAGES = [
      "Long-form editorial essays, field notes, and explainers on Lean 4 formal verification and AI-assisted flood science — human commentary anchored to receipt-bound FloodProofs artifacts.",
      None, False),
     ("proofs.html", "Formal Proof Registry | FloodProofs",
-     "Formal Proof Registry: 10 Lean 4 v4.36.0 proof packs on main (323 frozen theorems, 142 Tier A SLSA kernel-verified across 4 domains) plus community Lean proofs, machine-readable at /proofs.json.",
+     "Formal Proof Registry: 11 Lean 4 v4.36.0 proof packs on main (341 frozen theorems, 142 Tier A SLSA kernel-verified across 4 domains) plus community Lean proofs, machine-readable at /proofs.json.",
      page_proofs, True),
     ("ledger.html", "Split Ledger: We Publish What Died, Too | FloodProofs",
      "The FloodProofs split campaign ledger: the Ordering::Auto survivor beside the refuted Inner-Sweep Chord-Newton, with denominators for every public campaign.",
