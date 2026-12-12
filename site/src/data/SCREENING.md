@@ -6,7 +6,7 @@ Version 1. These are the rules our AI reviewers apply. The reviewer prompt is [`
 
 ## What we check
 
-1. Is it about flood science or a closely related field? That covers hydraulics, hydrology, hydraulic structures, coastal and urban flooding, sediment, groundwater, terrain, and the numerical methods and software used for them.
+1. Is it about flood science or flood-science GIS? In scope: hydraulics, hydrology, hydraulic structures, coastal and urban flooding, sediment, groundwater, **flood-science GIS** (DEM hydro-conditioning, terrain routing and HAND, flood inundation mapping, gridded precipitation and meteorology rasters, EO/SAR flood-extent mapping, and hydraulic mesh and vector geometry), and the numerical methods and software used for them. Out of scope: general GIS unrelated to water, terrain-driven flow, or flood hazards.
 2. Does any main claim contradict or go beyond the evidence supplied? If there is no evidence, the page says so; that alone does not stop a post.
 3. Do the references exist and support the sentences that cite them?
 4. Does the writing claim more than the Lean or the data shows?
@@ -39,7 +39,7 @@ Novelty, importance or elegance. Whether AI wrote it, including the code, docs o
 | Safety claim about a real, named dam, levee, community or forecast | Reframe it as a result about the method |
 | Possible security flaw | Not posted; report it privately, as [`SECURITY.md`](SECURITY.md) explains |
 | A maintainer's private or review comments without written consent | Not posted until consent is linked |
-| A repository link that is a local path, a private or internal server, or carries a token | Blocked by the automatic check; use the public `https://` address |
+| A repository link that is a local path, a private or internal server, or carries a token | Blocked by the automatic check for common host and query/fragment token patterns (not guaranteed to catch every token format — strip all credentials before submitting); use the public `https://` address |
 | A repository that is not public, or does not match the description | Returned until the link and the description agree |
 | A speed, accuracy or parity claim with no reproducible test or benchmark | Mark it unverified or experimental, or link the benchmark; then it can post |
 | Claims regulatory endorsement or a P.E. seal the software does not have | Remove the claim; then it can post |
@@ -48,16 +48,22 @@ Novelty, importance or elegance. Whether AI wrote it, including the code, docs o
 
 ## How the decision is made
 
-Automatic checks must pass on the exact commit. Then two reviewers from different model families each read it in a fresh session. Both must say `POST` with no blocking problem. If they disagree, a third family decides. Every review is published with the work.
+Automatic checks must pass on the exact commit. Then two reviewers from different model families each read it in a fresh session. Both must say `POST` with no blocking problem. Every review is published with the work.
 
-**Option A (default):** A human posts after the same two reviews. Automatic posting stays off until a trial with planted faults passes. Submissions and decisions live in [floodproofs-preprints](https://github.com/gpt-cmdr/floodproofs-preprints).
+**Option A is the default.** Whenever any reviewer returns `FIX`, the answer is one low-friction revision round, not a rejection. The author gets a concrete checklist built from the blockers' `fix` lines, each one something an agent can carry out. Pushing the fixes to the same pull request starts a fresh screening of the new commit. This keeps friction low and quality high.
+
+**Disagreement never deadlocks.** When the author's declared builder is from one of the major AI model families and the two independent screeners disagree (one `POST`, one `FIX`), the default is again Option A: a revision round on the disputed blockers. If the author contests a disputed blocker before revising, a reviewer from a third, independent model family decides when one is available; otherwise the human editor decides. Any formal `appeal` comment (see below) is always decided by a human. `DECLINE` is only for off-topic work or a rule no edit can satisfy.
+
+**Where reviews are kept.** Each screening is saved word for word as `papers/<slug>/screening/<round>-<family>.json` (for example `screening/1-claude.json`), including reviews that failed. Each file must match [`publishing/schemas/screening.schema.json`](publishing/schemas/screening.schema.json) (`floodlean-screening/1`); check with `python -I -B tools/validate_screening.py papers/<slug>/screening/*.json`.
+
+**Automatic posting is off** until a trial with planted faults passes. Until then a human posts after the same two reviews.
 
 ## Labels
 
 | Label | Meaning |
 | :--- | :--- |
 | **Posted** | Passed integrity checks by AI reviewers. Moderated after posting. Not peer reviewed. |
-| **Reviewed** | Passed full cross-family review and approved by the FloodLean Review Panel. Not independent peer review. |
+| **Reviewed** | Passed full cross-family review and approved by the FloodProofs Review Panel. Not independent peer review. |
 | **Under question** | A specific concern has been raised, with a link. |
 | **Withdrawn** | Title, credit, date and reason remain. The content does not. |
 
@@ -66,7 +72,7 @@ Automatic checks must pass on the exact commit. Then two reviewers from differen
 | **No Lean yet** | No proof supplied |
 | **Lean supplied** | Files attached; our replay has not passed |
 | **Lean compiles** | Compiles in our sandbox, no `sorry`, standard axioms only. We have not confirmed that the statement matches the engineering claim. |
-| **KERNEL-VERIFIED (EXACT ARITHMETIC)** | Passed the full clean-room gate as a proof pack in [`gpt-cmdr/floodlean`](https://github.com/gpt-cmdr/floodlean) |
+| **KERNEL-VERIFIED (EXACT ARITHMETIC)** | Passed the full clean-room gate as a proof pack in [`gpt-cmdr/floodproofs`](https://github.com/gpt-cmdr/floodproofs) |
 
 ## Appeals, reports and replies
 

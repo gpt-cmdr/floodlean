@@ -222,7 +222,8 @@ def main() -> int:
         check(re.findall(r'<meta property="og:site_name" content="([^"]+)">', text) == [SITE_NAME], page + ": og:site_name")
         check(LEGACY_NAME in text and f'href="{GH}"' in text, page + ": footer lineage or source link")
         check(all(value in text for value in (AUTHOR, LLM_FORWARD, ORCID_URL)), page + ": canonical attribution")
-        check("AI-NATIVE DEFAULT" in text, page + ": AI-NATIVE DEFAULT pill missing")
+        check("OPEN FLOOD SCIENCE &amp; GIS" in text, page + ": OPEN FLOOD SCIENCE & GIS masthead pill missing")
+        check("AI-NATIVE DEFAULT" not in text, page + ": retired AI-NATIVE DEFAULT masthead pill still present")
         check(('<p class="tagline">' + TAGLINE + "</p>") in text, page + ": exact tagline missing under wordmark")
         check(WORDMARK in text and TAGLINE in text and text.index(WORDMARK) < text.index(TAGLINE),
               page + ": tagline must follow wordmark")
@@ -353,8 +354,8 @@ def main() -> int:
     check("<svg" in ix and "A1F-010" in ix and "Ritter (1892)" in ix, "index.html: Ritter (1892) A1F-010 SVG missing")
     check("hidden" in ix and "nojs-note" in ix, "index.html: progressive-enhancement scaffolding missing")
     for needle in ('id="pillars"', "OPEN KNOWLEDGE FACTORY", "FORMAL PROOF SYSTEM", "OPEN PAPER HUB",
-                   "methodology.html#factory", "10-skill"):
-        check(needle in ix, "index.html: missing Knowledge Factory / Formal Proof System showcase [%s]" % needle)
+                   "methodology.html#factory", "10-skill", "flood-science GIS"):
+        check(needle in ix, "index.html: missing Knowledge Factory / Formal Proof System / GIS scope [%s]" % needle)
     # Every public email occurrence in any HTML page must sit inside <!--email_off-->...<!--/email_off--> (Cloudflare Scrape Shield + strict CSP)
     email_off_re = re.compile(r"<!--email_off-->.*?<!--/email_off-->", re.S)
     for page, t in texts.items():
@@ -558,6 +559,7 @@ def main() -> int:
             for bad in re.findall(r"0\.\d\d(?:–|-)\s*[01]\.\d\d×", line):
                 check(bad in (CHORD_ALL_U, CHORD_DEF_U), "llms.txt: unreconciled speed range %s" % bad)
     check("## Submitting work" in ll and "floodproofs-preprints/blob/main/AGENTS.md" in ll, "llms.txt: submission section missing")
+    check("flood-science GIS" in ll and "out of scope" in ll.lower(), "llms.txt: flood-science GIS scope missing")
     check("## Knowledge Factory & Formal Proof System" in ll and "10-skill Knowledge Factory kit" in ll,
           "llms.txt: Knowledge Factory & Formal Proof System section missing")
     check(SUBMIT_EMAIL in ll, "llms.txt: email submission alternative missing")
