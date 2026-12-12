@@ -462,7 +462,7 @@ HEAD = """<!doctype html>
 <p class="tagline">__TAGLINE__</p>
 </div>
 <div class="masthead-controls">
-<form class="nav-search" role="search" action="__PRE__index.html#hub-h" method="get">
+<form class="nav-search" role="search" action="__SEARCHACT__" method="get">
 <input id="nav-search" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search papers &amp; proofs&hellip;" aria-label="Search FloodProofs papers, software, and proofs">
 <button type="submit">Search</button>
 </form>
@@ -519,9 +519,10 @@ def render(slug: str, title: str, desc: str, body: str, narrow: bool = False, no
         for href, label in NAV
     )
     canon = abs_url(slug)
+    search_action = "/index.html#hub-h" if slug == "404.html" else prefix + "index.html#hub-h"
     fields = {
         "__TITLE__": e(title), "__DESC__": e(desc), "__CANON__": e(canon),
-        "__TAGLINE__": e(TAGLINE), "__PRE__": prefix, "__NAV__": nav,
+        "__TAGLINE__": e(TAGLINE), "__PRE__": prefix, "__NAV__": nav, "__SEARCHACT__": search_action,
     }
     head = re.sub(r"__[A-Z]+__", lambda match: fields[match[0]], HEAD)
     if noindex:
@@ -2599,7 +2600,7 @@ REDIRECTS = "/domains /proofs 301\n/domains.html /proofs 301\n"
 
 HEADERS = """# Response headers for floodproofs.com (reference copy; the web server config is what applies)
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; manifest-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; manifest-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

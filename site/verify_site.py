@@ -539,6 +539,10 @@ def main() -> int:
                    "script-src 'self'", "style-src 'self'", "default-src 'none'"):
         check(needle in hdr, "_headers missing " + needle)
     check("unsafe-inline" not in hdr and "unsafe-eval" not in hdr, "_headers: CSP must not allow unsafe-inline/unsafe-eval")
+    has_forms = any("<form" in t for t in texts.values())
+    if has_forms:
+        check("form-action 'self'" in hdr and "form-action 'none'" not in hdr,
+              "_headers: HTML forms require CSP form-action 'self' (not 'none')")
     robots = read("robots.txt")
     check("Allow: /" in robots, "robots.txt missing Allow: /")
     check(re.findall(r"^Sitemap: (.+)$", robots, re.M) == [SITE + "/sitemap.xml"], "robots.txt: sitemap URL")
