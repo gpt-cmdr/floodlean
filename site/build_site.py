@@ -176,6 +176,7 @@ PACKS = [
     ("domains/hechms", 44, "L1", "Local checks · HYPOTHESIS", "info", "Lean v4.36.0", "hechms"),
     ("domains/h5_limits_l1code", 16, "L1-code", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "h5_limits_l1code"),
     ("domains/calendar_hinnant_l1code", 23, "L1-code", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "calendar_hinnant_l1code"),
+    ("domains/subgrid_htab_bias", 18, "L1", "Local checks · HYPOTHESIS", "info", "Lean v4.36.0", "subgrid_htab_bias"),
 ]
 # Domain, frozen registry certificate, run that attested it, SHA-256 of the certificate bytes.
 TIER_A_RECEIPTS = {
@@ -195,6 +196,7 @@ PACK_SCOPES = {
     "hechms": "Exact-arithmetic models of Muskingum routing, unit-hydrograph sampling, and contributing drainage area and areal reduction factors.",
     "h5_limits_l1code": "Locally replayed Charon/Aeneas extraction of pinned Rust HDF5 resource-limit functions. The package records HYPOTHESIS pending the upstream, CI and review gates.",
     "calendar_hinnant_l1code": "Locally replayed Charon/Aeneas extraction of pinned Rust civil-calendar conversions from fast-dss and fast-hdf. The package records HYPOTHESIS pending CI and review gates.",
+    "subgrid_htab_bias": "Subgrid storage convexity, chord-decimation and elevation-filter bounds, knot-quantisation error, single-surface error budget and face-conveyance subadditivity.",
 }
 TIER_A_THEOREMS = sum(p[1] for p in PACKS if p[0] in TIER_A_RECEIPTS)
 MAIN_DOMAINS = len(PACKS)
@@ -220,7 +222,7 @@ FACTORY_SKILL_COUNT = len(FACTORY_SKILLS)
 
 # value, label, sub (receipt), filter category, refute-colored
 STATS = [
-    (str(MAIN_DOMAINS), "Lean 4 packages on main", "4 Tier A SLSA + 6 additional packages", "pack", False),
+    (str(MAIN_DOMAINS), "Lean 4 packages on main", "4 Tier A SLSA + 7 additional packages", "pack", False),
     (str(TIER_A_THEOREMS), "Tier A SLSA theorems on main", "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness", "pack", False),
     ("C1–C8", "Adversarial controls", "sensitivity + proves-too-much", "controls", False),
     ("1", "Published refutation", "Chord-Newton: see the Split Ledger", "refutation", True),
@@ -932,7 +934,7 @@ def page_domains() -> str:
     body = """
 <p class="crumbs"><a href="index.html">Paper Hub</a> / Domains</p>
 <h1>Public isolated domain packs</h1>
-<p class="lead"><strong>__MAIND__ Lean 4 v4.36.0 packages</strong> on public <code>main</code> contain <strong>__MAINT__ frozen comparator theorems</strong>. Tier A SLSA covers <strong>__TIERAT__ kernel-verified theorems across 4 domains</strong>. The other six packages have package-specific evidence, including local replay records for two Rust-to-Lean packs.</p>
+<p class="lead"><strong>__MAIND__ Lean 4 v4.36.0 packages</strong> on public <code>main</code> contain <strong>__MAINT__ frozen comparator theorems</strong>. Tier A SLSA covers <strong>__TIERAT__ kernel-verified theorems across 4 domains</strong>. The other seven packages have package-specific evidence, including local replay records for two Rust-to-Lean packs.</p>
 <ul class="toc"><li><a href="#registry">Registry</a></li><li><a href="#swmm">SWMM</a></li><li><a href="#b1d2d">Benchmark1D2D</a></li><li><a href="#faer">faer_direct_accel</a></li><li><a href="#ep45">ep45_flow_roughness</a></li><li><a href="#additional-packs">Additional packs</a></li><li><a href="#planned">Planned</a></li><li><a href="#replay">Replay it yourself</a></li></ul>
 
 <h2 id="registry">Domain pack registry</h2>
@@ -2244,7 +2246,7 @@ PAGES = [
      "Long-form editorial essays, field notes, and explainers on Lean 4 formal verification and AI-assisted flood science — human commentary anchored to receipt-bound FloodProofs artifacts.",
      None, False),
     ("domains.html", "Domains | FloodProofs",
-     "Ten isolated Lean 4 domain packs on main, including four Tier A SLSA-attested domains with 142 kernel-verified theorems and two Rust-to-Lean packs.",
+     "Eleven isolated Lean 4 domain packs on main, including four Tier A SLSA-attested domains with 142 kernel-verified theorems and two Rust-to-Lean packs.",
      page_domains, True),
     ("ledger.html", "Ledger: We publish what died, too | FloodProofs",
      "The FloodProofs split campaign ledger: the Ordering::Auto survivor beside the refuted Inner-Sweep Chord-Newton, with denominators for every public campaign.",

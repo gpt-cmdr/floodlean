@@ -346,7 +346,7 @@ def main() -> int:
         check(re.search(r'data-cat="%s"[^>]*>[^<]*\(%d\)' % (cat, n), ix) is not None, "index.html: chip count for %s != %d" % (cat, n))
     check(re.search(r'data-cat="all"[^>]*>[^<]*\(%d\)' % len(isc.articles), ix) is not None, "index.html: All chip count mismatch")
     check(len(isc.stats) == 4, "index.html: need exactly 4 snapshot counters, found %d" % len(isc.stats))
-    for needle in ("<span class=\"stat-num\">142</span>", "<span class=\"stat-num\">10</span>", "C1–C8", "Chord-Newton",
+    for needle in ("<span class=\"stat-num\">142</span>", "<span class=\"stat-num\">11</span>", "C1–C8", "Chord-Newton",
                    "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness", "faer_direct_accel", "PR #7", FAER_RUN_ID, B1D2D_RUN_ID, FAER_MERGE,
                    EP45_RUN_ID, "domains.html#ep45"):
         check(needle in ix, "index.html: missing %s" % needle)
@@ -601,13 +601,13 @@ def main() -> int:
         check(tam.get("faer_direct_accel_merge_commit", "").endswith("/commit/" + FAER_MERGE_SHA), "feeds/hub.json: faer merge commit")
         counters = {c["label"]: c for c in feed.get("counters", [])}
         check(counters.get("Tier A SLSA theorems on main", {}).get("value") == "142", "feeds/hub.json: Tier A theorem count")
-        check(counters.get("Lean 4 packages on main", {}).get("value") == "10", "feeds/hub.json: package count")
+        check(counters.get("Lean 4 packages on main", {}).get("value") == "11", "feeds/hub.json: package count")
         packs = {p["path"]: p for p in feed.get("domain_packs", [])}
         expected_packs = {
             "swmm": 29, "benchmark1d2d": 63, "faer_direct_accel": 21,
             "ep45_flow_roughness": 29, "fluvial_pluvial": 55, "orifice_float_l4": 6,
             "subdomain_interface": 37, "hechms": 44, "h5_limits_l1code": 16,
-            "calendar_hinnant_l1code": 23,
+            "calendar_hinnant_l1code": 23, "subgrid_htab_bias": 18,
         }
         check({path: p["theorems"] for path, p in packs.items()} == {
             "domains/" + name: n for name, n in expected_packs.items()
@@ -663,7 +663,7 @@ def main() -> int:
         kf = feed.get("knowledge_factory", {})
         check(kf.get("skill_count") == 10 and len(kf.get("skills", [])) == 10,
               "feeds/hub.json: knowledge_factory must list all 10 skills")
-        check(kf.get("formal_proof_system", {}).get("packages_on_main") == 10
+        check(kf.get("formal_proof_system", {}).get("packages_on_main") == 11
               and kf.get("formal_proof_system", {}).get("tier_a_slsa_theorems") == TIER_A_THEOREMS,
               "feeds/hub.json: knowledge_factory.formal_proof_system counters mismatch")
 
