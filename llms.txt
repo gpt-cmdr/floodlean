@@ -2,7 +2,7 @@
 
 > Lean into the LLM Forward Future of Flood Science with Formal Verifications
 
-FloodProofs is an open-source (MIT code and proofs, CC-BY-4.0 methodology, DCO contributions) knowledge factory, Lean 4 formal proof system, and agent-native paper hub combining adversarial QA/QC and claim-bound reproducibility for computational hydraulics, hydrology and adjacent geoscience PDEs. Site: https://floodproofs.com/ . Facts below are as of 2026-12-11.
+FloodProofs is an open-source (MIT code and proofs, CC-BY-4.0 methodology, DCO contributions) knowledge factory, Lean 4 formal proof system, and agent-native paper hub combining adversarial QA/QC and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS (DEM hydro-conditioning, terrain routing/HAND, flood inundation mapping, gridded precipitation/meteorology rasters, EO/SAR flood-extent mapping, hydraulic mesh/vector geometry), and adjacent geoscience PDEs. General GIS unrelated to water, terrain-driven flow, or flood hazards is out of scope. Site: https://floodproofs.com/ . Facts below are as of 2026-12-11.
 
 ## Knowledge Factory & Formal Proof System
 
