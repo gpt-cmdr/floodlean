@@ -54,7 +54,9 @@ B1D2D_RUN_ID = "48589921937"
 FAER_RUN_ID = "48594415568"
 FAER_MERGE_SHA = "d89c7c09fd48f675785abab6fcacd8de1f622185"
 FAER_MERGE = FAER_MERGE_SHA[:7]
-TIER_A_THEOREMS = 113
+EP45_RUN_ID = "48704074437"
+EP45_COMMIT_SHA = "e6e41b53b05be1945ed25878cca10b8f6c58c17c"
+TIER_A_THEOREMS = 142
 CHORD_ALL_U, CHORD_DEF_U = "0.73–1.07×", "0.74–0.97×"
 CHORD_ALL_H, CHORD_DEF_H = "0.73&ndash;1.07&times;", "0.74&ndash;0.97&times;"
 
@@ -328,7 +330,10 @@ def main() -> int:
           "domains.html: faer_direct_accel merged / Tier A SLSA run %s missing" % FAER_RUN_ID)
     for stale in ("Tier A CI in progress", "awaiting Tier A CI", "UNCOMPILED-LOCAL", "not yet on public", "not counted until Tier A"):
         check(stale not in d, "domains.html: stale pre-merge copy [%s]" % stale)
-    check("113 kernel-verified theorems" in d and "3 domains" in d, "domains.html: 113 theorems / 3 domains missing")
+    check("142 kernel-verified theorems" in d and "4 domains" in d, "domains.html: 142 theorems / 4 domains missing")
+    check('id="ep45"' in d and "29 theorems" in d and EP45_RUN_ID in d and EP45_COMMIT_SHA in d
+          and GH + "/actions/runs/" + EP45_RUN_ID in d,
+          "domains.html: ep45_flow_roughness Tier A SLSA run %s missing" % EP45_RUN_ID)
 
     # Paper Hub (index.html)
     ix, isc = texts["index.html"], scans["index.html"]
@@ -341,8 +346,9 @@ def main() -> int:
         check(re.search(r'data-cat="%s"[^>]*>[^<]*\(%d\)' % (cat, n), ix) is not None, "index.html: chip count for %s != %d" % (cat, n))
     check(re.search(r'data-cat="all"[^>]*>[^<]*\(%d\)' % len(isc.articles), ix) is not None, "index.html: All chip count mismatch")
     check(len(isc.stats) == 4, "index.html: need exactly 4 snapshot counters, found %d" % len(isc.stats))
-    for needle in ("<span class=\"stat-num\">113</span>", "<span class=\"stat-num\">10</span>", "C1–C8", "Chord-Newton",
-                   "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel", "faer_direct_accel", "PR #7", FAER_RUN_ID, B1D2D_RUN_ID, FAER_MERGE):
+    for needle in ("<span class=\"stat-num\">142</span>", "<span class=\"stat-num\">10</span>", "C1–C8", "Chord-Newton",
+                   "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness", "faer_direct_accel", "PR #7", FAER_RUN_ID, B1D2D_RUN_ID, FAER_MERGE,
+                   EP45_RUN_ID, "domains.html#ep45"):
         check(needle in ix, "index.html: missing %s" % needle)
     for stale in ("<span class=\"stat-num\">92</span>", "<span class=\"stat-num\">2</span>", "Tier A CI in progress",
                   "UNCOMPILED-LOCAL", "no kernel-verified label"):
@@ -547,10 +553,10 @@ def main() -> int:
     check("UNTRUSTED-DATA NOTICE" in ll and "prompt-injection" in ll, "llms.txt: untrusted-data / prompt-injection notice missing")
     check(ll.startswith("# " + SITE_NAME + "\n") and SITE + "/" in ll and GH in ll, "llms.txt: site identity")
     check(TAGLINE in ll and UPSTREAM in ll, "llms.txt: tagline or upstream credit missing")
-    check("feeds/hub.json" in ll and B1D2D_RUN_ID in ll and FAER_RUN_ID in ll, "llms.txt: feed pointer or run ids missing")
-    check("113 kernel-verified Lean v4.36.0 theorems on main across 3 domains" in ll
-          and "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel" in ll, "llms.txt: 113 / 3-domain counter missing")
-    check("3 Tier A SLSA-attested domains on main" in ll, "llms.txt: 3 Tier A domains line missing")
+    check("feeds/hub.json" in ll and B1D2D_RUN_ID in ll and FAER_RUN_ID in ll and EP45_RUN_ID in ll, "llms.txt: feed pointer or run ids missing")
+    check("142 kernel-verified Lean v4.36.0 theorems on main across 4 domains" in ll
+          and "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness" in ll, "llms.txt: 142 / 4-domain counter missing")
+    check("4 Tier A SLSA-attested domains on main" in ll, "llms.txt: 4 Tier A domains line missing")
     for stale in ("92 kernel-verified", "Tier A CI in progress", "no kernel-verified label", "2 Tier A SLSA-attested"):
         check(stale not in ll, "llms.txt: stale pre-merge copy [%s]" % stale)
     check(CHORD_ALL_U in ll and CHORD_DEF_U in ll, "llms.txt: reconciled Chord-Newton ranges missing")
@@ -585,14 +591,16 @@ def main() -> int:
         html_ids = ["item-" + i for i in ids]
         check(html_ids == [i for i, _ in isc.articles], "feeds/hub.json: items differ from index.html shelf")
         tam = feed.get("tier_a_main", {})
-        check(tam.get("theorems") == TIER_A_THEOREMS, "feeds/hub.json: 113 theorems counter")
-        check(tam.get("domains") == ["domains/swmm", "domains/benchmark1d2d", "domains/faer_direct_accel"],
-              "feeds/hub.json: tier_a_main.domains must list all 3 domains")
+        check(tam.get("theorems") == TIER_A_THEOREMS, "feeds/hub.json: 142 theorems counter")
+        check(tam.get("domains") == ["domains/swmm", "domains/benchmark1d2d", "domains/faer_direct_accel",
+                                     "domains/ep45_flow_roughness"],
+              "feeds/hub.json: tier_a_main.domains must list all 4 domains")
+        check(tam.get("ep45_flow_roughness_actions_run", "").endswith("/actions/runs/" + EP45_RUN_ID), "feeds/hub.json: ep45 run")
         check(tam.get("benchmark1d2d_actions_run", "").endswith("/actions/runs/" + B1D2D_RUN_ID), "feeds/hub.json: benchmark1d2d run")
         check(tam.get("faer_direct_accel_actions_run", "").endswith("/actions/runs/" + FAER_RUN_ID), "feeds/hub.json: faer run")
         check(tam.get("faer_direct_accel_merge_commit", "").endswith("/commit/" + FAER_MERGE_SHA), "feeds/hub.json: faer merge commit")
         counters = {c["label"]: c for c in feed.get("counters", [])}
-        check(counters.get("Tier A SLSA theorems on main", {}).get("value") == "113", "feeds/hub.json: Tier A theorem count")
+        check(counters.get("Tier A SLSA theorems on main", {}).get("value") == "142", "feeds/hub.json: Tier A theorem count")
         check(counters.get("Lean 4 packages on main", {}).get("value") == "10", "feeds/hub.json: package count")
         packs = {p["path"]: p for p in feed.get("domain_packs", [])}
         expected_packs = {
@@ -636,7 +644,7 @@ def main() -> int:
         check(dp.get("decision") == "14a" and len(dp.get("floodlean_zenodo_dois", [])) == 2, "feeds/hub.json: doi_policy 14a")
         faer_c = next((c for c in feed.get("ledger", {}).get("campaigns", []) if c["id"] == "faer-direct-accel-l1-pack"), {})
         check(faer_c.get("status") == "merged", "feeds/hub.json: ledger faer status must be merged")
-        check(len(feed.get("ledger", {}).get("campaigns", [])) == 5, "feeds/hub.json: ledger campaigns")
+        check(len(feed.get("ledger", {}).get("campaigns", [])) == 6, "feeds/hub.json: ledger campaigns")
         check(all(i["url"].startswith("https://") for i in feed.get("items", [])), "feeds/hub.json: item urls must be absolute https")
         check(feed.get("hero_headline") == HERO_HEADLINE, "feeds/hub.json: locked hero headline missing")
         fp = feed.get("flagship_paper", {})

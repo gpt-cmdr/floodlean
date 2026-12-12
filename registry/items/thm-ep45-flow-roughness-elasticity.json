@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "thm-ep45-flow-roughness-elasticity",
+  "kind": "thm",
+  "title": "Flow-roughness elasticity criterion, piecewise-linear segment test & three-discharge counterexample",
+  "summary": "19 Lean 4.36.0 theorems on the model balance map G(Q) = Q f(Q) for flow-adjusted roughness: the sign of G' against the elasticity threshold -1, a sharp monotonicity test for affine table segments, the lagged-update multiplier at a fixed point, and an exact counterexample table (Full Momentum Episode 45 values) in which three discharges give one balance value.",
+  "owner": "ep45-flow-roughness-domain",
+  "created": "2026-12-12",
+  "visibility": "public",
+  "lean": {
+    "domain": "domains/ep45_flow_roughness",
+    "claim_level": "L1",
+    "module": "FloodLeanEp45FlowRoughness.Proof.FlowRoughnessElasticity",
+    "declarations": [
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_hasDerivAt",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_deriv_pos_iff",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_deriv_pos_iff_elasticity",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_strictMonoOn_of_elasticity",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_hasDerivAt",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_balance_sub",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_strictMonoOn_iff",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_criterion_iff_elasticity",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.laggedFlowMap_hasDerivAt",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45Factor_knots",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45Factor_pos",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45Factor_eq_affineSeg",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_three_discharges",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_balance_peak",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_balance_not_injOn",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_balance_not_monotoneOn",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_segments_not_strictMonoOn",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_elasticity_lt_neg_one",
+      "FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_lagged_runaway_at_two"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/ep45_flow_roughness/README.md",
+    "domains/ep45_flow_roughness/FloodLeanEp45FlowRoughness/Spec/FlowRoughnessElasticity.lean",
+    "domains/ep45_flow_roughness/Challenge/FlowRoughnessElasticity.lean",
+    "domains/ep45_flow_roughness/FloodLeanEp45FlowRoughness/Proof/FlowRoughnessElasticity.lean",
+    "domains/ep45_flow_roughness/FloodLeanEp45FlowRoughness/Witness/FlowRoughnessElasticity.lean",
+    "domains/ep45_flow_roughness/probes/probe_ep45_roughness.py",
+    "domains/ep45_flow_roughness/comparator.json"
+  ],
+  "caveat": "Exact real arithmetic on a scalar model. Does not model the native n <= 0.09 guard, HEC-RAS's update rule or regional outflow lookup, IEEE-754 rounding, a 2D solve or physical validation. Python probes are standalone model-level L1 checks, not compiled-engine L2 tests."
+}

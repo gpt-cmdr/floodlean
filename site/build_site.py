@@ -36,7 +36,7 @@ SRC = os.path.join(ROOT, "src")
 DIST = os.path.join(ROOT, "dist")
 
 SITE = "https://floodproofs.com"
-AS_OF = "2026-12-11"
+AS_OF = "2026-12-12"
 
 GH = "https://github.com/gpt-cmdr/floodproofs"
 # PR #6 (the v2.2 documentation set: AGENT_COLLAB.md, C1-C8, R-A..R-F) is MERGED into main at d9c063a.
@@ -54,6 +54,13 @@ FAER_RUN_ID = "48594415568"
 FAER_MERGE_SHA = "d89c7c09fd48f675785abab6fcacd8de1f622185"
 FAER_MERGE = FAER_MERGE_SHA[:7]
 FAER_MERGE_URL = GH + "/commit/" + FAER_MERGE_SHA
+# domains/ep45_flow_roughness: Tier A push run of verify-domain.yml on main (bubblewrap --paranoid + SLSA attestation).
+EP45_RUN = GH + "/actions/runs/48704074437"
+EP45_RUN_ID = "48704074437"
+EP45_COMMIT_SHA = "e6e41b53b05be1945ed25878cca10b8f6c58c17c"
+EP45_COMMIT = EP45_COMMIT_SHA[:8]
+EP45_COMMIT_URL = GH + "/commit/" + EP45_COMMIT_SHA
+EP45_VIDEO = "https://www.youtube.com/watch?v=DQQio5ruE4Y"
 LEDGER_SRC = MAIN + "registry/campaign_ledger.json"
 
 # Chord-Newton ground truth: faer Sprint 1 benchmark report, section 4 (guarded rule, median wall-time ratio
@@ -162,7 +169,7 @@ PACKS = [
     ("domains/swmm", 29, "L1 + paired L2 probes", "Tier A SLSA on main", "ok", "Lean v4.36.0", "swmm"),
     ("domains/benchmark1d2d", 63, "L1", "Tier A SLSA on main (run " + B1D2D_RUN_ID + ")", "ok", "Lean v4.36.0", "b1d2d"),
     ("domains/faer_direct_accel", 21, "L1 + 10/10 L2 probes", "Tier A SLSA on main (run " + FAER_RUN_ID + ")", "ok", "Lean v4.36.0", "faer"),
-    ("domains/ep45_flow_roughness", 29, "L1", "Local checks · HYPOTHESIS", "info", "Lean v4.36.0", "ep45_flow_roughness"),
+    ("domains/ep45_flow_roughness", 29, "L1", "Tier A SLSA on main (run " + EP45_RUN_ID + ")", "ok", "Lean v4.36.0", "ep45"),
     ("domains/fluvial_pluvial", 55, "L1", "Local checks · HYPOTHESIS", "info", "Lean v4.36.0", "fluvial_pluvial"),
     ("domains/orifice_float_l4", 6, "L4 model", "Lean Float.Model bounds", "info", "Lean v4.36.0", "orifice_float_l4"),
     ("domains/subdomain_interface", 37, "L1", "Local checks · HYPOTHESIS", "info", "Lean v4.36.0", "subdomain_interface"),
@@ -178,9 +185,10 @@ TIER_A_RECEIPTS = {
                              "daf5129d6290c936fc69aca96e66579fabfdf4404c309b2010277cf6c6f4e9dc"),
     "domains/faer_direct_accel": ("20261210T163908Z-117d5feb.json", FAER_RUN_ID,
                                   "95543693a3db40ff1ac83dd6e22ae75601a1c360e1f9d66fe367ab3e5c7bb1e3"),
+    "domains/ep45_flow_roughness": ("20261211T031806Z-fdd9e864.json", EP45_RUN_ID,
+                                    "82faa4eab73a09bc7e66cfb93169f4c0f343cea2c39f7f058e3ba9b53b6738ce"),
 }
 PACK_SCOPES = {
-    "ep45_flow_roughness": "Flow-dependent hydraulic roughness and the distinction between flow- and depth-dependent tables.",
     "fluvial_pluvial": "Priority-front order invariance, area-filter idempotence and arrival-time inversion limits.",
     "orifice_float_l4": "IEEE-754 binary64 bounds in Lean's logical Float.Model for a normalized orifice expression. Compiled SWMM C is outside the model.",
     "subdomain_interface": "Interface flux conservation, one-way coupling monotonicity and Schwarz-overlap contraction.",
@@ -212,8 +220,8 @@ FACTORY_SKILL_COUNT = len(FACTORY_SKILLS)
 
 # value, label, sub (receipt), filter category, refute-colored
 STATS = [
-    (str(MAIN_DOMAINS), "Lean 4 packages on main", "3 Tier A SLSA + 7 additional packages", "pack", False),
-    (str(TIER_A_THEOREMS), "Tier A SLSA theorems on main", "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel", "pack", False),
+    (str(MAIN_DOMAINS), "Lean 4 packages on main", "4 Tier A SLSA + 6 additional packages", "pack", False),
+    (str(TIER_A_THEOREMS), "Tier A SLSA theorems on main", "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness", "pack", False),
     ("C1–C8", "Adversarial controls", "sensitivity + proves-too-much", "controls", False),
     ("1", "Published refutation", "Chord-Newton: see the Split Ledger", "refutation", True),
 ]
@@ -269,6 +277,16 @@ ITEMS = [
         "href": "domains.html#faer", "action": "Domain pack detail",
         "links": [("Actions run " + FAER_RUN_ID, FAER_RUN), ("PR #7", PR7)],
         "tags": "faer direct accel faer_direct_accel pr 7 equilibration cholesky elimination tree commutativity 21 theorems tier a slsa merged main " + FAER_MERGE,
+    },
+    {
+        "id": "pack-ep45-flow-roughness", "cat": "pack", "tone": "ok",
+        "pills": [("ok", "DOMAIN PACK · TIER A SLSA ON MAIN"), ("ok", "29 THEOREMS · L1")],
+        "title": "domains/ep45_flow_roughness: flow-adjusted and depth-varying roughness",
+        "desc": "Twenty-nine frozen Lean 4 v4.36.0 theorems on scalar models of the roughness questions raised in Full Momentum Episode 45: an elasticity criterion for the balance map Q f(Q), an exact three-discharge counterexample, and monotone implicit conveyance versus lagged-update flip instability. Model-level Python probes only; no compiled-engine L2 run, 2D solve or physical validation.",
+        "meta": "Tier A SLSA attested on main · Actions run " + EP45_RUN_ID + " · Lean v4.36.0",
+        "href": "domains.html#ep45", "action": "Domain pack detail",
+        "links": [("Actions run " + EP45_RUN_ID, EP45_RUN), ("Full Momentum Episode 45", EP45_VIDEO)],
+        "tags": "ep45 flow roughness full momentum episode 45 flow roughness factor depth varying manning n elasticity 29 theorems tier a slsa lean",
     },
     {
         "id": "refutation-chord-newton", "cat": "refutation", "tone": "refute",
@@ -733,7 +751,7 @@ __ROWS__
 </div>
 </section>
 
-<p class="scope-note">Counts as of __ASOF__: <strong>__MAIND__ Lean 4 packages on <code>main</code></strong>. The three Tier A SLSA runs cover <strong>113 kernel-verified theorems</strong> (29 SWMM + 63 Benchmark1D2D + 21 <code>faer_direct_accel</code>). Tier A means the clean-room GitHub Actions replay (<code>bubblewrap --paranoid</code>, official Lean kernel plus five external checkers) with SLSA build provenance. Benchmark1D2D is attested on <code>main</code> (Actions run <code>__RUN__</code>); <code>faer_direct_accel</code> (PR #7, merged at <code>__FAERMERGE__</code>) is attested on its post-merge <code>main</code> push (Actions run <code>__FAERRUN__</code>). Its 10 executable <code>L2</code> probes pass locally; real solver plans were not replayed. Lean results are code-verification evidence about stated models: not solution verification, physical validation, regulatory acceptance or a P.E. seal. <a href="methodology.html#not-proved">What Lean does NOT prove &rarr;</a></p>
+<p class="scope-note">Counts as of __ASOF__: <strong>__MAIND__ Lean 4 packages on <code>main</code></strong>. The four Tier A SLSA receipts cover <strong>__TIERAT__ kernel-verified theorems</strong> (29 SWMM + 63 Benchmark1D2D + 21 <code>faer_direct_accel</code> + 29 <code>ep45_flow_roughness</code>). Tier A means the clean-room GitHub Actions replay (<code>bubblewrap --paranoid</code>, official Lean kernel plus five external checkers) with SLSA build provenance. Benchmark1D2D is attested on <code>main</code> (Actions run <code>__RUN__</code>); <code>faer_direct_accel</code> (PR #7, merged at <code>__FAERMERGE__</code>) is attested on its post-merge <code>main</code> push (Actions run <code>__FAERRUN__</code>). Its 10 executable <code>L2</code> probes pass locally; real solver plans were not replayed. <code>ep45_flow_roughness</code> is attested on a <code>main</code> push (Actions run <code>__EP45RUN__</code>); its probes are model-level <code>L1</code> only. Lean results are code-verification evidence about stated models: not solution verification, physical validation, regulatory acceptance or a P.E. seal. <a href="methodology.html#not-proved">What Lean does NOT prove &rarr;</a></p>
 """
     repl = {
         "__HERO_HEADLINE__": e(HERO_HEADLINE),
@@ -747,6 +765,7 @@ __ROWS__
         "__RUN__": B1D2D_RUN_ID,
         "__FAERRUN__": FAER_RUN_ID,
         "__FAERMERGE__": FAER_MERGE,
+        "__EP45RUN__": EP45_RUN_ID,
         "__MAINT__": str(MAIN_THEOREMS),
         "__MAIND__": str(MAIN_DOMAINS),
         "__TIERAT__": str(TIER_A_THEOREMS),
@@ -792,7 +811,7 @@ def page_ledger() -> str:
 <p class="crumbs"><a href="index.html">Paper Hub</a> / Ledger</p>
 <p class="eyebrow">Public campaign ledger &middot; denominators included</p>
 <h1>We publish what died, too.</h1>
-<p class="scope-note">The <a href="domains.html">domain inventory</a> tracks all ten Lean 4 packages on main. Three have Tier A SLSA receipts. Seven additional packs have separate package evidence. The entries below follow the campaign ledger and its recorded decision history.</p>
+<p class="scope-note">The <a href="domains.html">domain inventory</a> tracks all ten Lean 4 packages on main. Four have Tier A SLSA receipts. Six additional packs have separate package evidence. The entries below follow the campaign ledger and its recorded decision history.</p>
 <p class="lead">Every campaign is recorded with its denominator, so success rates are never inflated by logging only the hits. Below: the two sides of faer direct-solver Sprint 1, side by side, then the denominators for every public campaign.</p>
 <ul class="toc"><li><a href="#split">Split ledger</a></li><li><a href="#taught">What it taught us</a></li><li><a href="#denominators">Denominators</a></li><li><a href="#sprint">Sprint 1 records</a></li><li><a href="#read">How to read this</a></li></ul>
 
@@ -913,8 +932,8 @@ def page_domains() -> str:
     body = """
 <p class="crumbs"><a href="index.html">Paper Hub</a> / Domains</p>
 <h1>Public isolated domain packs</h1>
-<p class="lead"><strong>__MAIND__ Lean 4 v4.36.0 packages</strong> on public <code>main</code> contain <strong>__MAINT__ frozen comparator theorems</strong>. Tier A SLSA covers <strong>113 kernel-verified theorems across 3 domains</strong>. The other seven packages have package-specific evidence, including local replay records for two Rust-to-Lean packs.</p>
-<ul class="toc"><li><a href="#registry">Registry</a></li><li><a href="#swmm">SWMM</a></li><li><a href="#b1d2d">Benchmark1D2D</a></li><li><a href="#faer">faer_direct_accel</a></li><li><a href="#additional-packs">Additional packs</a></li><li><a href="#planned">Planned</a></li><li><a href="#replay">Replay it yourself</a></li></ul>
+<p class="lead"><strong>__MAIND__ Lean 4 v4.36.0 packages</strong> on public <code>main</code> contain <strong>__MAINT__ frozen comparator theorems</strong>. Tier A SLSA covers <strong>__TIERAT__ kernel-verified theorems across 4 domains</strong>. The other six packages have package-specific evidence, including local replay records for two Rust-to-Lean packs.</p>
+<ul class="toc"><li><a href="#registry">Registry</a></li><li><a href="#swmm">SWMM</a></li><li><a href="#b1d2d">Benchmark1D2D</a></li><li><a href="#faer">faer_direct_accel</a></li><li><a href="#ep45">ep45_flow_roughness</a></li><li><a href="#additional-packs">Additional packs</a></li><li><a href="#planned">Planned</a></li><li><a href="#replay">Replay it yourself</a></li></ul>
 
 <h2 id="registry">Domain pack registry</h2>
 <div class="table-wrap"><table>
@@ -922,7 +941,7 @@ def page_domains() -> str:
 <tbody>
 __REG__
 </tbody></table></div>
-<p class="small muted">The three Tier A receipts cover 29 SWMM, 63 Benchmark1D2D and 21 faer_direct_accel theorems. <code>faer_direct_accel</code> joined <code>main</code> with PR #7 (<a href="__FAERMERGEURL__" rel="noopener noreferrer"><code>__FAERMERGE__</code></a>) once its Tier A replay passed with SLSA attestation on the <code>main</code> push (__FAERRUNLINK__).</p>
+<p class="small muted">The four Tier A receipts cover 29 SWMM, 63 Benchmark1D2D, 21 faer_direct_accel and 29 ep45_flow_roughness theorems. <code>faer_direct_accel</code> joined <code>main</code> with PR #7 (<a href="__FAERMERGEURL__" rel="noopener noreferrer"><code>__FAERMERGE__</code></a>) once its Tier A replay passed with SLSA attestation on the <code>main</code> push (__FAERRUNLINK__).</p>
 
 <h3>Sigstore SLSA receipts</h3>
 <ul>__RECEIPTS__</ul>
@@ -970,7 +989,22 @@ __B1ROWS__
 <p>The probes are the pack's honesty mechanism: every abstract parameter, skipped branch and startup override declared in a <code>Spec</code> header (the Abstraction &amp; Placeholder Ledger) has its own boundary probe. Examples: the float32 Cholesky pivot-loss cliff with automatic float64 fallback; a wetting-front Jacobian jump that trips the refactor trigger (control <code>C8</code>); reordered floating-point reductions that change a result, confirming inner kernels must stay sequential.</p>
 <p><strong>Not proved:</strong> IEEE-754 rounding; guard clamps and fallback thresholds; wetting-front jumps and the outer Newton loop; parallel inner-kernel non-associativity; convergence on real meshes; physical validation. The companion empirical result is on the <a href="ledger.html#refuted">Split Ledger</a>.</p>
 
-<h2 id="additional-packs">Seven additional Lean 4 packs on main</h2>
+<h2 id="ep45"><code>domains/ep45_flow_roughness</code> <span class="pill ok">29 theorems &middot; Tier A SLSA on main</span></h2>
+<p>Package <code>FloodLeanEp45FlowRoughness</code>: <strong>29</strong> frozen Lean 4 v4.36.0 theorems (<strong>10</strong> witness-audited headlines) on scalar models of the flow-adjusted and depth-varying roughness questions raised in __EP45VIDEO__. Attested at commit <a href="__EP45COMMITURL__" rel="noopener noreferrer"><code>__EP45COMMIT__</code></a>. __EP45README__</p>
+<p><span class="pill ok">Tier A SLSA attested on main</span> __EP45RUNLINK__ <span class="pill info"><code>main</code> push &middot; <code>verify-domain.yml</code></span></p>
+<div class="table-wrap"><table>
+<thead><tr><th>Module</th><th>Theorems</th><th><code>L1</code> status</th><th>Probes</th></tr></thead>
+<tbody>
+<tr><td><code>FlowRoughnessElasticity</code>: elasticity criterion for the balance map and the three-discharge counterexample</td><td>19</td><td>Frozen, Tier A verified</td><td>8/8 model-level <code>L1</code> pass</td></tr>
+<tr><td><code>DepthRoughnessDichotomy</code>: monotone implicit conveyance versus lagged-update flip</td><td>10</td><td>Frozen, Tier A verified</td><td>3/3 model-level <code>L1</code> pass</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>29</strong></td><td colspan="2"><strong>Compiled-engine <code>L2</code> pending</strong></td></tr>
+</tbody></table></div>
+<div class="callout ok">
+<p><strong>Epistemic status.</strong> The 29 frozen theorems passed the Linux Tier A replay (<code>bubblewrap --paranoid</code>, <code>lake comparator</code>, axiom audit over 149 declarations with 0 failures) and the run carries SLSA build provenance, so the <code>KERNEL-VERIFIED (EXACT ARITHMETIC)</code> label applies to the <code>L1</code> statements. The package README was written before that run and still reads <code>HYPOTHESIS</code>; it is part of the hashed tree and is left unchanged so the receipt keeps matching.</p>
+</div>
+<p><strong>Not proved:</strong> HEC-RAS's internal update rule or its roughness applicability guard; regional outflow lookup; IEEE-754 rounding; the 2D diffusion-wave or shallow-water solve; physical validation. The probes are standalone Python restatements of the models, not differential tests of a compiled engine.</p>
+
+<h2 id="additional-packs">Six additional Lean 4 packs on main</h2>
 __ADDITIONAL__
 
 <h2 id="planned">Planned stubs</h2>
@@ -978,7 +1012,7 @@ __ADDITIONAL__
 
 <h2 id="replay">Replay it yourself</h2>
 <p>You do not need to trust this page. Re-run the gate:</p>
-<pre><code># Public Tier A: run .github/workflows/verify-domain.yml with domain=swmm (or benchmark1d2d, faer_direct_accel)
+<pre><code># Public Tier A: run .github/workflows/verify-domain.yml with domain=swmm (or benchmark1d2d, faer_direct_accel, ep45_flow_roughness)
 
 # Docker (Linux, macOS, Windows WSL2)
 bash gate/runners/docker.sh --domain domains/swmm
@@ -1006,6 +1040,12 @@ __NOTPROVED__
         .replace("__FAERRUNLINK__", ext(FAER_RUN, "Actions run " + FAER_RUN_ID))
         .replace("__FAERMERGEURL__", e(FAER_MERGE_URL))
         .replace("__FAERMERGE__", FAER_MERGE)
+        .replace("__EP45VIDEO__", ext(EP45_VIDEO, "<em>Full Momentum</em> Episode 45"))
+        .replace("__EP45COMMITURL__", e(EP45_COMMIT_URL))
+        .replace("__EP45COMMIT__", EP45_COMMIT)
+        .replace("__EP45README__", ext(MAIN + "domains/ep45_flow_roughness/README.md", "Package evidence"))
+        .replace("__EP45RUNLINK__", ext(EP45_RUN, "Actions run " + EP45_RUN_ID))
+        .replace("__TIERAT__", str(TIER_A_THEOREMS))
         .replace("__MAINT__", str(MAIN_THEOREMS))
         .replace("__MAIND__", str(MAIN_DOMAINS))
     )
@@ -1904,7 +1944,7 @@ def build_llms_txt(items: list[dict], articles: list[dict] | None = None) -> str
         "## Knowledge Factory & Formal Proof System",
         "",
         "- 10-skill Knowledge Factory kit on main (.agents/skills/): " + ", ".join(FACTORY_SKILLS),
-        "- Formal Proof System: %d isolated Lean 4 v4.36.0 domain packs (%d frozen comparator theorems on main; %d Tier A SLSA kernel-verified across 3 domains via 6 checkers inside bubblewrap --paranoid clean rooms), plus Charon/Aeneas L1-code Rust extraction and C1-C8 controls." % (MAIN_DOMAINS, MAIN_THEOREMS, TIER_A_THEOREMS),
+        "- Formal Proof System: %d isolated Lean 4 v4.36.0 domain packs (%d frozen comparator theorems on main; %d Tier A SLSA kernel-verified across 4 domains via 6 checkers inside bubblewrap --paranoid clean rooms), plus Charon/Aeneas L1-code Rust extraction and C1-C8 controls." % (MAIN_DOMAINS, MAIN_THEOREMS, TIER_A_THEOREMS),
         "- Factory architecture: %s/methodology#factory" % SITE,
         "",
         "## " + UNTRUSTED_NOTICE.split(":")[0],
@@ -1945,9 +1985,10 @@ def build_llms_txt(items: list[dict], articles: list[dict] | None = None) -> str
         "",
         "## Snapshot counters (receipt-bound)",
         "",
-        "- %d kernel-verified Lean v4.36.0 theorems on main across %d domains (%d SWMM + %d Benchmark1D2D + %d faer_direct_accel), each Tier A SLSA-attested" % (TIER_A_THEOREMS, len(TIER_A_RECEIPTS), PACKS[0][1], PACKS[1][1], PACKS[2][1]),
-        "- %d Tier A SLSA-attested domains on main: domains/swmm, domains/benchmark1d2d (Actions run %s), domains/faer_direct_accel (Actions run %s)" % (len(TIER_A_RECEIPTS), B1D2D_RUN_ID, FAER_RUN_ID),
+        "- %d kernel-verified Lean v4.36.0 theorems on main across %d domains (%d SWMM + %d Benchmark1D2D + %d faer_direct_accel + %d ep45_flow_roughness), each Tier A SLSA-attested" % (TIER_A_THEOREMS, len(TIER_A_RECEIPTS), PACKS[0][1], PACKS[1][1], PACKS[2][1], PACKS[3][1]),
+        "- %d Tier A SLSA-attested domains on main: domains/swmm, domains/benchmark1d2d (Actions run %s), domains/faer_direct_accel (Actions run %s), domains/ep45_flow_roughness (Actions run %s)" % (len(TIER_A_RECEIPTS), B1D2D_RUN_ID, FAER_RUN_ID, EP45_RUN_ID),
         "- domains/faer_direct_accel: PR #7 merged into main at %s; post-merge Tier A run %s: %s" % (FAER_MERGE, FAER_RUN_ID, FAER_RUN),
+        "- domains/ep45_flow_roughness: main push at %s; Tier A run %s: %s (model-level L1; compiled-engine L2 pending)" % (EP45_COMMIT, EP45_RUN_ID, EP45_RUN),
         "- C1-C8 adversarial hydraulic controls",
         "- 1 published refutation: Inner-Sweep Chord-Newton (faer Sprint 1): guarded rule %s of full-Newton wall time across every measured configuration (%s at the default rho_max 0.35)" % (CHORD_ALL, CHORD_DEFAULT),
         "",
@@ -2052,6 +2093,7 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
                                      for path, (receipt, run, digest) in TIER_A_RECEIPTS.items()},
                         "benchmark1d2d_actions_run": B1D2D_RUN,
                         "faer_direct_accel_actions_run": FAER_RUN,
+                        "ep45_flow_roughness_actions_run": EP45_RUN,
                         "faer_direct_accel_merge_commit": FAER_MERGE_URL},
         "submissions": {
             "page": abs_url("submit.html"), "screening_rules": abs_url("screening.html"), "repository": PREPRINTS,
@@ -2202,7 +2244,7 @@ PAGES = [
      "Long-form editorial essays, field notes, and explainers on Lean 4 formal verification and AI-assisted flood science — human commentary anchored to receipt-bound FloodProofs artifacts.",
      None, False),
     ("domains.html", "Domains | FloodProofs",
-     "Ten isolated Lean 4 domain packs on main, including three Tier A SLSA-attested domains with 113 kernel-verified theorems and two Rust-to-Lean packs.",
+     "Ten isolated Lean 4 domain packs on main, including four Tier A SLSA-attested domains with 142 kernel-verified theorems and two Rust-to-Lean packs.",
      page_domains, True),
     ("ledger.html", "Ledger: We publish what died, too | FloodProofs",
      "The FloodProofs split campaign ledger: the Ordering::Auto survivor beside the refuted Inner-Sweep Chord-Newton, with denominators for every public campaign.",
