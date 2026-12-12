@@ -788,6 +788,34 @@
           "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/taudem-fast"
         }
       ]
+    },
+    {
+      "id": "community-taudem-fast-dinfdistdown-hand-parity",
+      "category": "method",
+      "category_label": "Methodology & Software",
+      "title": "A Rust port of TauDEM's D-infinity distance down (HAND) matches C++ TauDEM 5.5.0 bit for bit in 216 of 216 comparisons",
+      "summary": "HAND is a map of how high each place sits above the nearest stream, and it is used to make quick flood maps. A widely used C++ program, TauDEM, computes it. We rewrote that last step in Rust for a faster toolkit and checked, cell by cell and bit by bit, that it gives exactly the same numbers as the C++ program in 216 test cases. It did, after one bug the tests found was fixed.",
+      "status": [
+        "preprint",
+        "Lean compiles",
+        "posted"
+      ],
+      "receipt": "2026-12-12",
+      "url": "https://floodproofs.com/papers/taudem-fast-dinfdistdown-hand-parity.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/6"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/afe09ea6fcd3a9366ceea830e84dd5fba7683627"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/taudem-fast-dinfdistdown-hand-parity"
+        }
+      ]
     }
   ],
   "editorial_articles": [
