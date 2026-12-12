@@ -377,6 +377,12 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(dp["status"], "under-question")
         self.assertEqual(dp["trust_tier"], "under_question")
         self.assertEqual(dp["status_reason"], "Boundary assumption challenged in issue #12.")
+        # Community research items appear immediately after flagship monograph, ahead of platform overview cards
+        hub_ids = [i["id"] for i in json.loads(self.read("feeds/hub.json"))["items"]]
+        self.assertEqual(hub_ids[0], "paper8-floodlean-flagship")
+        self.assertIn("community-" + slug, hub_ids[1:3])
+        self.assertLess(hub_ids.index("community-" + slug), hub_ids.index("proof-registry-overview"))
+        self.assertNotIn("faer Sprint 1", self.read("index.html"))
 
         # Missing core comparator.json must fail closed (Audit 64 m1)
         (self.root / "domains" / "hechms" / "comparator.json").unlink()

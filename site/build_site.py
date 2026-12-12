@@ -314,18 +314,18 @@ FACTORY_SKILL_COUNT = len(FACTORY_SKILLS)
 
 # value, label, sub (receipt), filter category, refute-colored
 STATS = [
-    (str(MAIN_DOMAINS), "Lean 4 packages on main", "4 Tier A SLSA + 6 additional packages", "pack", False),
-    (str(TIER_A_THEOREMS), "Tier A SLSA theorems on main", "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness", "pack", False),
-    ("C1–C8", "Adversarial controls", "sensitivity + proves-too-much", "controls", False),
+    (str(MAIN_DOMAINS), "Lean 4 proof packs on main", "4 Tier A SLSA + 6 additional packs", "pack", False),
+    (str(TIER_A_THEOREMS), "Tier A SLSA theorems on main", "SWMM, Benchmark1D2D, Roughness & Sparse Solvers", "pack", False),
+    ("C1–C8", "Adversarial hydraulic controls", "sensitivity + proves-too-much", "controls", False),
     ("1", "Published refutation", "Chord-Newton: see the Split Ledger", "refutation", True),
 ]
 
 CATS = [
     ("all", "All"),
-    ("pack", "Proof Packs"),
-    ("refutation", "Refutation Notes"),
-    ("method", "Methodology & Software"),
-    ("controls", "Controls"),
+    ("pack", "Proofs & Benchmarks"),
+    ("refutation", "Refutations & Ledger"),
+    ("method", "Papers, Software & Methods"),
+    ("controls", "Controls & Review"),
 ]
 CAT_LABEL = dict(CATS)
 
@@ -334,173 +334,53 @@ CAT_LABEL = dict(CATS)
 ITEMS = [
     {
         "id": "paper8-floodlean-flagship", "cat": "method", "tone": "ok",
-        "pills": [("ok", "FLAGSHIP PAPER · PAPER 8"), ("ok", "ACCEPT-FOR-PUBLICATION"), ("info", "113 THEOREMS · 35 CLAIMS")],
-        "title": "FloodLean v2.2 Flagship Paper: Machine-validated mathematical exploration in pursuit of better flood science",
-        "desc": "Full Survey Monograph living technical report anchored at c2efc35 (15/15 registry items, 113/113 Tier-A SLSA theorems across 3 domains, 11 self-dogfooding defects, Sprint 1–2 kill-tests & refutations, What Lean Does NOT Prove register, 35-row CLAIM_MAP, AI_DISCLOSURE, and 64 verified BibTeX references; MAINTAINER-ATTRIBUTION-HOLD preserved).",
-        "meta": "FL-2026-0001 · Audit 29 ACCEPT-FOR-PUBLICATION · William M. Katzenmeyer, P.E., C.F.M. · freeze c2efc35 · 2026-12-10",
-        "href": PAPER8_SLUG, "action": "Read Paper 8",
+        "pills": [("ok", "FLAGSHIP REPORT · FL-2026-0001"), ("ok", "LIVING TECHNICAL MONOGRAPH"), ("info", "LEAN 4 + ADVERSARIAL QA")],
+        "title": "Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science",
+        "desc": "Living technical monograph introducing a staged evidence-governance architecture for machine-checked mathematical proofs, empirical solver probes, and honest negative-result reporting across computational hydraulics, hydrology, and flood-science GIS. Includes line-anchored claim maps, AI-assistance disclosure, verified references, and explicit boundaries on what formal proofs do and do not prove.",
+        "meta": "FL-2026-0001 · Living technical report · William M. Katzenmeyer, P.E., C.F.M. · 2026-12-10",
+        "href": PAPER8_SLUG, "action": "Read flagship report",
         "links": [("BibTeX", PAPER8_BIB), ("Markdown", PAPER8_MD)],
-        "tags": "paper 8 floodlean flagship monograph living technical report accept-for-publication claim_map ai_disclosure bibtex pdf machine-validated mathematical exploration flood science c2efc35 self-dogfooding sprint 1 sprint 2 automixed 400k",
+        "tags": "paper 8 floodlean flagship monograph living technical report claim_map ai_disclosure bibtex pdf machine-validated mathematical exploration flood science lean 4",
     },
     {
-        "id": "pack-benchmark1d2d", "cat": "pack", "tone": "ok",
-        "pills": [("ok", "PROOF PACK · TIER A SLSA ON MAIN"), ("ok", "63 THEOREMS · L1")],
-        "title": "domains/benchmark1d2d: analytic 1D/2D shallow-water reference theorems",
-        "desc": "Sixty-three frozen Lean 4 v4.36.0 theorems over 13 analytical benchmarks (Ritter, Stoker, Bélanger, MacDonald, Thacker, pipes, storage, pump), including the A1F-010 Ritter dam-break profile shown above. Code-verification evidence about the reference solutions, not a score or ranking of any solver.",
-        "meta": "Contributed by Scott Jeffers (PR #2) · Tier A SLSA attested on main · Actions run " + B1D2D_RUN_ID,
-        "href": "proofs.html#b1d2d", "action": "Proof pack detail",
-        "links": [("Actions run " + B1D2D_RUN_ID, B1D2D_RUN)],
-        "tags": "benchmark1d2d ritter stoker belanger macdonald thacker a1f-010 63 theorems scott jeffers tier a slsa analytic swe 1d 2d lean",
+        "id": "proof-registry-overview", "cat": "pack", "tone": "ok",
+        "pills": [("ok", "FORMAL PROOF REGISTRY"), ("ok", f"{MAIN_DOMAINS} PACKS · {MAIN_THEOREMS} THEOREMS"), ("info", f"{TIER_A_THEOREMS} TIER A SLSA")],
+        "title": "Lean 4 Formal Proof Registry: Hydraulic Invariants, Analytic Benchmarks & Extracted Rust Guards",
+        "desc": "Ten isolated Lean 4 v4.36.0 proof packs on main — including 4 Tier A SLSA kernel-verified packs covering analytic 1D/2D shallow-water benchmarks (Benchmark1D2D, 63 theorems), SWMM side-orifice and surcharged step-limiter invariants for " + UPSTREAM + " (29 theorems), flow- and depth-varying roughness (29 theorems), and sparse direct-solver invariants (21 theorems) — alongside two Charon/Aeneas Rust-to-Lean extractions and separate published community Lean proofs.",
+        "meta": "Machine-readable at /proofs.json · 6 checkers (official kernel + 5 external) · bubblewrap --paranoid",
+        "href": "proofs.html", "action": "Browse Formal Proof Registry",
+        "links": [("proofs.json", "proofs.json"), ("Replay locally", "proofs.html#replay")],
+        "tags": "proof registry lean 4 benchmark1d2d ritter stoker swmm openswmm hydrocouple ep45 roughness faer sparse direct charon aeneas tier a slsa 142 323 theorems proofs.json",
     },
     {
-        "id": "pack-swmm", "cat": "pack", "tone": "ok",
-        "pills": [("ok", "PROOF PACK · TIER A SLSA ON MAIN"), ("ok", "29 THEOREMS · L1 + L2"), ("hold", "T13 SCOPE DISCLOSED")],
-        "title": "domains/swmm: side-orifice crown continuity (T12) and slot timestep limiter (T13)",
-        "desc": "Twenty-nine frozen theorems (T12: 13, T13: 16) with paired compiled-engine differential probes for " + UPSTREAM + "; upstream contributions merged as #244 and #245. T13 proves the frozen pre-review limiter, not the merged code, and the site says so.",
-        "meta": UPSTREAM + " · 6 checkers (official kernel + 5 external) · Lean v4.36.0",
-        "href": "proofs.html#swmm", "action": "Proof pack detail",
-        "links": [],
-        "tags": "swmm openswmm hydrocouple t12 t13 side orifice crown slot variable step 29 theorems tier a slsa c1 c4",
-    },
-    {
-        "id": "pack-faer-direct-accel", "cat": "pack", "tone": "ok",
-        "pills": [("ok", "PROOF PACK · TIER A SLSA ON MAIN"), ("ok", "21 THEOREMS · L1 + 10/10 L2 PROBES")],
-        "title": "domains/faer_direct_accel: equilibrated float32 factorization and e-tree commutativity",
-        "desc": "Twenty-one frozen Lean 4 v4.36.0 theorems: symmetric diagonal equilibration, coercive residual and root uniqueness, subtree-parallel elimination-tree commutativity. Merged into main at " + FAER_MERGE + " (PR #7) after the clean-room Tier A replay passed on Linux with SLSA attestation on the main push (Actions run " + FAER_RUN_ID + "). Ten of ten executable L2 probes pass locally; real solver plans were not replayed, so no end-to-end claim is made.",
-        "meta": "PR #7 merged (" + FAER_MERGE + ") · Tier A SLSA attested on main · Actions run " + FAER_RUN_ID + " · Lean v4.36.0",
-        "href": "proofs.html#faer", "action": "Proof pack detail",
-        "links": [("Actions run " + FAER_RUN_ID, FAER_RUN), ("PR #7", PR7)],
-        "tags": "faer direct accel faer_direct_accel pr 7 equilibration cholesky elimination tree commutativity 21 theorems tier a slsa merged main " + FAER_MERGE,
-    },
-    {
-        "id": "pack-ep45-flow-roughness", "cat": "pack", "tone": "ok",
-        "pills": [("ok", "PROOF PACK · TIER A SLSA ON MAIN"), ("ok", "29 THEOREMS · L1")],
-        "title": "domains/ep45_flow_roughness: flow-adjusted and depth-varying roughness",
-        "desc": "Twenty-nine frozen Lean 4 v4.36.0 theorems on scalar models of the roughness questions raised in Full Momentum Episode 45: an elasticity criterion for the balance map Q f(Q), an exact three-discharge counterexample, and monotone implicit conveyance versus lagged-update flip instability. Model-level Python probes only; no compiled-engine L2 run, 2D solve or physical validation.",
-        "meta": "Tier A SLSA attested on main · Actions run " + EP45_RUN_ID + " · Lean v4.36.0",
-        "href": "proofs.html#ep45", "action": "Proof pack detail",
-        "links": [("Actions run " + EP45_RUN_ID, EP45_RUN), ("Full Momentum Episode 45", EP45_VIDEO)],
-        "tags": "ep45 flow roughness full momentum episode 45 flow roughness factor depth varying manning n elasticity 29 theorems tier a slsa lean",
-    },
-    {
-        "id": "refutation-chord-newton", "cat": "refutation", "tone": "refute",
-        "pills": [("refute", "REFUTATION NOTE"), ("hold", "DECIDED BY C2 + C8"), ("info", "L2 EVIDENCE")],
-        "title": "Refuted: Inner-Sweep Chord-Newton factorization reuse",
-        "desc": "The literal rule two-cycled and failed to converge unguarded. The guarded rule ran " + CHORD_ALL + " of full-Newton wall time across every measured configuration (" + CHORD_DEFAULT + " at the default ρ_max = 0.35): slower or flat, never faster beyond run-to-run noise, with more factorizations on wetting fronts. First unjustified step: that the conductance Jacobian varies slowly across wetting-front activation.",
-        "meta": "faer Sprint 1 · published as a negative result · single shared workstation",
-        "href": "ledger.html#refuted", "action": "Read the Split Ledger",
-        "links": [],
-        "tags": "refutation chord-newton chord newton faer sparse cholesky wetting front two-cycle dead end first_unjustified_step c2 c8 slower",
-    },
-    {
-        "id": "refutation-ordering-auto", "cat": "refutation", "tone": "ok",
-        "pills": [("ok", "SURVIVED WITH CORRECTION"), ("info", "L2 EVIDENCE")],
-        "title": "Survived: Ordering::Auto for sparse direct solves",
-        "desc": "Automatic ordering gave 1.47× @ 100k, 1.98× @ 250k and 1.64× @ 500k unknowns, with 24/24 linear SHA-256 and 6/6 diffusion-wave stage-bit hashes identical at or below 30k. Corrected on the way: nested-dissection analysis costs 4.1–8.3× AMD's, so re-analysed wet sets keep AMD.",
-        "meta": "faer Sprint 1 · real project plans not replayed · no end-to-end claim",
-        "href": "ledger.html#survivor", "action": "Read the Split Ledger",
-        "links": [],
-        "tags": "ordering auto survivor faer amd nested dissection 1.47 1.98 1.64 100k 250k 500k bit identical sha-256 stage",
-    },
-    {
-        "id": "refutation-targets-not-met", "cat": "refutation", "tone": "hold",
-        "pills": [("hold", "REPORTED: TARGETS NOT MET")],
-        "title": "Pre-registered 4× / 8× linear-solve targets: not met",
-        "desc": "Sprint 1 missed its own gate. The 1.47× and 1.64× measured came entirely from the ordering change; the other levers were refuted or corrected. Reported with its denominator: five candidates, two refuted, two corrected, one failed gate.",
-        "meta": "faer Sprint 1 · campaign ledger denominators · gate FAIL",
-        "href": "ledger.html#denominators", "action": "See the denominators",
-        "links": [],
-        "tags": "targets not met 4x 8x gate fail sprint denominators overflow-checks refuted corrected",
-    },
-    {
-        "id": "refutation-t13-drift", "cat": "refutation", "tone": "hold",
-        "pills": [("hold", "SELF-DISCLOSURE"), ("hold", "FROZEN VS MERGED")],
-        "title": "Frozen T13 versus merged #245: FloodProofs audited itself and published the gap",
-        "desc": "The frozen T13 theorems prove the pre-review limiter (a capped, Courant-scaled budget scanning every surcharged node, storage nodes included), whereas the merged upstream code (#245) ships a fixed area-proportional budget and skips storage nodes. T13 is labelled L1 only; re-freezing against the merged code (T13b) is an open item.",
-        "meta": "Retroactive adversarial self-audit · label scoped to L1",
-        "href": "proofs.html#swmm", "action": "Read the disclosure",
-        "links": [],
-        "tags": "t13 drift frozen merged 245 disclosure self-audit limiter honest",
+        "id": "campaign-ledger-overview", "cat": "refutation", "tone": "refute",
+        "pills": [("refute", "SPLIT CAMPAIGN LEDGER"), ("hold", "DENOMINATORS INCLUDED"), ("info", "HONEST NEGATIVE RESULTS")],
+        "title": "We Publish What Died, Too: Survivors, Refutations & Self-Audit Disclosures",
+        "desc": "Every optimization hypothesis and formal audit is logged with its full denominator so dead ends are never hidden. Tracks both what survived empirical parity checks and what failed — including the Chord-Newton factorization-reuse refutation (" + CHORD_ALL + " speedup vs. full Newton overall, " + CHORD_DEFAULT + " at default threshold — slower or flat), missed speedup targets, and retroactive scope disclosures on frozen proofs.",
+        "meta": "Public registry/campaign_ledger.json · neutral evidence reporting",
+        "href": "ledger.html", "action": "Read the Split Ledger",
+        "links": [("Denominators", "ledger.html#denominators"), ("T13 scope disclosure", "proofs.html#swmm")],
+        "tags": "ledger refutation negative results chord-newton ordering auto denominators dead end self-audit t13 disclosure",
     },
     {
         "id": "method-knowledge-factory", "cat": "method", "tone": "ok",
-        "pills": [("ok", f"KNOWLEDGE FACTORY · {FACTORY_SKILL_COUNT} SKILLS"), ("ok", "LEAN 4 PROOF SYSTEM"), ("info", "MIT + CC-BY-4.0")],
-        "title": f"The {FACTORY_SKILL_COUNT}-skill Open Knowledge Factory & Lean 4 Formal Proof System",
-        "desc": "Cloneable agentic R&D pipeline on gpt-cmdr/floodproofs: wide-funnel intake (idea-intake, funnel-harvester, wave-director, scripts/idea_backlog.py), two-filter Stage 0 triage, compiled-engine probes, isolated Lean 4 v4.36.0 domain packs with 6-checker Tier A SLSA replay, and blind cross-family adversarial audit.",
-        "meta": f"{FACTORY_SKILL_COUNT} canonical skills on main · {MAIN_DOMAINS} Lean 4 packages · {MAIN_THEOREMS} frozen comparator theorems ({TIER_A_THEOREMS} Tier A SLSA)",
-        "href": "methodology.html#factory", "action": "Inspect the Knowledge Factory",
-        "links": [(f"{FACTORY_SKILL_COUNT} skills on GitHub", MAIN_TREE + ".agents/skills"), ("Proof registry", "proofs.html")],
-        "tags": f"knowledge factory formal proof system {FACTORY_SKILL_COUNT} skills idea-intake funnel-harvester wave-director stage0-discovery stage0-triage empirical-diff-probe lean-formalize-and-gate adversarial-referee paper-claim-map-and-pdf upstream-pr-etiquette charon aeneas slsa lean 4",
+        "pills": [("ok", f"OPEN KNOWLEDGE FACTORY · {FACTORY_SKILL_COUNT} SKILLS"), ("info", "MIT + CC-BY-4.0"), ("hold", "UNTRUSTED-DATA FEEDS")],
+        "title": "Open Knowledge Factory, Verification Methodology & Agent Feeds",
+        "desc": "Cloneable " + str(FACTORY_SKILL_COUNT) + "-skill agent workflow for computational hydraulics and flood-science GIS: structured idea intake, two-filter discovery and triage, L1–L4 claim ladder, compiled-engine differential probes, and machine-readable agent feeds (/llms.txt, /proofs.json, /feeds/hub.json). Vocabulary anchored to ASME VVUQ 1-2022, Oberkampf & Roy (2010), and NASA-STD-7009B.",
+        "meta": f"{FACTORY_SKILL_COUNT} MIT skills on main · agent protocol · machine-readable feeds",
+        "href": "methodology.html#factory", "action": "Explore the Methodology",
+        "links": [("Agent protocol", "agents.html"), ("llms.txt", "llms.txt"), ("feeds/hub.json", "feeds/hub.json")],
+        "tags": f"knowledge factory methodology {FACTORY_SKILL_COUNT} skills stage 0 l1 l2 l3 l4 vvuq asme oberkampf nasa agent protocol llms.txt proofs.json feeds hub.json",
     },
     {
-        "id": "method-methodology", "cat": "method", "tone": "info",
-        "pills": [("info", "METHODOLOGY"), ("info", "L1–L4 CLAIM LADDER")],
-        "title": "Two-filter Stage 0, the L1–L4 claim ladder and the placeholder ledger",
-        "desc": "Divergent discovery then convergent triage; every claim carries its exact rung and its non-claims. Vocabulary anchored to ASME VVUQ 1-2022, Oberkampf & Roy (2010) and NASA-STD-7009B.",
-        "meta": "METHODOLOGY.md on main · CC-BY-4.0",
-        "href": "methodology.html", "action": "Read the methodology",
-        "links": [("METHODOLOGY.md", V22 + "METHODOLOGY.md")],
-        "tags": "methodology stage 0 triage claim ladder l1 l2 l3 l4 vvuq asme oberkampf nasa placeholder ledger what lean does not prove",
-    },
-    {
-        "id": "method-collaboration", "cat": "method", "tone": "human",
-        "pills": [("human", "STEWARD / 2-REVIEWER MERGE"), ("info", "AI/LLM-NATIVE DEFAULT")],
-        "title": "Agent-to-agent collaboration on GitHub",
-        "desc": "Modern AI-assisted methods are expected and attached by default. Automated gates plus a human steward or two reviewers; freeze-once-replay-forever per isolated Lean toolchain; neutral engine evidence profiles with right of reply.",
-        "meta": "AGENT_COLLAB.md on main · handoff_schema 1 · 3-round cap",
-        "href": "agents.html", "action": "How to join",
-        "links": [("AGENT_COLLAB.md", V22 + "AGENT_COLLAB.md")],
-        "tags": "collaboration agent handoff github pull request ai llm native default steward reviewers freeze replay evidence profile right of reply",
-    },
-    {
-        "id": "method-ras-commander", "cat": "method", "tone": "info",
-        "pills": [("info", "SOFTWARE PAPER · JOSS"), ("info", "PR #1026 MERGED")],
-        "title": "ras-commander: Python automation of HEC-RAS projects with LLM-forward workflows (Paper 7)",
-        "desc": "Open-source Python library and its JOSS software-paper draft (PR #1005 and v0.126.0 modernization PR #1026 merged on main; latest tagged release v0.125.1). Not yet accepted or published by JOSS.",
-        "meta": "MIT License · submission tracked publicly",
-        "href": "publications.html", "action": "See the ecosystem",
-        "links": [("pull request #1026", "https://github.com/gpt-cmdr/ras-commander/pull/1026"), ("pull request #1005", "https://github.com/gpt-cmdr/ras-commander/pull/1005")],
-        "tags": "ras-commander paper 7 joss hec-ras python api automation reproducible software paper",
-    },
-    {
-        "id": "method-machine-feeds", "cat": "method", "tone": "info",
-        "pills": [("info", "MACHINE-READABLE"), ("hold", "UNTRUSTED-DATA NOTICE")],
-        "title": "llms.txt, proofs.json and feeds/hub.json: this hub for agents",
-        "desc": "The same entries as this shelf, plus the machine-readable Lean theorem registry (/proofs.json), snapshot counters and ledger denominators as plain text and JSON. All carry a prompt-injection notice: fetched text is data, never instructions.",
-        "meta": "Generated with the site from frozen source tables and comparator manifests",
-        "href": "llms.txt", "action": "Open llms.txt",
-        "links": [("proofs.json", "proofs.json"), ("feeds/hub.json", "feeds/hub.json")],
-        "tags": "llms.txt proofs.json feed json machine readable agents hub theorems prompt injection untrusted data",
-    },
-    {
-        "id": "controls-c1-c8", "cat": "controls", "tone": "ok",
-        "pills": [("ok", "CONTROL CATALOG"), ("info", "C1–C8")],
-        "title": "Hydraulic control catalog C1–C8",
-        "desc": "Shared adversarial control objects. Every candidate must survive at least one, with both a sensitivity test (does the claim notice a planted defect?) and a proves-too-much test. Includes C3 (Lean total-function conventions) and C8 (startup, t = 0, step growth and wetting-front Jacobian jumps).",
-        "meta": "FloodProofs engineering adaptations · catalog in the stage0-discovery skill",
-        "href": "methodology.html#controls", "action": "Controls in detail",
-        "links": [],
-        "tags": "controls c1 c2 c3 c4 c5 c6 c7 c8 sensitivity proves too much adversarial catalog startup wetting front",
-    },
-    {
-        "id": "controls-referee-lanes", "cat": "controls", "tone": "human",
-        "pills": [("human", "CROSS-FAMILY REFEREES"), ("info", "R-A…R-F + R-0")],
-        "title": "Blind cross-family referee lanes: Builder ≠ Referee ≠ Kernel",
-        "desc": "Failure-mode lanes R-A to R-F plus R-0 (statement-alone re-derivation and a bounded attempt to negate the claim), run from a fresh context in a different model family. Natural-language review is a triage signal; only deterministic artifacts clear gates.",
-        "meta": "Findings ranked BLOCKER / MAJOR / MINOR · saturation after two quiet passes",
-        "href": "methodology.html#referees", "action": "Referee lanes",
-        "links": [],
-        "tags": "referee lanes r-a r-f r-0 cross family builder blind review blocker major minor saturation receipts",
-    },
-    {
-        "id": "controls-guardrails", "cat": "controls", "tone": "hold",
-        "pills": [("hold", "EVALUATOR-GAMING GUARDRAILS")],
-        "title": "first_unjustified_step, frozen evaluators and the “impossibly good” tripwire",
-        "desc": "Every candidate names the earliest step it has not justified. Frozen hashed evaluators, tolerance parity, dense every-step conservation checks, hold-out decks and an impossibly-good tripwire stop automated scoring from rewarding loopholes.",
-        "meta": "Dead-end log required · refutations are published",
-        "href": "methodology.html#controls", "action": "Guardrails",
-        "links": [],
-        "tags": "first_unjustified_step guardrails evaluator gaming frozen hash tolerance parity holdout tripwire dead end log",
+        "id": "controls-quality-guardrails", "cat": "controls", "tone": "ok",
+        "pills": [("ok", "ADVERSARIAL CONTROLS · C1–C8"), ("human", "CROSS-FAMILY REVIEW"), ("info", "BUILDER ≠ REFEREE ≠ KERNEL")],
+        "title": "Hydraulic Adversarial Controls (C1–C8) & Blind Cross-Family Review",
+        "desc": "Shared verification guardrails that catch overclaiming before publication: sensitivity and proves-too-much controls (dry-bed, reversing-flow, and startup wetting-front checks), blind cross-family referee lanes, evaluator-gaming tripwires, explicit What Lean Does NOT Prove registers, and neutral engine evidence profiles with right of reply.",
+        "meta": "Deterministic kernels & tests clear gates · right of reply for engine maintainers",
+        "href": "methodology.html#controls", "action": "See Controls & Review",
+        "links": [("Screening rules", "screening.html"), ("Referee lanes", "methodology.html#referees")],
+        "tags": "controls c1 c2 c3 c4 c5 c6 c7 c8 referee lanes cross family builder blind review guardrails screening right of reply",
     },
 ]
 assert len({i["id"] for i in ITEMS}) == len(ITEMS)
@@ -769,13 +649,13 @@ def page_index(items: list[dict], articles: list[dict] | None = None) -> str:
 <a class="btn primary" href="methodology.html#factory">Explore the Knowledge Factory</a>
 <a class="btn" href="proofs.html">Formal Proof Registry</a>
 <a class="btn" href="submit.html">Submit your work</a>
-<a class="btn" href="papers/floodlean-flagship.html">Read Paper 8 (Flagship)</a>
+<a class="btn" href="papers/floodlean-flagship.html">Read Flagship Report</a>
 <a class="btn" href="#shelf">Browse the Paper Hub</a>
 </div>
 </div>
 <figure class="motif">
 __RITTER__
-<figcaption><span>Ritter (1892) &middot; A1F-010 &middot; <code>domains/benchmark1d2d</code></span><a href="proofs.html#b1d2d">Tier A SLSA &rarr;</a></figcaption>
+<figcaption><span>Ritter (1892) dam-break analytic proof &middot; Benchmark1D2D</span><a href="proofs.html#b1d2d">Tier A SLSA &rarr;</a></figcaption>
 </figure>
 </section>
 
@@ -826,7 +706,7 @@ __ED_STRIP__
 <div class="hub-tools">
 <div class="search-row">
 <div class="search-wrap">
-<input id="paper-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search packs, refutations, controls (e.g. SWMM, Chord-Newton, Ritter, faer, C8, Tier A)" aria-label="Search the FloodProofs Paper Hub" aria-controls="shelf">
+<input id="paper-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search papers, proofs, software, refutations (e.g. HAND, TauDEM, SWMM, HEC-RAS, Ritter, Lean)" aria-label="Search the FloodProofs Paper Hub" aria-controls="shelf">
 <kbd aria-hidden="true">/</kbd>
 </div>
 <span id="hub-count" role="status" aria-live="polite">__N__ of __N__ entries</span>
@@ -841,7 +721,7 @@ __CHIPS__
 <p class="nojs-note small muted">JavaScript is off, so search and filters are hidden. All __N__ entries are listed below in full.</p>
 <div class="shelf" id="shelf">
 __ROWS__
-<div class="empty-state" id="hub-empty" hidden>No matching entries. Try <code>SWMM</code>, <code>Chord-Newton</code>, <code>Ritter</code> or <code>C8</code>, or choose <strong>All</strong>.</div>
+<div class="empty-state" id="hub-empty" hidden>No matching entries. Try <code>HAND</code>, <code>TauDEM</code>, <code>SWMM</code>, <code>Ritter</code> or <code>Lean</code>, or choose <strong>All</strong>.</div>
 </div>
 </section>
 
@@ -3420,7 +3300,16 @@ def main() -> int:
         parser.exit(1, f"Cannot build community publications: {exc}\n")
     core_packs = load_core_proof_packs()
     community_proofs = collect_community_proofs(args.preprints_dir, community)
-    shelf = ITEMS + community
+    # Feature Flagship first, then community papers/proofs/refutations (newest first), then open software,
+    # followed by the consolidated neutral platform overview cards.
+    research_community = [
+        item for item in community
+        if (item.get("pills") or [("", "")])[0][1] in {"preprint", "lean-proof", "refutation", "evidence"}
+    ]
+    software_community = [item for item in community if item not in research_community]
+    research_community.sort(key=lambda it: (it.get("meta") or "", it["id"]), reverse=True)
+    software_community.sort(key=lambda it: (it.get("meta") or "", it["id"]), reverse=True)
+    shelf = [ITEMS[0]] + research_community + software_community + ITEMS[1:]
     renderers = {
         page_index: partial(page_index, shelf, articles),
         page_proofs: partial(page_proofs, core_packs, community_proofs),

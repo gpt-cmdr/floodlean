@@ -343,7 +343,7 @@ def main() -> int:
     ix, isc = texts["index.html"], scans["index.html"]
     check(isc.chip_btns == CHIPS_EXPECTED, "index.html: filter chips mismatch %s" % isc.chip_btns)
     check('id="paper-search"' in ix and 'id="shelf"' in ix and 'id="hub-count"' in ix, "index.html: search/shelf/count controls missing")
-    check(len(isc.articles) >= 12, "index.html: too few Paper Hub entries (%d)" % len(isc.articles))
+    check(len(isc.articles) >= 5, "index.html: too few Paper Hub entries (%d)" % len(isc.articles))
     check({c for _, c in isc.articles} == set(CHIPS_EXPECTED[1:]), "index.html: every category needs at least one entry")
     for cat in CHIPS_EXPECTED[1:]:
         n = sum(1 for _, c in isc.articles if c == cat)
@@ -351,17 +351,16 @@ def main() -> int:
     check(re.search(r'data-cat="all"[^>]*>[^<]*\(%d\)' % len(isc.articles), ix) is not None, "index.html: All chip count mismatch")
     check(len(isc.stats) == 4, "index.html: need exactly 4 snapshot counters, found %d" % len(isc.stats))
     for needle in ("<span class=\"stat-num\">142</span>", "<span class=\"stat-num\">10</span>", "C1–C8", "Chord-Newton",
-                   "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness", "faer_direct_accel", "PR #7", FAER_RUN_ID, B1D2D_RUN_ID, FAER_MERGE,
-                   EP45_RUN_ID, "proofs.html#ep45"):
+                   "SWMM, Benchmark1D2D, Roughness &amp; Sparse Solvers", "proofs.html", "proofs.json", "ledger.html"):
         check(needle in ix, "index.html: missing %s" % needle)
     for stale in ("<span class=\"stat-num\">92</span>", "<span class=\"stat-num\">2</span>", "Tier A CI in progress",
                   "UNCOMPILED-LOCAL", "no kernel-verified label"):
         check(stale not in ix, "index.html: stale pre-merge copy [%s]" % stale)
     check(CHORD_ALL_U in ix and CHORD_DEF_U in ix, "index.html: reconciled Chord-Newton ranges missing")
     check(HERO_HEADLINE in ix, "index.html: locked hero headline missing")
-    check(isc.articles[0][0] == "item-paper8-floodlean-flagship", "index.html: Paper 8 must be featured first on shelf")
-    check("papers/floodlean-flagship.html" in ix, "index.html: Paper 8 direct link missing")
-    check("<svg" in ix and "A1F-010" in ix and "Ritter (1892)" in ix, "index.html: Ritter (1892) A1F-010 SVG missing")
+    check(isc.articles[0][0] == "item-paper8-floodlean-flagship", "index.html: Flagship monograph must be featured first on shelf")
+    check("papers/floodlean-flagship.html" in ix, "index.html: Flagship monograph direct link missing")
+    check("<svg" in ix and "Ritter (1892)" in ix and "Benchmark1D2D" in ix, "index.html: Ritter (1892) SVG missing")
     check("hidden" in ix and "nojs-note" in ix, "index.html: progressive-enhancement scaffolding missing")
     for needle in ('id="pillars"', "OPEN KNOWLEDGE FACTORY", "FORMAL PROOF SYSTEM", "OPEN PAPER HUB",
                    "methodology.html#factory", "10-skill", "flood-science GIS"):
@@ -611,7 +610,7 @@ def main() -> int:
         check(tam.get("faer_direct_accel_merge_commit", "").endswith("/commit/" + FAER_MERGE_SHA), "feeds/hub.json: faer merge commit")
         counters = {c["label"]: c for c in feed.get("counters", [])}
         check(counters.get("Tier A SLSA theorems on main", {}).get("value") == "142", "feeds/hub.json: Tier A theorem count")
-        check(counters.get("Lean 4 packages on main", {}).get("value") == "10", "feeds/hub.json: package count")
+        check(counters.get("Lean 4 proof packs on main", {}).get("value") == "10", "feeds/hub.json: package count")
         packs = {p["path"]: p for p in feed.get("domain_packs", [])}
         expected_packs = {
             "swmm": 29, "benchmark1d2d": 63, "faer_direct_accel": 21,
@@ -640,6 +639,12 @@ def main() -> int:
                   "community publication missing from sitemap, llms.txt or publications page: " + path)
         raw = read("feeds/hub.json")
         check(CHORD_ALL_U in raw and CHORD_DEF_U in raw, "feeds/hub.json: reconciled Chord-Newton ranges missing")
+        curated_items_json = json.dumps(
+            [i for i in feed.get("items", []) if not str(i.get("id", "")).startswith("community-")],
+            ensure_ascii=False,
+        )
+        for jargon in ("faer Sprint 1", "Ordering::Auto", "Pre-registered 4"):
+            check(jargon not in curated_items_json, "feeds/hub.json: curated homepage item contains internal sprint jargon [%s]" % jargon)
         curated_hub = json.dumps({
             **feed,
             "items": [i for i in feed.get("items", [])
