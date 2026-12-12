@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "thm-ep45-depth-roughness-dichotomy",
+  "kind": "thm",
+  "title": "Depth-varying roughness: monotone implicit conveyance versus lagged-update flip instability",
+  "summary": "10 Lean 4.36.0 theorems: for positive non-increasing n(h) and non-decreasing hydraulic radius, conveyance A R^(2/3)/n is strictly increasing; for the lagged wide-channel normal-depth update with n = n0 h^eps the fixed-point multiplier is eps/beta, so eps < -beta gives a linearized period-2 flip divergence.",
+  "owner": "ep45-flow-roughness-domain",
+  "created": "2026-12-12",
+  "visibility": "public",
+  "lean": {
+    "domain": "domains/ep45_flow_roughness",
+    "claim_level": "L1",
+    "module": "FloodLeanEp45FlowRoughness.Proof.DepthRoughnessDichotomy",
+    "declarations": [
+      "FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.conveyance_strictMonoOn_of_monotone_radius",
+      "FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.implicit_conveyance_strictMonoOn",
+      "FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.powerLawRoughness_pos_antitoneOn",
+      "FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepthMap_hasDerivAt",
+      "FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepth_multiplier_at_fixedPoint",
+      "FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepth_flip_iff",
+      "FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepth_abs_multiplier_gt_one",
+      "FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.manning_wide_channel_flip_iff",
+      "FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.linearized_flip_divergence",
+      "FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.goodell_cary_dichotomy"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/ep45_flow_roughness/README.md",
+    "domains/ep45_flow_roughness/FloodLeanEp45FlowRoughness/Spec/DepthRoughnessDichotomy.lean",
+    "domains/ep45_flow_roughness/Challenge/DepthRoughnessDichotomy.lean",
+    "domains/ep45_flow_roughness/FloodLeanEp45FlowRoughness/Proof/DepthRoughnessDichotomy.lean",
+    "domains/ep45_flow_roughness/FloodLeanEp45FlowRoughness/Witness/DepthRoughnessDichotomy.lean",
+    "domains/ep45_flow_roughness/probes/probe_ep45_roughness.py",
+    "domains/ep45_flow_roughness/comparator.json"
+  ],
+  "caveat": "Exact real arithmetic; linearizes one wide-channel normal-depth relation and states a property of the face table. Does not model the 2D diffusion-wave or SWE solve, Newton convergence, f32 tables, first-step magnitudes or physical validation. Python probes are model-level L1, not L2."
+}

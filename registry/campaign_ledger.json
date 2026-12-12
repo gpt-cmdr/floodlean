@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "ledger_id": "floodlean-public-campaign-ledger",
-  "updated": "2026-12-10",
+  "updated": "2026-12-12",
   "scope": "Public FloodLean campaigns only, one record per candidate, with denominators so negative results (DROP, REFUTED, FAIL) are reported next to successes. Validated by scripts/validate_registry.py. Private-workspace campaigns are not itemised here; where one is referenced it appears only as a count labelled non-reproducible. No maintainer-held review data from upstream pull requests is recorded.",
   "notes": "Counts are ceilings, never quotas. Builder and referee records here are AI-generated and not peer review; the accountable human decides every Track 2/3 promotion.",
   "campaigns": [
@@ -57,6 +57,27 @@
       ],
       "first_unjustified_step": "The Python/numpy prototype probes do not exercise the compiled Rust solver binary; compiled-Rust L2 parity and real HEC-RAS plan replays remain unverified.",
       "evidence": ["domains/faer_direct_accel/README.md", "domains/faer_direct_accel/comparator.json", "registry/certificates/20261210T163908Z-117d5feb.json"]
+    },
+    {
+      "id": "ep45-flow-roughness-l1-pack",
+      "title": "domains/ep45_flow_roughness: flow-adjusted and depth-varying roughness pack (29 frozen L1 theorems)",
+      "lane": "track2",
+      "status": "merged",
+      "date": "2026-12-11",
+      "visibility": "public",
+      "target": "domains/ep45_flow_roughness (FloodLeanEp45FlowRoughness); Stage 0 candidate FM-03",
+      "denominators": {"candidates": 5, "pass": 2, "corrected": 2, "open": 1},
+      "records": [
+        {"id": "tier-a-gate", "hypothesis": "The 29 frozen theorems pass the clean-room Tier A gate.", "outcome": "PASS", "evidence": "Tier A push run 48704074437 on main at e6e41b53 passed GATE_SH_VERSION=3 (bubblewrap --paranoid, 6 kernels, --wfail); 149 declarations audited with 0 axiom failures and 10 witness-audited headlines. SLSA attestation 79630185; receipt committed in registry/certificates/20261211T031806Z-fdd9e864.json."},
+        {"id": "model-probes", "hypothesis": "The standalone Python scalar probes agree with the model and its boundaries.", "outcome": "PASS", "evidence": "11 of 11 model-level (L1) probes pass; they exercise Python restatements of the models, not a compiled engine."},
+        {"id": "depth-multiplier-sign", "hypothesis": "The lagged depth multiplier at a fixed point is -eps/beta.", "outcome": "CORRECTED", "evidence": "Formalization proved +eps/beta (laggedDepth_multiplier_at_fixedPoint), which is negative for decreasing roughness, so the instability is a period-2 flip."},
+        {"id": "segment-criterion", "hypothesis": "A declining table segment is monotone only if the criterion is strictly positive.", "outcome": "CORRECTED", "evidence": "affineSeg_strictMonoOn_iff proves the sharp form (>= 0); strict positivity is sufficient but not necessary."},
+        {"id": "l2-differential", "hypothesis": "The compiled engine behaves as these scalar models describe.", "outcome": "OPEN", "evidence": "No compiled-engine L2 differential run has been made."}
+      ],
+      "first_unjustified_step": "That a model-level L1 proof with standalone Python scalar probes describes compiled-engine behaviour: IEEE-754 rounding, the full 2D SWE solve and physical validation are not modelled, and no L2 differential run exists.",
+      "notes": "The domain README was written before the Tier A run and still reads HYPOTHESIS. It is left unchanged because the gate hashes every file in the domain, README included.",
+      "evidence": ["domains/ep45_flow_roughness/README.md", "domains/ep45_flow_roughness/comparator.json", "registry/certificates/20261211T031806Z-fdd9e864.json"],
+      "external": ["https://github.com/gpt-cmdr/floodproofs/actions/runs/48704074437"]
     },
     {
       "id": "faer-sprint1",

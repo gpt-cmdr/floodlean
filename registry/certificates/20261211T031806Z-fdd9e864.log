@@ -1,0 +1,178 @@
+[meta] host=github-actions-ubuntu-24.04 job=48704074437 cpus=4
+[meta] commit=e6e41b53b05be1945ed25878cca10b8f6c58c17c source=git-archive archive_sha256=3e9948d9af495e398a3c03907c1103370029bfa8f34bf1ad0826bd032706440d
+[env] Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+[env] bubblewrap 0.9.0
+[check] clean-room tier-a bubblewrap probe passed
+
+== 1/7 toolchain pin
+
+== 1b/7 frozen files (Spec, Challenge, headline list) match spec/SHA256SUMS.txt
+DOMAIN=domains/ep45_flow_roughness
+FORMAL_TREE_SHA256=fdd9e864ec0e40b0131a77f10f82b372d4020380279e83e9471ec54bcb8a6a5c
+COMPARATOR_THEOREMS_SHA256=82e01a82d650b7f8e6780a87f5e04e1335fcba2f59571c35498097ea59f482b0
+COMPARATOR_THEOREMS=FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_hasDerivAt FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_deriv_pos_iff FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_deriv_pos_iff_elasticity FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_strictMonoOn_of_elasticity FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_hasDerivAt FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_balance_sub FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_strictMonoOn_iff FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_criterion_iff_elasticity FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.laggedFlowMap_hasDerivAt FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45Factor_knots FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45Factor_pos FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45Factor_eq_affineSeg FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_three_discharges FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_balance_peak FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_balance_not_injOn FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_balance_not_monotoneOn FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_segments_not_strictMonoOn FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_elasticity_lt_neg_one FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_lagged_runaway_at_two FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.conveyance_strictMonoOn_of_monotone_radius FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.implicit_conveyance_strictMonoOn FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.powerLawRoughness_pos_antitoneOn FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepthMap_hasDerivAt FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepth_multiplier_at_fixedPoint FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepth_flip_iff FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepth_abs_multiplier_gt_one FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.manning_wide_channel_flip_iff FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.linearized_flip_divergence FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.goodell_cary_dichotomy
+GATE_SH_VERSION=3
+
+== 2/7 banned constructs (fast fail, before any build)
+Solution.lean: declaration-free import root over FloodLeanEp45FlowRoughness (covered by steps 5 and 6)
+
+== 3/7 every headline theorem is frozen in comparator.json
+
+== 4/7 build, warnings are errors
+info: mathlib: materializing new dependency
+info: mathlib: fetching revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842' from https://github.com/leanprover-community/mathlib4
+info: mathlib: checking out revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842'
+info: plausible: materializing new dependency
+info: plausible: fetching revision '054b228ce0ac61d767c6e71ba73a24728f191b72' from https://github.com/leanprover-community/plausible
+info: plausible: checking out revision '054b228ce0ac61d767c6e71ba73a24728f191b72'
+info: LeanSearchClient: materializing new dependency
+info: LeanSearchClient: fetching revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9' from https://github.com/leanprover-community/LeanSearchClient
+info: LeanSearchClient: checking out revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9'
+info: importGraph: materializing new dependency
+info: importGraph: fetching revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0' from https://github.com/leanprover-community/import-graph
+info: importGraph: checking out revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0'
+info: proofwidgets: materializing new dependency
+info: proofwidgets: fetching revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203' from https://github.com/leanprover-community/ProofWidgets4
+info: proofwidgets: checking out revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203'
+info: aesop: materializing new dependency
+info: aesop: fetching revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a' from https://github.com/leanprover-community/aesop
+info: aesop: checking out revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a'
+info: Qq: materializing new dependency
+info: Qq: fetching revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b' from https://github.com/leanprover-community/quote4
+info: Qq: checking out revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b'
+info: batteries: materializing new dependency
+info: batteries: fetching revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458' from https://github.com/leanprover-community/batteries
+info: batteries: checking out revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458'
+info: Cli: materializing new dependency
+info: Cli: fetching revision '50810f72af7618bee62fe9800dc26e806c188703' from https://github.com/leanprover/lean4-cli
+info: Cli: checking out revision '50810f72af7618bee62fe9800dc26e806c188703'
+✔ [3/62] Built Cache.Cli (227ms)
+✔ [7/62] Built Cache.Lean (308ms)
+✔ [9/62] Built Cache.Cli:c.o (128ms)
+✔ [10/62] Built Cache.Env (283ms)
+✔ [12/62] Built Cache.Lean:c.o (170ms)
+✔ [13/62] Built Cache.Infra (234ms)
+✔ [15/62] Built Cache.Env:c.o (163ms)
+✔ [16/62] Built Cache.Infra:c.o (150ms)
+✔ [17/62] Built Batteries.Tactic.OpenPrivate (740ms)
+✔ [19/62] Built Cache.Location (335ms)
+✔ [21/62] Built Cache.Location:c.o (235ms)
+✔ [22/62] Built Cache.IO (968ms)
+✔ [24/62] Built Batteries.Tactic.OpenPrivate:c.o (898ms)
+✔ [25/62] Built Cache.Hashing (378ms)
+✔ [27/62] Built Cache.Hashing:c.o (535ms)
+✔ [28/62] Built Cache.IO:c.o (1.3s)
+✔ [29/62] Built Cache.Requests (1.4s)
+✔ [31/62] Built Cache.Marker (212ms)
+✔ [33/62] Built Cache.Marker:c.o (131ms)
+✔ [34/62] Built Cache.Upload.Curl (463ms)
+✔ [36/62] Built Cache.Upload.Rclone (502ms)
+✔ [38/62] Built Cache.Query (554ms)
+✔ [40/62] Built Cache.Upload.Curl:c.o (212ms)
+✔ [41/62] Built Cache.Upload.Azure (400ms)
+✔ [43/62] Built Cache.Upload.Rclone:c.o (231ms)
+✔ [44/62] Built Cache.Upload.S3 (485ms)
+✔ [46/62] Built Cache.Query:c.o (261ms)
+✔ [47/62] Built Cache.Upload.Azure:c.o (129ms)
+✔ [48/62] Built Cache.Warning (528ms)
+✔ [50/62] Built Cache.Upload.Defs (300ms)
+✔ [52/62] Built Cache.Upload.S3:c.o (314ms)
+✔ [53/62] Built Cache.Upload.Defs:c.o (173ms)
+✔ [54/62] Built Cache.Warning:c.o (306ms)
+✔ [55/62] Built Cache.Upload (253ms)
+✔ [57/62] Built Cache.Upload:c.o (104ms)
+✔ [58/62] Built Cache.Requests:c.o (2.6s)
+✔ [59/62] Built Cache.Main (589ms)
+✔ [61/62] Built Cache.Main:c.o (673ms)
+✔ [62/62] Built cache:exe (565ms)
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+Attempting to download 9117 file(s) from leanprover-community/mathlib4 cache at https://cache.mathlib.org/mathlib4-master
+Downloaded: 72 file(s) [attempted 72/9117 = 0%, 1369 KB/s]Downloaded: 256 file(s) [attempted 256/9117 = 2%, 4050 KB/s]Downloaded: 433 file(s) [attempted 433/9117 = 4%, 3262 KB/s]Downloaded: 602 file(s) [attempted 602/9117 = 6%, 809 KB/s]Downloaded: 731 file(s) [attempted 731/9117 = 8%, 152 KB/s]Downloaded: 908 file(s) [attempted 908/9117 = 9%, 319 KB/s]Downloaded: 1092 file(s) [attempted 1092/9117 = 11%, 3852 KB/s]Downloaded: 1276 file(s) [attempted 1276/9117 = 13%, 558 KB/s]Downloaded: 1462 file(s) [attempted 1462/9117 = 16%, 2079 KB/s]Downloaded: 1645 file(s) [attempted 1645/9117 = 18%, 2523 KB/s]Downloaded: 1836 file(s) [attempted 1836/9117 = 20%, 2514 KB/s]Downloaded: 1946 file(s) [attempted 1946/9117 = 21%, 772 KB/s]Downloaded: 2114 file(s) [attempted 2114/9117 = 23%, 1300 KB/s]Downloaded: 2302 file(s) [attempted 2302/9117 = 25%, 5005 KB/s]Downloaded: 2473 file(s) [attempted 2473/9117 = 27%, 868 KB/s]Downloaded: 2664 file(s) [attempted 2664/9117 = 29%, 448 KB/s]Downloaded: 2853 file(s) [attempted 2853/9117 = 31%, 2079 KB/s]Downloaded: 3025 file(s) [attempted 3025/9117 = 33%, 2761 KB/s]Downloaded: 3149 file(s) [attempted 3149/9117 = 34%, 1611 KB/s]Downloaded: 3349 file(s) [attempted 3349/9117 = 36%, 1099 KB/s]Downloaded: 3552 file(s) [attempted 3552/9117 = 38%, 1083 KB/s]Downloaded: 3731 file(s) [attempted 3731/9117 = 40%, 8167 KB/s]Downloaded: 3924 file(s) [attempted 3924/9117 = 43%, 1981 KB/s]Downloaded: 4103 file(s) [attempted 4103/9117 = 45%, 7938 KB/s]Downloaded: 4258 file(s) [attempted 4258/9117 = 46%, 856 KB/s]Downloaded: 4394 file(s) [attempted 4394/9117 = 48%, 889 KB/s]Downloaded: 4604 file(s) [attempted 4604/9117 = 50%, 424 KB/s]Downloaded: 4794 file(s) [attempted 4794/9117 = 52%, 715 KB/s]Downloaded: 4960 file(s) [attempted 4960/9117 = 54%, 667 KB/s]Downloaded: 5108 file(s) [attempted 5108/9117 = 56%, 2999 KB/s]Downloaded: 5287 file(s) [attempted 5287/9117 = 57%, 517 KB/s]Downloaded: 5413 file(s) [attempted 5413/9117 = 59%, 1098 KB/s]Downloaded: 5535 file(s) [attempted 5535/9117 = 60%, 509 KB/s]Downloaded: 5709 file(s) [attempted 5709/9117 = 62%, 3005 KB/s]Downloaded: 5900 file(s) [attempted 5900/9117 = 64%, 3230 KB/s]Downloaded: 6085 file(s) [attempted 6085/9117 = 66%, 4517 KB/s]Downloaded: 6263 file(s) [attempted 6263/9117 = 68%, 2178 KB/s]Downloaded: 6442 file(s) [attempted 6442/9117 = 70%, 867 KB/s]Downloaded: 6580 file(s) [attempted 6580/9117 = 72%, 672 KB/s]Downloaded: 6707 file(s) [attempted 6707/9117 = 73%, 1503 KB/s]Downloaded: 6867 file(s) [attempted 6867/9117 = 75%, 1196 KB/s]Downloaded: 7043 file(s) [attempted 7043/9117 = 77%, 849 KB/s]Downloaded: 7236 file(s) [attempted 7236/9117 = 79%, 1723 KB/s]Downloaded: 7425 file(s) [attempted 7425/9117 = 81%, 3628 KB/s]Downloaded: 7606 file(s) [attempted 7606/9117 = 83%, 4135 KB/s]Downloaded: 7742 file(s) [attempted 7742/9117 = 84%, 114 KB/s]Downloaded: 7911 file(s) [attempted 7911/9117 = 86%, 1292 KB/s]Downloaded: 8098 file(s) [attempted 8098/9117 = 88%, 994 KB/s]Downloaded: 8277 file(s) [attempted 8277/9117 = 90%, 545 KB/s]Downloaded: 8394 file(s) [attempted 8394/9117 = 92%, 4842 KB/s]Downloaded: 8496 file(s) [attempted 8496/9117 = 93%, 3198 KB/s]Downloaded: 8587 file(s) [attempted 8587/9117 = 94%, 361 KB/s]Downloaded: 8687 file(s) [attempted 8687/9117 = 95%, 128 KB/s]Downloaded: 8776 file(s) [attempted 8776/9117 = 96%, 173 KB/s]Downloaded: 8850 file(s) [attempted 8850/9117 = 97%, 286 KB/s]Downloaded: 8890 file(s) [attempted 8890/9117 = 97%, 645 KB/s]Downloaded: 8993 file(s) [attempted 8993/9117 = 98%, 1830 KB/s]Downloaded: 9100 file(s) [attempted 9100/9117 = 99%, 953 KB/s]Downloaded: 9117 file(s) [attempted 9117/9117 = 100%, 953 KB/s]
+Still decompressing downloaded files...
+Decompressed 9117 file(s)
+Already decompressed 9117 file(s)
+✔ [6616/6628] Built FloodLeanEp45FlowRoughness.Spec.DepthRoughnessDichotomy (1.3s)
+✔ [6618/6628] Built FloodLeanEp45FlowRoughness.Spec.FlowRoughnessElasticity (1.4s)
+✔ [6620/6628] Built FloodLeanEp45FlowRoughness.Proof.DepthRoughnessDichotomy (1.7s)
+✔ [6622/6628] Built FloodLeanEp45FlowRoughness.Proof.FlowRoughnessElasticity (2.6s)
+✔ [6624/6628] Built FloodLeanEp45FlowRoughness.Witness.DepthRoughnessDichotomy (1.3s)
+✔ [6626/6628] Built FloodLeanEp45FlowRoughness.Witness.FlowRoughnessElasticity (1.4s)
+Build completed successfully (6628 jobs).
+
+== 5/7 axiom allowlist + non-vacuity witnesses
+audited 149 declarations in FloodLeanEp45FlowRoughness, 10 headline theorems, 0 failures
+
+== 6/7 kernel replay of project .olean files
+replayed 6 modules
+
+== 7/7 frozen statements (lake comparator)
+[sandbox] mode=bubblewrap bwrap=/usr/bin/bwrap rebuilt=1
+Resolving dependencies
+Building Challenge
+✔ [6616/6626] Built FloodLeanEp45FlowRoughness.Spec.DepthRoughnessDichotomy (1.1s)
+✔ [6618/6626] Built FloodLeanEp45FlowRoughness.Spec.FlowRoughnessElasticity (1.2s)
+⚠ [6620/6626] Built Challenge.DepthRoughnessDichotomy (1.2s)
+warning: Challenge/DepthRoughnessDichotomy.lean:15:8: declaration uses `sorry`
+warning: Challenge/DepthRoughnessDichotomy.lean:22:8: declaration uses `sorry`
+warning: Challenge/DepthRoughnessDichotomy.lean:28:8: declaration uses `sorry`
+warning: Challenge/DepthRoughnessDichotomy.lean:33:8: declaration uses `sorry`
+warning: Challenge/DepthRoughnessDichotomy.lean:38:8: declaration uses `sorry`
+warning: Challenge/DepthRoughnessDichotomy.lean:42:8: declaration uses `sorry`
+warning: Challenge/DepthRoughnessDichotomy.lean:45:8: declaration uses `sorry`
+warning: Challenge/DepthRoughnessDichotomy.lean:50:8: declaration uses `sorry`
+warning: Challenge/DepthRoughnessDichotomy.lean:54:8: declaration uses `sorry`
+warning: Challenge/DepthRoughnessDichotomy.lean:61:8: declaration uses `sorry`
+⚠ [6622/6626] Built Challenge.FlowRoughnessElasticity (1.2s)
+warning: Challenge/FlowRoughnessElasticity.lean:13:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:17:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:21:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:27:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:32:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:35:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:41:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:47:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:52:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:56:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:59:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:63:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:68:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:73:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:76:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:79:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:83:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:89:8: declaration uses `sorry`
+warning: Challenge/FlowRoughnessElasticity.lean:97:8: declaration uses `sorry`
+✔ [6624/6626] Built Challenge (1.1s)
+Build completed successfully (6626 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_hasDerivAt, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_deriv_pos_iff, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_deriv_pos_iff_elasticity, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_strictMonoOn_of_elasticity, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_hasDerivAt, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_balance_sub, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_strictMonoOn_iff, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_criterion_iff_elasticity, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.laggedFlowMap_hasDerivAt, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45Factor_knots, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45Factor_pos, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45Factor_eq_affineSeg, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_three_discharges, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_balance_peak, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_balance_not_injOn, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_balance_not_monotoneOn, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_segments_not_strictMonoOn, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_elasticity_lt_neg_one, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_lagged_runaway_at_two, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.conveyance_strictMonoOn_of_monotone_radius, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.implicit_conveyance_strictMonoOn, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.powerLawRoughness_pos_antitoneOn, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepthMap_hasDerivAt, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepth_multiplier_at_fixedPoint, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepth_flip_iff, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepth_abs_multiplier_gt_one, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.manning_wide_channel_flip_iff, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.linearized_flip_divergence, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.goodell_cary_dichotomy, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+✔ [6620/6630] Built FloodLeanEp45FlowRoughness.Proof.DepthRoughnessDichotomy (1.5s)
+✔ [6622/6630] Built FloodLeanEp45FlowRoughness.Proof.FlowRoughnessElasticity (2.4s)
+✔ [6624/6630] Built FloodLeanEp45FlowRoughness.Witness.DepthRoughnessDichotomy (1.3s)
+✔ [6626/6630] Built FloodLeanEp45FlowRoughness.Witness.FlowRoughnessElasticity (1.3s)
+✔ [6628/6630] Built Solution (1.1s)
+Build completed successfully (6630 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_hasDerivAt, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_deriv_pos_iff, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_deriv_pos_iff_elasticity, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_strictMonoOn_of_elasticity, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_hasDerivAt, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_balance_sub, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_strictMonoOn_iff, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.affineSeg_criterion_iff_elasticity, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.laggedFlowMap_hasDerivAt, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45Factor_knots, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45Factor_pos, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45Factor_eq_affineSeg, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_three_discharges, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_balance_peak, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_balance_not_injOn, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_balance_not_monotoneOn, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_segments_not_strictMonoOn, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_elasticity_lt_neg_one, FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.ep45_lagged_runaway_at_two, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.conveyance_strictMonoOn_of_monotone_radius, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.implicit_conveyance_strictMonoOn, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.powerLawRoughness_pos_antitoneOn, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepthMap_hasDerivAt, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepth_multiplier_at_fixedPoint, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepth_flip_iff, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.laggedDepth_abs_multiplier_gt_one, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.manning_wide_channel_flip_iff, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.linearized_flip_divergence, FloodLeanEp45FlowRoughness.DepthRoughnessDichotomy.goodell_cary_dichotomy, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 27304 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: accepted 27303 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 27303 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+FORMAL_TREE_SHA256_FINAL=fdd9e864ec0e40b0131a77f10f82b372d4020380279e83e9471ec54bcb8a6a5c
+
+GATE PASS
+[timing] host=github-actions-ubuntu-24.04 total_ms=231491 exit_code=0
