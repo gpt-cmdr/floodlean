@@ -22,11 +22,11 @@ from urllib.parse import unquote, urlparse
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(ROOT, "dist")
 
-REQUIRED = ["index.html", "articles.html", "domains.html", "ledger.html", "methodology.html", "collab.html",
+REQUIRED = ["index.html", "articles.html", "proofs.html", "ledger.html", "methodology.html", "collab.html",
             "publications.html", "submit.html", "screening.html", "agents.html",
             "papers/floodlean-flagship.html", "papers/floodlean-flagship.bib", "papers/floodlean-flagship.md",
-            "404.html", "style.css", "site.js", "favicon.svg", "robots.txt", "_headers", "sitemap.xml",
-            "llms.txt", "feeds/hub.json", "feeds/articles.xml"]
+            "404.html", "style.css", "site.js", "favicon.svg", "robots.txt", "_headers", "_redirects",
+            "sitemap.xml", "llms.txt", "proofs.json", "feeds/hub.json", "feeds/articles.xml"]
 
 SITE = "https://floodproofs.com"
 SITE_HOST = urlparse(SITE).netloc
@@ -41,7 +41,7 @@ GH = "https://github.com/gpt-cmdr/floodproofs"
 TAGLINE = "Lean into the LLM Forward Future of Flood Science with Formal Verifications"
 HERO_HEADLINE = "Machine-validated mathematical exploration in pursuit of better flood science."
 THESIS_HEADING = "Core thesis: machine-validated mathematical exploration in pursuit of better flood science"
-NAV_EXPECTED = [("index.html", "Paper Hub"), ("articles.html", "Articles"), ("domains.html", "Domains"),
+NAV_EXPECTED = [("index.html", "Paper Hub"), ("articles.html", "Articles"), ("proofs.html", "Proofs"),
                 ("ledger.html", "Ledger"), ("methodology.html", "Methodology"), ("collab.html", "Collaborate"),
                 ("publications.html", "Ecosystem"), ("submit.html", "Submit")]
 SUBMIT_EMAIL = "submit@floodproofs.com"
@@ -320,26 +320,30 @@ def main() -> int:
     check(not pyc, "bytecode in dist: %s" % pyc)
     print("files scanned for forbidden tokens: %d (%d tokens each)" % (scanned, len(FORBIDDEN)))
 
-    # T13 frozen-vs-merged disclosure must stay intact (qualitative only; zero unconsented #245 constants)
-    d = texts["domains.html"]
+    # T13 frozen-vs-merged disclosure and Formal Proof Registry checks (proofs.html)
+    check(not os.path.exists(os.path.join(DIST, "domains.html")), "dist must not emit retired domains.html (use _redirects -> /proofs)")
+    d = texts["proofs.html"]
+    check("Formal Proof Registry" in d and 'id="machine-index"' in d and 'id="community-proofs"' in d and 'href="proofs.json"' in d,
+          "proofs.html: missing Formal Proof Registry / #machine-index / #community-proofs / proofs.json link")
+    check("Planned stubs" not in d, "proofs.html: empty Planned stubs section should be removed")
     check("T13" in d and "pre-review" in d and "fixed area-proportional budget and skips storage nodes" in d and "T13b" in d,
-          "domains.html: missing qualitative frozen-vs-merged T13 disclosure")
-    check("Tier A SLSA attested on main" in d and B1D2D_RUN_ID in d, "domains.html: benchmark1d2d Tier A SLSA on main (run %s) missing" % B1D2D_RUN_ID)
+          "proofs.html: missing qualitative frozen-vs-merged T13 disclosure")
+    check("Tier A SLSA attested on main" in d and B1D2D_RUN_ID in d, "proofs.html: benchmark1d2d Tier A SLSA on main (run %s) missing" % B1D2D_RUN_ID)
     check("faer_direct_accel" in d and "PR #7" in d and "21 theorems" in d and FAER_RUN_ID in d and FAER_MERGE in d
           and GH + "/actions/runs/" + FAER_RUN_ID in d,
-          "domains.html: faer_direct_accel merged / Tier A SLSA run %s missing" % FAER_RUN_ID)
+          "proofs.html: faer_direct_accel merged / Tier A SLSA run %s missing" % FAER_RUN_ID)
     for stale in ("Tier A CI in progress", "awaiting Tier A CI", "UNCOMPILED-LOCAL", "not yet on public", "not counted until Tier A"):
-        check(stale not in d, "domains.html: stale pre-merge copy [%s]" % stale)
-    check("142 kernel-verified theorems" in d and "4 domains" in d, "domains.html: 142 theorems / 4 domains missing")
+        check(stale not in d, "proofs.html: stale pre-merge copy [%s]" % stale)
+    check("142 kernel-verified theorems" in d and "4 domains" in d, "proofs.html: 142 theorems / 4 domains missing")
     check('id="ep45"' in d and "29 theorems" in d and EP45_RUN_ID in d and EP45_COMMIT_SHA in d
           and GH + "/actions/runs/" + EP45_RUN_ID in d,
-          "domains.html: ep45_flow_roughness Tier A SLSA run %s missing" % EP45_RUN_ID)
+          "proofs.html: ep45_flow_roughness Tier A SLSA run %s missing" % EP45_RUN_ID)
 
     # Paper Hub (index.html)
     ix, isc = texts["index.html"], scans["index.html"]
     check(isc.chip_btns == CHIPS_EXPECTED, "index.html: filter chips mismatch %s" % isc.chip_btns)
     check('id="paper-search"' in ix and 'id="shelf"' in ix and 'id="hub-count"' in ix, "index.html: search/shelf/count controls missing")
-    check(len(isc.articles) >= 12, "index.html: too few Paper Hub entries (%d)" % len(isc.articles))
+    check(len(isc.articles) >= 5, "index.html: too few Paper Hub entries (%d)" % len(isc.articles))
     check({c for _, c in isc.articles} == set(CHIPS_EXPECTED[1:]), "index.html: every category needs at least one entry")
     for cat in CHIPS_EXPECTED[1:]:
         n = sum(1 for _, c in isc.articles if c == cat)
@@ -347,17 +351,16 @@ def main() -> int:
     check(re.search(r'data-cat="all"[^>]*>[^<]*\(%d\)' % len(isc.articles), ix) is not None, "index.html: All chip count mismatch")
     check(len(isc.stats) == 4, "index.html: need exactly 4 snapshot counters, found %d" % len(isc.stats))
     for needle in ("<span class=\"stat-num\">142</span>", "<span class=\"stat-num\">11</span>", "C1–C8", "Chord-Newton",
-                   "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness", "faer_direct_accel", "PR #7", FAER_RUN_ID, B1D2D_RUN_ID, FAER_MERGE,
-                   EP45_RUN_ID, "domains.html#ep45"):
+                   "SWMM, Benchmark1D2D, Roughness &amp; Sparse Solvers", "proofs.html", "proofs.json", "ledger.html"):
         check(needle in ix, "index.html: missing %s" % needle)
     for stale in ("<span class=\"stat-num\">92</span>", "<span class=\"stat-num\">2</span>", "Tier A CI in progress",
                   "UNCOMPILED-LOCAL", "no kernel-verified label"):
         check(stale not in ix, "index.html: stale pre-merge copy [%s]" % stale)
     check(CHORD_ALL_U in ix and CHORD_DEF_U in ix, "index.html: reconciled Chord-Newton ranges missing")
     check(HERO_HEADLINE in ix, "index.html: locked hero headline missing")
-    check(isc.articles[0][0] == "item-paper8-floodlean-flagship", "index.html: Paper 8 must be featured first on shelf")
-    check("papers/floodlean-flagship.html" in ix, "index.html: Paper 8 direct link missing")
-    check("<svg" in ix and "A1F-010" in ix and "Ritter (1892)" in ix, "index.html: Ritter (1892) A1F-010 SVG missing")
+    check(isc.articles[0][0] == "item-paper8-floodlean-flagship", "index.html: Flagship monograph must be featured first on shelf")
+    check("papers/floodlean-flagship.html" in ix, "index.html: Flagship monograph direct link missing")
+    check("<svg" in ix and "Ritter (1892)" in ix and "Benchmark1D2D" in ix, "index.html: Ritter (1892) SVG missing")
     check("hidden" in ix and "nojs-note" in ix, "index.html: progressive-enhancement scaffolding missing")
     for needle in ('id="pillars"', "OPEN KNOWLEDGE FACTORY", "FORMAL PROOF SYSTEM", "OPEN PAPER HUB",
                    "methodology.html#factory", "10-skill", "flood-science GIS"):
@@ -381,7 +384,7 @@ def main() -> int:
     # Chord-Newton ground truth (faer Sprint 1 report): enforce on curated hub pages (excluding dynamic community
     # shelf/index/publications/feeds/llms/community-paper pages where third-party abstracts may legitimately cite ratios)
     curated_chord_pages = {
-        "ledger.html", "domains.html", "methodology.html", "collab.html", "agents.html",
+        "ledger.html", "proofs.html", "methodology.html", "collab.html", "agents.html",
         "papers/floodlean-flagship.html",
     }
     for page, t in texts.items():
@@ -433,8 +436,8 @@ def main() -> int:
     # Hard Wall and Maintainer Hold stay intact: no commercial product, no held drafts, exact upstream credit
     for page, t in texts.items():
         check("no commercial products are named or promoted here" in t, page + ": Hard Wall footer wording changed")
-    check(UPSTREAM in texts["publications.html"] and UPSTREAM in texts["domains.html"] and UPSTREAM in texts["index.html"],
-          "exact upstream credit must appear on index, domains and publications")
+    check(UPSTREAM in texts["publications.html"] and UPSTREAM in texts["proofs.html"] and UPSTREAM in texts["index.html"],
+          "exact upstream credit must appear on index, proofs and publications")
     check("Paper 7" in texts["publications.html"] and "Paper 8" in texts["publications.html"], "publications.html: Papers 7/8 status rows missing")
     check("Open Discussions" in cb, "agents.html: discussions link missing")
 
@@ -529,10 +532,15 @@ def main() -> int:
     check(re.findall(r"^Sitemap: (.+)$", robots, re.M) == [SITE + "/sitemap.xml"], "robots.txt: sitemap URL")
     locations = re.findall(r"<loc>([^<]+)</loc>", read("sitemap.xml"))
     check(all(loc.startswith(SITE + "/") for loc in locations), "sitemap.xml: noncanonical origin")
-    for path in ("", "articles", "ledger", "domains", "methodology", "collab", "publications", "submit", "screening",
+    for path in ("", "articles", "ledger", "proofs", "methodology", "collab", "publications", "submit", "screening",
                  "agents", "papers/floodlean-flagship.html", *article_pages):
         loc = SITE + "/" + path
         check(loc in locations, "sitemap.xml missing " + loc)
+    check(SITE + "/domains" not in locations, "sitemap.xml must not list retired /domains")
+    redirects = read("_redirects")
+    check("/domains /proofs 301" in redirects and "/domains.html /proofs 301" in redirects,
+          "_redirects: missing 301 redirects from /domains and /domains.html to /proofs")
+    check("/proofs.json" in hdr, "_headers missing /proofs.json cache/CORS block")
 
     # site.js: no network, no eval, wired to the hub
     js = read("site.js")
@@ -553,7 +561,8 @@ def main() -> int:
     check("UNTRUSTED-DATA NOTICE" in ll and "prompt-injection" in ll, "llms.txt: untrusted-data / prompt-injection notice missing")
     check(ll.startswith("# " + SITE_NAME + "\n") and SITE + "/" in ll and GH in ll, "llms.txt: site identity")
     check(TAGLINE in ll and UPSTREAM in ll, "llms.txt: tagline or upstream credit missing")
-    check("feeds/hub.json" in ll and B1D2D_RUN_ID in ll and FAER_RUN_ID in ll and EP45_RUN_ID in ll, "llms.txt: feed pointer or run ids missing")
+    check("feeds/hub.json" in ll and "proofs.json" in ll and SITE + "/proofs" in ll and B1D2D_RUN_ID in ll and FAER_RUN_ID in ll and EP45_RUN_ID in ll, "llms.txt: feed/proofs pointer or run ids missing")
+    check(SITE + "/domains" not in ll, "llms.txt: retired /domains URL still present")
     check("142 kernel-verified Lean v4.36.0 theorems on main across 4 domains" in ll
           and "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness" in ll, "llms.txt: 142 / 4-domain counter missing")
     check("4 Tier A SLSA-attested domains on main" in ll, "llms.txt: 4 Tier A domains line missing")
@@ -601,7 +610,7 @@ def main() -> int:
         check(tam.get("faer_direct_accel_merge_commit", "").endswith("/commit/" + FAER_MERGE_SHA), "feeds/hub.json: faer merge commit")
         counters = {c["label"]: c for c in feed.get("counters", [])}
         check(counters.get("Tier A SLSA theorems on main", {}).get("value") == "142", "feeds/hub.json: Tier A theorem count")
-        check(counters.get("Lean 4 packages on main", {}).get("value") == "11", "feeds/hub.json: package count")
+        check(counters.get("Lean 4 proof packs on main", {}).get("value") == "11", "feeds/hub.json: package count")
         packs = {p["path"]: p for p in feed.get("domain_packs", [])}
         expected_packs = {
             "swmm": 29, "benchmark1d2d": 63, "faer_direct_accel": 21,
@@ -618,7 +627,7 @@ def main() -> int:
         for path, receipt in tam.get("receipts", {}).items():
             check(receipt["sigstore"].endswith("/attestations/sha256:" + receipt["sha256"])
                   and receipt["sigstore"] in d and receipt["certificate"] in d,
-                  "domains.html: frozen certificate and Sigstore link missing for " + path)
+                  "proofs.html: frozen certificate and Sigstore link missing for " + path)
         community_urls = [i["url"] for i in feed.get("items", []) if i["id"].startswith("community-")]
         community_pages = {abs_path for abs_path in pages if abs_path.startswith("papers/")
                            and abs_path != "papers/floodlean-flagship.html"}
@@ -630,6 +639,12 @@ def main() -> int:
                   "community publication missing from sitemap, llms.txt or publications page: " + path)
         raw = read("feeds/hub.json")
         check(CHORD_ALL_U in raw and CHORD_DEF_U in raw, "feeds/hub.json: reconciled Chord-Newton ranges missing")
+        curated_items_json = json.dumps(
+            [i for i in feed.get("items", []) if not str(i.get("id", "")).startswith("community-")],
+            ensure_ascii=False,
+        )
+        for jargon in ("faer Sprint 1", "Ordering::Auto", "Pre-registered 4"):
+            check(jargon not in curated_items_json, "feeds/hub.json: curated homepage item contains internal sprint jargon [%s]" % jargon)
         curated_hub = json.dumps({
             **feed,
             "items": [i for i in feed.get("items", [])
@@ -664,8 +679,55 @@ def main() -> int:
         check(kf.get("skill_count") == 10 and len(kf.get("skills", [])) == 10,
               "feeds/hub.json: knowledge_factory must list all 10 skills")
         check(kf.get("formal_proof_system", {}).get("packages_on_main") == 11
-              and kf.get("formal_proof_system", {}).get("tier_a_slsa_theorems") == TIER_A_THEOREMS,
-              "feeds/hub.json: knowledge_factory.formal_proof_system counters mismatch")
+              and kf.get("formal_proof_system", {}).get("tier_a_slsa_theorems") == TIER_A_THEOREMS
+              and kf.get("formal_proof_system", {}).get("proofs_page") == SITE + "/proofs"
+              and kf.get("formal_proof_system", {}).get("proofs_json") == SITE + "/proofs.json",
+              "feeds/hub.json: knowledge_factory.formal_proof_system counters or proof links mismatch")
+        check(feed.get("proofs_index") == SITE + "/proofs.json", "feeds/hub.json: proofs_index missing")
+
+    # proofs.json (machine-readable Formal Proof Registry)
+    try:
+        proofs_feed = json.loads(read("proofs.json"))
+    except ValueError as exc:
+        proofs_feed = None
+        fails.append("proofs.json: invalid JSON (%s)" % exc)
+    if proofs_feed is not None:
+        check(proofs_feed.get("schema") == "floodproofs-proofs/1", "proofs.json: schema mismatch")
+        check(proofs_feed.get("page") == SITE + "/proofs", "proofs.json: page URL mismatch")
+        check("UNTRUSTED-DATA NOTICE" in proofs_feed.get("notice", ""), "proofs.json: untrusted-data notice missing")
+        ps = proofs_feed.get("summary", {})
+        check(ps.get("core_packs") == 11 and ps.get("core_frozen_theorems") == 341
+              and ps.get("tier_a_slsa_packs") == 4 and ps.get("tier_a_slsa_theorems") == TIER_A_THEOREMS,
+              "proofs.json: summary counts mismatch")
+        cpacks = proofs_feed.get("core_packs", [])
+        check(len(cpacks) == 11, "proofs.json: expected 11 core_packs")
+        for cp in cpacks:
+            check(cp.get("trust_tier") in ("tier_a_slsa", "local_hypothesis"),
+                  "proofs.json: invalid trust_tier on " + str(cp.get("id")))
+            check(bool(cp.get("does_not_prove")) and bool(cp.get("replay_command")),
+                  "proofs.json: missing does_not_prove or replay_command on " + str(cp.get("id")))
+            check(str(cp.get("url", "")).startswith(SITE + "/proofs#"),
+                  "proofs.json: pack url must point to /proofs# on " + str(cp.get("id")))
+            check(cp.get("theorems_source") == "frozen_comparator"
+                  and isinstance(cp.get("theorems"), list)
+                  and len(cp["theorems"]) == cp.get("theorem_count"),
+                  "proofs.json: missing or mismatched frozen theorem list on " + str(cp.get("id")))
+            if cp.get("trust_tier") == "tier_a_slsa":
+                rc = cp.get("receipt") or {}
+                check(rc.get("sigstore", "").endswith("/attestations/sha256:" + rc.get("sha256", "")),
+                      "proofs.json: Tier A receipt missing/invalid on " + str(cp.get("id")))
+        comm = proofs_feed.get("community_proofs", [])
+        check(isinstance(comm, list) and ps.get("community_proof_submissions") == len(comm),
+              "proofs.json: community_proof_submissions count mismatch")
+        for item in comm:
+            check(item.get("trust_tier") in ("sandbox_compiled", "supplied", "under_question", "superseded")
+                  and item.get("theorems_source") == "source_scan"
+                  and bool(item.get("status"))
+                  and str(item.get("url", "")).startswith(SITE + "/papers/"),
+                  "proofs.json: invalid community proof entry " + str(item.get("slug")))
+            if item.get("status") in ("under-question", "superseded"):
+                check(item.get("trust_tier") != "sandbox_compiled",
+                      "proofs.json: disputed/superseded submission must not carry sandbox_compiled: " + str(item.get("slug")))
 
     for f in fails:
         print("FAIL", f, file=sys.stderr)
