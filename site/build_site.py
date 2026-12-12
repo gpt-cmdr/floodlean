@@ -454,9 +454,9 @@ ITEMS = [
     },
     {
         "id": "method-ras-commander", "cat": "method", "tone": "info",
-        "pills": [("info", "SOFTWARE PAPER · JOSS"), ("hold", "PULL REQUEST #1026 OPEN")],
+        "pills": [("info", "SOFTWARE PAPER · JOSS"), ("info", "PR #1026 MERGED")],
         "title": "ras-commander: Python automation of HEC-RAS projects with LLM-forward workflows (Paper 7)",
-        "desc": "Open-source Python library and its JOSS software-paper draft (PR #1005 merged; upcoming v0.126.0 updates tracked in PR #1026; latest tagged release v0.125.1). Not yet accepted or published.",
+        "desc": "Open-source Python library and its JOSS software-paper draft (PR #1005 and v0.126.0 modernization PR #1026 merged on main; latest tagged release v0.125.1). Not yet accepted or published by JOSS.",
         "meta": "MIT License · submission tracked publicly",
         "href": "publications.html", "action": "See the ecosystem",
         "links": [("pull request #1026", "https://github.com/gpt-cmdr/ras-commander/pull/1026"), ("pull request #1005", "https://github.com/gpt-cmdr/ras-commander/pull/1005")],
@@ -1079,11 +1079,11 @@ def strip_lean_comments_and_strings(text: str) -> str:
     return "".join(out)
 
 
-# Linear-time (no cross-line \s* backtracking), Unicode-aware Lean theorem/lemma declaration scanner.
+# Linear-time (no cross-line \s* or unclosed @[ backtracking), Unicode-aware Lean theorem/lemma declaration scanner.
 LEAN_DECL_RE = re.compile(
-    r"^[^\S\n]*(?:@\[[^\]]*\][^\S\n]+)*(?:set_option[^\n]+?\bin[^\S\n]+)?"
+    r"^[^\S\n]*(?:@\[[^\]\n]*\][^\S\n]+)*(?:set_option[^\n]+?\bin[^\S\n]+)?"
     r"(?:(?:private|protected|public|noncomputable|nonrec|meta|unsafe)[^\S\n]+)*"
-    r"(?:theorem|lemma)[^\S\n]+((?:«[^»\n]*»|(?!\.\{)[\w.'!?])+)",
+    r"(?:theorem|lemma)(?:[^\S\n]+|[^\S\n]*\n[^\S\n]+)((?:«[^»\n]*»|(?!\.\{)[\w.'!?])+)",
     re.M,
 )
 
@@ -1820,7 +1820,7 @@ def page_publications(community: list[dict]) -> str:
 <div class="table-wrap"><table>
 <thead><tr><th>Paper</th><th>Status</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td><strong>Paper 7</strong>: <code>ras-commander</code> (JOSS submission, 2026)</td><td><span class="pill info">PR #1005 merged &middot; PR #1026 open</span></td><td>Software paper draft updating to upcoming <code>v0.126.0</code> (latest tagged release <code>v0.125.1</code>); tracked publicly in __PR1005__ and __PR1026__. Not yet accepted or published.</td></tr>
+<tr><td><strong>Paper 7</strong>: <code>ras-commander</code> (JOSS submission, 2026)</td><td><span class="pill info">PR #1005 &amp; #1026 merged</span></td><td>Software paper draft updated for upcoming <code>v0.126.0</code> on <code>main</code> (latest tagged release <code>v0.125.1</code>); tracked publicly in __PR1005__ and __PR1026__. Not yet accepted or published by JOSS.</td></tr>
 <tr><td><strong>Paper 8</strong>: <a href="papers/floodlean-flagship.html">FloodLean v2.2 flagship living technical report</a></td><td><span class="pill ok">Published living report</span></td><td><code>ACCEPT-FOR-PUBLICATION</code> (Audit 29) at freeze <code>c2efc35</code>: reports 113 Tier-A SLSA theorems, 11 self-dogfooding defects, and Sprint 1&ndash;2 kill-tests &amp; refutations, with <code>CLAIM_MAP</code>, <code>AI_DISCLOSURE</code>, and 64 BibTeX references (__P8LINKS__). Carries <code>MAINTAINER-ATTRIBUTION-HOLD</code>; no external journal or arXiv submission without explicit written consent.</td></tr>
 </tbody></table></div>
 <p class="small muted">Paper 8 is hosted here as a self-published living technical report. Any external-venue submission waits for explicit written consent from the author and all relevant collaborators.</p>
@@ -2731,34 +2731,34 @@ HEADERS = """# Response headers for floodproofs.com (reference copy; the web ser
 """
 
 PAGES = [
-    ("index.html", "FloodProofs: Open Knowledge Factory, Lean 4 Proof System & Paper Hub",
+    ("index.html", "FloodProofs — Open Flood Science, Lean 4 Proofs & Paper Hub",
      f"FloodProofs: open-source {FACTORY_SKILL_COUNT}-skill knowledge factory, isolated Lean 4 formal proof system ({MAIN_DOMAINS} packs, {TIER_A_THEOREMS} Tier A SLSA theorems), honest refutation ledger, and agent-native paper hub for hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.",
      page_index, False),
     ("articles.html", "Articles & Field Notes | FloodProofs",
      "Long-form editorial essays, field notes, and explainers on Lean 4 formal verification and AI-assisted flood science — human commentary anchored to receipt-bound FloodProofs artifacts.",
      None, False),
-    ("proofs.html", "Proofs | FloodProofs",
+    ("proofs.html", "Formal Proof Registry | FloodProofs",
      "Formal Proof Registry: 10 Lean 4 v4.36.0 proof packs on main (323 frozen theorems, 142 Tier A SLSA kernel-verified across 4 domains) plus community Lean proofs, machine-readable at /proofs.json.",
      page_proofs, True),
-    ("ledger.html", "Ledger: We publish what died, too | FloodProofs",
+    ("ledger.html", "Split Ledger: We Publish What Died, Too | FloodProofs",
      "The FloodProofs split campaign ledger: the Ordering::Auto survivor beside the refuted Inner-Sweep Chord-Newton, with denominators for every public campaign.",
      page_ledger, False),
-    ("methodology.html", "Methodology and adversarial architecture | FloodProofs",
+    ("methodology.html", "Methodology & Knowledge Factory | FloodProofs",
      "Two-filter Stage 0 triage, the L1-L4 claim ladder, C1-C8 hydraulic controls, blind cross-family referee lanes, placeholder ledgers and honest negative results.",
      page_methodology, True),
     ("collab.html", "Collaborate | FloodProofs",
      "Why publish flood science on FloodProofs, what we check, what we do not judge, the right of reply for engine maintainers, and how to report a problem.",
      page_collab, True),
-    ("agents.html", "Agent protocol | FloodProofs",
+    ("agents.html", "Agent Protocol | FloodProofs",
      "AI/LLM-native collaboration on gpt-cmdr/floodproofs: automated gates plus a steward or two reviewers, freeze-once-replay-forever Lean toolchains, neutral engine evidence profiles with right of reply.",
      page_agents, True),
-    ("publications.html", "Ecosystem and publications | FloodProofs",
-     "The open-source lineage HEC-Commander, ras-commander and FloodProofs, plus Paper 7 (JOSS pull request), the Paper 8 living report, community submissions, credits and licensing.",
+    ("publications.html", "Ecosystem & Publications | FloodProofs",
+     "The open-source lineage HEC-Commander, ras-commander and FloodProofs, plus Paper 7 (JOSS draft), the Paper 8 living report, community submissions, credits and licensing.",
      page_publications, True),
-    ("submit.html", "Submit your work | FloodProofs",
+    ("submit.html", "Submit Your Work | FloodProofs",
      "Post a Lean proof, AI-assisted paper, benchmark, refutation or open-source project (LLM-assisted welcome) about floods. Your coding agent does the work. Only the work itself is required; an answer comes within 24 hours.",
      page_submit, True),
-    ("screening.html", "Screening rules | FloodProofs",
+    ("screening.html", "Screening Rules | FloodProofs",
      "What FloodProofs's AI reviewers check, what they do not judge, what stops a post, how decisions are made and how to appeal.",
      page_screening, True),
 ]
@@ -2889,7 +2889,7 @@ def community_page(entry: dict, meta: dict, folder: Path, item: dict) -> str:
         for name, orcid in authors
     )
     header = (
-        '<p class="crumbs"><a href="../publications.html">Publications</a></p>'
+        '<p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../publications.html">Ecosystem</a> / Submission</p>'
         f"<h1>{e(title)}</h1><p>{author_line}</p>"
         + "".join(f'<span class="pill {tone}">{e(label)}</span> ' for tone, label in item["pills"])
     )
@@ -3429,7 +3429,7 @@ def main() -> int:
     for slug, title, desc, fn, narrow in PAGES:
         body_html = page_articles(articles) if slug == "articles.html" else renderers.get(fn, fn)()
         write(slug, render(slug, title, desc, body_html, narrow=narrow))
-    write("404.html", render("404.html", "Page not found | FloodProofs", "Page not found.", page_404(), narrow=True, noindex=True))
+    write("404.html", render("404.html", "Page Not Found | FloodProofs", "Page not found.", page_404(), narrow=True, noindex=True))
     write("robots.txt", ROBOTS)
     write("_headers", HEADERS)
     write("_redirects", REDIRECTS)
