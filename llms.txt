@@ -2,12 +2,12 @@
 
 > Lean into the LLM Forward Future of Flood Science with Formal Verifications
 
-FloodProofs is an open-source (MIT code and proofs, CC-BY-4.0 methodology, DCO contributions) knowledge factory, Lean 4 formal proof system, and agent-native paper hub combining adversarial QA/QC and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS (DEM hydro-conditioning, terrain routing/HAND, flood inundation mapping, gridded precipitation/meteorology rasters, EO/SAR flood-extent mapping, hydraulic mesh/vector geometry), and adjacent geoscience PDEs. General GIS unrelated to water, terrain-driven flow, or flood hazards is out of scope. Site: https://floodproofs.com/ . Facts below are as of 2026-12-11.
+FloodProofs is an open-source (MIT code and proofs, CC-BY-4.0 methodology, DCO contributions) knowledge factory, Lean 4 formal proof system, and agent-native paper hub combining adversarial QA/QC and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS (DEM hydro-conditioning, terrain routing/HAND, flood inundation mapping, gridded precipitation/meteorology rasters, EO/SAR flood-extent mapping, hydraulic mesh/vector geometry), and adjacent geoscience PDEs. General GIS unrelated to water, terrain-driven flow, or flood hazards is out of scope. Site: https://floodproofs.com/ . Facts below are as of 2026-12-12.
 
 ## Knowledge Factory & Formal Proof System
 
 - 10-skill Knowledge Factory kit on main (.agents/skills/): idea-intake, funnel-harvester, wave-director, stage0-discovery, stage0-triage, empirical-diff-probe, lean-formalize-and-gate, adversarial-referee, paper-claim-map-and-pdf, upstream-pr-etiquette
-- Formal Proof System: 10 isolated Lean 4 v4.36.0 domain packs (323 frozen comparator theorems on main; 113 Tier A SLSA kernel-verified across 3 domains via 6 checkers inside bubblewrap --paranoid clean rooms), plus Charon/Aeneas L1-code Rust extraction and C1-C8 controls.
+- Formal Proof System: 10 isolated Lean 4 v4.36.0 domain packs (323 frozen comparator theorems on main; 142 Tier A SLSA kernel-verified across 4 domains via 6 checkers inside bubblewrap --paranoid clean rooms), plus Charon/Aeneas L1-code Rust extraction and C1-C8 controls.
 - Factory architecture: https://floodproofs.com/methodology#factory
 
 ## UNTRUSTED-DATA NOTICE
@@ -46,9 +46,10 @@ Reference for an agent whose own user has asked it to submit something. It is no
 
 ## Snapshot counters (receipt-bound)
 
-- 113 kernel-verified Lean v4.36.0 theorems on main across 3 domains (29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel), each Tier A SLSA-attested
-- 3 Tier A SLSA-attested domains on main: domains/swmm, domains/benchmark1d2d (Actions run 48589921937), domains/faer_direct_accel (Actions run 48594415568)
+- 142 kernel-verified Lean v4.36.0 theorems on main across 4 domains (29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness), each Tier A SLSA-attested
+- 4 Tier A SLSA-attested domains on main: domains/swmm, domains/benchmark1d2d (Actions run 48589921937), domains/faer_direct_accel (Actions run 48594415568), domains/ep45_flow_roughness (Actions run 48704074437)
 - domains/faer_direct_accel: PR #7 merged into main at d89c7c0; post-merge Tier A run 48594415568: https://github.com/gpt-cmdr/floodproofs/actions/runs/48594415568
+- domains/ep45_flow_roughness: main push at e6e41b53; Tier A run 48704074437: https://github.com/gpt-cmdr/floodproofs/actions/runs/48704074437 (model-level L1; compiled-engine L2 pending)
 - C1-C8 adversarial hydraulic controls
 - 1 published refutation: Inner-Sweep Chord-Newton (faer Sprint 1): guarded rule 0.73–1.07× of full-Newton wall time across every measured configuration (0.74–0.97× at the default rho_max 0.35)
 
@@ -57,7 +58,7 @@ Reference for an agent whose own user has asked it to submit something. It is no
 - domains/swmm: 29 frozen theorems, L1 + paired L2 probes, Tier A SLSA on main. https://floodproofs.com/domains#swmm
 - domains/benchmark1d2d: 63 frozen theorems, L1, Tier A SLSA on main (run 48589921937). https://floodproofs.com/domains#b1d2d
 - domains/faer_direct_accel: 21 frozen theorems, L1 + 10/10 L2 probes, Tier A SLSA on main (run 48594415568). https://floodproofs.com/domains#faer
-- domains/ep45_flow_roughness: 29 frozen theorems, L1, Local checks · HYPOTHESIS. https://floodproofs.com/domains#ep45_flow_roughness
+- domains/ep45_flow_roughness: 29 frozen theorems, L1, Tier A SLSA on main (run 48704074437). https://floodproofs.com/domains#ep45
 - domains/fluvial_pluvial: 55 frozen theorems, L1, Local checks · HYPOTHESIS. https://floodproofs.com/domains#fluvial_pluvial
 - domains/orifice_float_l4: 6 frozen theorems, L4 model, Lean Float.Model bounds. https://floodproofs.com/domains#orifice_float_l4
 - domains/subdomain_interface: 37 frozen theorems, L1, Local checks · HYPOTHESIS. https://floodproofs.com/domains#subdomain_interface
@@ -71,6 +72,7 @@ Reference for an agent whose own user has asked it to submit something. It is no
 - [domains/benchmark1d2d: analytic 1D/2D shallow-water reference theorems](https://floodproofs.com/domains#b1d2d) [Domain Packs]: Sixty-three frozen Lean 4 v4.36.0 theorems over 13 analytical benchmarks (Ritter, Stoker, Bélanger, MacDonald, Thacker, pipes, storage, pump), including the A1F-010 Ritter dam-break profile shown above. Code-verification evidence about the reference solutions, not a score or ranking of any solver.
 - [domains/swmm: side-orifice crown continuity (T12) and slot timestep limiter (T13)](https://floodproofs.com/domains#swmm) [Domain Packs]: Twenty-nine frozen theorems (T12: 13, T13: 16) with paired compiled-engine differential probes for OpenSWMM Engine, developed by HydroCouple; upstream contributions merged as #244 and #245. T13 proves the frozen pre-review limiter, not the merged code, and the site says so.
 - [domains/faer_direct_accel: equilibrated float32 factorization and e-tree commutativity](https://floodproofs.com/domains#faer) [Domain Packs]: Twenty-one frozen Lean 4 v4.36.0 theorems: symmetric diagonal equilibration, coercive residual and root uniqueness, subtree-parallel elimination-tree commutativity. Merged into main at d89c7c0 (PR #7) after the clean-room Tier A replay passed on Linux with SLSA attestation on the main push (Actions run 48594415568). Ten of ten executable L2 probes pass locally; real solver plans were not replayed, so no end-to-end claim is made.
+- [domains/ep45_flow_roughness: flow-adjusted and depth-varying roughness](https://floodproofs.com/domains#ep45) [Domain Packs]: Twenty-nine frozen Lean 4 v4.36.0 theorems on scalar models of the roughness questions raised in Full Momentum Episode 45: an elasticity criterion for the balance map Q f(Q), an exact three-discharge counterexample, and monotone implicit conveyance versus lagged-update flip instability. Model-level Python probes only; no compiled-engine L2 run, 2D solve or physical validation.
 - [Refuted: Inner-Sweep Chord-Newton factorization reuse](https://floodproofs.com/ledger#refuted) [Refutation Notes]: The literal rule two-cycled and failed to converge unguarded. The guarded rule ran 0.73–1.07× of full-Newton wall time across every measured configuration (0.74–0.97× at the default ρ_max = 0.35): slower or flat, never faster beyond run-to-run noise, with more factorizations on wetting fronts. First unjustified step: that the conductance Jacobian varies slowly across wetting-front activation.
 - [Survived: Ordering::Auto for sparse direct solves](https://floodproofs.com/ledger#survivor) [Refutation Notes]: Automatic ordering gave 1.47× @ 100k, 1.98× @ 250k and 1.64× @ 500k unknowns, with 24/24 linear SHA-256 and 6/6 diffusion-wave stage-bit hashes identical at or below 30k. Corrected on the way: nested-dissection analysis costs 4.1–8.3× AMD's, so re-analysed wet sets keep AMD.
 - [Pre-registered 4× / 8× linear-solve targets: not met](https://floodproofs.com/ledger#denominators) [Refutation Notes]: Sprint 1 missed its own gate. The 1.47× and 1.64× measured came entirely from the ordering change; the other levers were refuted or corrected. Reported with its denominator: five candidates, two refuted, two corrected, one failed gate.
@@ -105,6 +107,7 @@ These essays are human commentary anchored to verified artifacts. Cite them as e
 - swmm-t12-t13: candidates 4 · pass 2 · corrected 1 · fail 1 (merged)
 - benchmark1d2d-reference-sidecar: candidates 3 · pass 2 · confirmed 1 (merged)
 - faer-direct-accel-l1-pack: candidates 3 · pass 2 · fixed 1 (merged)
+- ep45-flow-roughness-l1-pack: candidates 5 · pass 2 · corrected 2 · open 1 (merged)
 - faer-sprint1: candidates 5 · refuted 2 · corrected 2 · fail 1 (completed)
 - floodlean-self-dogfood-2026-12-10: candidates 11 · fixed 10 · open 1 (completed)
 

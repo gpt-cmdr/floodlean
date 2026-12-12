@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FloodProofs: Open Knowledge Factory, Lean 4 Proof System &amp; Paper Hub</title>
-<meta name="description" content="FloodProofs: open-source 10-skill knowledge factory, isolated Lean 4 formal proof system (10 packs, 113 Tier A SLSA theorems), honest refutation ledger, and agent-native paper hub for hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.">
+<meta name="description" content="FloodProofs: open-source 10-skill knowledge factory, isolated Lean 4 formal proof system (10 packs, 142 Tier A SLSA theorems), honest refutation ledger, and agent-native paper hub for hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.">
 <link rel="canonical" href="https://floodproofs.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FloodProofs">
 <meta property="og:title" content="FloodProofs: Open Knowledge Factory, Lean 4 Proof System &amp; Paper Hub">
-<meta property="og:description" content="FloodProofs: open-source 10-skill knowledge factory, isolated Lean 4 formal proof system (10 packs, 113 Tier A SLSA theorems), honest refutation ledger, and agent-native paper hub for hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.">
+<meta property="og:description" content="FloodProofs: open-source 10-skill knowledge factory, isolated Lean 4 formal proof system (10 packs, 142 Tier A SLSA theorems), honest refutation ledger, and agent-native paper hub for hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.">
 <meta property="og:url" content="https://floodproofs.com/">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
@@ -82,8 +82,8 @@
 
 <section aria-label="Receipt-bound snapshot counters">
 <div class="ticker">
-<a class="stat" href="#shelf" data-filter="pack"><span class="stat-num">10</span><span class="stat-lbl">Lean 4 packages on main</span><span class="stat-sub">3 Tier A SLSA + 7 additional packages</span></a>
-<a class="stat" href="#shelf" data-filter="pack"><span class="stat-num">113</span><span class="stat-lbl">Tier A SLSA theorems on main</span><span class="stat-sub">29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel</span></a>
+<a class="stat" href="#shelf" data-filter="pack"><span class="stat-num">10</span><span class="stat-lbl">Lean 4 packages on main</span><span class="stat-sub">4 Tier A SLSA + 6 additional packages</span></a>
+<a class="stat" href="#shelf" data-filter="pack"><span class="stat-num">142</span><span class="stat-lbl">Tier A SLSA theorems on main</span><span class="stat-sub">29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness</span></a>
 <a class="stat" href="#shelf" data-filter="controls"><span class="stat-num">C1–C8</span><span class="stat-lbl">Adversarial controls</span><span class="stat-sub">sensitivity + proves-too-much</span></a>
 <a class="stat" href="#shelf" data-filter="refutation"><span class="stat-num refute">1</span><span class="stat-lbl">Published refutation</span><span class="stat-sub">Chord-Newton: see the Split Ledger</span></a>
 </div>
@@ -101,7 +101,7 @@
 <article class="card ok">
 <span class="pill ok">FORMAL PROOF SYSTEM &middot; LEAN 4 v4.36.0</span>
 <h3>Clean-room proofs &amp; Rust extraction</h3>
-<p><strong>10 isolated Lean 4 packages (323 frozen comparator theorems on <code>main</code>)</strong>, including <strong>113 Tier A SLSA kernel-verified theorems</strong> replayed across 6 checkers inside <code>bubblewrap --paranoid</code> clean rooms, two Charon/Aeneas <code>L1-code</code> Rust-to-Lean packs, <code>C1&ndash;C8</code> adversarial controls, and explicit <em>What Lean does NOT prove</em> boundaries.</p>
+<p><strong>10 isolated Lean 4 packages (323 frozen comparator theorems on <code>main</code>)</strong>, including <strong>142 Tier A SLSA kernel-verified theorems</strong> replayed across 6 checkers inside <code>bubblewrap --paranoid</code> clean rooms, two Charon/Aeneas <code>L1-code</code> Rust-to-Lean packs, <code>C1&ndash;C8</code> adversarial controls, and explicit <em>What Lean does NOT prove</em> boundaries.</p>
 <p class="foot"><a href="domains.html">Inspect all 10 proof packs &rarr;</a> &middot; <a href="domains.html#replay">Replay locally &rarr;</a></p>
 </article>
 <article class="card">
@@ -140,12 +140,12 @@
 <input id="paper-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search packs, refutations, controls (e.g. SWMM, Chord-Newton, Ritter, faer, C8, Tier A)" aria-label="Search the FloodProofs Paper Hub" aria-controls="shelf">
 <kbd aria-hidden="true">/</kbd>
 </div>
-<span id="hub-count" role="status" aria-live="polite">23 of 23 entries</span>
+<span id="hub-count" role="status" aria-live="polite">24 of 24 entries</span>
 </div>
 <div class="filter-row">
 <div class="chips" role="group" aria-label="Filter by category">
-<button class="chip-btn" type="button" data-cat="all" aria-pressed="true">All (23)</button>
-<button class="chip-btn" type="button" data-cat="pack" aria-pressed="false">Domain Packs (3)</button>
+<button class="chip-btn" type="button" data-cat="all" aria-pressed="true">All (24)</button>
+<button class="chip-btn" type="button" data-cat="pack" aria-pressed="false">Domain Packs (4)</button>
 <button class="chip-btn" type="button" data-cat="refutation" aria-pressed="false">Refutation Notes (5)</button>
 <button class="chip-btn" type="button" data-cat="method" aria-pressed="false">Methodology &amp; Software (12)</button>
 <button class="chip-btn" type="button" data-cat="controls" aria-pressed="false">Controls (3)</button>
@@ -153,7 +153,7 @@
 <span class="policy">Automated gates + steward / 2-reviewer merge</span>
 </div>
 </div>
-<p class="nojs-note small muted">JavaScript is off, so search and filters are hidden. All 23 entries are listed below in full.</p>
+<p class="nojs-note small muted">JavaScript is off, so search and filters are hidden. All 24 entries are listed below in full.</p>
 <div class="shelf" id="shelf">
 <article class="paper-row tone-ok" id="item-paper8-floodlean-flagship" data-cat="method" data-tags="paper 8 floodlean flagship monograph living technical report accept-for-publication claim_map ai_disclosure bibtex pdf machine-validated mathematical exploration flood science c2efc35 self-dogfooding sprint 1 sprint 2 automixed 400k Methodology &amp; Software">
 <div class="pills"><span class="pill ok">FLAGSHIP PAPER · PAPER 8</span><span class="pill ok">ACCEPT-FOR-PUBLICATION</span><span class="pill info">113 THEOREMS · 35 CLAIMS</span></div>
@@ -178,6 +178,12 @@
 <h3 class="row-title"><a href="domains.html#faer">domains/faer_direct_accel: equilibrated float32 factorization and e-tree commutativity</a></h3>
 <p class="row-desc">Twenty-one frozen Lean 4 v4.36.0 theorems: symmetric diagonal equilibration, coercive residual and root uniqueness, subtree-parallel elimination-tree commutativity. Merged into main at d89c7c0 (PR #7) after the clean-room Tier A replay passed on Linux with SLSA attestation on the main push (Actions run 48594415568). Ten of ten executable L2 probes pass locally; real solver plans were not replayed, so no end-to-end claim is made.</p>
 <div class="row-meta"><span>PR #7 merged (d89c7c0) · Tier A SLSA attested on main · Actions run 48594415568 · Lean v4.36.0</span><span class="links"><a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48594415568" rel="noopener noreferrer">Actions run 48594415568</a><a href="https://github.com/gpt-cmdr/floodproofs/pull/7" rel="noopener noreferrer">PR #7</a><a href="domains.html#faer">Domain pack detail &rarr;</a></span></div>
+</article>
+<article class="paper-row tone-ok" id="item-pack-ep45-flow-roughness" data-cat="pack" data-tags="ep45 flow roughness full momentum episode 45 flow roughness factor depth varying manning n elasticity 29 theorems tier a slsa lean Domain Packs">
+<div class="pills"><span class="pill ok">DOMAIN PACK · TIER A SLSA ON MAIN</span><span class="pill ok">29 THEOREMS · L1</span></div>
+<h3 class="row-title"><a href="domains.html#ep45">domains/ep45_flow_roughness: flow-adjusted and depth-varying roughness</a></h3>
+<p class="row-desc">Twenty-nine frozen Lean 4 v4.36.0 theorems on scalar models of the roughness questions raised in Full Momentum Episode 45: an elasticity criterion for the balance map Q f(Q), an exact three-discharge counterexample, and monotone implicit conveyance versus lagged-update flip instability. Model-level Python probes only; no compiled-engine L2 run, 2D solve or physical validation.</p>
+<div class="row-meta"><span>Tier A SLSA attested on main · Actions run 48704074437 · Lean v4.36.0</span><span class="links"><a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48704074437" rel="noopener noreferrer">Actions run 48704074437</a><a href="https://www.youtube.com/watch?v=DQQio5ruE4Y" rel="noopener noreferrer">Full Momentum Episode 45</a><a href="domains.html#ep45">Domain pack detail &rarr;</a></span></div>
 </article>
 <article class="paper-row tone-refute" id="item-refutation-chord-newton" data-cat="refutation" data-tags="refutation chord-newton chord newton faer sparse cholesky wetting front two-cycle dead end first_unjustified_step c2 c8 slower Refutation Notes">
 <div class="pills"><span class="pill refute">REFUTATION NOTE</span><span class="pill hold">DECIDED BY C2 + C8</span><span class="pill info">L2 EVIDENCE</span></div>
@@ -207,7 +213,7 @@
 <div class="pills"><span class="pill ok">KNOWLEDGE FACTORY · 10 SKILLS</span><span class="pill ok">LEAN 4 PROOF SYSTEM</span><span class="pill info">MIT + CC-BY-4.0</span></div>
 <h3 class="row-title"><a href="methodology.html#factory">The 10-skill Open Knowledge Factory &amp; Lean 4 Formal Proof System</a></h3>
 <p class="row-desc">Cloneable agentic R&amp;D pipeline on gpt-cmdr/floodproofs: wide-funnel intake (idea-intake, funnel-harvester, wave-director, scripts/idea_backlog.py), two-filter Stage 0 triage, compiled-engine probes, isolated Lean 4 v4.36.0 domain packs with 6-checker Tier A SLSA replay, and blind cross-family adversarial audit.</p>
-<div class="row-meta"><span>10 canonical skills on main · 10 Lean 4 packages · 323 frozen comparator theorems (113 Tier A SLSA)</span><span class="links"><a href="https://github.com/gpt-cmdr/floodproofs/tree/main/.agents/skills" rel="noopener noreferrer">10 skills on GitHub</a><a href="domains.html">Domain packs</a><a href="methodology.html#factory">Inspect the Knowledge Factory &rarr;</a></span></div>
+<div class="row-meta"><span>10 canonical skills on main · 10 Lean 4 packages · 323 frozen comparator theorems (142 Tier A SLSA)</span><span class="links"><a href="https://github.com/gpt-cmdr/floodproofs/tree/main/.agents/skills" rel="noopener noreferrer">10 skills on GitHub</a><a href="domains.html">Domain packs</a><a href="methodology.html#factory">Inspect the Knowledge Factory &rarr;</a></span></div>
 </article>
 <article class="paper-row tone-info" id="item-method-methodology" data-cat="method" data-tags="methodology stage 0 triage claim ladder l1 l2 l3 l4 vvuq asme oberkampf nasa placeholder ledger what lean does not prove Methodology &amp; Software">
 <div class="pills"><span class="pill info">METHODOLOGY</span><span class="pill info">L1–L4 CLAIM LADDER</span></div>
@@ -297,7 +303,7 @@
 </div>
 </section>
 
-<p class="scope-note">Counts as of 2026-12-11: <strong>10 Lean 4 packages on <code>main</code></strong>. The three Tier A SLSA runs cover <strong>113 kernel-verified theorems</strong> (29 SWMM + 63 Benchmark1D2D + 21 <code>faer_direct_accel</code>). Tier A means the clean-room GitHub Actions replay (<code>bubblewrap --paranoid</code>, official Lean kernel plus five external checkers) with SLSA build provenance. Benchmark1D2D is attested on <code>main</code> (Actions run <code>48589921937</code>); <code>faer_direct_accel</code> (PR #7, merged at <code>d89c7c0</code>) is attested on its post-merge <code>main</code> push (Actions run <code>48594415568</code>). Its 10 executable <code>L2</code> probes pass locally; real solver plans were not replayed. Lean results are code-verification evidence about stated models: not solution verification, physical validation, regulatory acceptance or a P.E. seal. <a href="methodology.html#not-proved">What Lean does NOT prove &rarr;</a></p>
+<p class="scope-note">Counts as of 2026-12-12: <strong>10 Lean 4 packages on <code>main</code></strong>. The four Tier A SLSA receipts cover <strong>142 kernel-verified theorems</strong> (29 SWMM + 63 Benchmark1D2D + 21 <code>faer_direct_accel</code> + 29 <code>ep45_flow_roughness</code>). Tier A means the clean-room GitHub Actions replay (<code>bubblewrap --paranoid</code>, official Lean kernel plus five external checkers) with SLSA build provenance. Benchmark1D2D is attested on <code>main</code> (Actions run <code>48589921937</code>); <code>faer_direct_accel</code> (PR #7, merged at <code>d89c7c0</code>) is attested on its post-merge <code>main</code> push (Actions run <code>48594415568</code>). Its 10 executable <code>L2</code> probes pass locally; real solver plans were not replayed. <code>ep45_flow_roughness</code> is attested on a <code>main</code> push (Actions run <code>48704074437</code>); its probes are model-level <code>L1</code> only. Lean results are code-verification evidence about stated models: not solution verification, physical validation, regulatory acceptance or a P.E. seal. <a href="methodology.html#not-proved">What Lean does NOT prove &rarr;</a></p>
 
 </main>
 <footer class="site">
@@ -324,7 +330,7 @@
 <li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
 <li><a href="llms.txt">llms.txt</a> &middot; <a href="feeds/hub.json">feeds/hub.json</a></li>
 </ul>
-<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-11.</p>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-12.</p>
 </div>
 </div>
 </footer>
